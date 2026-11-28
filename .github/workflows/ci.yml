@@ -20,7 +20,7 @@ env:
 
 jobs:
   nix:
-    uses: unmango/ci/.github/workflows/nix-ci.yml@045afb9222dd336a283ac31e4a5bb987d5060dd4
+    uses: unmango/ci/.github/workflows/nix-ci.yml@6e298a16e55bb7cae33370cdd4cac871c94a64bf
     permissions:
       checks: read
       contents: read
@@ -28,7 +28,7 @@ jobs:
       statuses: read
     with:
       darwin: true
-      cachix-name: unmango-tdl
+      cachix-cache: unmango-tdl
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
