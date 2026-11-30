@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/UnstoppableMango/tdl)](https://github.com/UnstoppableMango/tdl/commits/main)
 [![Hercules CI](https://hercules-ci.com/api/v1/site/github/account/UnstoppableMango/project/tdl/badge)](https://hercules-ci.com/github/UnstoppableMango/tdl)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/UnstoppableMango/tdl/badge)](https://scorecard.dev/viewer/?uri=github.com/UnstoppableMango/tdl)
 
 TDL is a language for describing domain models: what things are, what identifies them, how they relate, and what values they may hold.
 It compiles a model into equivalent definitions in other formats, such as Go, protobuf, or GraphQL.
@@ -114,7 +115,7 @@ Nothing in a tarball needs Nix: `tdl` and `tdl-gen-typescript` are static on lin
 Every other file is attested, so `gh attestation verify` checks it was built by this repository's release workflow; `tdl_<version>.intoto.jsonl` is the attestation bundle.
 
 ```shell
-version=0.5.13 # x-release-please-version
+version=0.6.0 # x-release-please-version
 asset=tdl_${version}_linux_amd64.tar.gz
 curl -fsSLO "https://github.com/UnstoppableMango/tdl/releases/download/v$version/$asset"
 curl -fsSLO "https://github.com/UnstoppableMango/tdl/releases/download/v$version/SHA256SUMS"
