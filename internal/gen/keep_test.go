@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/unstoppablemango/tdl/internal/gen"
+	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
@@ -280,5 +281,26 @@ func TestEmptyOutputIsKept(t *testing.T) {
 	}
 	if verify := runFickle(t, b, out, keepSource, gen.ModeVerify); b.calls != 1 || len(verify.Stale) != 0 {
 		t.Errorf("verify: %d calls, stale %v", b.calls, verify.Stale)
+	}
+}
+
+// Kept output was checked when it was written, so reusing it runs no check:
+// a check that would now fail does not fail the run.
+func TestKeptOutputRunsNoCheck(t *testing.T) {
+	out, b := t.TempDir(), &fickle{}
+	runFickle(t, b, out, keepSource, gen.ModeWrite)
+
+	ran := filepath.ToSlash(filepath.Join(t.TempDir(), "ran"))
+	checks := &host.Checks{Commands: []host.Command{{Name: "fail", Args: []string{"sh", "-c", "touch " + ran + "; exit 1"}}}}
+	target := gen.Target{Name: "fickle", Out: out, Checks: checks}
+	result, err := gen.Run(context.Background(), b, target, lowerSource(t, "shop.tdl", keepSource), gen.ModeWrite)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if b.calls != 1 || len(result.Kept) != 1 {
+		t.Errorf("%d calls, kept %v", b.calls, result.Kept)
+	}
+	if _, err := os.Stat(ran); err == nil {
+		t.Error("reusing kept output ran the check")
 	}
 }

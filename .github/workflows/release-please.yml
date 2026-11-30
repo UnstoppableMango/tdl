@@ -42,6 +42,7 @@ jobs:
       - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          cachix_name: unmango-tdl
           cachix_auth_token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - run: nix build .#release
@@ -93,13 +94,14 @@ jobs:
       - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          cachix_name: unmango-tdl
           cachix_auth_token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       # Trusted publishing needs npm 11.5.1 or later, which Node 24 ships.
       # registry-url is what Scorecard's Packaging check looks for.
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: 26
           registry-url: https://registry.npmjs.org
 
       - run: nix build .#npm
@@ -168,6 +170,7 @@ jobs:
       - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          cachix_name: unmango-tdl
           cachix_auth_token: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
       - run: nix build .#tdl-gen-csharp-tool
