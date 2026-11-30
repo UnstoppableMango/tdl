@@ -20,7 +20,7 @@ env:
 
 jobs:
   nix:
-    uses: unmango/ci/.github/workflows/nix-ci.yml@30ae545a17dc3cd88663c8d0aa92ae374b62779c
+    uses: unmango/ci/.github/workflows/nix-ci.yml@c1e8334ea07974c284e5cde8d4a156cf8b5f3bbd
     permissions:
       checks: read
       contents: read
@@ -28,6 +28,7 @@ jobs:
       statuses: read
     with:
       darwin: true
+      cachix-cache: unmango-tdl
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
@@ -50,6 +51,7 @@ jobs:
       - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          cachix_name: unmango-tdl
           cachix_auth_token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CACHIX_AUTH_TOKEN || '' }}
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
