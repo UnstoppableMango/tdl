@@ -6,9 +6,10 @@ Guidance for coding agents working in this repository.
 
 ```shell
 go test ./...                      # all tests
-go test -race ./...                # what CI runs; the plugin subprocess needs it
-go test -short ./...               # skips running external tools on generated code
+go test -race ./...                # what checks.go-test runs; the plugin subprocess needs it
+go test -short ./...               # skips every test that runs an external tool
 go test ./parser -run TestConformanceCorpusParses   # a single test
+go test ./parser -run '^$' -fuzz '^FuzzParse$' -fuzztime 5m   # fuzz one target (FuzzLex in ./lex)
 go build ./...
 
 command make build            # nix build .#
@@ -25,6 +26,7 @@ command make generate         # buf generate: proto/ -> ir/ir.pb.go
 command make treesitter       # docs/grammar.ebnf -> tree-sitter/grammar.js -> tree-sitter/src/
 command make textmate         # docs/grammar.ebnf -> the TextMate grammar and editors/bat/tdl.sublime-syntax
 command make features         # testdata/features -> each backend's feature table in docs/
+command make skills           # docs/spec.md, the grammar, the prelude, and the versions -> each skill's references/
 command make vscode-install   # package editors/vscode and install it into a running VS Code
 command make vscode-check     # npm ci, then typecheck and biome check editors/vscode
 command make vscode-test      # in `nix develop .#vscode`: the extension in a headless VSCodium
@@ -35,20 +37,28 @@ command make js-test          # npm ci, then js/'s tests under node --test and b
 command make js-check         # npm ci, then build js/ (typecheck) and biome check it
 command make mutate           # in the devShell: gremlins over the core packages; PKG=./lex for one
 command make test-treesitter  # the conformance corpus, run by tree-sitter
-command make check-treesitter # what CI runs: treesitter + a diff + test-treesitter
+command make check-treesitter # treesitter + a diff + test-treesitter, as checks.treesitter runs
 ```
 
 Prefix `make` with `command` (see the shell autoload note in the global instructions).
 
-`generate`, `treesitter`, and `textmate` are file targets, so each reruns only when its inputs are newer.
+Without `-short`, every test that runs an external tool (`tsc`, `node`, `smithy`, `ghc`, `buf`, `likec4`, `cml-check`, `make`, `go`, `biome`, `tdl-gen-csharp`, `tdl-gen-mermaid`, the zod and TypeScript 5 packages on `NODE_PATH`) requires it: a tool missing from `PATH`, or one too old, such as a `tsc` before 7.1 for the content mapper, fails the test and names the tool.
+The devShell has them all, and `checks.go-test` runs the suite with them.
+`-short` skips those tests, so it is the fast suite without the devShell.
+A test finds a tool through `internal/tooltest` (`Require`, `Lookup`, `Need`, `RequireVersion`), never `exec.LookPath` and a skip of its own.
+
+`generate`, `treesitter`, `textmate`, and `skills` are file targets, so each reruns only when its inputs are newer.
 `tree-sitter/Makefile`, `editors/vscode/Makefile`, and `js/Makefile` hold the targets for their directories; the root delegates to them.
 `check-treesitter` passes `-B`, because a fresh checkout gives every file the same mtime and a file target would skip the regeneration the diff is meant to test.
 `mutate` runs `tools/mutate`, which runs gremlins once per package with `GOFLAGS=-short`, merges the reports into `mutate.json`, and prints the survivors `mutation/equivalent.txt` does not list; `internal/mutation` reads both.
 It mutates `lex`, `parser`, `ast`, `internal/sema`, and `internal/analysis`, and nothing runs it in CI (see `docs/architecture/mutation-testing.md`).
 `go run ./tools/mutate -report mutate.json` reprints a report without running gremlins.
 Never combine `-race` with `-coverpkg`: every covered statement becomes an atomic the race detector tracks, and the protocompile tests time out.
-CI runs them as two steps.
+`checks.go-test` and `checks.go-cover` are two derivations for this reason.
 `vscode-install` regenerates the TextMate grammar first, and `install.sh` refuses to run without a bundle built by `make`.
+
+`nix flake check` runs every check the merge gate does: `nix/gate.nix` holds the race run, coverage, and the lints as checks (see [Nix](#nix)).
+Hercules also builds every package but `demo`, and until the cutover in #1187 the Linux Actions job stays required too (see [Review](#review)).
 
 `nix fmt` formats Go, Nix, YAML, JSON, TOML, Markdown, protobuf, and TypeScript, and `nix flake check` fails on anything unformatted.
 
@@ -60,7 +70,7 @@ treefmt also runs it over `js/**/*.ts`, but for the generated code, and `npm/**/
 Biome's JSON formatter is off, because jsonfmt owns JSON.
 
 `.markdownlint-cli2.yaml` lists which markdown files are linted, so a bare `markdownlint-cli2` checks what CI checks.
-Files with no formatter: the four Makefiles, `.editorconfig`, `.gitattributes`, `docs/grammar.ebnf`, `docs/notation.ebnf`, `.github/skills/**/SKILL.md` (mdformat would break the frontmatter), `.graphifyignore`, `docs/demo/demo.tape`, `docs/demo/demo.bash`, `tree-sitter/corpus.sh`, `editors/vscode/install.sh`, `backend/typescript/outline.js`, `tree-sitter/src/scanner.c`, and everything in `dotnet/` but `deps.json`.
+Files with no formatter: the four Makefiles, `.editorconfig`, `.gitattributes`, `docs/grammar.ebnf`, `docs/notation.ebnf`, `.github/skills/**/SKILL.md` and `skills/**/SKILL.md` (mdformat would break the frontmatter), `.graphifyignore`, `docs/demo/demo.tape`, `docs/demo/demo.bash`, `tree-sitter/corpus.sh`, `editors/vscode/install.sh`, `nix/vendor-modules.sh`, `nix/sbom.jq`, `backend/typescript/outline.js`, `tree-sitter/src/scanner.c`, and everything in `dotnet/` but `deps.json`.
 rustfmt formats `rust/`, but for `Cargo.lock` and the generated code.
 `internal/ebnf` lints the two grammars instead, and their column alignment is deliberate.
 Also excluded from formatting: `*.tdl` (until `tdl fmt` is wired in, #1308), generated files, and `.claude/`.
@@ -75,23 +85,26 @@ Run generators through the devShell: `nix develop --command make tidy`, and `buf
 
 `nix/` holds the packaging:
 
-- `cmd.nix`: the CLI. `meta.mainProgram` is what `lib.getExe` reads, since the package installs fifteen binaries and links `tdl-gen-csharp` and `tdl-gen-mermaid` beside them (`TestPackagedBackendsShip`).
+- `cmd.nix`: the CLI. `meta.mainProgram` is what `lib.getExe` reads, since the package installs sixteen binaries and links `tdl-gen-csharp` and `tdl-gen-mermaid` beside them (`TestPackagedBackendsShip`).
   It also installs bat's syntax as `share/bat/syntaxes/tdl.sublime-syntax`.
 - `vscode-extension.nix`: the editor extension (see [VS Code](#vs-code)).
 - `gmk.nix`: `tdl-gmk`, `cmd/tdl-gmk` built as the GNU make loadable object `lib/tdl.so`, with gnumake's header for cgo; `checks.gmk` loads it into make.
-- `portable.nix`: `tdl-portable`, `tdl` and `tdl-gen-typescript` for linux and darwin, amd64 and arm64, cross-compiled with `CGO_ENABLED=0` into `<goos>-<goarch>/`, for release assets and npm (#1385).
+- `portable.nix`: `tdl-portable`, `tdl` and `tdl-gen-typescript` for linux, darwin, and windows, amd64 and arm64, cross-compiled with `CGO_ENABLED=0` into `<goos>-<goarch>/`, `.exe` on windows, for release assets and npm (#1385, #1432).
   The linux binaries are static; the darwin ones link only `libSystem`, as every Go binary on darwin does.
+  `vendor-modules.sh` writes the `vendor/modules.txt` gomod2nix leaves out, so each binary's build info names the modules it links.
   `packages.default` links against the store's glibc loader, so it does not run outside Nix.
   `dontFixup` keeps the build platform's `strip` off the darwin/arm64 binaries, which the Go linker signs.
   `checks.tdl-portable` checks each binary's format and static linking, allows only the store paths nixpkgs' Go patches in as zoneinfo and `/etc/protocols` fallbacks, and runs the binary for the checking system over the smoke model.
-- `npm.nix`: `packages.npm`, the seven npm packages packed as tarballs: `@unmango/tdl` from `npm/tdl/`, `@unmango/tdl-typescript`, the content mapper's manifest, from `npm/tdl-typescript/`, `@unmango/remark-tdl-mermaid` from `tdl-js`'s build, depending on `@unmango/tdl` at the flake's version, and one `@unmango/tdl-<os>-<cpu>` per `tdl-portable` target, written with `jq` around its two binaries and `tdl-gen-mermaid`'s portable one, with `os` and `cpu` set, which `@unmango/tdl` names in `optionalDependencies` at the flake's version.
+- `npm.nix`: `packages.npm`, the nine npm packages packed as tarballs: `@unmango/tdl` from `npm/tdl/`, `@unmango/tdl-typescript`, the content mapper's manifest, from `npm/tdl-typescript/`, `@unmango/remark-tdl-mermaid` from `tdl-js`'s build, depending on `@unmango/tdl` at the flake's version, and one `@unmango/tdl-<os>-<cpu>` per `tdl-portable` target, with npm's `win32` for windows, written with `jq` around its two binaries and `tdl-gen-mermaid`'s portable one, with `os` and `cpu` set, which `@unmango/tdl` names in `optionalDependencies` at the flake's version.
   The build fails if any of the three `package.json`s' version, which release-please bumps, is not the flake's.
   `npm/tdl/tdl.js` is the `bin`: it finds the platform package through `lib/resolve.js`, exported as `@unmango/tdl/resolve` for `@unmango/tdl-typescript`, and runs its binary with the package's `bin` first on `PATH`, so `tdl` finds `tdl-gen-mermaid`, passing through arguments, stdio, and the exit status. No package has an install script.
   The shim sits beside `package.json` because `.gitignore` ignores every `bin/`.
   `checks.npm-tdl` installs `@unmango/tdl`, the checking system's platform package, and `@unmango/tdl-typescript` offline with `--ignore-scripts`, then runs `tdl version`, `tdl gen` over the smoke model for `typescript` and `mermaid`, `tdl-gen-typescript` through the resolver, and the remark plugin's transformer, which finds `tdl` the same way, and reads the mapper command from `@unmango/tdl-typescript`.
-- `release.nix`: `packages.release`, the release assets: `tdl_<version>_<os>_<arch>.tar.gz` per `tdl-portable` target, each holding both binaries, `tdl-gen-mermaid`'s portable one, `LICENSE`, `README.md`, and `completions/` written by the build platform's `tdl`, plus `SHA256SUMS`.
+- `release.nix`: `packages.release`, the release assets: `tdl_<version>_<os>_<arch>.tar.gz` per linux and darwin `tdl-portable` target, and `tdl_<version>_windows_<arch>.zip` per windows one, which adds `completions/tdl.ps1`, each holding both binaries, `tdl-gen-mermaid`'s portable one, `LICENSE`, `README.md`, and `completions/` written by the build platform's `tdl`, plus `SHA256SUMS`.
+  It also writes `tdl_<version>.cdx.json`, a CycloneDX SBOM `cyclonedx-gomod bin` reads from each binary's build info, merged across binaries and targets by `sbom.jq`, with no timestamp or serial number, which `SHA256SUMS` names.
   Members are sorted, owned by root, dated `SOURCE_DATE_EPOCH`, and gzipped without a name, so two builds give the same `SHA256SUMS`.
-  `checks.tdl-release` holds every tarball to the same file list, verifies the sums, and runs the checking system's `tdl`.
+  `checks.tdl-release` holds every tarball to one file list and every zip to another, checks the SBOM names the `tdl` module, verifies the sums, and runs the checking system's `tdl`.
+  The `assets` job uploads the provenance bundle beside them as `tdl_<version>.intoto.jsonl`, the suffix Scorecard's Signed-Releases check reads, and `SHA256SUMS` does not name it.
 - `dotnet.nix`: the .NET plugins, built with `buildDotnetModule`, which runs their tests (see [.NET SDK](#net-sdk)): `tdl-gen-csharp`, compiled with Native AOT and linked by `stdenv.cc`, and the SDK's debug port, a self-contained single file.
   The same csproj packs as the nuget.org tool in `dotnet-tool.nix`.
   On darwin the AOT link names the Swift runtime and ICU, so `swift` and `darwin.ICU` are build inputs there, as in nixpkgs' own dotnet `aot` test.
@@ -100,7 +113,7 @@ Run generators through the devShell: `nix develop --command make tidy`, and `buf
 - `rust.nix`: `tdl-rust`, the Rust workspace built with `rustPlatform` from `rust/Cargo.lock`, which runs its tests (see [Rust SDK](#rust-sdk)); it installs only `tdl-gen-rust_debug`, which `cmd.nix` does not ship.
 - `js.nix`: `tdl-js`, the JS workspace built with `buildNpmPackage` and `importNpmLock` from `js/package-lock.json`, which runs its tests under node (see [JS SDK](#js-sdk)); it installs `tdl-gen-js_debug` and `tdl-gen-mermaid` as node scripts, which nothing ships, and the remark plugin's build, which `npm.nix` packs.
 - `mermaid.nix`: `tdl-gen-mermaid`, the mermaid plugin as a Bun single executable: `bun build --compile` over `tdl-js`'s build, written into nixpkgs' own `bun` so it runs under Nix, which `cmd.nix` ships.
-  `passthru.portable` cross-compiles it for the four `tdl-portable` targets into `<goos>-<goarch>/`, each written into that platform's official Bun release, fetched by hash for the `bunVersion` nixpkgs' `bun` must match, so bumping nixpkgs' `bun` means bumping the hashes.
+  `passthru.portable` cross-compiles it for the six `tdl-portable` targets into `<goos>-<goarch>/`, each written into that platform's official Bun release, fetched by hash for the `bunVersion` nixpkgs' `bun` must match, so bumping nixpkgs' `bun` means bumping the hashes.
   The linux ones need the system's glibc, unlike the Go binaries; `dontFixup` keeps strip and patchelf off them, since the bundle is a section of the executable and bun signs the darwin ones.
   `checks.tdl-gen-mermaid` runs the shipped one and this system's portable one, its loader pointed into the store, through `tdl gen` over the smoke model.
 - `protoc-gen-buffa.nix`: buffa's protoc plugin, which nixpkgs lacks, fetched from crates.io by hash, for `make generate` and `checks.generate`.
@@ -109,10 +122,20 @@ Run generators through the devShell: `nix develop --command make tidy`, and `buf
 - `zod.nix`: the `zod` npm package, fetched by hash, for `checks.gen-zod` and the devShell's `NODE_PATH`.
 - `demo.nix`: renders `docs/demo/demo.tape`, the README's GIF, with VHS. It is a package and not a check, since it runs a browser.
   The tape's `cat`, from `docs/demo/demo.bash`, highlights everything with bat, TDL through the syntax the `tdl` package installs.
-- `hercules.nix`: Hercules CI's jobs, on `herculesCI.ciSystems` alone (x86_64-linux, from the `systems` input).
-  `onPush.default`, the status `main` requires, builds the checks and every package but `demo`, and no devShell.
+- `gate.nix`: the checks that make `nix flake check` the merge gate (#1187).
+  Hercules reads a `ci.nix` or `nix/ci.nix` as its non-flake entry point in place of `herculesCI`, so neither name may exist.
+  `checks.go-test` runs `go test -race ./...` with every tool the tests run on `PATH`, `packages.plugins` included, and the zod and TypeScript 5 packages on `NODE_PATH`; `checks.go-cover` writes the `-short` coverage profile to `$out/cover.profile`, a separate run, since `-race` with `-coverpkg` timed the protocompile tests out.
+  Both, `checks.golangci-lint`, and `checks.treesitter` (the grammar regenerated with the treesitter devShell's CLI must be what is committed, and `tree-sitter/corpus.sh` passes) run through `checks/go.nix`: the module with gomod2nix's vendored modules and no network.
+  `checks.biome` runs nixpkgs' Biome over `editors/vscode` and `js` with each one's `biome.json`, since the lock's Biome is a binary linked for a loader the sandbox lacks; building `vscode-tdl` and `tdl-js` typechecks both.
+  `checks.markdownlint` reads `.markdownlint-cli2.yaml`, and `checks.tdl-release-reproducible` builds `packages.release` twice and compares `SHA256SUMS`.
+- `tsc.nix`: tsc 7.1.0-beta from the registry's platform packages, for the content mapper's test; drop it once nixpkgs' `typescript` reaches 7.1.
+- `cml-check.nix`: `backend/contextmapper/testdata/cmlcheck` compiled against `context-mapper-cli`'s jars, from `unmango/pkgs`.
+- `hercules.nix`: settings for `flakeModules.ci` from the `mangonix` input (UnstoppableMango/nix), which writes `herculesCI` on `herculesCI.ciSystems` alone (x86_64-linux, from the `systems` input).
+  `onPush.default` builds the checks and every package but `demo`, and no devShell.
   `onSchedule.nightly`, at 04:00 UTC, builds `demo` and every devShell, so vhs and the editors stay out of a pull request's fetch, and a Hydra failure in them blocks nothing; its result shows only on Hercules.
-  It declares `flake.herculesCI` as an attribute set, since the `systems` input's module sets `ciSystems` in it and flake-parts refuses two raw definitions of one output.
+  `perSystem.ci.fixup.steps` become `apps.renovate-fixup`, which `.github/workflows/renovate-fixup.yml` runs on each Renovate branch.
+  They regenerate `nix/gomod2nix.toml`, `dotnet/deps.json`, the protobuf code, and both derived grammars.
+  It is not `nix/ci.nix`, since Hercules evaluates a file by that name in place of the flake.
 - `overlay.nix`: names both packages and composes gomod2nix's overlay, so a consumer adding it also gets `buildGoApplication` and `mkGoEnv`.
 - `hm-module.nix`: the home-manager module.
 - `flake-module.nix`: the flake-parts module a consuming project imports.
@@ -181,7 +204,7 @@ The plugin protocol in `docs/architecture/plugins.md` is complete.
   Private.
 - `internal/unlower`: ir to ast, the reverse of `sema`, for reverse backends.
   It writes the model's own declarations and leaves to lowering what lowering computes: inherited constraints, mixin fields, struct kinds, and a class directive's expansion.
-  `TestCorpusRoundTrips` holds it to lowering the printed corpus back to an equal model.
+  `TestCorpusLowersBack` holds it to lowering the printed corpus back to an equal model.
 - `ir`: the resolved model backends consume.
   `ir.pb.go` is generated from `proto/tdl/ir/v1/ir.proto`; `model.go` holds hand-written lookups, and `WithoutPositions` clears positions so `proto.Equal` compares two models.
   Three interned tables, each its own ID space: `Decls`, `Types`, `Units`.
@@ -196,18 +219,22 @@ The plugin protocol in `docs/architecture/plugins.md` is complete.
   `emit` reads it, and derives it when a request carries none.
   `Scope` cuts a model down to one target's block and directives, which is all a request carries.
   It also reads each constraint (`constraints.go`) and, under a backend's declared `Numbering`, numbers every field and variant (`numbers.go`); `emit.Length`, `Pattern`, `ConstraintText`, and `Session.Numbers` share that code, and `Session.NumbersIn` reads the numbers a request carries.
-  `Request` builds every request a host sends, returning a length that can never hold or a refused pin as errors to report before the backend runs.
-  Under a `roundtrip` directive it also carries the model as TDL (`source.go`), which `emit`'s round-trip helpers read; `Imported` lowers an import response that returns TDL source instead of a model.
+  `Request` builds every request a host sends, returning a length that can never hold or a refused pin as errors to report before the backend runs, and renaming a block directive in a deprecated spelling (`host.Rename`).
+  Under an `annotate` directive it also carries the model as TDL (`source.go`), which `emit`'s annotation helpers read; `Imported` lowers an import response that returns TDL source instead of a model.
 - `internal/gen`: the compiler side of the plugin protocol: the backend registry, request building, and writing returned files.
   `keep.go` keeps a nondeterministic backend's output while its request hashes the same, recording the hashes in `.tdl-output` (ADR-0002).
+  `deps.go` adds to such a backend's request, before hashing, each extern's declaration and the files each dependency's own block for the target last wrote, so regenerating a dependency regenerates its dependents.
   `post.go` runs the commands a target block's `post` directive names, through `tdl.toml`'s `[post]` table, over each returned file before anything is compared or written.
+  It runs `internal/host`'s checks over a temporary copy of the output directory as the run would leave it before anything is cleaned, written, or marked; a verify run or kept output runs none.
   `internal/gen/echo` is a test backend that writes a model as JSON and imports it back; it is not compiled into `tdl`.
 - `internal/host`: what a host does around a backend, importing none, so a backend hosting itself can use it.
   `loss.go` declares the loss codes, which `emit` re-exports, so `tdl`'s completion lists them too.
-  `check.go` holds every directive to its backend's `DirectiveSpec` (arity, kinds, placement, allowed values, repeats) before the backend runs, so a backend need not check them itself; `Directives` holds the specs of those `tdl` reads itself for every target, `post` so far, and `out` is never checked.
-  `Silence` drops warnings with an allowed loss code, and `Allowed` reads which codes `tdl.toml` allows.
+  `check.go` holds every directive to its backend's `DirectiveSpec` (arity, kinds, placement, allowed values, repeats) before the backend runs, so a backend need not check them itself; `Directives` holds the specs of those `tdl` reads itself for every target, `post` and `check`, and `out` is never checked.
+  `Renamed` maps a deprecated block directive to its new name, `roundtrip` to `annotate` for one release; `CheckDirectives` warns about the old spelling and checks it as the new, unless the backend still declares the old one or does not declare the new.
+  `Silence` drops warnings with an allowed loss code.
   `ImportFiles` (`walk.go`) expands a directory argument to `tdl import` into the files a backend's import patterns match.
-- `internal/config`: reads the nearest `tdl.toml` above a file; only its `[lossy]` and `[post]` tables so far.
+  `command.go` resolves a `post` or `check` directive's names through their `tdl.toml` table and splits each command line into words; `checks.go` runs the commands `check` names over a temporary copy of the files beside the output directory, which the delegated backend also does between attempts.
+- `internal/config`: reads the nearest `tdl.toml` above a file; only its `[lossy]`, `[post]`, and `[check]` tables so far.
 - `internal/makefn`: what the make functions in `cmd/tdl-gmk` return, `Files` and `Imports`, kept out of the plugin so they test without make.
   `cmd/tdl-gmk` is behind the `makeplugin` build tag, since a `main` package built with `-buildmode=c-shared` links against symbols only make defines; `go build ./...` and the linters never see it.
 - `internal/cli`: cobra commands (`ast`, `check`, `fmt`, `gen`, `import`, `ir`, `lsp`, `play`, `request`, `tokens`, `version`). See [CLI](#cli).
@@ -225,11 +252,11 @@ Every backend reports what it cannot generate as a positioned warning rather tha
 
 - `backend/golang` (`go`): one file per declaration, or one file for the whole target that a `file` directive in the target block names.
   `types.go` maps IR types to Go and walks types itself, since `Resolve` refuses type parameters.
-  `generics.go` maps type parameters and infers `comparable` for map keys; `classes.go` makes a class an interface with one unexported marker method; `validate.go` turns `where` constraints into `Validate`; `json.go` writes the JSON wire convention under a `json` directive, each field's `json` tag holding its `wire` key, and import reads a tag holding only another key back as `wire`; `foreign.go` maps a declaration to another package's type, and an extern to the type its dependency's `go` block generates.
+  `generics.go` maps type parameters and infers `comparable` for map keys; `classes.go` makes a class an interface with one unexported marker method; `validate.go` turns `where` constraints into `Validate`; `json.go` writes the JSON wire convention under a `json` directive, each field's `json` tag holding its `wire` key, and import reads a tag holding only another key back as `wire`; `wire.go` declares, under `json`, a `Duration` type writing a `duration` as the convention's ISO 8601 string; `foreign.go` maps a declaration to another package's type, and an extern to the type its dependency's `go` block generates.
   An enum with no variant fields is a string type with constants holding the variants' wire values; otherwise a sealed interface with a struct per variant.
   `decimal`, `uuid`, and `date` map to placeholders unless a `foreign` directive names a type.
   A `key` directive becomes a `Key()` method, returning a `<Name>Key` struct for several fields.
-  It imports: `reverse.go` reads a package with `go/parser`, taking constraints back from `validate`'s messages and keys from `Key`; `annotate.go` writes the loss warnings and, under `roundtrip`, `//tdl:` comment directives, carrying a declaration whole where reading the unannotated files back misses something.
+  It imports: `reverse.go` reads a package with `go/parser`, taking constraints back from `validate`'s messages and keys from `Key`; `annotate.go` writes the loss warnings and, under `annotate`, `//tdl:` comment directives, carrying a declaration whole where reading the unannotated files back misses something.
   `Normalize` is its normal form for the round-trip corpus.
   See `docs/architecture/go-backend.md`; #1191 tracks the remaining phases.
 - `backend/java` (`java`): Java 21 source, one file per top-level record, enum, or sealed enum interface under the package path, plus `package-info.java`; records defensively copy bytes and collections, use JSpecify nullness by default, and get byte-array value equality.
@@ -242,26 +269,26 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   Target-block `import` adds an import to every file; `option` writes a field, value, or statement option.
   A type tagged `service` becomes a service; its fields apply primitives tagged `rpc`, with arguments in a `stream`-tagged primitive streamed.
   `format.go` lays out every file with protocompile's printer under its `Legacy` preset, which reproduces `buf format`, so formatting the output changes nothing.
-  Tests compile every response with `bufbuild/protocompile`, and `TestOutputIsBufFormatted` runs `buf format -d` when `buf` is on `PATH`.
-  It imports: `reverse.go` reads files compiled by `compile.go` into an `ast.File` and lowers it, and `annotate.go` writes the loss warnings and, under `roundtrip`, the options `tdl/annotations.proto` declares.
+  Tests compile every response with `bufbuild/protocompile`, and `TestOutputIsBufFormatted` runs `buf format -d`.
+  It imports: `reverse.go` reads files compiled by `compile.go` into an `ast.File` and lowers it, and `annotate.go` writes the loss warnings and, under `annotate`, the options `tdl/annotations.proto` declares.
   `Normalize` is its normal form for the round-trip corpus.
 - `backend/thrift`: one `.thrift` file per model under `namespace *`, in dependency order.
   A fielded enum is a union of per-variant structs; a newtype is a `typedef`; field ids come from `emit.Numbers`.
   Tests parse and resolve every response with thriftgo.
-  It imports one file: `reverse.go` reads thriftgo's AST, which has no positions, so `locate` scans the source for each definition's keyword; `annotate.go` writes the loss warnings and, under `roundtrip`, `tdl.*` annotations, encoding a value so thriftgo's partial unescaping reads it back.
+  It imports one file: `reverse.go` reads thriftgo's AST, which has no positions, so `locate` scans the source for each definition's keyword; `annotate.go` writes the loss warnings and, under `annotate`, `tdl.*` annotations, encoding a value so thriftgo's partial unescaping reads it back.
   `Normalize` is its normal form for the round-trip corpus.
 - `backend/smithy`: one Smithy IDL 2.0 file per model.
   Each list or map a field holds becomes a named shape (`LineItemList`, `StringLongMap`); a shadowed prelude shape is written `smithy.api#`.
   Non-optional fields are `@required`, and an optional element makes a collection `@sparse`.
   `shapes.go` is the shape model both directions share: generating builds shapes and renders them, and import reads them from the CLI's JSON AST.
-  Tests run `smithy validate` when it is on `PATH`; `checks.gen-smithy` always does.
-  It imports: `reverse.go` runs `smithy ast` from `PATH` and reads the JSON, which has no positions, so `locate` scans the source for each shape's statement; without the CLI, import and its tests skip.
-  `annotate.go` writes the loss warnings and, under `roundtrip`, `metadata tdl` and a `tdl#source` trait on each declaration whose shapes the reader does not read back as it.
+  Tests run `smithy validate` unless `-short`; `checks.gen-smithy` always does.
+  It imports: `reverse.go` runs `smithy ast` from `PATH` and reads the JSON, which has no positions, so `locate` scans the source for each shape's statement; without the CLI import fails, and its tests skip only under `-short`.
+  `annotate.go` writes the loss warnings and, under `annotate`, `metadata tdl` and a `tdl#source` trait on each declaration whose shapes the reader does not read back as it.
   `Normalize` is its normal form for the round-trip corpus.
 - `backend/graphql`: one schema per model, output types only.
   Primitives GraphQL lacks, including 64-bit and unsigned integers, become custom scalars declared on use.
   A fielded enum is a union of object types; a fieldless variant gets `_: Boolean`; a map is a warning.
-  It imports one file: `reverse.go` reads gqlparser's schema document, taking the package from the file's name; `annotate.go` writes the loss warnings and, under `roundtrip`, `@tdl` directives, which the schema then defines.
+  It imports one file: `reverse.go` reads gqlparser's schema document, taking the package from the file's name; `annotate.go` writes the loss warnings and, under `annotate`, `@tdl` directives, which the schema then defines.
   Tests validate every response with `vektah/gqlparser`.
 - `backend/typescript`: one `.ts` file per model of JSON wire types, with no runtime code but a newtype's constructor under `construct` or `brand`.
   A set is an array, a map a `Record`, unrepresentable primitives a string, a newtype a plain alias, or under `brand` one intersected with a brand keyed by its qualified name, which import reads back.
@@ -269,11 +296,11 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   `construct.go` writes the constructor, a function named for the newtype that casts its base and throws a `RangeError` for each constraint the type cannot state, `matches` only under `patterns`; import reads one back as a `construct` directive.
   An extern is imported with `import type`, through `backend/internal/ts`'s `imports.go`: from the module a `foreign` directive names, or from its dependency's file by a path relative to this one, which both blocks' `out` directives place.
   A narrowed type from `emit.Narrow` is written as a literal union, which warns only that it reads back as `oneOf`, or a tuple, which import reads back as a list with its `length`.
-  Tests run `tsc --noEmit --strict` when it is on `PATH`; `checks.gen-typescript` always does.
-  It imports one file: `reverse.go` runs the embedded `outline.js` under `node` with the `typescript` package found from `tsc` on `PATH`, and reads the JSON outline it writes; without both, import and its tests skip.
-  `annotate.go` writes the loss warnings and, under `roundtrip`, JSDoc `@tdl` tags, carrying a declaration whole where it loses anything.
+  Tests run `tsc --noEmit --strict` unless `-short`; `checks.gen-typescript` always does.
+  It imports one file: `reverse.go` runs the embedded `outline.js` under `node` with TypeScript 5's compiler API, `lib/typescript.js`, from `tsc`'s package on `PATH` or a `typescript` package on `NODE_PATH`, since TypeScript 7's native `tsc` has none, and reads the JSON outline it writes; without both, import fails, and its tests skip only under `-short`.
+  `annotate.go` writes the loss warnings and, under `annotate`, JSDoc `@tdl` tags, carrying a declaration whole where it loses anything.
   `Normalize` is its normal form for the round-trip corpus.
-  `mapper.go` is a TypeScript 7.1 content mapper, served by `tdl-gen-typescript content-mapper`: tsc sends it a `.tdl` file and it lowers the file and returns the module this backend writes, importing an extern from its `.tdl` file; `TestMapperUnderTsc` runs tsc when a 7.1 or later is on `PATH`, through `npm/tdl-typescript/` as it ships.
+  `mapper.go` is a TypeScript 7.1 content mapper, served by `tdl-gen-typescript content-mapper`: tsc sends it a `.tdl` file and it lowers the file and returns the module this backend writes, importing an extern from its `.tdl` file; `TestMapperUnderTsc` runs a tsc of 7.1 or later, through `npm/tdl-typescript/` as it ships.
   See `docs/architecture/typescript-content-mapper.md`.
 - `backend/zod`: one `<package>.zod.ts` module per model of Zod schemas, each a `const` and a same-named `type` inferred from it, parsing the JSON wire convention `typescript` types.
   It shares the primitive mapping, names, property quoting, and the extern import path with `typescript` through `backend/internal/ts`.
@@ -302,11 +329,20 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   A fielded enum is a `oneOf` of one component per variant with a `discriminator`; 2.0 has no `oneOf`, so there it warns and is skipped.
   `title` and `version` set `info`; `name`, `discriminant`, and `closed` mean what they mean in `jsonschema`.
   Tests validate every response against the OpenAPI Initiative's schema for its version, vendored in `backend/openapi/testdata/`; `checks.gen-openapi` runs `vacuum lint` on all three versions.
+- `backend/nix` (`nix`): one `<package path>.nix` per model, or the file a `file` directive in the target block names: `{ lib }:` returning a `rec` set of `lib.types` option types, whose values are the JSON wire convention.
+  A struct is `struct`, a submodule the file declares whose value leaves out an unset `T?`, which `optional` marks; `T | null` is `nullable`, a `nullOr` with no empty value, so it must be set.
+  `after` wraps a type's merge, through `merge.v2` and `substSubModules`, for `struct` and `set`; a struct reached from itself is `opaque` where it is named, so option docs end.
+  A fieldless enum is `types.enum` of its wire values, a set is `set`, a `listOf` whose merged value refuses duplicates, and a map `attrsOf`, or `keyed` when its key is a string's wire form or a fieldless enum; any other key warns under `lossy.collection`.
+  A primitive JSON writes as a string is a `strMatching` its wire form, and `uint64` warns under `lossy.primitive`.
+  Phase 1 is built, and #1437 tracks the rest: fielded enums, newtypes, defaults, constraints, generics, and externs warn or are skipped.
+  Tests run `nixfmt --check` when it is on `PATH`, and evaluate values through `lib.evalModules` when `nix-instantiate` and `<nixpkgs>` are found; `checks.gen-nix` always does both over the smoke model with `testdata/nix/smoke.nix`.
 - `backend/salesforce`: Salesforce DX source, one file per component.
   An entity is a custom object, with a warning for each field that has no column; values, mixins, and enums are Apex.
   A `key` directive makes a field a unique external ID.
   A `standard` directive maps an entity to a standard object, writing its fields under `objects/<Object>/fields/` and no object file, and on a field names a standard field, which is not written.
   Tests check the XML is well formed and `checks.gen-salesforce` runs `xmllint`; nothing checks the Apex.
+  It imports objects and fields: `reverse.go` reads them with `encoding/xml` into package `salesforce`, each custom object an entity and each picklist an enum; Apex waits on #1459 and `annotate` annotations on #1461.
+  `Normalize` is its normal form for the round-trip corpus, whose `Pending` skips smoke, the conformance corpus, and `TestLossKinds` until they land.
   See `docs/architecture/salesforce-backend.md`.
 - `backend/haskell`: one module per model, `Shop/Billing.hs` for package `shop.billing` unless a `module` directive names it.
   A struct is a record, an enum a sum type, a newtype a `newtype`, and an alias a `type` synonym; fields keep the model's names under `NoFieldSelectors` and `DuplicateRecordFields`.
@@ -316,7 +352,7 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   `generics.go` writes type variables and kind signatures, derives a declaration holding an applied type variable through standalone deriving with the context reduced from its fields, and decides `Functor`, `Foldable`, and `Traversable` across the whole model.
   `classes.go` writes a class as a type class with a `HasField` superclass per field, and an instance per conformance and per separate instance, plus each instance a required class implies; `requires` on a type constrains its key function.
   Phases 1 to 4 are built, and #1207 tracks the rest: units and validation warn.
-  Tests run `ghc -fno-code -Wall -Werror` when `ghc` is on `PATH`; `checks.gen-haskell` always does.
+  Tests run `ghc -fno-code -Wall -Werror` unless `-short`; `checks.gen-haskell` always does.
 - `dotnet/Tdl.Gen.CSharp` (`csharp`): a .NET plugin on the SDK, not compiled into `tdl`; `tdl` runs `tdl-gen-csharp` from `PATH`, and `nix/cmd.nix` ships it beside the Go binaries.
   Outside Nix it is the `Tdl.Gen.CSharp` .NET tool on nuget.org, whose `PackAsTool` metadata and package README sit beside it.
   It writes one `Order.g.cs` per declaration, or one file for the whole target that a `file` directive in the target block names, in the namespace a `namespace` directive names or the package derives.
@@ -329,43 +365,48 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   `dotnet/Tdl.DotNet` holds what it shares with the planned `fsharp` target: the primitive mapping, the namespace a package derives, and parsing `foreign` and `attribute`.
   Phases 1 and 2 are built, and #1194 tracks the rest: generics, classes, and validation warn.
   Its tests cannot lower TDL, so `internal/gen/plugins_test.go` records requests: one beside each `testdata/csharp/cases/*/*.tdl`, and one per conformance case and the smoke model in `testdata/csharp/corpus/<case>/`, with the files it generates in `want/`.
-  `go test ./internal/gen -record` rewrites them, generating through `tdl-gen-csharp` on `PATH`, and without `-record` compares with them when it is there; CI's race run puts `packages.plugins` on `PATH`.
+  `go test ./internal/gen -record` rewrites them, generating through `tdl-gen-csharp` on `PATH`, and without `-record` compares with them, which needs the plugin unless `-short`; `checks.go-test` puts `packages.plugins` on `PATH`.
   The tests compile every response with `CSharpCompilation`, warnings as errors, and run the equality, key, and default checks in process; `checks.gen-csharp` builds the smoke model with `dotnet build` and the SDK's analyzers.
 - `backend/likec4`: LikeC4 source for an architecture diagram: `tdl.c4`, the specification of element kinds, the same bytes for every model, and one `<package>.c4` holding a package element and one element per structure, enum, newtype, or class; aliases, primitives, and units have none.
   Only phase 1 is built, and #1210 tracks the rest: no relationships or views yet.
-  No Go library parses LikeC4, so tests compare text, and also run `likec4 validate --no-layout` when `likec4` is on `PATH`.
+  No Go library parses LikeC4, so tests compare text, and also run `likec4 validate --no-layout` unless `-short`.
 - `js/tdl-gen-mermaid` (`mermaid`): a TypeScript plugin on the JS SDK, not compiled into `tdl`; `tdl` runs `tdl-gen-mermaid` from `PATH`, a Bun single executable `nix/mermaid.nix` builds and `nix/cmd.nix`, the release tarballs, and the npm platform packages ship.
   It writes one Mermaid `classDiagram` per package to `<package id>.mmd`, or to `<package id>.md` in a fenced block under `format("markdown")`.
   Each own declaration is a class: a mixin `<<mixin>>`, a fieldless enum `<<enumeration>>`, a fielded enum `<<union>>` with a class per variant joined by `<|--`, a newtype `<<newtype>>`, a class `<<interface>>`, and a structure tagged `service` `<<service>>` with each field applying an `rpc`-tagged primitive a method; an alias is expanded.
   Members use Mermaid's generic spelling (`List~T~`, `Map~K,V~`, `Option~T~`), and constraints, defaults, and docs are left out without a warning.
   Its tests cannot lower TDL, so `internal/gen/plugins_test.go` records its requests in `testdata/mermaid/`, as for `csharp`; the TypeScript tests compare each response with `want/` and run `mermaid.parse` through a `jsdom` window.
-  Phase 1 is built, and #1482 tracks the rest: edges, externs, and the `direction`, `hide`, and `link` directives.
+  Edges follow the classes: an inheritance edge per included mixin, a realization edge per conformance to a class of the model's, and per field one edge to each drawn declaration or extern its type names, `*--` when `owned`, with the far end's cardinality from its outermost type; an extern is a class in its package's `namespace` block.
+  Phases 1 and 2 are built, and #1482 tracks the rest: the `direction`, `hide`, and `link` directives.
   See `docs/architecture/mermaid-backend.md`.
 - `backend/debug`: describes the model it was given, to exercise the protocol.
 - `backend/yolo` (`yolo`): the delegated backend (see `CONTEXT.md`, #1505), served only as `tdl-gen-yolo` and never compiled into `tdl`, so `tdl` links no model client; `nix/cmd.nix` ships it.
-  It holds one conversation per request with a language model through a `Provider`, Anthropic's through `anthropic-sdk-go` with `ANTHROPIC_API_KEY`, and the model answers with `write_file` and `report_loss` tool calls.
-  The prompt (`prompt.go`) is the model as TDL, the target block's `language` (required), `prompt`, the loss codes, the JSON wire convention, and `docs/spec.md`, which the `docs` package embeds; `model` picks the model, `claude-opus-5-5` by default, and `effort` the effort it spends, `medium` by default.
+  It holds one conversation per request with a language model through a `Provider`, and the model answers with `write_file` and `report_loss` tool calls.
+  The `provider` directive picks it: `anthropic`, the default, through `anthropic-sdk-go` with `ANTHROPIC_API_KEY`, or `openai` (`openai.go`), Chat Completions through `openai-go` against `OPENAI_BASE_URL` with `OPENAI_API_KEY`, either alone enough, for OpenAI and the servers speaking its API (#1513).
+  The prompt (`prompt.go`) is the model as TDL, the target block's `language` (required), `prompt`, the loss codes, the JSON wire convention, and `docs/spec.md`, which the `docs` package embeds; `model` picks the model, `claude-opus-5-5` by default and required under `openai`, and `effort` the effort it spends, `medium` by default; under `openai` it is sent as `reasoning_effort` only when written, and only `low`, `medium`, or `high`.
   A path that is absolute or holds `..` ends the conversation with an error and nothing written; a `report_loss` with an unknown code or name is refused back to the model, and the rest become positioned warnings under their codes.
-  Each extern warns `lossy.unsupported`, since the prompt does not show what its dependency generates.
-  A missing key is an error before anything is sent, and a conversation is cut off after 50 turns.
+  For each import the prompt also shows the dependency's `language` and output directory, the declarations its externs name, their `foreign` mappings, and the files the dependency's own `yolo` block last wrote, which `gen.Depend` sends a nondeterministic backend; an extern with no `foreign` and no such files warns `lossy.unsupported`.
+  A missing key is an error before anything is sent, and a conversation is cut off after 50 turns, counted across every try.
+  Under the host's `check` directive it reads the same `tdl.toml` the host does, the nearest above the model's file, lists the command lines in the prompt, and runs them through `host.Checks` each time the model ends its turn; `tries(N)` (3 by default) caps its answers, so a failure goes back to the model as a message at most N-1 times, and the last answer's failure is an error that writes nothing, while a command that is not found is an error at once.
+  A case holding a `tdl.toml` runs its checks.
   `TDL_YOLO_REPLAY` names a directory whose `conversation.json` a `Replay` answers from instead, refusing a conversation other than the one it recorded; the recorded system prompt holds a marker in place of the spec.
-  `testdata/yolo/<case>/` holds a model, its conversation, the files it wants in `want/`, and `diagnostics.golden`; a case with only a `target.tdl` appends it to the smoke model.
-  `go test ./backend/yolo -record` re-records every case live, which needs a key; the committed recordings were written by hand.
+  `testdata/yolo/<case>/` holds a model, its conversation, the files it wants in `want/`, and `diagnostics.golden`; a case with only a `target.tdl` appends it to the smoke model, and `import` holds dependencies beside its model, with one's output under `generated/`.
+  `go test ./backend/yolo -record` re-records every case live against the provider its block names, which needs a key; the committed recordings were written by hand, `testdata/yolo/openai` among them.
   `TestHostsAgree` replays `testdata/yolo/order` in both hosts, its `shipped` row is `pluginOnly`, the round-trip `exempt` list holds it beside `debug`, and `checks.gen-yolo` replays `testdata/yolo/smoke` through the packaged binary.
   It declares itself nondeterministic, so `tdl gen` keeps its output while the request is unchanged and `--verify` needs no key.
-  Phase 1 is built, and #1505 tracks the rest: `check` and `tries`, and the opt-in `agent`.
+  Phases 1 and 2 are built, and #1505 tracks the rest: the opt-in `agent`.
 
 `cmd/tdl-gen-<name>` serves each backend as a plugin.
 `TestHostsAgree` in `internal/gen` holds each to producing the same bytes in process and over a pipe.
 A backend that imports implements `plugin.Importer`, declares `Reverse`, and has a `reverse` column in `shipped`, which `TestImportHostsAgree` runs; `TestReverseIsDeclared` keeps the three in step.
 A warning a user can silence carries a loss code; `host.LossCodes`, which `emit.LossCodes` re-exports, must match the table in `reverse.md`.
-Output loss, what the output drops, is written with `emit.Session.Lossy` and always reported; read-back loss, what only import would miss, with `emit.Session.Lose`, reported under a bare `readback` directive and never under `roundtrip` (see `reverse.md`'s Loss codes).
+Output loss, what the output drops, is written with `emit.Session.Lossy` and always reported; read-back loss, what only import would miss, with `emit.Session.Lose`, reported under a bare `readback` directive and never under `annotate` (see `reverse.md`'s Loss codes).
 A backend added to the registry needs a row in the `shipped` table in `internal/gen/hosts_test.go` (`TestEveryBuiltinHasARow`) and, if shipped, an entry in `nix/cmd.nix` (`TestPackagedBackendsShip`); a Go backend served only as a plugin has a `pluginOnly` row.
 
 `docs/architecture/schema-backends.md` maps the seven schema backends.
 `docs/architecture/reverse.md` is the import direction, target language to TDL, and #972 tracks the remaining importers.
 `backend/internal/roundtrip` runs a backend forward and back over `testdata/roundtrip/<target>/<case>/`; its `targets` table holds every backend but those in `exempt` (`debug` and `yolo`), with each one's normal form, and `TestEveryTargetIsCovered` checks it against `cmd/`.
-A model-first case's `lossy.golden` holds the codes generating with `readback` reports, and generating with `roundtrip` must warn exactly what generating with neither does.
+A target whose reader cannot yet read back every model sets `Pending`, which skips smoke, `TestConformanceComesBack`, and `TestLossKinds` for it.
+A model-first case's `lossy.golden` holds the codes generating with `readback` reports, and generating with `annotate` must warn exactly what generating with neither does.
 `TestConformanceComesBack` also takes every conformance case without an import through each target that imports, and `TestLossKinds` holds each such target to both kinds of loss.
 `testdata/gen/smoke/source.tdl` exercises the whole mapping, with a target block for each schema backend and for `salesforce`; the nix checks generate from it and run each language's tool on the output.
 
@@ -377,22 +418,25 @@ A row is a directory of `testdata/features` holding `source.tdl`; a subdirectory
 A source's target block is written for `feature` and renamed for each backend, in its imports too.
 Generate is No on an error or a warning without a loss code, Warns on the loss codes the row owns (`Row.Codes`), and Yes otherwise, since a source cannot use a feature alone.
 Generate leaves read-back loss out, as `tdl gen` does.
-Import generates with `readback` and without `roundtrip` and reads the files back, grading only read-back loss: the warnings `readback` adds and those import reports, never the output loss Generate shows.
+Import generates with `readback` and without `annotate` and reads the files back, grading only read-back loss: the warnings `readback` adds and those import reports, never the output loss Generate shows.
 The same model is Yes, as is a difference output loss alone explains; a difference with no loss code anywhere is No.
 `features.toml` beside a backend's source (`backend/<package>/`, `dotnet/Tdl.Gen.CSharp/` for `csharp`, or `js/tdl-gen-mermaid/` for `mermaid`) holds the cells a measurement cannot: `spelling`, `notes`, and `planned`, which shows in place of Generate and fails once the row generates.
 A cell may not hold a `|`.
-An Import cell a tool missing from PATH, or `-short`, leaves unmeasured keeps its committed text, so `make features` needs `smithy` and `tsc` to change those cells.
-A plugin this repository serves, `csharp` or `mermaid`, is measured through `tdl-gen-<name>` when it is on PATH, as in CI's race run, and otherwise keeps every committed cell.
+Under `-short`, an Import cell that runs a tool keeps its committed text, and so does every cell of a plugin this repository serves, `csharp` or `mermaid`; otherwise the tool, or `tdl-gen-<name>`, must be on PATH, or the test and `make features` fail naming it.
+`go run ./tools/features -short` rewrites the rest without them.
 Every target but `debug` is embedded exactly once.
 Two matrices set one column of every table side by side, each cell its first word: `generate` in `README.md` and `import` in `docs/backends/README.md`, where a backend that imports nothing has no column.
 Each is embedded exactly once, and reads the tables after committed cells fill unmeasured ones.
 A table naming no target or matrix belongs to a backend with no code: it is written by hand, holds every row in order with only `Planned (phase N)` or `No` in Generate and Import, and `CheckPlanned` checks it without rewriting it.
 When the backend is built and registered, the same table is measured, and its `features.toml` takes the phases.
+A delegated backend's table, `yolo`'s (`internal/features/delegated.go`), is written by hand too, every Generate cell `Depends on the model` and every Import cell `No`, since measuring it would grade one recorded answer; `CheckDelegated` checks it, and the `generate` matrix reads it as it reads a measured one.
 The tables stay out of `docs/architecture/`, which is for building the backend, not using it.
 
 ### Tests and goldens
 
 After any change to lowering or `ir.Dump`, run `go test ./internal/sema -update` and read the diff.
+`FuzzLex` and `FuzzParse` are seeded from both corpora, so every `go test` runs the seeds; `.github/workflows/fuzz.yml` fuzzes each weekly, and never on a pull request.
+A crasher it uploads is committed with its fix under the package's `testdata/fuzz/<target>/` as a regression seed.
 `testdata/plugin/` holds recorded protocol exchanges for other implementations to replay, regenerated with `go test ./internal/gen -record`.
 `internal/sema/corpus_test.go` asserts the conformance corpus lowers with no diagnostic.
 
@@ -410,13 +454,23 @@ New work goes through the skills and the issue tracker:
 A phase's pull request closes its ticket.
 A spec issue's sub-issues are its phases, and an open ticket is unbuilt work, so write a plan as tickets, never as a `*-plan.md`.
 Wanted work with no spec is a `needs-triage` issue.
-The `tdl.toml` project model (#1307) is the furthest-ahead spec: only its `[lossy]` and `[post]` tables are built.
+The `tdl.toml` project model (#1307) is the furthest-ahead spec: only its `[lossy]`, `[post]`, and `[check]` tables are built.
 `CONTEXT.md` is the glossary: one canonical word per concept, and the words to avoid.
+
+### Skill library
+
+`skills/<name>/` holds the skill library (#1446): Agent Skills for agents working with TDL in other projects, installed with `npx skills add` and, later, Nix.
+`.github/skills/` is for reviewing this repository and is never installed.
+Each skill is `tdl-<task>`, with a short hand-written `SKILL.md` whose frontmatter holds only `name` and `description`, and `references/` copied by `make skills` (`tools/skills`).
+`internal/skills` lists each skill's references: `tdl-modeling` carries `docs/spec.md`, `docs/grammar.ebnf`, and the prelude, and every skill `references/version.md`, the `toolVersion` and `specVersion` it was copied from, which `SKILL.md` tells the agent to compare with `tdl version` and warn on, never refuse.
+release-please rewrites the version line through its annotation, which `make skills` writes too.
+Its tests compare every reference with what `make skills` writes and never write, hold the frontmatter to the folder's name, and hold every ```` ```tdl ```` block in a hand-written file to a whole file that parses, lowers with no diagnostic, and is canonical; a fragment goes in a plain block.
+After a change to the spec or the prelude, run `make skills`.
 
 ### .NET SDK
 
 `dotnet/` holds `Tdl.Plugin`, the SDK a backend written in .NET builds on, its tests, `Tdl.Plugin.Debug`, a port of `backend/debug` served as `tdl-gen-dotnet_debug`, and the `csharp` backend with `Tdl.DotNet` (see [Backends](#backends)).
-The SDK holds framing, the handshake, a `Session` over the request and its analysis, `Resolve` and constraint sources, diagnostics and loss codes, the cascade, names and case styles, and the round-trip helpers; it computes no fact the analysis carries, and throws on a request without one.
+The SDK holds framing, the handshake, a `Session` over the request and its analysis, `Resolve` and constraint sources, diagnostics and loss codes, the cascade, names and case styles, and the annotation helpers; it computes no fact the analysis carries, and throws on a request without one.
 `Tdl.Plugin/Generated/` is `buf generate` output from protoc's C# generator, so `make generate` needs `protoc`, which the devShell carries; its version must match the `Google.Protobuf` package.
 `buf.gen.yaml` leaves out the `pb` package, so the generated descriptors drop the Go options and name neither `go_features.proto` nor `descriptor.proto`.
 The tests replay `testdata/plugin/*.binpb` byte for byte and check `LossCodes` against `reverse.md`.
@@ -433,7 +487,7 @@ The `rust` backend (#1273) will join it; the crates are not published.
 The SDK holds framing (`Conn`), the handshake answered from a `Description` (`serve`, `run`), a `Session` over the request and its analysis, diagnostics with loss codes, the cascade (`Skipped`), and case styles over name words.
 Like the .NET SDK it computes no fact the analysis carries, and `Session::new` returns an error for a request without one.
 A session finds a node's view by the node's address in the request, as the .NET SDK compares references, so a node cloned out of the request has none.
-`lossy` reports output loss and `lose` read-back loss, which reports only under `readback` and never under `roundtrip`; round-trip and import helpers wait for a Rust backend that imports.
+`lossy` reports output loss and `lose` read-back loss, which reports only under `readback` and never under `annotate`; annotation and import helpers wait for a Rust backend that imports.
 `tdl-plugin/src/generated/` is `buf generate` output from buffa's `protoc-gen-buffa`, one self-contained file per package (`file_per_package`, `strategy: all`) without views, and leaving out `pb` as the C# entry does; prost and rust-protobuf v3 cannot read Editions 2024.
 `buffa` is pinned exactly in `rust/Cargo.toml` to the version `nix/protoc-gen-buffa.nix` builds, since the generated code targets one runtime; bump both together and regenerate, since `.github/renovate.json` leaves `buffa` alone.
 The SDK's tests check the loss codes against `reverse.md` and the session, the framing, and the handshake; the debug port's replay `testdata/plugin/*.binpb` byte for byte, in process and over a connection.
@@ -453,12 +507,12 @@ It is ESM for Node 22 or later and Bun, using only what both have; `js/biome.jso
 The SDK holds framing (`Conn`, over any async iterable of bytes and a writable), the handshake answered from a `Description` (`serve`, `run`), a `Session` over the request and its analysis, diagnostics with loss codes, the cascade (`Skipped`), and case styles over name words.
 Like the other SDKs it computes no fact the analysis carries, and the `Session` constructor throws a `ProtocolError` for a request without one.
 A session reaches the model through methods only, so a later transport can sit behind the same API, and finds a node's view by the node's identity in the request, so a node cloned out of it has none.
-`lossy` reports output loss and `lose` read-back loss, which reports only under `readback` and never under `roundtrip`; round-trip and import helpers wait for a JS backend that imports.
+`lossy` reports output loss and `lose` read-back loss, which reports only under `readback` and never under `annotate`; annotation and import helpers wait for a JS backend that imports.
 `tdl-plugin/src/generated/` is `buf generate` output from protobuf-es's `protoc-gen-es`, run from `js/node_modules` (so `make generate` runs `npm ci` there first), leaving out `pb` as the C# and Rust entries do.
 `@bufbuild/protobuf` and `@bufbuild/protoc-gen-es` are pinned exactly to one version, since the generated code targets one runtime; bump both together and regenerate, since `.github/renovate.json` leaves them alone.
 The SDK's tests check the loss codes against `reverse.md` and the session, the framing, and the handshake; the debug port's replay `testdata/plugin/*.binpb` byte for byte, in process and over a connection.
 `checks.js-sdk-node` and `checks.js-sdk-bun` build and test the workspace with no network, and `checks.gen-js-debug` runs the debug port through `tdl gen` beside the Go backend.
-CI's `check` job runs `make js-check`.
+`checks.biome` runs its Biome check, and building `tdl-js` typechecks it.
 
 ## CLI
 
@@ -479,7 +533,9 @@ A file named `-` is standard input, shown as `<stdin>` in positions.
 `import --from <target>` asks a backend for a model, prints it through `internal/unlower`, and lowers the printed source again, writing nothing when that fails.
 A directory argument to `import` stands for the files under it that the backend's `import_patterns` match, walked by `host.ImportFiles` in sorted order, skipping dot-directories; the backend is asked for them only when an argument is a directory.
 `gen --make <target>` writes a make dependency file once the whole run succeeds, naming every file it read through a `sema.Recording` loader, and leaves an existing one alone when the run fails.
+A target block's `check` directive runs `tdl.toml`'s `[check]` commands over a temporary copy of the output before anything is written, and a failure writes nothing; `--verify` runs none (see `docs/architecture/plugins.md`, Checks).
 `gen` and `import` both drop warnings whose loss code `tdl.toml` or `--allow-lossy` allows, and print a code after the message.
+Under `--strict`, or `[lossy] strict = true`, a warning that survives exits 1 once every file has run, after writing; `gen --make` then leaves its dependency file alone, as for any failed run.
 `import` reports read-back loss, what the TDL keeps but regenerating writes differently, only under `--readback`, which sets `ImportRequest.readback`; an importer writes it with `reverse.Reader.Respell` and everything else with `Warn`.
 
 `request --target <name>` writes, as framed messages, a `Handshake` and one `RequestSet`: the requests `gen` would send that backend, and every diagnostic, a file with an error yielding no request.
@@ -531,7 +587,7 @@ A keyword added to `lex` and `reserved_word` shows up in both.
 
 `make test-treesitter` runs `tree-sitter/corpus.sh`: `testdata/conformance/*/source.tdl` must parse with no ERROR node and `testdata/invalid/*/source.tdl` must produce one.
 It also compiles the hand-written `tree-sitter/queries/highlights.scm`; `TestHighlightsCoverKeywords` checks it covers every keyword.
-CI runs `make check-treesitter` in `nix develop .#treesitter`, since the regeneration diff is only stable against the pinned CLI.
+`checks.treesitter` runs the same regeneration, diff, and corpus with the `treesitter` devShell's CLI, since the regeneration diff is only stable against the pinned CLI.
 That shell holds only go, gnumake, node, and tree-sitter to keep its closure small; node runs `grammar.js`.
 
 ### TextMate grammar
@@ -657,15 +713,23 @@ CodeRabbit reviews only the tip of a stack.
 A lower pull request with no comments may be unreviewed; check the CodeRabbit check, not the thread count.
 
 DeepSource (`.deepsource.toml`) runs the `go`, `shell`, `secrets`, and `test-coverage` analyzers.
-Coverage comes from the `check` job's `cover.profile`, authenticated with OIDC; the CLI comes from the devShell.
+Coverage comes from the Linux Actions job's `cover.profile`, the `-short` run `checks.go-cover` also builds, uploaded with OIDC; the shared Hercules jobs have no coverage effect.
 Check a Go style finding against `.golangci.yml` before acting on it.
+
+CodeQL (`.github/workflows/codeql.yml`) analyses the Go `go build ./...` compiles, so neither tests nor `cmd/tdl-gmk`, and the workflows, on every pull request, every push to `main`, and weekly.
+It overlaps DeepSource, but OpenSSF Scorecard's SAST check counts CodeQL and not DeepSource (#1565).
+It is advisory, outside the `required` job's `needs`; triage each alert by fixing it, filing a `needs-triage` issue, or dismissing it with a reason.
 
 `main` requires every review thread resolved and no approval.
 Reply with what changed, or why nothing did, then resolve.
 
 The one required check is the `required` job in `.github/workflows/ci.yml`.
-It needs `check`, on `ubuntu-latest`, and `darwin`, on `macos-latest`.
-A new CI job goes in its `needs`, not in the ruleset (declared in Pulumi in `UnstoppableMango/vcs`).
+It needs `nix`, which calls `unmango/ci`'s `nix-ci.yml`: `nix flake check` on `macos-latest`, and a wait for Hercules's `onPush.default` status, which builds every check on x86_64-linux.
+macOS builds only what a check builds, and Hercules builds every package as well.
+It also needs `windows`, which runs `go test -short ./...` without Nix on `windows-latest` and `windows-11-arm`, `windows-npm`, which installs the npm packages `check` packed on both and runs `tdl version`, and `check`, the Linux job on `ubuntu-latest`, which packs those npm packages and uploads coverage.
+A new check is a flake check, which Hercules and macOS both run; a new CI job goes in `required`'s `needs`, not in the ruleset (declared in Pulumi in `UnstoppableMango/vcs`), unless it is advisory like `buf.yml`, `codeql.yml`, and `scorecard.yml`.
+`.github/workflows/scorecard.yml` runs OpenSSF Scorecard weekly, on every push to `main`, and when branch protection changes, publishing to the README badge and code scanning.
+It is advisory, since a one-maintainer repository accepts low Code-Review, Contributors, and Branch-Protection scores.
 
 Pull requests are stacked, and GitHub rebases the rest of the stack on merge; reset local branches from the remote afterwards.
 `gh pr merge` and `PUT /pulls/{n}/merge` refuse a stacked pull request.
@@ -676,11 +740,11 @@ Use `PUT /pulls/{n}/merge-async`, which returns `{"status":"pending"}` and merge
 `.github/workflows/release-please.yml` calls the reusable workflow in `unmango/actions` as the thecluster[bot] GitHub App (`vars.RELEASE_APP_CLIENT_ID`, `secrets.RELEASE_APP_PRIVATE_KEY`), so release PRs trigger CI and commits are signed.
 
 release-please owns the version.
-Never hand-edit `toolVersion` in `internal/cli/version.go`, `version` in `flake.nix`, `version` in `editors/vscode/package.json` and `package-lock.json`, `version` in `npm/tdl/package.json`, `npm/tdl-typescript/package.json`, `js/remark-tdl-mermaid/package.json`, and that workspace's entry in `js/package-lock.json`, `<Version>` in `dotnet/Tdl.Gen.CSharp/Tdl.Gen.CSharp.csproj`, the `version=` line in the README's release-asset example, or `CHANGELOG.md`.
-The first two, the csproj line, and the README line carry an `x-release-please-version` annotation; the JSON files are listed in `release-please-config.json`.
+Never hand-edit `toolVersion` in `internal/cli/version.go`, `version` in `flake.nix`, `version` in `editors/vscode/package.json` and `package-lock.json`, `version` in `npm/tdl/package.json`, `npm/tdl-typescript/package.json`, `js/remark-tdl-mermaid/package.json`, and that workspace's entry in `js/package-lock.json`, `<Version>` in `dotnet/Tdl.Gen.CSharp/Tdl.Gen.CSharp.csproj`, the `version=` line in the README's release-asset example, the `tdl:` line in each `skills/*/references/version.md`, or `CHANGELOG.md`.
+The first two, the csproj line, the README line, and the skills' version lines carry an `x-release-please-version` annotation; the JSON files are listed in `release-please-config.json`.
 
-When it reports a release, the `assets` job builds `packages.release` at the tag on a GitHub-hosted runner, attests every file with `actions/attest-build-provenance`, and uploads them to the release.
-The `npm` job builds `packages.npm` at the tag and publishes the four platform packages, then `@unmango/tdl`, then `@unmango/tdl-typescript` and `@unmango/remark-tdl-mermaid`, through npm's trusted publishing, which needs no stored token and writes provenance; each package's trusted publisher on npmjs.com names `release-please.yml`, and a version already published is skipped.
+When it reports a release, the `assets` job builds `packages.release` at the tag on a GitHub-hosted runner, attests every file with `actions/attest-build-provenance`, and uploads them to the release with the bundle as `tdl_<version>.intoto.jsonl`.
+The `npm` job builds `packages.npm` at the tag and publishes the six platform packages, then `@unmango/tdl`, then `@unmango/tdl-typescript` and `@unmango/remark-tdl-mermaid`, through npm's trusted publishing, which needs no stored token and writes provenance; each package's trusted publisher on npmjs.com names `release-please.yml`, and a version already published is skipped.
 The `nuget` job builds `packages.tdl-gen-csharp-tool` at the tag and pushes it to nuget.org through trusted publishing: `NuGet/login` trades the job's OIDC token for a short-lived key as `vars.NUGET_USER`, whose policy on nuget.org names `release-please.yml`, and `--skip-duplicate` skips a version already pushed.
 
 Two versions are not release-please's:

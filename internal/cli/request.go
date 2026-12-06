@@ -88,7 +88,7 @@ func requestCmd(resolve func(string) (plugin.Backend, error)) *cobra.Command {
 			}
 
 			conn := plugin.NewConn(nil, cmd.OutOrStdout())
-			if err := conn.Send(&plugin.Handshake{FramingVersion: plugin.FramingVersion, IrVersion: plugin.IRVersion}); err != nil {
+			if err := conn.Send(&plugin.Handshake{FramingVersion: plugin.FramingVersion, IrVersion: plugin.IRVersion, Target: r.target}); err != nil {
 				return err
 			}
 			return conn.Send(r.set)
@@ -127,21 +127,23 @@ func (r *requestRun) text(name string) (string, bool) {
 
 // request adds one file's requests, or what stopped them, to the set.
 func (r *requestRun) request(path string) {
+	// Positions are slash-separated, as sema names imports.
+	name := filepath.ToSlash(path)
 	src, ok := r.text(path)
 	if !ok {
 		data, err := os.ReadFile(path)
 		if err != nil {
-			r.fail(&ir.Position{Filename: path}, err.Error())
+			r.fail(&ir.Position{Filename: name}, err.Error())
 			return
 		}
 		src = string(data)
 	}
 
-	file, err := parser.Parse(path, strings.NewReader(src))
+	file, err := parser.Parse(name, strings.NewReader(src))
 	if err != nil {
 		var errs parser.ErrorList
 		if !errors.As(err, &errs) {
-			r.fail(&ir.Position{Filename: path}, err.Error())
+			r.fail(&ir.Position{Filename: name}, err.Error())
 			return
 		}
 		for _, e := range errs {
@@ -150,7 +152,8 @@ func (r *requestRun) request(path string) {
 		return
 	}
 
-	model, diags := sema.Lower(file, sema.WithLoader(sema.Overlay{Text: r.text}))
+	loader := sema.Overlay{Text: r.text}
+	model, diags := sema.Lower(file, sema.WithLoader(loader))
 	for _, d := range diags {
 		r.fail(&ir.Position{
 			Filename:  d.Pos.Filename,
@@ -173,7 +176,7 @@ func (r *requestRun) request(path string) {
 
 	cfg, err := config.Find(filepath.Dir(path))
 	if err != nil {
-		r.fail(&ir.Position{Filename: path}, err.Error())
+		r.fail(&ir.Position{Filename: name}, err.Error())
 		return
 	}
 	allowed := slices.Concat(cfg.Allowed(r.target), r.allowLossy)
@@ -187,6 +190,13 @@ func (r *requestRun) request(path string) {
 	for _, block := range blocks {
 		req, problems := analysis.Request(model, r.desc, r.target, gen.Out(block))
 		r.set.Diagnostics = append(r.set.Diagnostics, host.Silence(problems, allowed)...)
+		if r.desc.Nondeterministic && !host.Fatal(problems) {
+			// As gen sends it, so a host running the backend sees the same.
+			if _, err := gen.Depend(req, loader); err != nil {
+				r.fail(block.GetMeta().GetPosition(), err.Error())
+				continue
+			}
+		}
 		if !host.Fatal(problems) {
 			r.set.Requests = append(r.set.Requests, req)
 		}

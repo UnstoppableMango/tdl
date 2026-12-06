@@ -12,6 +12,7 @@ import (
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
 	"github.com/unstoppablemango/tdl/backend/typescript"
 	"github.com/unstoppablemango/tdl/internal/sema"
+	"github.com/unstoppablemango/tdl/internal/tooltest"
 	"github.com/unstoppablemango/tdl/internal/unlower"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
@@ -22,9 +23,8 @@ import (
 // reads TypeScript with the compiler.
 func needsCompiler(t *testing.T) {
 	t.Helper()
-	if _, _, err := typescript.Compiler(); err != nil {
-		t.Skip(err)
-	}
+	_, _, err := typescript.Compiler()
+	tooltest.Need(t, err)
 }
 
 // importTS imports files by path, and returns the TDL printed from the
@@ -215,13 +215,13 @@ func TestAnnotatedOutputTypeChecks(t *testing.T) {
 		model.Targets = append(model.Targets, &ir.TargetBlock{
 			Meta:       &ir.Meta{Name: typescript.Name},
 			ForPackage: model.GetPackage(),
-			Directives: []*ir.Directive{{Name: "roundtrip", Target: typescript.Name}},
+			Directives: []*ir.Directive{{Name: "annotate", Target: typescript.Name}},
 		})
 		resp, err := typescript.Backend{}.Generate(context.Background(), &plugin.Request{Target: typescript.Name, Model: model})
 		if err != nil {
 			t.Fatal(err)
 		}
-		// Under roundtrip output loss still warns, but nothing fails.
+		// Under annotate output loss still warns, but nothing fails.
 		for _, d := range resp.GetDiagnostics() {
 			if d.GetSeverity() == plugin.Severity_SEVERITY_ERROR {
 				t.Errorf("%s: %v", path, d)

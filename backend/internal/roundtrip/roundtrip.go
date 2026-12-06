@@ -2,7 +2,7 @@
 // testdata/roundtrip, holding it to docs/architecture/reverse.md's goal.
 //
 // A case is a directory. One holding source.tdl is model first: the model
-// is generated with the `roundtrip` directive on and must import back
+// is generated with the `annotate` directive on and must import back
 // equal, positions aside, warning only what it warns without the
 // directive, and generated with the `readback` directive must warn
 // exactly the loss codes in lossy.golden. One holding expected.tdl is schema first:
@@ -29,6 +29,7 @@ import (
 	"github.com/unstoppablemango/tdl/ast"
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/sema"
+	"github.com/unstoppablemango/tdl/internal/tooltest"
 	"github.com/unstoppablemango/tdl/internal/unlower"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
@@ -46,7 +47,7 @@ const (
 
 // Directive is the bare target-block directive that makes a backend write
 // every fact its mapping would lose.
-const Directive = "roundtrip"
+const Directive = "annotate"
 
 // Readback is the bare target-block directive that makes a backend warn
 // about what import would not read back, besides what its output loses.
@@ -65,6 +66,11 @@ type Target struct {
 	// Needs says why the target's reader cannot run here, such as a tool
 	// missing from PATH, which skips its cases. Nil needs nothing.
 	Needs func() error
+
+	// Pending says why the target's reader cannot yet read back every
+	// model, which skips smoke, the conformance corpus, and the loss-kind
+	// test for it. Empty reads them all.
+	Pending string
 }
 
 // Run runs every case in dir, a target's directory of the corpus, and
@@ -73,9 +79,7 @@ type Target struct {
 func Run(t *testing.T, target Target, dir string, smoke ...string) {
 	t.Helper()
 	if target.Needs != nil {
-		if err := target.Needs(); err != nil {
-			t.Skip(err)
-		}
+		tooltest.Need(t, target.Needs())
 	}
 
 	cases, err := cases(dir)
@@ -98,6 +102,9 @@ func Run(t *testing.T, target Target, dir string, smoke ...string) {
 		t.Run("smoke", func(t *testing.T) {
 			if !imports {
 				t.Skipf("%s does not import yet", name)
+			}
+			if target.Pending != "" {
+				t.Skip(target.Pending)
 			}
 			model := lower(t, path, read(t, path))
 			comesBack(t, target, importer, path, model)
@@ -159,7 +166,7 @@ func modelFirst(t *testing.T, target Target, importer plugin.Importer, source st
 	comesBack(t, target, importer, source, model)
 }
 
-// comesBack generates model with the roundtrip directive on, which must
+// comesBack generates model with the annotate directive on, which must
 // warn about only what generating without it does, and imports the files,
 // which must print to TDL lowering to the same model.
 func comesBack(t *testing.T, target Target, importer plugin.Importer, source string, model *ir.Model) {
@@ -400,7 +407,7 @@ func withDirective(model *ir.Model, target, name string) *ir.Model {
 	return out
 }
 
-// withoutDirective drops the roundtrip directive from model's blocks for
+// withoutDirective drops the annotate directive from model's blocks for
 // target, and a block for target left empty when original had none, so a
 // backend may write the directive back or not.
 func withoutDirective(model *ir.Model, target string, original *ir.Model) *ir.Model {

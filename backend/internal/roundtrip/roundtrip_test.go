@@ -17,6 +17,7 @@ import (
 	"github.com/unstoppablemango/tdl/backend/internal/roundtrip"
 	"github.com/unstoppablemango/tdl/backend/jsonschema"
 	"github.com/unstoppablemango/tdl/backend/likec4"
+	"github.com/unstoppablemango/tdl/backend/nix"
 	"github.com/unstoppablemango/tdl/backend/openapi"
 	"github.com/unstoppablemango/tdl/backend/protobuf"
 	"github.com/unstoppablemango/tdl/backend/salesforce"
@@ -27,6 +28,7 @@ import (
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/gen/echo"
 	"github.com/unstoppablemango/tdl/internal/sema"
+	"github.com/unstoppablemango/tdl/internal/tooltest"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
 	"github.com/unstoppablemango/tdl/plugin"
@@ -45,9 +47,10 @@ var targets = []roundtrip.Target{
 	{Backend: haskell.Backend{}},
 	{Backend: jsonschema.Backend{}},
 	{Backend: likec4.Backend{}},
+	{Backend: nix.Backend{}},
 	{Backend: openapi.Backend{}},
 	{Backend: protobuf.Backend{}, Normalize: protobuf.Normalize},
-	{Backend: salesforce.Backend{}},
+	{Backend: salesforce.Backend{}, Normalize: salesforce.Normalize, Pending: "salesforce reads only objects until Apex (#1459) and annotations (#1461)"},
 	{Backend: smithy.Backend{}, Normalize: smithy.Normalize, Needs: func() error {
 		_, err := smithy.CLI()
 		return err
@@ -103,6 +106,9 @@ func TestConformanceComesBack(t *testing.T) {
 			continue
 		}
 		t.Run(target.Backend.Describe().Name, func(t *testing.T) {
+			if target.Pending != "" {
+				t.Skip(target.Pending)
+			}
 			for _, path := range standalone {
 				t.Run(filepath.Base(filepath.Dir(path)), func(t *testing.T) {
 					roundtrip.Run(t, target, filepath.Join(t.TempDir(), "none"), path)
@@ -142,6 +148,9 @@ target TARGET for kinds {
 			continue
 		}
 		t.Run(desc.Name, func(t *testing.T) {
+			if target.Pending != "" {
+				t.Skip(target.Pending)
+			}
 			want, ok := output[desc.Name]
 			if !ok {
 				t.Fatalf("no output loss listed for %s", desc.Name)
@@ -152,7 +161,7 @@ target TARGET for kinds {
 			}{
 				{"out(\"gen\")", false},
 				{"readback", true},
-				{"roundtrip", false},
+				{"annotate", false},
 			} {
 				t.Run(tt.directive, func(t *testing.T) {
 					text := strings.NewReplacer("TARGET", desc.Name, "DIRECTIVE", tt.directive).Replace(src)
@@ -302,6 +311,11 @@ func TestImportReadback(t *testing.T) {
 		"smithy":     {Path: "shop.smithy", Content: []byte("$version: \"2\"\n\nnamespace shop\n\nunion Either {\n    Left: EitherLeft\n}\n\nstructure EitherLeft {\n    id: String\n}\n")},
 		"thrift":     {Path: "shop.thrift", Content: []byte("namespace * shop\n\nstruct Item {\n  1: string id\n}\n\nunion Value {\n  1: Item TheItem\n}\n")},
 		"typescript": {Path: "shop.ts", Content: []byte("interface Item {\n  id: string;\n}\n")},
+		"salesforce": {Path: "objects/Item__c/fields/Done__c.field-meta.xml", Content: []byte("<CustomField><fullName>Done__c</fullName><defaultValue>false</defaultValue><label>Done</label><required>true</required><type>Checkbox</type></CustomField>")},
+	}
+	// beside holds the files a respelling needs to be read at all.
+	beside := map[string][]*plugin.File{
+		"salesforce": {{Path: "objects/Item__c/Item__c.object-meta.xml", Content: []byte("<CustomObject><deploymentStatus>Deployed</deploymentStatus><label>Item</label><nameField><displayFormat>Item-{0000}</displayFormat><label>Item Number</label><type>AutoNumber</type></nameField><pluralLabel>Items</pluralLabel><sharingModel>ReadWrite</sharingModel></CustomObject>")}},
 	}
 	for _, target := range targets {
 		desc := target.Backend.Describe()
@@ -311,9 +325,7 @@ func TestImportReadback(t *testing.T) {
 		}
 		t.Run(desc.Name, func(t *testing.T) {
 			if target.Needs != nil {
-				if err := target.Needs(); err != nil {
-					t.Skip(err)
-				}
+				tooltest.Need(t, target.Needs())
 			}
 			cases, err := filepath.Glob(filepath.Join(corpus, desc.Name, "*", roundtrip.Expected))
 			if err != nil {
@@ -334,7 +346,7 @@ func TestImportReadback(t *testing.T) {
 			if !ok {
 				t.Fatalf("no respelling listed for %s", desc.Name)
 			}
-			files := []*plugin.File{file}
+			files := append(slices.Clone(beside[desc.Name]), file)
 			if plain, full := importDiags(t, importer, desc.Name, files, false), importDiags(t, importer, desc.Name, files, true); len(plain) != 0 || len(full) == 0 {
 				t.Errorf("%s warns %v without readback and %v with it; want only with it", file.GetPath(), plain, full)
 			}

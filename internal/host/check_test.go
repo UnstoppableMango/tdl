@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/plugin"
@@ -241,40 +243,84 @@ func TestBlockRepeatsAreTies(t *testing.T) {
 	}
 }
 
-// Every target accepts `post` on its block with one or more string
-// arguments, whether or not its backend declares it.
-func TestPostIsCheckedForEveryTarget(t *testing.T) {
-	post := func(args ...*ir.Literal) *ir.Directive {
-		return &ir.Directive{Name: host.PostDirective, Target: "t", Args: args}
-	}
+// Every target accepts `post` and `check` on its block with one or more
+// string arguments, whether or not its backend declares them.
+func TestHostDirectivesAreCheckedForEveryTarget(t *testing.T) {
 	block := func(ds ...*ir.Directive) *ir.Model {
 		return &ir.Model{Targets: []*ir.TargetBlock{{Meta: &ir.Meta{Name: "t"}, Directives: ds}}}
 	}
 	num := &ir.Literal{Kind: ir.LiteralKind_LITERAL_KIND_INT, Text: "1"}
 
-	tests := []struct {
-		name  string
-		model *ir.Model
-		want  string
-	}{
-		{"one", block(post(str("biome"))), ""},
-		{"several", block(post(str("biome"), str("sed"))), ""},
-		{"no arguments", block(post()), "post takes at least 1 argument(s), got 0"},
-		{"a later argument not a string", block(post(str("biome"), num)), "post argument 2 is an integer, want a string"},
-		{"on a declaration", modelWith(post(str("biome"))), "post is written on a declaration, and t reads it only on the target block"},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			problems := host.CheckDirectives("t", tc.model, spec())
-			if tc.want == "" {
-				if len(problems) != 0 {
-					t.Errorf("problems = %v", problems)
+	for _, name := range []string{host.PostDirective, host.CheckDirective} {
+		d := func(args ...*ir.Literal) *ir.Directive {
+			return &ir.Directive{Name: name, Target: "t", Args: args}
+		}
+		tests := []struct {
+			name  string
+			model *ir.Model
+			want  string
+		}{
+			{"one", block(d(str("biome"))), ""},
+			{"several", block(d(str("biome"), str("sed"))), ""},
+			{"no arguments", block(d()), name + " takes at least 1 argument(s), got 0"},
+			{"a later argument not a string", block(d(str("biome"), num)), name + " argument 2 is an integer, want a string"},
+			{"on a declaration", modelWith(d(str("biome"))), name + " is written on a declaration, and t reads it only on the target block"},
+		}
+		for _, tc := range tests {
+			t.Run(name+"/"+tc.name, func(t *testing.T) {
+				problems := host.CheckDirectives("t", tc.model, spec())
+				if tc.want == "" {
+					if len(problems) != 0 {
+						t.Errorf("problems = %v", problems)
+					}
+					return
 				}
-				return
-			}
-			if len(problems) != 1 || !strings.Contains(problems[0].GetMessage(), tc.want) || !host.Fatal(problems) {
-				t.Errorf("problems = %v, want one error containing %q", problems, tc.want)
-			}
-		})
+				if len(problems) != 1 || !strings.Contains(problems[0].GetMessage(), tc.want) || !host.Fatal(problems) {
+					t.Errorf("problems = %v, want one error containing %q", problems, tc.want)
+				}
+			})
+		}
+	}
+}
+
+// A bare roundtrip on the block is the deprecated spelling of annotate: it
+// warns once and is checked as annotate, while roundtrip with arguments or
+// on a declaration is a directive of its own.
+func TestRoundtripIsDeprecatedForAnnotate(t *testing.T) {
+	desc := plugin.Description{Name: "t", Directives: []*plugin.DirectiveSpec{
+		{Name: "annotate", Placements: []plugin.Placement{plugin.Placement_PLACEMENT_BLOCK}},
+	}}
+	block := &ir.Model{Targets: []*ir.TargetBlock{{
+		Meta:       &ir.Meta{Name: "t"},
+		Directives: []*ir.Directive{{Name: "roundtrip", Target: "t"}},
+	}}}
+	problems := host.CheckDirectives("t", block, desc)
+	if len(problems) != 1 || problems[0].GetSeverity() != plugin.Severity_SEVERITY_WARNING ||
+		problems[0].GetMessage() != "roundtrip is deprecated; write annotate" {
+		t.Errorf("problems = %v", problems)
+	}
+
+	if got := host.Rename(&ir.Directive{Name: "roundtrip", Args: []*ir.Literal{str("x")}}, desc); got != "roundtrip" {
+		t.Errorf("roundtrip with an argument is read as %s", got)
+	}
+	both := proto.CloneOf(block)
+	both.Targets[0].Directives = append(both.Targets[0].Directives, &ir.Directive{Name: "annotate", Target: "t"})
+	if problems := host.CheckDirectives("t", both, desc); len(problems) != 2 || !strings.Contains(problems[1].GetMessage(), "set annotate") {
+		t.Errorf("roundtrip beside annotate = %v", problems)
+	}
+
+	// A backend still declaring roundtrip, or not declaring annotate,
+	// reads roundtrip as itself.
+	old := plugin.Description{Name: "t", Directives: []*plugin.DirectiveSpec{{Name: "roundtrip"}, {Name: "annotate"}}}
+	if problems := host.CheckDirectives("t", block, old); len(problems) != 0 {
+		t.Errorf("problems where roundtrip is declared = %v", problems)
+	}
+	problems = host.CheckDirectives("t", block, plugin.Description{Name: "t"})
+	if len(problems) != 1 || problems[0].GetMessage() != "t does not declare the directive roundtrip" {
+		t.Errorf("problems where annotate is not declared = %v", problems)
+	}
+	problems = host.CheckDirectives("t", modelWith(&ir.Directive{Name: "roundtrip", Target: "t"}), desc)
+	if len(problems) != 1 || problems[0].GetMessage() != "t does not declare the directive roundtrip" {
+		t.Errorf("problems on a declaration = %v", problems)
 	}
 }

@@ -344,7 +344,7 @@ func (x Refusal_Reason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Refusal_Reason.Descriptor instead.
 func (Refusal_Reason) EnumDescriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{11, 0}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{12, 0}
 }
 
 // Handshake is what tdl sends first, before any request.
@@ -365,7 +365,12 @@ type Handshake struct {
 	Watch bool `protobuf:"varint,3,opt,name=watch" json:"watch,omitempty"`
 	// mode says which requests follow: Request, or ImportRequest under
 	// MODE_IMPORT.
-	Mode          Mode `protobuf:"varint,4,opt,name=mode,enum=tdl.plugin.v1.Mode" json:"mode,omitempty"`
+	Mode Mode `protobuf:"varint,4,opt,name=mode,enum=tdl.plugin.v1.Mode" json:"mode,omitempty"`
+	// target is the target the host wants served, as Request.target names
+	// it. A plugin answers for this target alone, and should refuse one it
+	// does not serve, naming those it does. A host built before this field
+	// sends none.
+	Target        string `protobuf:"bytes,5,opt,name=target" json:"target,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -428,13 +433,22 @@ func (x *Handshake) GetMode() Mode {
 	return Mode_MODE_UNSPECIFIED
 }
 
+func (x *Handshake) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
 // HandshakeReply is the plugin's answer.
 type HandshakeReply struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
 	Accepted bool                   `protobuf:"varint,1,opt,name=accepted" json:"accepted,omitempty"`
-	// refusal says what the plugin needed, when accepted is false. It should
-	// name both versions.
+	// refusal says what the plugin needed, when accepted is false: both
+	// versions, or the target asked for and the targets it serves. The host
+	// shows it after the plugin's name.
 	Refusal string `protobuf:"bytes,2,opt,name=refusal" json:"refusal,omitempty"`
+	// name is the target served, and version the executable's version.
 	Name    string `protobuf:"bytes,3,opt,name=name" json:"name,omitempty"`
 	Version string `protobuf:"bytes,4,opt,name=version" json:"version,omitempty"`
 	// directives are what this backend understands. tdl checks the target
@@ -874,7 +888,13 @@ type Request struct {
 	DryRun bool `protobuf:"varint,4,opt,name=dry_run,json=dryRun" json:"dry_run,omitempty"`
 	// analysis is what tdl derives from the model for this target, so a
 	// plugin in any language reads it rather than computing it.
-	Analysis      *Analysis `protobuf:"bytes,5,opt,name=analysis" json:"analysis,omitempty"`
+	Analysis *Analysis `protobuf:"bytes,5,opt,name=analysis" json:"analysis,omitempty"`
+	// dependencies are the files each import's dependency already generated
+	// for this target, sent only to a backend that declares itself
+	// nondeterministic, so it can refer to what they declare. A dependency
+	// with no block for this target, no out directive, or no output yet
+	// sends nothing.
+	Dependencies  []*DependencyFile `protobuf:"bytes,6,rep,name=dependencies" json:"dependencies,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -944,6 +964,77 @@ func (x *Request) GetAnalysis() *Analysis {
 	return nil
 }
 
+func (x *Request) GetDependencies() []*DependencyFile {
+	if x != nil {
+		return x.Dependencies
+	}
+	return nil
+}
+
+// DependencyFile is one file a dependency's own target block generated.
+type DependencyFile struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// package is the dependency's package.
+	Package string `protobuf:"bytes,1,opt,name=package" json:"package,omitempty"`
+	// path is the file's path relative to the request's out, with forward
+	// slashes; it may begin with "..".
+	Path          string `protobuf:"bytes,2,opt,name=path" json:"path,omitempty"`
+	Content       []byte `protobuf:"bytes,3,opt,name=content" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DependencyFile) Reset() {
+	*x = DependencyFile{}
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DependencyFile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DependencyFile) ProtoMessage() {}
+
+func (x *DependencyFile) ProtoReflect() protoreflect.Message {
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DependencyFile.ProtoReflect.Descriptor instead.
+func (*DependencyFile) Descriptor() ([]byte, []int) {
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *DependencyFile) GetPackage() string {
+	if x != nil {
+		return x.Package
+	}
+	return ""
+}
+
+func (x *DependencyFile) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *DependencyFile) GetContent() []byte {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
 // Analysis holds facts about a model that are the same for every backend
 // serving one target: each type reference resolved to the prelude's shapes,
 // and what each declaration names. See docs/architecture/plugin-sdk.md.
@@ -951,8 +1042,8 @@ type Analysis struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Types []*TypeView            `protobuf:"bytes,1,rep,name=types" json:"types,omitempty"` // indexed like Model.types
 	Decls []*DeclView            `protobuf:"bytes,2,rep,name=decls" json:"decls,omitempty"` // indexed like Model.decls
-	// source is the model as TDL, set only when the target block carries the
-	// roundtrip directive.
+	// source is the model as TDL, set when the target block carries the
+	// annotate directive or the backend declares itself nondeterministic.
 	Source        *Source `protobuf:"bytes,3,opt,name=source" json:"source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -960,7 +1051,7 @@ type Analysis struct {
 
 func (x *Analysis) Reset() {
 	*x = Analysis{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[7]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -972,7 +1063,7 @@ func (x *Analysis) String() string {
 func (*Analysis) ProtoMessage() {}
 
 func (x *Analysis) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[7]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -985,7 +1076,7 @@ func (x *Analysis) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Analysis.ProtoReflect.Descriptor instead.
 func (*Analysis) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{7}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Analysis) GetTypes() []*TypeView {
@@ -1018,14 +1109,20 @@ type Source struct {
 	// instances, and target block, each as `tdl fmt` prints it.
 	Items []*Item `protobuf:"bytes,1,rep,name=items" json:"items,omitempty"`
 	// imports are the model's imports, each as `tdl fmt` prints it.
-	Imports       []string `protobuf:"bytes,2,rep,name=imports" json:"imports,omitempty"`
+	Imports []string `protobuf:"bytes,2,rep,name=imports" json:"imports,omitempty"`
+	// externs are the declarations the model's externs name, as `tdl fmt`
+	// prints them in their own file, indexed like Model.externs, for a
+	// backend that declares itself nondeterministic. An extern whose file
+	// tdl could not read has an empty item. Empty when the host read no
+	// dependency.
+	Externs       []*Item `protobuf:"bytes,3,rep,name=externs" json:"externs,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Source) Reset() {
 	*x = Source{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[8]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1037,7 +1134,7 @@ func (x *Source) String() string {
 func (*Source) ProtoMessage() {}
 
 func (x *Source) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[8]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1050,7 +1147,7 @@ func (x *Source) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Source.ProtoReflect.Descriptor instead.
 func (*Source) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{8}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Source) GetItems() []*Item {
@@ -1067,11 +1164,18 @@ func (x *Source) GetImports() []string {
 	return nil
 }
 
+func (x *Source) GetExterns() []*Item {
+	if x != nil {
+		return x.Externs
+	}
+	return nil
+}
+
 // Item is one top-level item of the model as TDL.
 type Item struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// source is the item, doc comment included. The target block is written
-	// without its roundtrip directive, and is empty when it holds nothing
+	// without its annotate directive, and is empty when it holds nothing
 	// else.
 	Source string `protobuf:"bytes,1,opt,name=source" json:"source,omitempty"`
 	// name is a declaration's name, or empty for an instance or the target
@@ -1086,7 +1190,7 @@ type Item struct {
 
 func (x *Item) Reset() {
 	*x = Item{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[9]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1098,7 +1202,7 @@ func (x *Item) String() string {
 func (*Item) ProtoMessage() {}
 
 func (x *Item) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[9]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1111,7 +1215,7 @@ func (x *Item) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Item.ProtoReflect.Descriptor instead.
 func (*Item) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{9}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *Item) GetSource() string {
@@ -1170,7 +1274,7 @@ type TypeView struct {
 
 func (x *TypeView) Reset() {
 	*x = TypeView{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[10]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1182,7 +1286,7 @@ func (x *TypeView) String() string {
 func (*TypeView) ProtoMessage() {}
 
 func (x *TypeView) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[10]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1195,7 +1299,7 @@ func (x *TypeView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TypeView.ProtoReflect.Descriptor instead.
 func (*TypeView) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{10}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *TypeView) GetForm() Form {
@@ -1276,7 +1380,7 @@ type Refusal struct {
 
 func (x *Refusal) Reset() {
 	*x = Refusal{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[11]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1288,7 +1392,7 @@ func (x *Refusal) String() string {
 func (*Refusal) ProtoMessage() {}
 
 func (x *Refusal) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[11]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1301,7 +1405,7 @@ func (x *Refusal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Refusal.ProtoReflect.Descriptor instead.
 func (*Refusal) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{11}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *Refusal) GetReason() Refusal_Reason {
@@ -1361,7 +1465,7 @@ type DeclView struct {
 
 func (x *DeclView) Reset() {
 	*x = DeclView{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[12]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1373,7 +1477,7 @@ func (x *DeclView) String() string {
 func (*DeclView) ProtoMessage() {}
 
 func (x *DeclView) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[12]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1386,7 +1490,7 @@ func (x *DeclView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeclView.ProtoReflect.Descriptor instead.
 func (*DeclView) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{12}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *DeclView) GetOwn() bool {
@@ -1474,14 +1578,20 @@ type MemberView struct {
 	// deprecation is a deprecated field's `deprecated` or
 	// `deprecated("reason")`, which precedes source when the field is
 	// written whole.
-	Deprecation   string `protobuf:"bytes,7,opt,name=deprecation" json:"deprecation,omitempty"`
+	Deprecation string `protobuf:"bytes,7,opt,name=deprecation" json:"deprecation,omitempty"`
+	// references are the declarations a structure's or variant's field
+	// names through its type and its type arguments, walked as
+	// DeclView.references walks a body, with aliases expanded, each once. A
+	// field naming its own declaration includes it, and prelude declarations
+	// stay in the list. Unset on a variant, whose fields carry their own.
+	References    []*ir.ID `protobuf:"bytes,8,rep,name=references" json:"references,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MemberView) Reset() {
 	*x = MemberView{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[13]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1493,7 +1603,7 @@ func (x *MemberView) String() string {
 func (*MemberView) ProtoMessage() {}
 
 func (x *MemberView) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[13]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1506,7 +1616,7 @@ func (x *MemberView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemberView.ProtoReflect.Descriptor instead.
 func (*MemberView) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{13}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *MemberView) GetWords() []string {
@@ -1558,6 +1668,13 @@ func (x *MemberView) GetDeprecation() string {
 	return ""
 }
 
+func (x *MemberView) GetReferences() []*ir.ID {
+	if x != nil {
+		return x.References
+	}
+	return nil
+}
+
 // ConstraintView is what tdl reads from one constraint.
 type ConstraintView struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1581,7 +1698,7 @@ type ConstraintView struct {
 
 func (x *ConstraintView) Reset() {
 	*x = ConstraintView{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[14]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1593,7 +1710,7 @@ func (x *ConstraintView) String() string {
 func (*ConstraintView) ProtoMessage() {}
 
 func (x *ConstraintView) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[14]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1606,7 +1723,7 @@ func (x *ConstraintView) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConstraintView.ProtoReflect.Descriptor instead.
 func (*ConstraintView) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{14}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ConstraintView) GetSource() string {
@@ -1653,7 +1770,7 @@ type Response struct {
 
 func (x *Response) Reset() {
 	*x = Response{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[15]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1665,7 +1782,7 @@ func (x *Response) String() string {
 func (*Response) ProtoMessage() {}
 
 func (x *Response) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[15]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1678,7 +1795,7 @@ func (x *Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Response.ProtoReflect.Descriptor instead.
 func (*Response) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{15}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *Response) GetFiles() []*File {
@@ -1715,7 +1832,7 @@ type File struct {
 
 func (x *File) Reset() {
 	*x = File{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[16]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1727,7 +1844,7 @@ func (x *File) String() string {
 func (*File) ProtoMessage() {}
 
 func (x *File) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[16]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1740,7 +1857,7 @@ func (x *File) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use File.ProtoReflect.Descriptor instead.
 func (*File) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{16}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *File) GetPath() string {
@@ -1781,7 +1898,7 @@ type ImportRequest struct {
 
 func (x *ImportRequest) Reset() {
 	*x = ImportRequest{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[17]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1793,7 +1910,7 @@ func (x *ImportRequest) String() string {
 func (*ImportRequest) ProtoMessage() {}
 
 func (x *ImportRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[17]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1806,7 +1923,7 @@ func (x *ImportRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportRequest.ProtoReflect.Descriptor instead.
 func (*ImportRequest) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{17}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ImportRequest) GetTarget() string {
@@ -1855,7 +1972,7 @@ type ImportResponse struct {
 
 func (x *ImportResponse) Reset() {
 	*x = ImportResponse{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[18]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1867,7 +1984,7 @@ func (x *ImportResponse) String() string {
 func (*ImportResponse) ProtoMessage() {}
 
 func (x *ImportResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[18]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1880,7 +1997,7 @@ func (x *ImportResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportResponse.ProtoReflect.Descriptor instead.
 func (*ImportResponse) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{18}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ImportResponse) GetModel() *ir.Model {
@@ -1922,7 +2039,7 @@ type Diagnostic struct {
 
 func (x *Diagnostic) Reset() {
 	*x = Diagnostic{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[19]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1934,7 +2051,7 @@ func (x *Diagnostic) String() string {
 func (*Diagnostic) ProtoMessage() {}
 
 func (x *Diagnostic) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[19]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1947,7 +2064,7 @@ func (x *Diagnostic) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Diagnostic.ProtoReflect.Descriptor instead.
 func (*Diagnostic) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{19}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *Diagnostic) GetSeverity() Severity {
@@ -1997,7 +2114,7 @@ type RequestSet struct {
 
 func (x *RequestSet) Reset() {
 	*x = RequestSet{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[20]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2009,7 +2126,7 @@ func (x *RequestSet) String() string {
 func (*RequestSet) ProtoMessage() {}
 
 func (x *RequestSet) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[20]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2022,7 +2139,7 @@ func (x *RequestSet) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RequestSet.ProtoReflect.Descriptor instead.
 func (*RequestSet) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{20}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *RequestSet) GetRequests() []*Request {
@@ -2052,7 +2169,7 @@ type Overlay struct {
 
 func (x *Overlay) Reset() {
 	*x = Overlay{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[21]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2064,7 +2181,7 @@ func (x *Overlay) String() string {
 func (*Overlay) ProtoMessage() {}
 
 func (x *Overlay) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[21]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2077,7 +2194,7 @@ func (x *Overlay) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Overlay.ProtoReflect.Descriptor instead.
 func (*Overlay) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{21}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *Overlay) GetFiles() []*OverlayFile {
@@ -2098,7 +2215,7 @@ type OverlayFile struct {
 
 func (x *OverlayFile) Reset() {
 	*x = OverlayFile{}
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[22]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2110,7 +2227,7 @@ func (x *OverlayFile) String() string {
 func (*OverlayFile) ProtoMessage() {}
 
 func (x *OverlayFile) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[22]
+	mi := &file_tdl_plugin_v1_plugin_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2123,7 +2240,7 @@ func (x *OverlayFile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OverlayFile.ProtoReflect.Descriptor instead.
 func (*OverlayFile) Descriptor() ([]byte, []int) {
-	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{22}
+	return file_tdl_plugin_v1_plugin_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *OverlayFile) GetPath() string {
@@ -2144,13 +2261,14 @@ var File_tdl_plugin_v1_plugin_proto protoreflect.FileDescriptor
 
 const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\n" +
-	"\x1atdl/plugin/v1/plugin.proto\x12\rtdl.plugin.v1\x1a!google/protobuf/go_features.proto\x1a\x12tdl/ir/v1/ir.proto\"\x92\x01\n" +
+	"\x1atdl/plugin/v1/plugin.proto\x12\rtdl.plugin.v1\x1a!google/protobuf/go_features.proto\x1a\x12tdl/ir/v1/ir.proto\"\xaa\x01\n" +
 	"\tHandshake\x12'\n" +
 	"\x0fframing_version\x18\x01 \x01(\x05R\x0eframingVersion\x12\x1d\n" +
 	"\n" +
 	"ir_version\x18\x02 \x01(\tR\tirVersion\x12\x14\n" +
 	"\x05watch\x18\x03 \x01(\bR\x05watch\x12'\n" +
-	"\x04mode\x18\x04 \x01(\x0e2\x13.tdl.plugin.v1.ModeR\x04mode\"\xc8\x02\n" +
+	"\x04mode\x18\x04 \x01(\x0e2\x13.tdl.plugin.v1.ModeR\x04mode\x12\x16\n" +
+	"\x06target\x18\x05 \x01(\tR\x06target\"\xc8\x02\n" +
 	"\x0eHandshakeReply\x12\x1a\n" +
 	"\baccepted\x18\x01 \x01(\bR\baccepted\x12\x18\n" +
 	"\arefusal\x18\x02 \x01(\tR\arefusal\x12\x12\n" +
@@ -2186,20 +2304,26 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\bFeatures\x12\x14\n" +
 	"\x05reuse\x18\x01 \x01(\bR\x05reuse\x12\x18\n" +
 	"\areverse\x18\x02 \x01(\bR\areverse\x12*\n" +
-	"\x10nondeterministic\x18\x03 \x01(\bR\x10nondeterministic\"\xa9\x01\n" +
+	"\x10nondeterministic\x18\x03 \x01(\bR\x10nondeterministic\"\xec\x01\n" +
 	"\aRequest\x12\x16\n" +
 	"\x06target\x18\x01 \x01(\tR\x06target\x12&\n" +
 	"\x05model\x18\x02 \x01(\v2\x10.tdl.ir.v1.ModelR\x05model\x12\x10\n" +
 	"\x03out\x18\x03 \x01(\tR\x03out\x12\x17\n" +
 	"\adry_run\x18\x04 \x01(\bR\x06dryRun\x123\n" +
-	"\banalysis\x18\x05 \x01(\v2\x17.tdl.plugin.v1.AnalysisR\banalysis\"\x97\x01\n" +
+	"\banalysis\x18\x05 \x01(\v2\x17.tdl.plugin.v1.AnalysisR\banalysis\x12A\n" +
+	"\fdependencies\x18\x06 \x03(\v2\x1d.tdl.plugin.v1.DependencyFileR\fdependencies\"X\n" +
+	"\x0eDependencyFile\x12\x18\n" +
+	"\apackage\x18\x01 \x01(\tR\apackage\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x18\n" +
+	"\acontent\x18\x03 \x01(\fR\acontent\"\x97\x01\n" +
 	"\bAnalysis\x12-\n" +
 	"\x05types\x18\x01 \x03(\v2\x17.tdl.plugin.v1.TypeViewR\x05types\x12-\n" +
 	"\x05decls\x18\x02 \x03(\v2\x17.tdl.plugin.v1.DeclViewR\x05decls\x12-\n" +
-	"\x06source\x18\x03 \x01(\v2\x15.tdl.plugin.v1.SourceR\x06source\"M\n" +
+	"\x06source\x18\x03 \x01(\v2\x15.tdl.plugin.v1.SourceR\x06source\"|\n" +
 	"\x06Source\x12)\n" +
 	"\x05items\x18\x01 \x03(\v2\x13.tdl.plugin.v1.ItemR\x05items\x12\x18\n" +
-	"\aimports\x18\x02 \x03(\tR\aimports\"N\n" +
+	"\aimports\x18\x02 \x03(\tR\aimports\x12-\n" +
+	"\aexterns\x18\x03 \x03(\v2\x13.tdl.plugin.v1.ItemR\aexterns\"N\n" +
 	"\x04Item\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
@@ -2242,7 +2366,7 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x05words\x18\x06 \x03(\tR\x05words\x121\n" +
 	"\x06fields\x18\a \x03(\v2\x19.tdl.plugin.v1.MemberViewR\x06fields\x125\n" +
 	"\bvariants\x18\b \x03(\v2\x19.tdl.plugin.v1.MemberViewR\bvariants\x12?\n" +
-	"\vconstraints\x18\t \x03(\v2\x1d.tdl.plugin.v1.ConstraintViewR\vconstraints\"\x82\x02\n" +
+	"\vconstraints\x18\t \x03(\v2\x1d.tdl.plugin.v1.ConstraintViewR\vconstraints\"\xb1\x02\n" +
 	"\n" +
 	"MemberView\x12\x14\n" +
 	"\x05words\x18\x01 \x03(\tR\x05words\x121\n" +
@@ -2251,7 +2375,10 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\ainlined\x18\x04 \x03(\x03R\ainlined\x12?\n" +
 	"\vconstraints\x18\x05 \x03(\v2\x1d.tdl.plugin.v1.ConstraintViewR\vconstraints\x12\x16\n" +
 	"\x06source\x18\x06 \x01(\tR\x06source\x12 \n" +
-	"\vdeprecation\x18\a \x01(\tR\vdeprecation\"~\n" +
+	"\vdeprecation\x18\a \x01(\tR\vdeprecation\x12-\n" +
+	"\n" +
+	"references\x18\b \x03(\v2\r.tdl.ir.v1.IDR\n" +
+	"references\"~\n" +
 	"\x0eConstraintView\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12(\n" +
 	"\x06length\x18\x02 \x01(\v2\x10.tdl.ir.v1.RangeR\x06length\x12\x10\n" +
@@ -2333,7 +2460,7 @@ func file_tdl_plugin_v1_plugin_proto_rawDescGZIP() []byte {
 }
 
 var file_tdl_plugin_v1_plugin_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_tdl_plugin_v1_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_tdl_plugin_v1_plugin_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_tdl_plugin_v1_plugin_proto_goTypes = []any{
 	(Mode)(0),              // 0: tdl.plugin.v1.Mode
 	(Placement)(0),         // 1: tdl.plugin.v1.Placement
@@ -2347,27 +2474,28 @@ var file_tdl_plugin_v1_plugin_proto_goTypes = []any{
 	(*DirectiveSpec)(nil),  // 9: tdl.plugin.v1.DirectiveSpec
 	(*Features)(nil),       // 10: tdl.plugin.v1.Features
 	(*Request)(nil),        // 11: tdl.plugin.v1.Request
-	(*Analysis)(nil),       // 12: tdl.plugin.v1.Analysis
-	(*Source)(nil),         // 13: tdl.plugin.v1.Source
-	(*Item)(nil),           // 14: tdl.plugin.v1.Item
-	(*TypeView)(nil),       // 15: tdl.plugin.v1.TypeView
-	(*Refusal)(nil),        // 16: tdl.plugin.v1.Refusal
-	(*DeclView)(nil),       // 17: tdl.plugin.v1.DeclView
-	(*MemberView)(nil),     // 18: tdl.plugin.v1.MemberView
-	(*ConstraintView)(nil), // 19: tdl.plugin.v1.ConstraintView
-	(*Response)(nil),       // 20: tdl.plugin.v1.Response
-	(*File)(nil),           // 21: tdl.plugin.v1.File
-	(*ImportRequest)(nil),  // 22: tdl.plugin.v1.ImportRequest
-	(*ImportResponse)(nil), // 23: tdl.plugin.v1.ImportResponse
-	(*Diagnostic)(nil),     // 24: tdl.plugin.v1.Diagnostic
-	(*RequestSet)(nil),     // 25: tdl.plugin.v1.RequestSet
-	(*Overlay)(nil),        // 26: tdl.plugin.v1.Overlay
-	(*OverlayFile)(nil),    // 27: tdl.plugin.v1.OverlayFile
-	(*ir.Range)(nil),       // 28: tdl.ir.v1.Range
-	(ir.LiteralKind)(0),    // 29: tdl.ir.v1.LiteralKind
-	(*ir.Model)(nil),       // 30: tdl.ir.v1.Model
-	(*ir.ID)(nil),          // 31: tdl.ir.v1.ID
-	(*ir.Position)(nil),    // 32: tdl.ir.v1.Position
+	(*DependencyFile)(nil), // 12: tdl.plugin.v1.DependencyFile
+	(*Analysis)(nil),       // 13: tdl.plugin.v1.Analysis
+	(*Source)(nil),         // 14: tdl.plugin.v1.Source
+	(*Item)(nil),           // 15: tdl.plugin.v1.Item
+	(*TypeView)(nil),       // 16: tdl.plugin.v1.TypeView
+	(*Refusal)(nil),        // 17: tdl.plugin.v1.Refusal
+	(*DeclView)(nil),       // 18: tdl.plugin.v1.DeclView
+	(*MemberView)(nil),     // 19: tdl.plugin.v1.MemberView
+	(*ConstraintView)(nil), // 20: tdl.plugin.v1.ConstraintView
+	(*Response)(nil),       // 21: tdl.plugin.v1.Response
+	(*File)(nil),           // 22: tdl.plugin.v1.File
+	(*ImportRequest)(nil),  // 23: tdl.plugin.v1.ImportRequest
+	(*ImportResponse)(nil), // 24: tdl.plugin.v1.ImportResponse
+	(*Diagnostic)(nil),     // 25: tdl.plugin.v1.Diagnostic
+	(*RequestSet)(nil),     // 26: tdl.plugin.v1.RequestSet
+	(*Overlay)(nil),        // 27: tdl.plugin.v1.Overlay
+	(*OverlayFile)(nil),    // 28: tdl.plugin.v1.OverlayFile
+	(*ir.Range)(nil),       // 29: tdl.ir.v1.Range
+	(ir.LiteralKind)(0),    // 30: tdl.ir.v1.LiteralKind
+	(*ir.Model)(nil),       // 31: tdl.ir.v1.Model
+	(*ir.ID)(nil),          // 32: tdl.ir.v1.ID
+	(*ir.Position)(nil),    // 33: tdl.ir.v1.Position
 }
 var file_tdl_plugin_v1_plugin_proto_depIdxs = []int32{
 	0,  // 0: tdl.plugin.v1.Handshake.mode:type_name -> tdl.plugin.v1.Mode
@@ -2376,48 +2504,51 @@ var file_tdl_plugin_v1_plugin_proto_depIdxs = []int32{
 	7,  // 3: tdl.plugin.v1.HandshakeReply.numbering:type_name -> tdl.plugin.v1.Numbering
 	8,  // 4: tdl.plugin.v1.Numbering.fields:type_name -> tdl.plugin.v1.NumberRule
 	8,  // 5: tdl.plugin.v1.Numbering.values:type_name -> tdl.plugin.v1.NumberRule
-	28, // 6: tdl.plugin.v1.NumberRule.reserved:type_name -> tdl.ir.v1.Range
-	29, // 7: tdl.plugin.v1.DirectiveSpec.arg_kinds:type_name -> tdl.ir.v1.LiteralKind
+	29, // 6: tdl.plugin.v1.NumberRule.reserved:type_name -> tdl.ir.v1.Range
+	30, // 7: tdl.plugin.v1.DirectiveSpec.arg_kinds:type_name -> tdl.ir.v1.LiteralKind
 	1,  // 8: tdl.plugin.v1.DirectiveSpec.placements:type_name -> tdl.plugin.v1.Placement
-	30, // 9: tdl.plugin.v1.Request.model:type_name -> tdl.ir.v1.Model
-	12, // 10: tdl.plugin.v1.Request.analysis:type_name -> tdl.plugin.v1.Analysis
-	15, // 11: tdl.plugin.v1.Analysis.types:type_name -> tdl.plugin.v1.TypeView
-	17, // 12: tdl.plugin.v1.Analysis.decls:type_name -> tdl.plugin.v1.DeclView
-	13, // 13: tdl.plugin.v1.Analysis.source:type_name -> tdl.plugin.v1.Source
-	14, // 14: tdl.plugin.v1.Source.items:type_name -> tdl.plugin.v1.Item
-	2,  // 15: tdl.plugin.v1.TypeView.form:type_name -> tdl.plugin.v1.Form
-	31, // 16: tdl.plugin.v1.TypeView.id:type_name -> tdl.ir.v1.ID
-	31, // 17: tdl.plugin.v1.TypeView.elem:type_name -> tdl.ir.v1.ID
-	31, // 18: tdl.plugin.v1.TypeView.key:type_name -> tdl.ir.v1.ID
-	31, // 19: tdl.plugin.v1.TypeView.decl:type_name -> tdl.ir.v1.ID
-	31, // 20: tdl.plugin.v1.TypeView.extern:type_name -> tdl.ir.v1.ID
-	16, // 21: tdl.plugin.v1.TypeView.refusal:type_name -> tdl.plugin.v1.Refusal
-	31, // 22: tdl.plugin.v1.TypeView.references:type_name -> tdl.ir.v1.ID
-	4,  // 23: tdl.plugin.v1.Refusal.reason:type_name -> tdl.plugin.v1.Refusal.Reason
-	32, // 24: tdl.plugin.v1.Refusal.position:type_name -> tdl.ir.v1.Position
-	31, // 25: tdl.plugin.v1.DeclView.references:type_name -> tdl.ir.v1.ID
-	31, // 26: tdl.plugin.v1.DeclView.underlying:type_name -> tdl.ir.v1.ID
-	18, // 27: tdl.plugin.v1.DeclView.fields:type_name -> tdl.plugin.v1.MemberView
-	18, // 28: tdl.plugin.v1.DeclView.variants:type_name -> tdl.plugin.v1.MemberView
-	19, // 29: tdl.plugin.v1.DeclView.constraints:type_name -> tdl.plugin.v1.ConstraintView
-	18, // 30: tdl.plugin.v1.MemberView.fields:type_name -> tdl.plugin.v1.MemberView
-	19, // 31: tdl.plugin.v1.MemberView.constraints:type_name -> tdl.plugin.v1.ConstraintView
-	28, // 32: tdl.plugin.v1.ConstraintView.length:type_name -> tdl.ir.v1.Range
-	21, // 33: tdl.plugin.v1.Response.files:type_name -> tdl.plugin.v1.File
-	24, // 34: tdl.plugin.v1.Response.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
-	21, // 35: tdl.plugin.v1.ImportRequest.files:type_name -> tdl.plugin.v1.File
-	30, // 36: tdl.plugin.v1.ImportResponse.model:type_name -> tdl.ir.v1.Model
-	24, // 37: tdl.plugin.v1.ImportResponse.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
-	3,  // 38: tdl.plugin.v1.Diagnostic.severity:type_name -> tdl.plugin.v1.Severity
-	32, // 39: tdl.plugin.v1.Diagnostic.position:type_name -> tdl.ir.v1.Position
-	11, // 40: tdl.plugin.v1.RequestSet.requests:type_name -> tdl.plugin.v1.Request
-	24, // 41: tdl.plugin.v1.RequestSet.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
-	27, // 42: tdl.plugin.v1.Overlay.files:type_name -> tdl.plugin.v1.OverlayFile
-	43, // [43:43] is the sub-list for method output_type
-	43, // [43:43] is the sub-list for method input_type
-	43, // [43:43] is the sub-list for extension type_name
-	43, // [43:43] is the sub-list for extension extendee
-	0,  // [0:43] is the sub-list for field type_name
+	31, // 9: tdl.plugin.v1.Request.model:type_name -> tdl.ir.v1.Model
+	13, // 10: tdl.plugin.v1.Request.analysis:type_name -> tdl.plugin.v1.Analysis
+	12, // 11: tdl.plugin.v1.Request.dependencies:type_name -> tdl.plugin.v1.DependencyFile
+	16, // 12: tdl.plugin.v1.Analysis.types:type_name -> tdl.plugin.v1.TypeView
+	18, // 13: tdl.plugin.v1.Analysis.decls:type_name -> tdl.plugin.v1.DeclView
+	14, // 14: tdl.plugin.v1.Analysis.source:type_name -> tdl.plugin.v1.Source
+	15, // 15: tdl.plugin.v1.Source.items:type_name -> tdl.plugin.v1.Item
+	15, // 16: tdl.plugin.v1.Source.externs:type_name -> tdl.plugin.v1.Item
+	2,  // 17: tdl.plugin.v1.TypeView.form:type_name -> tdl.plugin.v1.Form
+	32, // 18: tdl.plugin.v1.TypeView.id:type_name -> tdl.ir.v1.ID
+	32, // 19: tdl.plugin.v1.TypeView.elem:type_name -> tdl.ir.v1.ID
+	32, // 20: tdl.plugin.v1.TypeView.key:type_name -> tdl.ir.v1.ID
+	32, // 21: tdl.plugin.v1.TypeView.decl:type_name -> tdl.ir.v1.ID
+	32, // 22: tdl.plugin.v1.TypeView.extern:type_name -> tdl.ir.v1.ID
+	17, // 23: tdl.plugin.v1.TypeView.refusal:type_name -> tdl.plugin.v1.Refusal
+	32, // 24: tdl.plugin.v1.TypeView.references:type_name -> tdl.ir.v1.ID
+	4,  // 25: tdl.plugin.v1.Refusal.reason:type_name -> tdl.plugin.v1.Refusal.Reason
+	33, // 26: tdl.plugin.v1.Refusal.position:type_name -> tdl.ir.v1.Position
+	32, // 27: tdl.plugin.v1.DeclView.references:type_name -> tdl.ir.v1.ID
+	32, // 28: tdl.plugin.v1.DeclView.underlying:type_name -> tdl.ir.v1.ID
+	19, // 29: tdl.plugin.v1.DeclView.fields:type_name -> tdl.plugin.v1.MemberView
+	19, // 30: tdl.plugin.v1.DeclView.variants:type_name -> tdl.plugin.v1.MemberView
+	20, // 31: tdl.plugin.v1.DeclView.constraints:type_name -> tdl.plugin.v1.ConstraintView
+	19, // 32: tdl.plugin.v1.MemberView.fields:type_name -> tdl.plugin.v1.MemberView
+	20, // 33: tdl.plugin.v1.MemberView.constraints:type_name -> tdl.plugin.v1.ConstraintView
+	32, // 34: tdl.plugin.v1.MemberView.references:type_name -> tdl.ir.v1.ID
+	29, // 35: tdl.plugin.v1.ConstraintView.length:type_name -> tdl.ir.v1.Range
+	22, // 36: tdl.plugin.v1.Response.files:type_name -> tdl.plugin.v1.File
+	25, // 37: tdl.plugin.v1.Response.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
+	22, // 38: tdl.plugin.v1.ImportRequest.files:type_name -> tdl.plugin.v1.File
+	31, // 39: tdl.plugin.v1.ImportResponse.model:type_name -> tdl.ir.v1.Model
+	25, // 40: tdl.plugin.v1.ImportResponse.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
+	3,  // 41: tdl.plugin.v1.Diagnostic.severity:type_name -> tdl.plugin.v1.Severity
+	33, // 42: tdl.plugin.v1.Diagnostic.position:type_name -> tdl.ir.v1.Position
+	11, // 43: tdl.plugin.v1.RequestSet.requests:type_name -> tdl.plugin.v1.Request
+	25, // 44: tdl.plugin.v1.RequestSet.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
+	28, // 45: tdl.plugin.v1.Overlay.files:type_name -> tdl.plugin.v1.OverlayFile
+	46, // [46:46] is the sub-list for method output_type
+	46, // [46:46] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_tdl_plugin_v1_plugin_proto_init() }
@@ -2431,7 +2562,7 @@ func file_tdl_plugin_v1_plugin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tdl_plugin_v1_plugin_proto_rawDesc), len(file_tdl_plugin_v1_plugin_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   23,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

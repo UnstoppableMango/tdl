@@ -25,125 +25,132 @@ namespace Tdl.Plugin.V1 {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Chp0ZGwvcGx1Z2luL3YxL3BsdWdpbi5wcm90bxINdGRsLnBsdWdpbi52MRoS",
-            "dGRsL2lyL3YxL2lyLnByb3RvIpIBCglIYW5kc2hha2USJwoPZnJhbWluZ192",
+            "dGRsL2lyL3YxL2lyLnByb3RvIqoBCglIYW5kc2hha2USJwoPZnJhbWluZ192",
             "ZXJzaW9uGAEgASgFUg5mcmFtaW5nVmVyc2lvbhIdCgppcl92ZXJzaW9uGAIg",
             "ASgJUglpclZlcnNpb24SFAoFd2F0Y2gYAyABKAhSBXdhdGNoEicKBG1vZGUY",
-            "BCABKA4yEy50ZGwucGx1Z2luLnYxLk1vZGVSBG1vZGUiyAIKDkhhbmRzaGFr",
-            "ZVJlcGx5EhoKCGFjY2VwdGVkGAEgASgIUghhY2NlcHRlZBIYCgdyZWZ1c2Fs",
-            "GAIgASgJUgdyZWZ1c2FsEhIKBG5hbWUYAyABKAlSBG5hbWUSGAoHdmVyc2lv",
-            "bhgEIAEoCVIHdmVyc2lvbhI8CgpkaXJlY3RpdmVzGAUgAygLMhwudGRsLnBs",
-            "dWdpbi52MS5EaXJlY3RpdmVTcGVjUgpkaXJlY3RpdmVzEjMKCGZlYXR1cmVz",
-            "GAYgASgLMhcudGRsLnBsdWdpbi52MS5GZWF0dXJlc1IIZmVhdHVyZXMSNgoJ",
-            "bnVtYmVyaW5nGAcgASgLMhgudGRsLnBsdWdpbi52MS5OdW1iZXJpbmdSCW51",
-            "bWJlcmluZxInCg9pbXBvcnRfcGF0dGVybnMYCCADKAlSDmltcG9ydFBhdHRl",
-            "cm5zIqMBCglOdW1iZXJpbmcSMQoGZmllbGRzGAEgASgLMhkudGRsLnBsdWdp",
-            "bi52MS5OdW1iZXJSdWxlUgZmaWVsZHMSMQoGdmFsdWVzGAIgASgLMhkudGRs",
-            "LnBsdWdpbi52MS5OdW1iZXJSdWxlUgZ2YWx1ZXMSGAoHcmVzZXJ2ZRgDIAEo",
-            "CVIHcmVzZXJ2ZRIWCgZpbmxpbmUYBCABKAlSBmlubGluZSJMCgpOdW1iZXJS",
-            "dWxlEhAKA21heBgBIAEoA1IDbWF4EiwKCHJlc2VydmVkGAIgAygLMhAudGRs",
-            "LmlyLnYxLlJhbmdlUghyZXNlcnZlZCKAAgoNRGlyZWN0aXZlU3BlYxISCgRu",
-            "YW1lGAEgASgJUgRuYW1lEhkKCG1pbl9hcmdzGAIgASgFUgdtaW5BcmdzEhkK",
-            "CG1heF9hcmdzGAMgASgFUgdtYXhBcmdzEjMKCWFyZ19raW5kcxgEIAMoDjIW",
-            "LnRkbC5pci52MS5MaXRlcmFsS2luZFIIYXJnS2luZHMSHgoKcmVwZWF0YWJs",
-            "ZRgFIAEoCFIKcmVwZWF0YWJsZRI4CgpwbGFjZW1lbnRzGAYgAygOMhgudGRs",
-            "LnBsdWdpbi52MS5QbGFjZW1lbnRSCnBsYWNlbWVudHMSFgoGdmFsdWVzGAcg",
-            "AygJUgZ2YWx1ZXMiZgoIRmVhdHVyZXMSFAoFcmV1c2UYASABKAhSBXJldXNl",
-            "EhgKB3JldmVyc2UYAiABKAhSB3JldmVyc2USKgoQbm9uZGV0ZXJtaW5pc3Rp",
-            "YxgDIAEoCFIQbm9uZGV0ZXJtaW5pc3RpYyKpAQoHUmVxdWVzdBIWCgZ0YXJn",
-            "ZXQYASABKAlSBnRhcmdldBImCgVtb2RlbBgCIAEoCzIQLnRkbC5pci52MS5N",
-            "b2RlbFIFbW9kZWwSEAoDb3V0GAMgASgJUgNvdXQSFwoHZHJ5X3J1bhgEIAEo",
-            "CFIGZHJ5UnVuEjMKCGFuYWx5c2lzGAUgASgLMhcudGRsLnBsdWdpbi52MS5B",
-            "bmFseXNpc1IIYW5hbHlzaXMilwEKCEFuYWx5c2lzEi0KBXR5cGVzGAEgAygL",
-            "MhcudGRsLnBsdWdpbi52MS5UeXBlVmlld1IFdHlwZXMSLQoFZGVjbHMYAiAD",
-            "KAsyFy50ZGwucGx1Z2luLnYxLkRlY2xWaWV3UgVkZWNscxItCgZzb3VyY2UY",
-            "AyABKAsyFS50ZGwucGx1Z2luLnYxLlNvdXJjZVIGc291cmNlIk0KBlNvdXJj",
-            "ZRIpCgVpdGVtcxgBIAMoCzITLnRkbC5wbHVnaW4udjEuSXRlbVIFaXRlbXMS",
-            "GAoHaW1wb3J0cxgCIAMoCVIHaW1wb3J0cyJOCgRJdGVtEhYKBnNvdXJjZRgB",
-            "IAEoCVIGc291cmNlEhIKBG5hbWUYAiABKAlSBG5hbWUSGgoIY29uZm9ybXMY",
-            "AyABKAlSCGNvbmZvcm1zItUCCghUeXBlVmlldxInCgRmb3JtGAEgASgOMhMu",
-            "dGRsLnBsdWdpbi52MS5Gb3JtUgRmb3JtEh0KAmlkGAIgASgLMg0udGRsLmly",
-            "LnYxLklEUgJpZBISCgRuYW1lGAMgASgJUgRuYW1lEiEKBGVsZW0YBCABKAsy",
-            "DS50ZGwuaXIudjEuSURSBGVsZW0SHwoDa2V5GAUgASgLMg0udGRsLmlyLnYx",
-            "LklEUgNrZXkSIQoEZGVjbBgGIAEoCzINLnRkbC5pci52MS5JRFIEZGVjbBIl",
-            "CgZleHRlcm4YByABKAsyDS50ZGwuaXIudjEuSURSBmV4dGVybhIwCgdyZWZ1",
-            "c2FsGAggASgLMhYudGRsLnBsdWdpbi52MS5SZWZ1c2FsUgdyZWZ1c2FsEi0K",
-            "CnJlZmVyZW5jZXMYCSADKAsyDS50ZGwuaXIudjEuSURSCnJlZmVyZW5jZXMi",
-            "vgIKB1JlZnVzYWwSNQoGcmVhc29uGAEgASgOMh0udGRsLnBsdWdpbi52MS5S",
-            "ZWZ1c2FsLlJlYXNvblIGcmVhc29uEhgKB3N1YmplY3QYAiABKAlSB3N1Ympl",
-            "Y3QSLwoIcG9zaXRpb24YAyABKAsyEy50ZGwuaXIudjEuUG9zaXRpb25SCHBv",
-            "c2l0aW9uIrABCgZSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAASFQoR",
-            "UkVBU09OX1VOUkVTT0xWRUQQARIQCgxSRUFTT05fUEFSQU0QAhIPCgtSRUFT",
-            "T05fVU5JVBADEhAKDFJFQVNPTl9DTEFTUxAEEhQKEFJFQVNPTl9VTklUX0RF",
-            "Q0wQBRIUChBSRUFTT05fVFlQRV9BUkdTEAYSFgoSUkVBU09OX01JU1NJTkdf",
-            "QVJHEAci+QIKCERlY2xWaWV3EhAKA293bhgBIAEoCFIDb3duEi0KCnJlZmVy",
-            "ZW5jZXMYAiADKAsyDS50ZGwuaXIudjEuSURSCnJlZmVyZW5jZXMSGAoHZmll",
-            "bGRlZBgDIAEoCFIHZmllbGRlZBIiCgxkaXNjcmltaW5hbnQYBCABKAlSDGRp",
-            "c2NyaW1pbmFudBItCgp1bmRlcmx5aW5nGAUgASgLMg0udGRsLmlyLnYxLklE",
-            "Ugp1bmRlcmx5aW5nEhQKBXdvcmRzGAYgAygJUgV3b3JkcxIxCgZmaWVsZHMY",
-            "ByADKAsyGS50ZGwucGx1Z2luLnYxLk1lbWJlclZpZXdSBmZpZWxkcxI1Cgh2",
-            "YXJpYW50cxgIIAMoCzIZLnRkbC5wbHVnaW4udjEuTWVtYmVyVmlld1IIdmFy",
-            "aWFudHMSPwoLY29uc3RyYWludHMYCSADKAsyHS50ZGwucGx1Z2luLnYxLkNv",
-            "bnN0cmFpbnRWaWV3Ugtjb25zdHJhaW50cyKCAgoKTWVtYmVyVmlldxIUCgV3",
-            "b3JkcxgBIAMoCVIFd29yZHMSMQoGZmllbGRzGAIgAygLMhkudGRsLnBsdWdp",
-            "bi52MS5NZW1iZXJWaWV3UgZmaWVsZHMSFgoGbnVtYmVyGAMgASgDUgZudW1i",
-            "ZXISGAoHaW5saW5lZBgEIAMoA1IHaW5saW5lZBI/Cgtjb25zdHJhaW50cxgF",
-            "IAMoCzIdLnRkbC5wbHVnaW4udjEuQ29uc3RyYWludFZpZXdSC2NvbnN0cmFp",
-            "bnRzEhYKBnNvdXJjZRgGIAEoCVIGc291cmNlEiAKC2RlcHJlY2F0aW9uGAcg",
-            "ASgJUgtkZXByZWNhdGlvbiJ+Cg5Db25zdHJhaW50VmlldxIWCgZzb3VyY2UY",
-            "ASABKAlSBnNvdXJjZRIoCgZsZW5ndGgYAiABKAsyEC50ZGwuaXIudjEuUmFu",
-            "Z2VSBmxlbmd0aBIQCgNyZTIYAyABKAhSA3JlMhIYCgdwcm9ibGVtGAQgASgJ",
-            "Ugdwcm9ibGVtIoYBCghSZXNwb25zZRIpCgVmaWxlcxgBIAMoCzITLnRkbC5w",
-            "bHVnaW4udjEuRmlsZVIFZmlsZXMSEgoEcG9zdBgCIAMoCVIEcG9zdBI7Cgtk",
-            "aWFnbm9zdGljcxgDIAMoCzIZLnRkbC5wbHVnaW4udjEuRGlhZ25vc3RpY1IL",
-            "ZGlhZ25vc3RpY3MiNAoERmlsZRISCgRwYXRoGAEgASgJUgRwYXRoEhgKB2Nv",
-            "bnRlbnQYAiABKAxSB2NvbnRlbnQijwEKDUltcG9ydFJlcXVlc3QSFgoGdGFy",
-            "Z2V0GAEgASgJUgZ0YXJnZXQSKQoFZmlsZXMYAiADKAsyEy50ZGwucGx1Z2lu",
-            "LnYxLkZpbGVSBWZpbGVzEh8KC2FsbG93X2xvc3N5GAMgAygJUgphbGxvd0xv",
-            "c3N5EhoKCHJlYWRiYWNrGAQgASgIUghyZWFkYmFjayKNAQoOSW1wb3J0UmVz",
-            "cG9uc2USJgoFbW9kZWwYASABKAsyEC50ZGwuaXIudjEuTW9kZWxSBW1vZGVs",
-            "EjsKC2RpYWdub3N0aWNzGAIgAygLMhkudGRsLnBsdWdpbi52MS5EaWFnbm9z",
-            "dGljUgtkaWFnbm9zdGljcxIWCgZzb3VyY2UYAyABKAlSBnNvdXJjZSKgAQoK",
-            "RGlhZ25vc3RpYxIzCghzZXZlcml0eRgBIAEoDjIXLnRkbC5wbHVnaW4udjEu",
-            "U2V2ZXJpdHlSCHNldmVyaXR5EhgKB21lc3NhZ2UYAiABKAlSB21lc3NhZ2US",
-            "LwoIcG9zaXRpb24YAyABKAsyEy50ZGwuaXIudjEuUG9zaXRpb25SCHBvc2l0",
-            "aW9uEhIKBGNvZGUYBCABKAlSBGNvZGUifQoKUmVxdWVzdFNldBIyCghyZXF1",
-            "ZXN0cxgBIAMoCzIWLnRkbC5wbHVnaW4udjEuUmVxdWVzdFIIcmVxdWVzdHMS",
-            "OwoLZGlhZ25vc3RpY3MYAiADKAsyGS50ZGwucGx1Z2luLnYxLkRpYWdub3N0",
-            "aWNSC2RpYWdub3N0aWNzIjsKB092ZXJsYXkSMAoFZmlsZXMYASADKAsyGi50",
-            "ZGwucGx1Z2luLnYxLk92ZXJsYXlGaWxlUgVmaWxlcyI1CgtPdmVybGF5Rmls",
-            "ZRISCgRwYXRoGAEgASgJUgRwYXRoEhIKBHRleHQYAiABKAlSBHRleHQqLQoE",
-            "TW9kZRIUChBNT0RFX1VOU1BFQ0lGSUVEEAASDwoLTU9ERV9JTVBPUlQQASqR",
-            "AQoJUGxhY2VtZW50EhkKFVBMQUNFTUVOVF9VTlNQRUNJRklFRBAAEhMKD1BM",
-            "QUNFTUVOVF9CTE9DSxABEhIKDlBMQUNFTUVOVF9ERUNMEAISEwoPUExBQ0VN",
-            "RU5UX0ZJRUxEEAMSFQoRUExBQ0VNRU5UX1ZBUklBTlQQBBIUChBQTEFDRU1F",
-            "TlRfRVhURVJOEAUqvwEKBEZvcm0SFAoQRk9STV9VTlNQRUNJRklFRBAAEhIK",
-            "DkZPUk1fUFJJTUlUSVZFEAESDQoJRk9STV9MSVNUEAISDAoIRk9STV9TRVQQ",
-            "AxIMCghGT1JNX01BUBAEEg8KC0ZPUk1fT1BUSU9OEAUSEQoNRk9STV9OVUxM",
-            "QUJMRRAGEg4KCkZPUk1fTkFNRUQQBxIPCgtGT1JNX0VYVEVSThAIEg4KCkZP",
-            "Uk1fUEFSQU0QCRINCglGT1JNX1VOSVQQCipOCghTZXZlcml0eRIYChRTRVZF",
-            "UklUWV9VTlNQRUNJRklFRBAAEhIKDlNFVkVSSVRZX0VSUk9SEAESFAoQU0VW",
-            "RVJJVFlfV0FSTklORxACQqYBChFjb20udGRsLnBsdWdpbi52MUILUGx1Z2lu",
-            "UHJvdG9aJmdpdGh1Yi5jb20vdW5zdG9wcGFibGVtYW5nby90ZGwvcGx1Z2lu",
-            "ogIDVFBYqgINVGRsLlBsdWdpbi5WMcoCDVRkbFxQbHVnaW5cVjHiAhlUZGxc",
-            "UGx1Z2luXFYxXEdQQk1ldGFkYXRh6gIPVGRsOjpQbHVnaW46OlYxkgMHCALS",
-            "PgIQAWIIZWRpdGlvbnNw6Qc="));
+            "BCABKA4yEy50ZGwucGx1Z2luLnYxLk1vZGVSBG1vZGUSFgoGdGFyZ2V0GAUg",
+            "ASgJUgZ0YXJnZXQiyAIKDkhhbmRzaGFrZVJlcGx5EhoKCGFjY2VwdGVkGAEg",
+            "ASgIUghhY2NlcHRlZBIYCgdyZWZ1c2FsGAIgASgJUgdyZWZ1c2FsEhIKBG5h",
+            "bWUYAyABKAlSBG5hbWUSGAoHdmVyc2lvbhgEIAEoCVIHdmVyc2lvbhI8Cgpk",
+            "aXJlY3RpdmVzGAUgAygLMhwudGRsLnBsdWdpbi52MS5EaXJlY3RpdmVTcGVj",
+            "UgpkaXJlY3RpdmVzEjMKCGZlYXR1cmVzGAYgASgLMhcudGRsLnBsdWdpbi52",
+            "MS5GZWF0dXJlc1IIZmVhdHVyZXMSNgoJbnVtYmVyaW5nGAcgASgLMhgudGRs",
+            "LnBsdWdpbi52MS5OdW1iZXJpbmdSCW51bWJlcmluZxInCg9pbXBvcnRfcGF0",
+            "dGVybnMYCCADKAlSDmltcG9ydFBhdHRlcm5zIqMBCglOdW1iZXJpbmcSMQoG",
+            "ZmllbGRzGAEgASgLMhkudGRsLnBsdWdpbi52MS5OdW1iZXJSdWxlUgZmaWVs",
+            "ZHMSMQoGdmFsdWVzGAIgASgLMhkudGRsLnBsdWdpbi52MS5OdW1iZXJSdWxl",
+            "UgZ2YWx1ZXMSGAoHcmVzZXJ2ZRgDIAEoCVIHcmVzZXJ2ZRIWCgZpbmxpbmUY",
+            "BCABKAlSBmlubGluZSJMCgpOdW1iZXJSdWxlEhAKA21heBgBIAEoA1IDbWF4",
+            "EiwKCHJlc2VydmVkGAIgAygLMhAudGRsLmlyLnYxLlJhbmdlUghyZXNlcnZl",
+            "ZCKAAgoNRGlyZWN0aXZlU3BlYxISCgRuYW1lGAEgASgJUgRuYW1lEhkKCG1p",
+            "bl9hcmdzGAIgASgFUgdtaW5BcmdzEhkKCG1heF9hcmdzGAMgASgFUgdtYXhB",
+            "cmdzEjMKCWFyZ19raW5kcxgEIAMoDjIWLnRkbC5pci52MS5MaXRlcmFsS2lu",
+            "ZFIIYXJnS2luZHMSHgoKcmVwZWF0YWJsZRgFIAEoCFIKcmVwZWF0YWJsZRI4",
+            "CgpwbGFjZW1lbnRzGAYgAygOMhgudGRsLnBsdWdpbi52MS5QbGFjZW1lbnRS",
+            "CnBsYWNlbWVudHMSFgoGdmFsdWVzGAcgAygJUgZ2YWx1ZXMiZgoIRmVhdHVy",
+            "ZXMSFAoFcmV1c2UYASABKAhSBXJldXNlEhgKB3JldmVyc2UYAiABKAhSB3Jl",
+            "dmVyc2USKgoQbm9uZGV0ZXJtaW5pc3RpYxgDIAEoCFIQbm9uZGV0ZXJtaW5p",
+            "c3RpYyLsAQoHUmVxdWVzdBIWCgZ0YXJnZXQYASABKAlSBnRhcmdldBImCgVt",
+            "b2RlbBgCIAEoCzIQLnRkbC5pci52MS5Nb2RlbFIFbW9kZWwSEAoDb3V0GAMg",
+            "ASgJUgNvdXQSFwoHZHJ5X3J1bhgEIAEoCFIGZHJ5UnVuEjMKCGFuYWx5c2lz",
+            "GAUgASgLMhcudGRsLnBsdWdpbi52MS5BbmFseXNpc1IIYW5hbHlzaXMSQQoM",
+            "ZGVwZW5kZW5jaWVzGAYgAygLMh0udGRsLnBsdWdpbi52MS5EZXBlbmRlbmN5",
+            "RmlsZVIMZGVwZW5kZW5jaWVzIlgKDkRlcGVuZGVuY3lGaWxlEhgKB3BhY2th",
+            "Z2UYASABKAlSB3BhY2thZ2USEgoEcGF0aBgCIAEoCVIEcGF0aBIYCgdjb250",
+            "ZW50GAMgASgMUgdjb250ZW50IpcBCghBbmFseXNpcxItCgV0eXBlcxgBIAMo",
+            "CzIXLnRkbC5wbHVnaW4udjEuVHlwZVZpZXdSBXR5cGVzEi0KBWRlY2xzGAIg",
+            "AygLMhcudGRsLnBsdWdpbi52MS5EZWNsVmlld1IFZGVjbHMSLQoGc291cmNl",
+            "GAMgASgLMhUudGRsLnBsdWdpbi52MS5Tb3VyY2VSBnNvdXJjZSJ8CgZTb3Vy",
+            "Y2USKQoFaXRlbXMYASADKAsyEy50ZGwucGx1Z2luLnYxLkl0ZW1SBWl0ZW1z",
+            "EhgKB2ltcG9ydHMYAiADKAlSB2ltcG9ydHMSLQoHZXh0ZXJucxgDIAMoCzIT",
+            "LnRkbC5wbHVnaW4udjEuSXRlbVIHZXh0ZXJucyJOCgRJdGVtEhYKBnNvdXJj",
+            "ZRgBIAEoCVIGc291cmNlEhIKBG5hbWUYAiABKAlSBG5hbWUSGgoIY29uZm9y",
+            "bXMYAyABKAlSCGNvbmZvcm1zItUCCghUeXBlVmlldxInCgRmb3JtGAEgASgO",
+            "MhMudGRsLnBsdWdpbi52MS5Gb3JtUgRmb3JtEh0KAmlkGAIgASgLMg0udGRs",
+            "LmlyLnYxLklEUgJpZBISCgRuYW1lGAMgASgJUgRuYW1lEiEKBGVsZW0YBCAB",
+            "KAsyDS50ZGwuaXIudjEuSURSBGVsZW0SHwoDa2V5GAUgASgLMg0udGRsLmly",
+            "LnYxLklEUgNrZXkSIQoEZGVjbBgGIAEoCzINLnRkbC5pci52MS5JRFIEZGVj",
+            "bBIlCgZleHRlcm4YByABKAsyDS50ZGwuaXIudjEuSURSBmV4dGVybhIwCgdy",
+            "ZWZ1c2FsGAggASgLMhYudGRsLnBsdWdpbi52MS5SZWZ1c2FsUgdyZWZ1c2Fs",
+            "Ei0KCnJlZmVyZW5jZXMYCSADKAsyDS50ZGwuaXIudjEuSURSCnJlZmVyZW5j",
+            "ZXMivgIKB1JlZnVzYWwSNQoGcmVhc29uGAEgASgOMh0udGRsLnBsdWdpbi52",
+            "MS5SZWZ1c2FsLlJlYXNvblIGcmVhc29uEhgKB3N1YmplY3QYAiABKAlSB3N1",
+            "YmplY3QSLwoIcG9zaXRpb24YAyABKAsyEy50ZGwuaXIudjEuUG9zaXRpb25S",
+            "CHBvc2l0aW9uIrABCgZSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAAS",
+            "FQoRUkVBU09OX1VOUkVTT0xWRUQQARIQCgxSRUFTT05fUEFSQU0QAhIPCgtS",
+            "RUFTT05fVU5JVBADEhAKDFJFQVNPTl9DTEFTUxAEEhQKEFJFQVNPTl9VTklU",
+            "X0RFQ0wQBRIUChBSRUFTT05fVFlQRV9BUkdTEAYSFgoSUkVBU09OX01JU1NJ",
+            "TkdfQVJHEAci+QIKCERlY2xWaWV3EhAKA293bhgBIAEoCFIDb3duEi0KCnJl",
+            "ZmVyZW5jZXMYAiADKAsyDS50ZGwuaXIudjEuSURSCnJlZmVyZW5jZXMSGAoH",
+            "ZmllbGRlZBgDIAEoCFIHZmllbGRlZBIiCgxkaXNjcmltaW5hbnQYBCABKAlS",
+            "DGRpc2NyaW1pbmFudBItCgp1bmRlcmx5aW5nGAUgASgLMg0udGRsLmlyLnYx",
+            "LklEUgp1bmRlcmx5aW5nEhQKBXdvcmRzGAYgAygJUgV3b3JkcxIxCgZmaWVs",
+            "ZHMYByADKAsyGS50ZGwucGx1Z2luLnYxLk1lbWJlclZpZXdSBmZpZWxkcxI1",
+            "Cgh2YXJpYW50cxgIIAMoCzIZLnRkbC5wbHVnaW4udjEuTWVtYmVyVmlld1II",
+            "dmFyaWFudHMSPwoLY29uc3RyYWludHMYCSADKAsyHS50ZGwucGx1Z2luLnYx",
+            "LkNvbnN0cmFpbnRWaWV3Ugtjb25zdHJhaW50cyKxAgoKTWVtYmVyVmlldxIU",
+            "CgV3b3JkcxgBIAMoCVIFd29yZHMSMQoGZmllbGRzGAIgAygLMhkudGRsLnBs",
+            "dWdpbi52MS5NZW1iZXJWaWV3UgZmaWVsZHMSFgoGbnVtYmVyGAMgASgDUgZu",
+            "dW1iZXISGAoHaW5saW5lZBgEIAMoA1IHaW5saW5lZBI/Cgtjb25zdHJhaW50",
+            "cxgFIAMoCzIdLnRkbC5wbHVnaW4udjEuQ29uc3RyYWludFZpZXdSC2NvbnN0",
+            "cmFpbnRzEhYKBnNvdXJjZRgGIAEoCVIGc291cmNlEiAKC2RlcHJlY2F0aW9u",
+            "GAcgASgJUgtkZXByZWNhdGlvbhItCgpyZWZlcmVuY2VzGAggAygLMg0udGRs",
+            "LmlyLnYxLklEUgpyZWZlcmVuY2VzIn4KDkNvbnN0cmFpbnRWaWV3EhYKBnNv",
+            "dXJjZRgBIAEoCVIGc291cmNlEigKBmxlbmd0aBgCIAEoCzIQLnRkbC5pci52",
+            "MS5SYW5nZVIGbGVuZ3RoEhAKA3JlMhgDIAEoCFIDcmUyEhgKB3Byb2JsZW0Y",
+            "BCABKAlSB3Byb2JsZW0ihgEKCFJlc3BvbnNlEikKBWZpbGVzGAEgAygLMhMu",
+            "dGRsLnBsdWdpbi52MS5GaWxlUgVmaWxlcxISCgRwb3N0GAIgAygJUgRwb3N0",
+            "EjsKC2RpYWdub3N0aWNzGAMgAygLMhkudGRsLnBsdWdpbi52MS5EaWFnbm9z",
+            "dGljUgtkaWFnbm9zdGljcyI0CgRGaWxlEhIKBHBhdGgYASABKAlSBHBhdGgS",
+            "GAoHY29udGVudBgCIAEoDFIHY29udGVudCKPAQoNSW1wb3J0UmVxdWVzdBIW",
+            "CgZ0YXJnZXQYASABKAlSBnRhcmdldBIpCgVmaWxlcxgCIAMoCzITLnRkbC5w",
+            "bHVnaW4udjEuRmlsZVIFZmlsZXMSHwoLYWxsb3dfbG9zc3kYAyADKAlSCmFs",
+            "bG93TG9zc3kSGgoIcmVhZGJhY2sYBCABKAhSCHJlYWRiYWNrIo0BCg5JbXBv",
+            "cnRSZXNwb25zZRImCgVtb2RlbBgBIAEoCzIQLnRkbC5pci52MS5Nb2RlbFIF",
+            "bW9kZWwSOwoLZGlhZ25vc3RpY3MYAiADKAsyGS50ZGwucGx1Z2luLnYxLkRp",
+            "YWdub3N0aWNSC2RpYWdub3N0aWNzEhYKBnNvdXJjZRgDIAEoCVIGc291cmNl",
+            "IqABCgpEaWFnbm9zdGljEjMKCHNldmVyaXR5GAEgASgOMhcudGRsLnBsdWdp",
+            "bi52MS5TZXZlcml0eVIIc2V2ZXJpdHkSGAoHbWVzc2FnZRgCIAEoCVIHbWVz",
+            "c2FnZRIvCghwb3NpdGlvbhgDIAEoCzITLnRkbC5pci52MS5Qb3NpdGlvblII",
+            "cG9zaXRpb24SEgoEY29kZRgEIAEoCVIEY29kZSJ9CgpSZXF1ZXN0U2V0EjIK",
+            "CHJlcXVlc3RzGAEgAygLMhYudGRsLnBsdWdpbi52MS5SZXF1ZXN0UghyZXF1",
+            "ZXN0cxI7CgtkaWFnbm9zdGljcxgCIAMoCzIZLnRkbC5wbHVnaW4udjEuRGlh",
+            "Z25vc3RpY1ILZGlhZ25vc3RpY3MiOwoHT3ZlcmxheRIwCgVmaWxlcxgBIAMo",
+            "CzIaLnRkbC5wbHVnaW4udjEuT3ZlcmxheUZpbGVSBWZpbGVzIjUKC092ZXJs",
+            "YXlGaWxlEhIKBHBhdGgYASABKAlSBHBhdGgSEgoEdGV4dBgCIAEoCVIEdGV4",
+            "dCotCgRNb2RlEhQKEE1PREVfVU5TUEVDSUZJRUQQABIPCgtNT0RFX0lNUE9S",
+            "VBABKpEBCglQbGFjZW1lbnQSGQoVUExBQ0VNRU5UX1VOU1BFQ0lGSUVEEAAS",
+            "EwoPUExBQ0VNRU5UX0JMT0NLEAESEgoOUExBQ0VNRU5UX0RFQ0wQAhITCg9Q",
+            "TEFDRU1FTlRfRklFTEQQAxIVChFQTEFDRU1FTlRfVkFSSUFOVBAEEhQKEFBM",
+            "QUNFTUVOVF9FWFRFUk4QBSq/AQoERm9ybRIUChBGT1JNX1VOU1BFQ0lGSUVE",
+            "EAASEgoORk9STV9QUklNSVRJVkUQARINCglGT1JNX0xJU1QQAhIMCghGT1JN",
+            "X1NFVBADEgwKCEZPUk1fTUFQEAQSDwoLRk9STV9PUFRJT04QBRIRCg1GT1JN",
+            "X05VTExBQkxFEAYSDgoKRk9STV9OQU1FRBAHEg8KC0ZPUk1fRVhURVJOEAgS",
+            "DgoKRk9STV9QQVJBTRAJEg0KCUZPUk1fVU5JVBAKKk4KCFNldmVyaXR5EhgK",
+            "FFNFVkVSSVRZX1VOU1BFQ0lGSUVEEAASEgoOU0VWRVJJVFlfRVJST1IQARIU",
+            "ChBTRVZFUklUWV9XQVJOSU5HEAJCpgEKEWNvbS50ZGwucGx1Z2luLnYxQgtQ",
+            "bHVnaW5Qcm90b1omZ2l0aHViLmNvbS91bnN0b3BwYWJsZW1hbmdvL3RkbC9w",
+            "bHVnaW6iAgNUUFiqAg1UZGwuUGx1Z2luLlYxygINVGRsXFBsdWdpblxWMeIC",
+            "GVRkbFxQbHVnaW5cVjFcR1BCTWV0YWRhdGHqAg9UZGw6OlBsdWdpbjo6VjGS",
+            "AwcIAtI+AhABYghlZGl0aW9uc3DpBw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Tdl.Ir.V1.IrReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Tdl.Plugin.V1.Mode), typeof(global::Tdl.Plugin.V1.Placement), typeof(global::Tdl.Plugin.V1.Form), typeof(global::Tdl.Plugin.V1.Severity), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Handshake), global::Tdl.Plugin.V1.Handshake.Parser, new[]{ "FramingVersion", "IrVersion", "Watch", "Mode" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Handshake), global::Tdl.Plugin.V1.Handshake.Parser, new[]{ "FramingVersion", "IrVersion", "Watch", "Mode", "Target" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.HandshakeReply), global::Tdl.Plugin.V1.HandshakeReply.Parser, new[]{ "Accepted", "Refusal", "Name", "Version", "Directives", "Features", "Numbering", "ImportPatterns" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Numbering), global::Tdl.Plugin.V1.Numbering.Parser, new[]{ "Fields", "Values", "Reserve", "Inline" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.NumberRule), global::Tdl.Plugin.V1.NumberRule.Parser, new[]{ "Max", "Reserved" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.DirectiveSpec), global::Tdl.Plugin.V1.DirectiveSpec.Parser, new[]{ "Name", "MinArgs", "MaxArgs", "ArgKinds", "Repeatable", "Placements", "Values" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Features), global::Tdl.Plugin.V1.Features.Parser, new[]{ "Reuse", "Reverse", "Nondeterministic" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Request), global::Tdl.Plugin.V1.Request.Parser, new[]{ "Target", "Model", "Out", "DryRun", "Analysis" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Request), global::Tdl.Plugin.V1.Request.Parser, new[]{ "Target", "Model", "Out", "DryRun", "Analysis", "Dependencies" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.DependencyFile), global::Tdl.Plugin.V1.DependencyFile.Parser, new[]{ "Package", "Path", "Content" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Analysis), global::Tdl.Plugin.V1.Analysis.Parser, new[]{ "Types_", "Decls", "Source" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Source), global::Tdl.Plugin.V1.Source.Parser, new[]{ "Items", "Imports" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Source), global::Tdl.Plugin.V1.Source.Parser, new[]{ "Items", "Imports", "Externs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Item), global::Tdl.Plugin.V1.Item.Parser, new[]{ "Source", "Name", "Conforms" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.TypeView), global::Tdl.Plugin.V1.TypeView.Parser, new[]{ "Form", "Id", "Name", "Elem", "Key", "Decl", "Extern", "Refusal", "References" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Refusal), global::Tdl.Plugin.V1.Refusal.Parser, new[]{ "Reason", "Subject", "Position" }, null, new[]{ typeof(global::Tdl.Plugin.V1.Refusal.Types.Reason) }, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.DeclView), global::Tdl.Plugin.V1.DeclView.Parser, new[]{ "Own", "References", "Fielded", "Discriminant", "Underlying", "Words", "Fields", "Variants", "Constraints" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.MemberView), global::Tdl.Plugin.V1.MemberView.Parser, new[]{ "Words", "Fields", "Number", "Inlined", "Constraints", "Source", "Deprecation" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.MemberView), global::Tdl.Plugin.V1.MemberView.Parser, new[]{ "Words", "Fields", "Number", "Inlined", "Constraints", "Source", "Deprecation", "References" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.ConstraintView), global::Tdl.Plugin.V1.ConstraintView.Parser, new[]{ "Source", "Length", "Re2", "Problem" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Response), global::Tdl.Plugin.V1.Response.Parser, new[]{ "Files", "Post", "Diagnostics" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.File), global::Tdl.Plugin.V1.File.Parser, new[]{ "Path", "Content" }, null, null, null, null),
@@ -294,6 +301,7 @@ namespace Tdl.Plugin.V1 {
       irVersion_ = other.irVersion_;
       watch_ = other.watch_;
       mode_ = other.mode_;
+      target_ = other.target_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -368,6 +376,24 @@ namespace Tdl.Plugin.V1 {
       }
     }
 
+    /// <summary>Field number for the "target" field.</summary>
+    public const int TargetFieldNumber = 5;
+    private string target_ = "";
+    /// <summary>
+    /// target is the target the host wants served, as Request.target names
+    /// it. A plugin answers for this target alone, and should refuse one it
+    /// does not serve, naming those it does. A host built before this field
+    /// sends none.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Target {
+      get { return target_; }
+      set {
+        target_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -387,6 +413,7 @@ namespace Tdl.Plugin.V1 {
       if (IrVersion != other.IrVersion) return false;
       if (Watch != other.Watch) return false;
       if (Mode != other.Mode) return false;
+      if (Target != other.Target) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -398,6 +425,7 @@ namespace Tdl.Plugin.V1 {
       if (IrVersion.Length != 0) hash ^= IrVersion.GetHashCode();
       if (Watch != false) hash ^= Watch.GetHashCode();
       if (Mode != global::Tdl.Plugin.V1.Mode.Unspecified) hash ^= Mode.GetHashCode();
+      if (Target.Length != 0) hash ^= Target.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -432,6 +460,10 @@ namespace Tdl.Plugin.V1 {
         output.WriteRawTag(32);
         output.WriteEnum((int) Mode);
       }
+      if (Target.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Target);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -458,6 +490,10 @@ namespace Tdl.Plugin.V1 {
         output.WriteRawTag(32);
         output.WriteEnum((int) Mode);
       }
+      if (Target.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(Target);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -479,6 +515,9 @@ namespace Tdl.Plugin.V1 {
       }
       if (Mode != global::Tdl.Plugin.V1.Mode.Unspecified) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Mode);
+      }
+      if (Target.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Target);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -503,6 +542,9 @@ namespace Tdl.Plugin.V1 {
       }
       if (other.Mode != global::Tdl.Plugin.V1.Mode.Unspecified) {
         Mode = other.Mode;
+      }
+      if (other.Target.Length != 0) {
+        Target = other.Target;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -539,6 +581,10 @@ namespace Tdl.Plugin.V1 {
             Mode = (global::Tdl.Plugin.V1.Mode) input.ReadEnum();
             break;
           }
+          case 42: {
+            Target = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -572,6 +618,10 @@ namespace Tdl.Plugin.V1 {
           }
           case 32: {
             Mode = (global::Tdl.Plugin.V1.Mode) input.ReadEnum();
+            break;
+          }
+          case 42: {
+            Target = input.ReadString();
             break;
           }
         }
@@ -652,8 +702,9 @@ namespace Tdl.Plugin.V1 {
     public const int RefusalFieldNumber = 2;
     private string refusal_ = "";
     /// <summary>
-    /// refusal says what the plugin needed, when accepted is false. It should
-    /// name both versions.
+    /// refusal says what the plugin needed, when accepted is false: both
+    /// versions, or the target asked for and the targets it serves. The host
+    /// shows it after the plugin's name.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -667,6 +718,9 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "name" field.</summary>
     public const int NameFieldNumber = 3;
     private string name_ = "";
+    /// <summary>
+    /// name is the target served, and version the executable's version.
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Name {
@@ -2395,6 +2449,7 @@ namespace Tdl.Plugin.V1 {
       out_ = other.out_;
       dryRun_ = other.dryRun_;
       analysis_ = other.analysis_ != null ? other.analysis_.Clone() : null;
+      dependencies_ = other.dependencies_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2483,6 +2538,24 @@ namespace Tdl.Plugin.V1 {
       }
     }
 
+    /// <summary>Field number for the "dependencies" field.</summary>
+    public const int DependenciesFieldNumber = 6;
+    private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.DependencyFile> _repeated_dependencies_codec
+        = pb::FieldCodec.ForMessage(50, global::Tdl.Plugin.V1.DependencyFile.Parser);
+    private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.DependencyFile> dependencies_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.DependencyFile>();
+    /// <summary>
+    /// dependencies are the files each import's dependency already generated
+    /// for this target, sent only to a backend that declares itself
+    /// nondeterministic, so it can refer to what they declare. A dependency
+    /// with no block for this target, no out directive, or no output yet
+    /// sends nothing.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Tdl.Plugin.V1.DependencyFile> Dependencies {
+      get { return dependencies_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2503,6 +2576,7 @@ namespace Tdl.Plugin.V1 {
       if (Out != other.Out) return false;
       if (DryRun != other.DryRun) return false;
       if (!object.Equals(Analysis, other.Analysis)) return false;
+      if(!dependencies_.Equals(other.dependencies_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2515,6 +2589,7 @@ namespace Tdl.Plugin.V1 {
       if (Out.Length != 0) hash ^= Out.GetHashCode();
       if (DryRun != false) hash ^= DryRun.GetHashCode();
       if (analysis_ != null) hash ^= Analysis.GetHashCode();
+      hash ^= dependencies_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2553,6 +2628,7 @@ namespace Tdl.Plugin.V1 {
         output.WriteRawTag(42);
         output.WriteMessage(Analysis);
       }
+      dependencies_.WriteTo(output, _repeated_dependencies_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2583,6 +2659,7 @@ namespace Tdl.Plugin.V1 {
         output.WriteRawTag(42);
         output.WriteMessage(Analysis);
       }
+      dependencies_.WriteTo(ref output, _repeated_dependencies_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2608,6 +2685,7 @@ namespace Tdl.Plugin.V1 {
       if (analysis_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Analysis);
       }
+      size += dependencies_.CalculateSize(_repeated_dependencies_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -2641,6 +2719,7 @@ namespace Tdl.Plugin.V1 {
         }
         Analysis.MergeFrom(other.Analysis);
       }
+      dependencies_.Add(other.dependencies_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -2684,6 +2763,10 @@ namespace Tdl.Plugin.V1 {
               Analysis = new global::Tdl.Plugin.V1.Analysis();
             }
             input.ReadMessage(Analysis);
+            break;
+          }
+          case 50: {
+            dependencies_.AddEntriesFrom(input, _repeated_dependencies_codec);
             break;
           }
         }
@@ -2731,6 +2814,292 @@ namespace Tdl.Plugin.V1 {
             input.ReadMessage(Analysis);
             break;
           }
+          case 50: {
+            dependencies_.AddEntriesFrom(ref input, _repeated_dependencies_codec);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// DependencyFile is one file a dependency's own target block generated.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class DependencyFile : pb::IMessage<DependencyFile>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<DependencyFile> _parser = new pb::MessageParser<DependencyFile>(() => new DependencyFile());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<DependencyFile> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[7]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public DependencyFile() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public DependencyFile(DependencyFile other) : this() {
+      package_ = other.package_;
+      path_ = other.path_;
+      content_ = other.content_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public DependencyFile Clone() {
+      return new DependencyFile(this);
+    }
+
+    /// <summary>Field number for the "package" field.</summary>
+    public const int PackageFieldNumber = 1;
+    private string package_ = "";
+    /// <summary>
+    /// package is the dependency's package.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Package {
+      get { return package_; }
+      set {
+        package_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "path" field.</summary>
+    public const int PathFieldNumber = 2;
+    private string path_ = "";
+    /// <summary>
+    /// path is the file's path relative to the request's out, with forward
+    /// slashes; it may begin with "..".
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Path {
+      get { return path_; }
+      set {
+        path_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "content" field.</summary>
+    public const int ContentFieldNumber = 3;
+    private pb::ByteString content_ = pb::ByteString.Empty;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pb::ByteString Content {
+      get { return content_; }
+      set {
+        content_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as DependencyFile);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(DependencyFile other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Package != other.Package) return false;
+      if (Path != other.Path) return false;
+      if (Content != other.Content) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Package.Length != 0) hash ^= Package.GetHashCode();
+      if (Path.Length != 0) hash ^= Path.GetHashCode();
+      if (Content.Length != 0) hash ^= Content.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Package.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Package);
+      }
+      if (Path.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Path);
+      }
+      if (Content.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteBytes(Content);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Package.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Package);
+      }
+      if (Path.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Path);
+      }
+      if (Content.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteBytes(Content);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Package.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Package);
+      }
+      if (Path.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Path);
+      }
+      if (Content.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeBytesSize(Content);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(DependencyFile other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Package.Length != 0) {
+        Package = other.Package;
+      }
+      if (other.Path.Length != 0) {
+        Path = other.Path;
+      }
+      if (other.Content.Length != 0) {
+        Content = other.Content;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Package = input.ReadString();
+            break;
+          }
+          case 18: {
+            Path = input.ReadString();
+            break;
+          }
+          case 26: {
+            Content = input.ReadBytes();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Package = input.ReadString();
+            break;
+          }
+          case 18: {
+            Path = input.ReadString();
+            break;
+          }
+          case 26: {
+            Content = input.ReadBytes();
+            break;
+          }
         }
       }
     }
@@ -2758,7 +3127,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[7]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[8]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2822,8 +3191,8 @@ namespace Tdl.Plugin.V1 {
     public const int SourceFieldNumber = 3;
     private global::Tdl.Plugin.V1.Source source_;
     /// <summary>
-    /// source is the model as TDL, set only when the target block carries the
-    /// roundtrip directive.
+    /// source is the model as TDL, set when the target block carries the
+    /// annotate directive or the backend declares itself nondeterministic.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -3032,7 +3401,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[8]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[9]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3054,6 +3423,7 @@ namespace Tdl.Plugin.V1 {
     public Source(Source other) : this() {
       items_ = other.items_.Clone();
       imports_ = other.imports_.Clone();
+      externs_ = other.externs_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3092,6 +3462,24 @@ namespace Tdl.Plugin.V1 {
       get { return imports_; }
     }
 
+    /// <summary>Field number for the "externs" field.</summary>
+    public const int ExternsFieldNumber = 3;
+    private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.Item> _repeated_externs_codec
+        = pb::FieldCodec.ForMessage(26, global::Tdl.Plugin.V1.Item.Parser);
+    private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.Item> externs_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.Item>();
+    /// <summary>
+    /// externs are the declarations the model's externs name, as `tdl fmt`
+    /// prints them in their own file, indexed like Model.externs, for a
+    /// backend that declares itself nondeterministic. An extern whose file
+    /// tdl could not read has an empty item. Empty when the host read no
+    /// dependency.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Tdl.Plugin.V1.Item> Externs {
+      get { return externs_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3109,6 +3497,7 @@ namespace Tdl.Plugin.V1 {
       }
       if(!items_.Equals(other.items_)) return false;
       if(!imports_.Equals(other.imports_)) return false;
+      if(!externs_.Equals(other.externs_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3118,6 +3507,7 @@ namespace Tdl.Plugin.V1 {
       int hash = 1;
       hash ^= items_.GetHashCode();
       hash ^= imports_.GetHashCode();
+      hash ^= externs_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3138,6 +3528,7 @@ namespace Tdl.Plugin.V1 {
     #else
       items_.WriteTo(output, _repeated_items_codec);
       imports_.WriteTo(output, _repeated_imports_codec);
+      externs_.WriteTo(output, _repeated_externs_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3150,6 +3541,7 @@ namespace Tdl.Plugin.V1 {
     void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
       items_.WriteTo(ref output, _repeated_items_codec);
       imports_.WriteTo(ref output, _repeated_imports_codec);
+      externs_.WriteTo(ref output, _repeated_externs_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3162,6 +3554,7 @@ namespace Tdl.Plugin.V1 {
       int size = 0;
       size += items_.CalculateSize(_repeated_items_codec);
       size += imports_.CalculateSize(_repeated_imports_codec);
+      size += externs_.CalculateSize(_repeated_externs_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -3176,6 +3569,7 @@ namespace Tdl.Plugin.V1 {
       }
       items_.Add(other.items_);
       imports_.Add(other.imports_);
+      externs_.Add(other.externs_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -3201,6 +3595,10 @@ namespace Tdl.Plugin.V1 {
           }
           case 18: {
             imports_.AddEntriesFrom(input, _repeated_imports_codec);
+            break;
+          }
+          case 26: {
+            externs_.AddEntriesFrom(input, _repeated_externs_codec);
             break;
           }
         }
@@ -3230,6 +3628,10 @@ namespace Tdl.Plugin.V1 {
             imports_.AddEntriesFrom(ref input, _repeated_imports_codec);
             break;
           }
+          case 26: {
+            externs_.AddEntriesFrom(ref input, _repeated_externs_codec);
+            break;
+          }
         }
       }
     }
@@ -3255,7 +3657,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[9]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[10]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3292,7 +3694,7 @@ namespace Tdl.Plugin.V1 {
     private string source_ = "";
     /// <summary>
     /// source is the item, doc comment included. The target block is written
-    /// without its roundtrip directive, and is empty when it holds nothing
+    /// without its annotate directive, and is empty when it holds nothing
     /// else.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3547,7 +3949,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[10]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4117,7 +4519,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[11]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4446,7 +4848,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[12]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4933,7 +5335,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[13]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4960,6 +5362,7 @@ namespace Tdl.Plugin.V1 {
       constraints_ = other.constraints_.Clone();
       source_ = other.source_;
       deprecation_ = other.deprecation_;
+      references_ = other.references_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -5076,6 +5479,24 @@ namespace Tdl.Plugin.V1 {
       }
     }
 
+    /// <summary>Field number for the "references" field.</summary>
+    public const int ReferencesFieldNumber = 8;
+    private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ID> _repeated_references_codec
+        = pb::FieldCodec.ForMessage(66, global::Tdl.Ir.V1.ID.Parser);
+    private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ID> references_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ID>();
+    /// <summary>
+    /// references are the declarations a structure's or variant's field
+    /// names through its type and its type arguments, walked as
+    /// DeclView.references walks a body, with aliases expanded, each once. A
+    /// field naming its own declaration includes it, and prelude declarations
+    /// stay in the list. Unset on a variant, whose fields carry their own.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Tdl.Ir.V1.ID> References {
+      get { return references_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -5098,6 +5519,7 @@ namespace Tdl.Plugin.V1 {
       if(!constraints_.Equals(other.constraints_)) return false;
       if (Source != other.Source) return false;
       if (Deprecation != other.Deprecation) return false;
+      if(!references_.Equals(other.references_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -5112,6 +5534,7 @@ namespace Tdl.Plugin.V1 {
       hash ^= constraints_.GetHashCode();
       if (Source.Length != 0) hash ^= Source.GetHashCode();
       if (Deprecation.Length != 0) hash ^= Deprecation.GetHashCode();
+      hash ^= references_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -5146,6 +5569,7 @@ namespace Tdl.Plugin.V1 {
         output.WriteRawTag(58);
         output.WriteString(Deprecation);
       }
+      references_.WriteTo(output, _repeated_references_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -5172,6 +5596,7 @@ namespace Tdl.Plugin.V1 {
         output.WriteRawTag(58);
         output.WriteString(Deprecation);
       }
+      references_.WriteTo(ref output, _repeated_references_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -5195,6 +5620,7 @@ namespace Tdl.Plugin.V1 {
       if (Deprecation.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Deprecation);
       }
+      size += references_.CalculateSize(_repeated_references_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -5220,6 +5646,7 @@ namespace Tdl.Plugin.V1 {
       if (other.Deprecation.Length != 0) {
         Deprecation = other.Deprecation;
       }
+      references_.Add(other.references_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -5266,6 +5693,10 @@ namespace Tdl.Plugin.V1 {
           }
           case 58: {
             Deprecation = input.ReadString();
+            break;
+          }
+          case 66: {
+            references_.AddEntriesFrom(input, _repeated_references_codec);
             break;
           }
         }
@@ -5316,6 +5747,10 @@ namespace Tdl.Plugin.V1 {
             Deprecation = input.ReadString();
             break;
           }
+          case 66: {
+            references_.AddEntriesFrom(ref input, _repeated_references_codec);
+            break;
+          }
         }
       }
     }
@@ -5341,7 +5776,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[14]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5681,7 +6116,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[15]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5930,7 +6365,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[16]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[17]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6169,7 +6604,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[17]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[18]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6478,7 +6913,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[18]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[19]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6763,7 +7198,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[19]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[20]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7090,7 +7525,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[20]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[21]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7319,7 +7754,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[21]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[22]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7509,7 +7944,7 @@ namespace Tdl.Plugin.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[22]; }
+      get { return global::Tdl.Plugin.V1.PluginReflection.Descriptor.MessageTypes[23]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
