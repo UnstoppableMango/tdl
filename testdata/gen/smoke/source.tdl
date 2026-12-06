@@ -120,6 +120,10 @@ target haskell for smoke {
   Order => key(id)
 }
 
+target java for smoke {
+  out("java")
+}
+
 target zod for smoke {
   out("zod")
 }

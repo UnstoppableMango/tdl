@@ -23,6 +23,7 @@ buildGoApplication {
     "cmd/tdl-gen-go"
     "cmd/tdl-gen-graphql"
     "cmd/tdl-gen-haskell"
+    "cmd/tdl-gen-java"
     "cmd/tdl-gen-jsonschema"
     "cmd/tdl-gen-likec4"
     "cmd/tdl-gen-openapi"

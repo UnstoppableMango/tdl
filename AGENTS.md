@@ -232,6 +232,8 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   It imports: `reverse.go` reads a package with `go/parser`, taking constraints back from `validate`'s messages and keys from `Key`; `annotate.go` writes the loss warnings and, under `roundtrip`, `//tdl:` comment directives, carrying a declaration whole where reading the unannotated files back misses something.
   `Normalize` is its normal form for the round-trip corpus.
   See `docs/architecture/go-backend.md`; #1191 tracks the remaining phases.
+- `backend/java` (`java`): Java 21 source, one file per top-level record, enum, or sealed enum interface under the package path, plus `package-info.java`; records defensively copy bytes and collections, use JSpecify nullness by default, and get byte-array value equality.
+  It compiles into `tdl` and is also served by `cmd/tdl-gen-java`; `checks.gen-java` compiles the smoke model with every warning fatal.
 - `backend/protobuf`: `.proto` files in the directories the package spells, named for its last segment unless a `file` directive says otherwise.
   Proto3 unless an `edition` directive names one; under an edition, `T?` carries no `optional`.
   A fielded enum is a message holding a oneof of per-variant messages; a newtype expands to its base.
