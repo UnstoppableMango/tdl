@@ -6,6 +6,7 @@ import (
 
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
 	"github.com/unstoppablemango/tdl/docs"
+	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/plugin"
 )
 
@@ -63,16 +64,109 @@ The TDL specification:
 }
 
 // userPrompt is the first message: the language, the user's instructions,
-// and the model.
-func userPrompt(language, instructions string, src *plugin.Source) string {
+// the commands checking the files, the model, and what it needs from the
+// packages it imports.
+func userPrompt(language, instructions string, src *plugin.Source, checks *host.Checks, deps string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Write this model in %s.\n", language)
 	if instructions != "" {
 		fmt.Fprintf(&b, "\n%s\n", instructions)
 	}
+	if checks != nil && len(checks.Commands) > 0 {
+		b.WriteString("\nWhen you end your turn, the project runs these commands, in order, in a copy of the output directory holding the files you wrote ({dir} names it), and sends you the first failure to fix:\n\n")
+		for _, c := range checks.Commands {
+			fmt.Fprintf(&b, "- %s\n", c.Line)
+		}
+	}
 	b.WriteString("\nThe model:\n\n```tdl\n")
 	b.WriteString(modelText(src))
 	b.WriteString("```\n")
+	b.WriteString(deps)
+	return b.String()
+}
+
+// dependencies is what the prompt says about the packages the model
+// imports, which are generated separately: each import's language and
+// output directory, the declarations the model uses from them, their
+// foreign mappings, and the files they generated. It is "" for a model
+// importing nothing.
+func (g *generator) dependencies(src *plugin.Source) string {
+	imports := g.Model.GetImports()
+	if len(imports) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("\nThe model imports these packages, which are generated separately. Refer to what they declare; never write their declarations yourself.\n\n")
+	for _, imp := range imports {
+		switch alias := imp.GetAlias(); alias {
+		case "_":
+			fmt.Fprintf(&b, "- %s, whose names the model uses unqualified", imp.GetPackage())
+		default:
+			fmt.Fprintf(&b, "- %s, imported as %s", imp.GetPackage(), alias)
+		}
+		if lang, ok := g.Text(imp.GetDirectives(), "language"); ok {
+			fmt.Fprintf(&b, ", written in %s", lang)
+		}
+		if dir, ok := g.depDir(imp); ok {
+			fmt.Fprintf(&b, ", into %s relative to the output directory", dir)
+		}
+		b.WriteString("\n")
+	}
+
+	var decls []string
+	for i, ext := range g.Model.GetExterns() {
+		if i < len(src.GetExterns()) && src.GetExterns()[i].GetSource() != "" {
+			decls = append(decls, fmt.Sprintf("// in package %s\n%s", ext.GetPackage(), src.GetExterns()[i].GetSource()))
+		}
+	}
+	if len(decls) > 0 {
+		b.WriteString("\nThe declarations the model uses from them, each declared in another package and generated separately:\n\n```tdl\n")
+		b.WriteString(strings.Join(decls, "\n\n"))
+		b.WriteString("\n```\n")
+	}
+
+	var mapped []string
+	for _, ext := range g.Model.GetExterns() {
+		if module, name, ok := g.foreign(ext); ok {
+			mapped = append(mapped, fmt.Sprintf("- %s.%s is %s from %s; use that and do not write it.\n", ext.GetPackage(), ext.GetName(), name, module))
+		}
+	}
+	if len(mapped) > 0 {
+		b.WriteString("\nThese are mapped to existing code:\n\n")
+		b.WriteString(strings.Join(mapped, ""))
+	}
+
+	if files := g.deps; len(files) > 0 {
+		b.WriteString("\nThe imported packages generated these files, each under its path relative to the output directory. Import these paths and the names they declare rather than inventing your own, and do not write these files.\n")
+		for _, f := range files {
+			fmt.Fprintf(&b, "\n%s, from %s:\n\n````\n%s", f.GetPath(), f.GetPackage(), f.GetContent())
+			if !strings.HasSuffix(string(f.GetContent()), "\n") {
+				b.WriteString("\n")
+			}
+			b.WriteString("````\n")
+		}
+	}
+	return b.String()
+}
+
+// maxOutput bounds how much of a failed check's output goes back to the
+// model, so a noisy compiler cannot fill its context. The end is kept,
+// where a compiler usually summarizes.
+const maxOutput = 16 << 10
+
+// retryPrompt hands a failed check back to the model.
+func retryPrompt(f *host.CheckFailure, try, tries int) string {
+	var b strings.Builder
+	fmt.Fprintf(&b, "The check %s failed (%s)", f.Name, f.Status)
+	switch out := f.Output; {
+	case out == "":
+		b.WriteString(", printing nothing.\n")
+	case len(out) > maxOutput:
+		fmt.Fprintf(&b, ". The last %d bytes of what it printed:\n\n```\n%s\n```\n", maxOutput, strings.ToValidUTF8(out[len(out)-maxOutput:], ""))
+	default:
+		fmt.Fprintf(&b, ":\n\n```\n%s\n```\n", out)
+	}
+	fmt.Fprintf(&b, "\nThat was try %d of %d. Answer again in full: write every file with write_file and report every loss with report_loss, since nothing from this try is kept. Then end your turn.\n", try, tries)
 	return b.String()
 }
 

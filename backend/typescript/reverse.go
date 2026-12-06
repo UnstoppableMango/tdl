@@ -122,34 +122,69 @@ func (l *tsLit) text() string {
 	return "?"
 }
 
-// ErrNoCompiler is why import cannot run: node or the TypeScript compiler
-// is not on PATH.
-var ErrNoCompiler = errors.New("importing TypeScript runs the TypeScript compiler under node, and needs node and tsc on PATH")
+// ErrNoCompiler is why import cannot run: node, or a TypeScript package
+// with the compiler API, is missing.
+var ErrNoCompiler = errors.New("importing TypeScript runs the TypeScript 5 compiler API under node, and needs node on PATH and a typescript 5 package, from tsc on PATH or on NODE_PATH")
 
-// Compiler finds node and the TypeScript package's directory, from tsc on
-// PATH, or returns [ErrNoCompiler].
+// Compiler finds node and the directory of a TypeScript package holding
+// the compiler API, lib/typescript.js, or returns [ErrNoCompiler]. The
+// package is tsc's on PATH, or else one on NODE_PATH, as node resolves it;
+// TypeScript 7's tsc is a native binary without the API, so a tsc of 7 or
+// later on PATH needs a typescript 5 package on NODE_PATH beside it.
 func Compiler() (node, pkg string, err error) {
 	node, err = exec.LookPath("node")
 	if err != nil {
 		return "", "", ErrNoCompiler
 	}
-	tsc, err := exec.LookPath("tsc")
-	if err != nil {
-		return "", "", ErrNoCompiler
-	}
-	real, err := filepath.EvalSymlinks(tsc)
-	if err != nil {
-		return "", "", ErrNoCompiler
-	}
-	// tsc is the package's bin/tsc, or a wrapper in a prefix's bin, as
-	// nixpkgs installs it, that runs lib/node_modules/typescript/bin/tsc.
-	prefix := filepath.Dir(filepath.Dir(real))
-	for _, dir := range []string{prefix, filepath.Join(prefix, "lib", "node_modules", "typescript")} {
-		if _, err := os.Stat(filepath.Join(dir, "package.json")); err == nil {
-			return node, dir, nil
+	if tsc, err := exec.LookPath("tsc"); err == nil {
+		if real, err := filepath.EvalSymlinks(tsc); err == nil {
+			if pkg, ok := findPackage(packageDirs(real)); ok {
+				return node, pkg, nil
+			}
 		}
 	}
+	var dirs []string
+	for _, dir := range filepath.SplitList(os.Getenv("NODE_PATH")) {
+		// Absolute, since the script requires the directory, and node
+		// reads a relative path without ./ as a package name.
+		if abs, err := filepath.Abs(dir); dir != "" && err == nil {
+			dirs = append(dirs, filepath.Join(abs, "typescript"))
+		}
+	}
+	if pkg, ok := findPackage(dirs); ok {
+		return node, pkg, nil
+	}
 	return "", "", ErrNoCompiler
+}
+
+// findPackage returns the first of dirs holding the compiler API.
+func findPackage(dirs []string) (string, bool) {
+	for _, dir := range dirs {
+		if _, err := os.Stat(filepath.Join(dir, "lib", "typescript.js")); err == nil {
+			return dir, true
+		}
+	}
+	return "", false
+}
+
+// packageDirs lists where the typescript package may be, given the tsc
+// that PATH found, its symlinks resolved.
+//
+// tsc is the package's bin/tsc, or a wrapper in a prefix's bin, as
+// nixpkgs installs it, that runs lib/node_modules/typescript/bin/tsc.
+// On Windows, npm writes a tsc.cmd shim instead of a symlink: in a global
+// prefix's root, beside node_modules, or in a project's node_modules/.bin.
+func packageDirs(tsc string) []string {
+	bin := filepath.Dir(tsc)
+	prefix := filepath.Dir(bin)
+	dirs := []string{prefix, filepath.Join(prefix, "lib", "node_modules", "typescript")}
+	if ext := filepath.Ext(tsc); strings.EqualFold(ext, ".cmd") || strings.EqualFold(ext, ".ps1") {
+		dirs = append(dirs,
+			filepath.Join(bin, "node_modules", "typescript"),
+			filepath.Join(prefix, "typescript"),
+		)
+	}
+	return dirs
 }
 
 // parse runs the compiler over files and returns their outline.

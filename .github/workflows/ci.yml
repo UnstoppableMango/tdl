@@ -19,9 +19,22 @@ env:
   GOCACHE: ${{ github.workspace }}/.go/build
 
 jobs:
+  nix:
+    uses: unmango/ci/.github/workflows/nix-ci.yml@c1e8334ea07974c284e5cde8d4a156cf8b5f3bbd
+    permissions:
+      checks: read
+      contents: read
+      pull-requests: write
+      statuses: read
+    with:
+      darwin: true
+      cachix-cache: unmango-tdl
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
   # One job rather than a build and a test job: each job on a fresh runner
-  # pays to fetch nixpkgs and evaluate the flake, and the checks and the
-  # devShell share most of their closure (go, node, typescript, smithy).
+  # pays to fetch nixpkgs and evaluate the flake, and the npm packages and
+  # the devShell share most of their closure.
   check:
     runs-on: ubuntu-latest
     permissions:
@@ -38,7 +51,8 @@ jobs:
       - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
-          cachix_auth_token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          cachix_name: unmango-tdl
+          cachix_auth_token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CACHIX_AUTH_TOKEN || '' }}
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -53,37 +67,25 @@ jobs:
           nix develop -c make dotnet-deps
           git diff --exit-code dotnet/deps.json
 
-      - run: nix flake check
+      # The npm packages windows-npm installs.
+      - run: nix build .#npm -o result-npm
         if: ${{ !cancelled() }}
 
-      - run: nix build .#
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
+        with:
+          name: npm-windows
+          path: |
+            result-npm/unmango-tdl-[0-9]*.tgz
+            result-npm/unmango-tdl-win32-*.tgz
+          if-no-files-found: error
+          retention-days: 1
 
-      # The release uploads and attests these bytes; a second build must give
-      # the same. nix flake check built them for checks.tdl-release.
-      - run: nix build .#release --rebuild
-        if: ${{ !cancelled() }}
-
-      # nix develop keeps the runner's PATH after its own, so the race run
-      # finds every plugin packages.plugins joins and runs the recorded
-      # corpora through them (tdl-gen-csharp, tdl-gen-mermaid). Its own out
-      # link, since the release build above replaced result.
-      - run: nix build .#plugins -o result-plugins
-        if: ${{ !cancelled() }}
-
-      - run: echo "$PWD/result-plugins/bin" >> "$GITHUB_PATH"
-
-      # The race detector and coverage run separately. Together, every
-      # covered statement increments an atomic counter the race detector
-      # tracks, which on the runner made the protocompile tests over ten
-      # times slower and timed them out. The coverage run is -short: the
-      # race run already ran go, smithy, tsc, ghc, dotnet, and likec4 on generated code,
-      # and test code is outside the coverage profile.
-      - run: nix develop -c go test -race ./...
-        if: ${{ !cancelled() }}
-        env:
-          CGO_ENABLED: "1"
-
+      # Hercules builds every check: the race tests with every plugin and
+      # tool (checks.go-test), golangci-lint, Biome, the tree-sitter
+      # regeneration diff, markdownlint, and a second release build
+      # (nix/gate.nix). This job uploads coverage, from the -short run checks.go-cover also
+      # builds, since the shared Hercules jobs have no coverage effect.
       - id: test
         run: nix develop -c go test -short -coverpkg=./... -coverprofile=cover.profile ./...
         if: ${{ !cancelled() }}
@@ -105,27 +107,15 @@ jobs:
             --value-file cover.profile \
             --use-oidc
 
-      - run: nix develop -c golangci-lint run ./...
-        if: ${{ !cancelled() }}
-
-      - run: nix develop -c make vscode-check
-        if: ${{ !cancelled() }}
-
-      - run: nix develop -c make js-check
-        if: ${{ !cancelled() }}
-
-      # The treesitter shell is a subset of the default one realised above.
-      - run: nix develop .#treesitter --command make check-treesitter
-        if: ${{ !cancelled() }}
-
-      - uses: DavidAnson/markdownlint-cli2-action@696eb3f2509270d7b882d2aa68347bc676e7af34 # v25.0.0
-        if: ${{ !cancelled() }}
-
-  # The only build on darwin: the packages, with tdl-gen-csharp linked
-  # ahead of time against the macOS SDK, and every check. macos-latest is
-  # aarch64. The runner has no Nix, so setup-nix installs it.
-  darwin:
-    runs-on: macos-latest
+  # Nix does not run on Windows, so this job sets Go up from go.mod and
+  # runs the suite -short, which skips the tools the check job runs on
+  # generated code. .gitattributes checks every text file out with LF.
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-latest, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
     steps:
@@ -133,19 +123,80 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          github_access_token: ${{ secrets.GITHUB_TOKEN }}
-          cachix_auth_token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          go-version-file: go.mod
 
-      # --keep-going, so one darwin-only failure does not hide the next.
-      - run: nix flake check --keep-going
+      - run: go build ./...
 
-      - run: nix build .#
-        if: ${{ !cancelled() }}
+      - run: go test -short ./...
+
+  # The packed @unmango/tdl and this runner's platform package, from the check
+  # job's Nix build, install with no registry and run, as they would from npm.
+  windows-npm:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            cpu: x64
+          - runner: windows-11-arm
+            cpu: arm64
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-windows
+          path: packages
+
+      # A node built for the runner's own cpu, so process.arch names the
+      # platform package this row installs.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          architecture: ${{ matrix.cpu }}
+
+      # The manifest names the two tarballs, so npm installs what it lists.
+      - name: Install offline
+        shell: bash
+        env:
+          CPU: ${{ matrix.cpu }}
+        run: |
+          mkdir project && cd project
+          tdl=$(echo ../packages/unmango-tdl-[0-9]*.tgz)
+          platform=$(echo ../packages/unmango-tdl-win32-"$CPU"-*.tgz)
+          node -e '
+            const [tdl, platform, cpu] = process.argv.slice(1);
+            const dependencies = { "@unmango/tdl": "file:" + tdl, ["@unmango/tdl-win32-" + cpu]: "file:" + platform };
+            require("node:fs").writeFileSync("package.json", JSON.stringify({ name: "project", private: true, dependencies }));
+          ' "$tdl" "$platform" "$CPU"
+          npm install --offline --ignore-scripts --no-audit --no-fund
+
+      # tdl.exe runs, finds tdl-gen-mermaid.exe on the PATH the shim puts
+      # first, and the resolver finds tdl-gen-typescript.exe.
+      - name: Run tdl and its plugins
+        shell: bash
+        working-directory: project
+        run: |
+          npx --offline tdl version
+          printf 'package m\n\nprimitive string\n\ntype M {\n  id: string\n}\n\ntarget mermaid for m {}\n' > m.tdl
+          npx --offline tdl gen --target mermaid -o out m.tdl
+          grep -rq classDiagram out
+          node -e '
+            const { spawnSync } = require("node:child_process");
+            const { binaryPath } = require("@unmango/tdl/resolve");
+            const run = spawnSync(binaryPath("tdl-gen-typescript"), ["--help"], { encoding: "utf8" });
+            if (!run.stderr.includes("usage: tdl-gen-typescript")) {
+              console.error("tdl-gen-typescript did not run:", run.error ?? run.stderr);
+              process.exit(1);
+            }
+          '
 
   required:
-    needs: [check, darwin]
+    needs: [nix, check, windows, windows-npm]
     if: always()
     runs-on: ubuntu-latest
     steps:
