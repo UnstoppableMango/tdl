@@ -11,6 +11,7 @@ go test -short ./...               # skips every test that runs an external tool
 go test ./parser -run TestConformanceCorpusParses   # a single test
 go test ./parser -run '^$' -fuzz '^FuzzParse$' -fuzztime 5m   # fuzz one target (FuzzLex in ./lex)
 go build ./...
+govulncheck ./...                  # in the devShell or .#govulncheck; CI's advisory govulncheck job
 
 command make build            # nix build .#
 command make test             # go test ./...
@@ -726,7 +727,7 @@ It needs `nix`, which calls `unmango/ci`'s `nix-ci.yml`: a wait for Hercules's `
 macOS builds only what a check builds, and Hercules builds every package as well.
 A pull request skips macOS, which rebuilds every check there in about an hour, so a darwin break shows on `main` after it merges.
 It also needs `windows`, which runs `go test -short ./...` without Nix on `windows-latest` and `windows-11-arm`, `windows-npm`, which installs the npm packages `check` packed on both and runs `tdl version`, and `check`, the Linux job on `ubuntu-latest`, which packs those npm packages and uploads coverage.
-A new check is a flake check, which Hercules and macOS both run; a new CI job goes in `required`'s `needs`, not in the ruleset (declared in Pulumi in `UnstoppableMango/vcs`), unless it is advisory like `buf.yml`, `codeql.yml`, and `scorecard.yml`.
+A new check is a flake check, which Hercules and macOS both run; a new CI job goes in `required`'s `needs`, not in the ruleset (declared in Pulumi in `UnstoppableMango/vcs`), unless it is advisory like `buf.yml`, `codeql.yml`, `scorecard.yml`, and `ci.yml`'s `govulncheck` job, so a newly published advisory blocks no unrelated work.
 `.github/workflows/scorecard.yml` runs OpenSSF Scorecard weekly, on every push to `main`, and when branch protection changes, publishing to the README badge and code scanning.
 It is advisory, since a one-maintainer repository accepts low Code-Review, Contributors, and Branch-Protection scores.
 
