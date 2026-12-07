@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.6.2](https://github.com/UnstoppableMango/tdl/compare/v0.6.1...v0.6.2) (2026-12-07)
+
+
+### Features
+
+* **yolo:** run check commands between attempts, bounded by tries ([#1609](https://github.com/UnstoppableMango/tdl/issues/1609)) ([64de0fc](https://github.com/UnstoppableMango/tdl/commit/64de0fc170ac3b4eda0a89808f057415af49b301))
+
+
+### Tests
+
+* **yolo:** record a passing check and one still failing after tries ([#1625](https://github.com/UnstoppableMango/tdl/issues/1625)) ([c75ebee](https://github.com/UnstoppableMango/tdl/commit/c75ebee6920a8c36d71b147c1fa9a67eb3ed6c15))
+
+
+### Continuous Integration
+
+* advisory govulncheck job ([#1597](https://github.com/UnstoppableMango/tdl/issues/1597)) ([b213a91](https://github.com/UnstoppableMango/tdl/commit/b213a9188364e74f77a52f383b3145fa96d50e0a))
+* run the darwin checks on pushes to main only ([#1675](https://github.com/UnstoppableMango/tdl/issues/1675)) ([deb6357](https://github.com/UnstoppableMango/tdl/commit/deb6357678fddae90b432abfbec2c1de93646c38))
+
 ## [0.6.1](https://github.com/UnstoppableMango/tdl/compare/v0.6.0...v0.6.1) (2026-11-30)
 
 
