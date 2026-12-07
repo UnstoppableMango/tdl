@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.6.1](https://github.com/UnstoppableMango/tdl/compare/v0.6.0...v0.6.1) (2026-11-30)
+
+
+### Features
+
+* **gen:** hold a target's output to project-declared check commands ([#1580](https://github.com/UnstoppableMango/tdl/issues/1580)) ([e62d22e](https://github.com/UnstoppableMango/tdl/commit/e62d22edddc6d90446d0056224a19d60f94c2ad4))
+
+
+### Code Refactoring
+
+* **host:** move check and command resolution into internal/host ([#1608](https://github.com/UnstoppableMango/tdl/issues/1608)) ([d975b3b](https://github.com/UnstoppableMango/tdl/commit/d975b3b54bb486f77c5a6b94d5d5948cfceee133))
+
+
+### Dependencies
+
+* update dotnet tool constraint to v11 ([#1661](https://github.com/UnstoppableMango/tdl/issues/1661)) ([2eea753](https://github.com/UnstoppableMango/tdl/commit/2eea753e39c8297bfa79fa2dee95d485c9e69bb7))
+* update module go.yaml.in/yaml/v3 to v4 ([#1662](https://github.com/UnstoppableMango/tdl/issues/1662)) ([3c6c442](https://github.com/UnstoppableMango/tdl/commit/3c6c4424b2492818b648c25ff27b304d598434d2))
+
+
+### Continuous Integration
+
+* leave the Linux nix flake check to Hercules ([#1668](https://github.com/UnstoppableMango/tdl/issues/1668)) ([f9286f6](https://github.com/UnstoppableMango/tdl/commit/f9286f665ca294b8442f11883009c3bc45d1d8a9))
+* make nix flake check the whole Linux gate, with a Hercules coverage effect ([#1587](https://github.com/UnstoppableMango/tdl/issues/1587)) ([528ed69](https://github.com/UnstoppableMango/tdl/commit/528ed695a94a0eb8fafa35d866629ccf1175542d))
+* move tdl onto its own Cachix cache, unmango-tdl ([#1670](https://github.com/UnstoppableMango/tdl/issues/1670)) ([800ae32](https://github.com/UnstoppableMango/tdl/commit/800ae32d3e9ba223b6f063377d19baa3f5acdbcd))
+* run OpenSSF Scorecard weekly and add its badge ([#1596](https://github.com/UnstoppableMango/tdl/issues/1596)) ([26714fe](https://github.com/UnstoppableMango/tdl/commit/26714fef19780b1647626d14eaa7ea6a58f70bb0))
+
 ## [0.6.0](https://github.com/UnstoppableMango/tdl/compare/v0.5.13...v0.6.0) (2026-11-28)
 
 
