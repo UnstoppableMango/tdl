@@ -724,7 +724,7 @@ Reply with what changed, or why nothing did, then resolve.
 
 The one required check is the `required` job in `.github/workflows/ci.yml`.
 It needs `nix`, which calls `unmango/ci`'s `nix-ci.yml`: a wait for Hercules's `onPush.default` status, which builds every check and every package but `demo` on x86_64-linux.
-No job builds darwin, since macOS runners spend Actions minutes, so a darwin break shows only on a Mac.
+No job runs the checks natively on darwin, since macOS runners spend Actions minutes; `checks.tdl-portable` still cross-compiles the darwin binaries.
 It also needs `windows`, which runs `go test -short ./...` without Nix on `windows-latest` and `windows-11-arm`, `windows-npm`, which installs the npm packages `check` packed on both and runs `tdl version`, and `check`, the Linux job on `ubuntu-latest`, which packs those npm packages and uploads coverage.
 A new check is a flake check, which Hercules runs; a new CI job goes in `required`'s `needs`, not in the ruleset (declared in Pulumi in `UnstoppableMango/vcs`), unless it is advisory like `buf.yml`, `codeql.yml`, `scorecard.yml`, and `ci.yml`'s `govulncheck` job, so a newly published advisory blocks no unrelated work.
 `.github/workflows/scorecard.yml` runs OpenSSF Scorecard weekly, on every push to `main`, and when branch protection changes, publishing to the README badge and code scanning.
