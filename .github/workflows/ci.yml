@@ -27,7 +27,6 @@ jobs:
       pull-requests: write
       statuses: read
     with:
-      darwin: ${{ github.event_name == 'push' }}
       cachix-cache: unmango-tdl
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
