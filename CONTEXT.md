@@ -89,12 +89,12 @@ A directory `tdl gen` writes into, holding the files it owns there beside files 
 _Avoid_: out dir, tree
 
 **Marker**:
-The `.tdl-output` file in an output directory, listing the files `tdl gen` owns there and recording each **kept output**.
+The `.tdl-output` file in an output directory, listing the files `tdl gen` owns there and recording each **reused output**.
 _Avoid_: manifest, lockfile
 
-**Kept output**:
-The files a nondeterministic backend last wrote for a target, which `tdl gen` keeps instead of asking again while the request is unchanged and the files are as written.
-_Avoid_: cache, reused output
+**Reused output**:
+The files a nondeterministic backend last wrote for a target, which `tdl gen` reuses instead of asking again while the request is unchanged and the files are as written.
+_Avoid_: kept output, cache
 
 **Orphan**:
 A file the marker lists that no target in the run would write any more.
