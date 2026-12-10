@@ -82,6 +82,24 @@ _Avoid_: loss, lossy output
 A fact the output keeps but the opposite direction would not recover: a generated entity reads back as a value, an imported unexported Go type regenerates exported.
 _Avoid_: loss, round-trip loss
 
+### Output
+
+**Output directory**:
+A directory `tdl gen` writes into, holding the files it owns there beside files it does not, which it never overwrites or removes.
+_Avoid_: out dir, tree
+
+**Marker**:
+The `.tdl-output` file in an output directory, listing the files `tdl gen` owns there and recording each **kept output**.
+_Avoid_: manifest, lockfile
+
+**Kept output**:
+The files a nondeterministic backend last wrote for a target, which `tdl gen` keeps instead of asking again while the request is unchanged and the files are as written.
+_Avoid_: cache, reused output
+
+**Orphan**:
+A file the marker lists that no target in the run would write any more.
+_Avoid_: stale file, when the file is still generated but differs
+
 ### Generated types
 
 **Wire convention**:
