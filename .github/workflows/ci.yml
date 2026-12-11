@@ -20,7 +20,7 @@ env:
 
 jobs:
   nix:
-    uses: unmango/ci/.github/workflows/nix-ci.yml@c1e8334ea07974c284e5cde8d4a156cf8b5f3bbd
+    uses: unmango/ci/.github/workflows/nix-ci.yml@755d205a856dd8a1a0b43c818a9e2b7ca21cd23f
     permissions:
       checks: read
       contents: read
