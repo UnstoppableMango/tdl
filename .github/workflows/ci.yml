@@ -31,10 +31,35 @@ jobs:
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-  # One job rather than a build and a test job: each job on a fresh runner
-  # pays to fetch nixpkgs and evaluate the flake, and the npm packages and
-  # the devShell share most of their closure.
-  check:
+  npm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          cachix_name: unmango-tdl
+          cachix_auth_token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CACHIX_AUTH_TOKEN || '' }}
+
+      - run: nix build .#npm -o result-npm
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-windows
+          path: |
+            result-npm/unmango-tdl-[0-9]*.tgz
+            result-npm/unmango-tdl-win32-*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  # The shared Hercules jobs have no coverage effect, so this job uploads
+  # the profile checks.go-cover builds.
+  coverage:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,70 +69,76 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Free disk space
-        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
-
       - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           cachix_name: unmango-tdl
           cachix_auth_token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && secrets.CACHIX_AUTH_TOKEN || '' }}
 
+      - run: nix build .#checks.x86_64-linux.go-cover -o result-cover
+
+      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        continue-on-error: true
+        with:
+          use_oidc: true
+          files: result-cover/cover.profile
+
+      - name: Upload coverage to DeepSource
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          nix shell --inputs-from . nixpkgs#deepsource -c deepsource report \
+            --analyzer test-coverage \
+            --key go \
+            --value-file result-cover/cover.profile \
+            --use-oidc
+
+  dotnet-deps:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # An unknown base, such as a force push's, fails the diff and runs the check.
+      - id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- dotnet/ tools/nugetdeps/ internal/nugetdeps/; then
+            echo dotnet=false >> "$GITHUB_OUTPUT"
+          else
+            echo dotnet=true >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Free disk space
+        if: steps.changed.outputs.dotnet == 'true'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
+        if: steps.changed.outputs.dotnet == 'true'
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          cachix_name: unmango-tdl
+
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.changed.outputs.dotnet == 'true'
         with:
           path: .go
           key: ${{ runner.os }}-go-test-${{ hashFiles('go.sum') }}
           restore-keys: ${{ runner.os }}-go-test-
 
-      # Before the build, which fails with NU1102 on the same drift and
-      # names only the first package it cannot find.
       - name: dotnet/deps.json matches the projects
+        if: steps.changed.outputs.dotnet == 'true'
         run: |
           nix develop -c make dotnet-deps
           git diff --exit-code dotnet/deps.json
 
-      # The npm packages windows-npm installs.
-      - run: nix build .#npm -o result-npm
-        if: ${{ !cancelled() }}
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ !cancelled() }}
-        with:
-          name: npm-windows
-          path: |
-            result-npm/unmango-tdl-[0-9]*.tgz
-            result-npm/unmango-tdl-win32-*.tgz
-          if-no-files-found: error
-          retention-days: 1
-
-      # Hercules builds every check: the race tests with every plugin and
-      # tool (checks.go-test), golangci-lint, Biome, the tree-sitter
-      # regeneration diff, markdownlint, and a second release build
-      # (nix/gate.nix). This job uploads coverage, from the -short run checks.go-cover also
-      # builds, since the shared Hercules jobs have no coverage effect.
-      - id: test
-        run: nix develop -c go test -short -coverpkg=./... -coverprofile=cover.profile ./...
-        if: ${{ !cancelled() }}
-
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
-        if: ${{ !cancelled() && steps.test.outcome == 'success' }}
-        continue-on-error: true
-        with:
-          use_oidc: true
-          files: cover.profile
-
-      - name: Upload coverage to DeepSource
-        if: ${{ !cancelled() && steps.test.outcome == 'success' }}
-        continue-on-error: true
-        run: |
-          nix develop -c deepsource report \
-            --analyzer test-coverage \
-            --key go \
-            --value-file cover.profile \
-            --use-oidc
-
   # Nix does not run on Windows, so this job sets Go up from go.mod and
-  # runs the suite -short, which skips the tools the check job runs on
+  # runs the suite -short, which skips the tools Hercules runs on
   # generated code. .gitattributes checks every text file out with LF.
   windows:
     strategy:
@@ -130,10 +161,10 @@ jobs:
 
       - run: go test -short ./...
 
-  # The packed @unmango/tdl and this runner's platform package, from the check
+  # The packed @unmango/tdl and this runner's platform package, from the npm
   # job's Nix build, install with no registry and run, as they would from npm.
   windows-npm:
-    needs: check
+    needs: npm
     strategy:
       fail-fast: false
       matrix:
@@ -219,7 +250,7 @@ jobs:
       - run: nix develop .#govulncheck -c govulncheck ./...
 
   required:
-    needs: [nix, check, windows, windows-npm]
+    needs: [nix, npm, coverage, dotnet-deps, windows, windows-npm]
     if: always()
     runs-on: ubuntu-latest
     steps:
