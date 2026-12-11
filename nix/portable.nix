@@ -26,7 +26,7 @@ buildGoApplication {
   pname = "tdl-portable";
   inherit version go;
 
-  src = lib.cleanSource ../.;
+  src = (import ./go-src.nix { inherit lib; }).build [ ];
   modules = ./gomod2nix.toml;
 
   # Static on linux, and linked only to libSystem on darwin as every darwin Go
