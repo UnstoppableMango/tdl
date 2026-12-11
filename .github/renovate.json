@@ -8,7 +8,7 @@
 		"github>UnstoppableMango/renovate-config:nuget2nix(./tools/nugetdeps)"
 	],
 	"constraints": {
-		"dotnet": "11.0.100"
+		"dotnet": "11.0.101"
 	},
 	"packageRules": [
 		{
