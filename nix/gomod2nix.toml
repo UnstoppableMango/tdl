@@ -106,8 +106,8 @@ schema = 3
     hash = 'sha256-QsYonFnbD/zaxUYAJMzDNI3ju0TjcBJrh8/DBhaJfbM='
 
   [mod.'github.com/tidwall/gjson']
-    version = 'v1.20.6'
-    hash = 'sha256-kLDg4Vfgyg77KmrVQF7jY9iv+baO3i1X6fKvFQzFBcY='
+    version = 'v1.20.7'
+    hash = 'sha256-3cnNAZt3AJyGW7IDo/qwciRe1oH+kgLrCu5Sx1spUqM='
 
   [mod.'github.com/tidwall/match']
     version = 'v1.1.1'
@@ -118,8 +118,8 @@ schema = 3
     hash = 'sha256-Z4vtn2M/5nPGWLnEGrnhKmxfj1CnqsszPLanijZ/X0M='
 
   [mod.'github.com/tidwall/sjson']
-    version = 'v1.2.5'
-    hash = 'sha256-OYGNolkmL7E1Qs2qrQ3IVpQp5gkcHNU/AB/z2O+Myps='
+    version = 'v1.2.7'
+    hash = 'sha256-q9vf/s1oHOrLgq4wtC/oRHdGxClMdM08+4mr1X9GYWM='
 
   [mod.'github.com/unmango/go-gmk']
     version = 'v0.2.0'
