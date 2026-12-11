@@ -88,6 +88,8 @@ Run generators through the devShell: `nix develop --command make tidy`, and `buf
 
 - `cmd.nix`: the CLI. `meta.mainProgram` is what `lib.getExe` reads, since the package installs sixteen binaries and links `tdl-gen-csharp` and `tdl-gen-mermaid` beside them (`TestPackagedBackendsShip`).
   It also installs bat's syntax as `share/bat/syntaxes/tdl.sublime-syntax`.
+- `go-src.nix`: the sources the Go derivations read, so a change to a file no Go build or test reads, such as `CONTEXT.md`, `AGENTS.md`, or `.github/`, rebuilds none of them (#1690).
+  `build` holds `go.mod`, `go.sum`, every `.go` file, and every `go:embed` target, so a new embed outside it fails the build; `test`, for `checks/go.nix`, is the repository without the files it lists, so a test reading one of them fails `checks.go-test`.
 - `vscode-extension.nix`: the editor extension (see [VS Code](#vs-code)).
 - `gmk.nix`: `tdl-gmk`, `cmd/tdl-gmk` built as the GNU make loadable object `lib/tdl.so`, with gnumake's header for cgo; `checks.gmk` loads it into make.
 - `portable.nix`: `tdl-portable`, `tdl` and `tdl-gen-typescript` for linux, darwin, and windows, amd64 and arm64, cross-compiled with `CGO_ENABLED=0` into `<goos>-<goarch>/`, `.exe` on windows, for release assets and npm (#1385, #1432).

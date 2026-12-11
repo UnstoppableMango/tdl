@@ -12,7 +12,7 @@ buildGoApplication {
   pname = "tdl";
   inherit version go;
 
-  src = lib.cleanSource ../.;
+  src = (import ./go-src.nix { inherit lib; }).build [ ../editors/bat/tdl.sublime-syntax ];
   modules = ./gomod2nix.toml;
 
   nativeBuildInputs = [ installShellFiles ];

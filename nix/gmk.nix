@@ -9,7 +9,7 @@ buildGoApplication {
   pname = "tdl-gmk";
   inherit version go;
 
-  src = lib.cleanSource ../.;
+  src = (import ./go-src.nix { inherit lib; }).build [ ];
   modules = ./gomod2nix.toml;
 
   # gnumake.h lives in gnumake's out output; there is no dev output.

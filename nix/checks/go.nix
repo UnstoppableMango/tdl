@@ -26,7 +26,7 @@ buildGoApplication {
     CGO_ENABLED
     ;
 
-  src = lib.cleanSource ../..;
+  src = (import ../go-src.nix { inherit lib; }).test;
   modules = ../gomod2nix.toml;
 
   inherit env;
