@@ -59,7 +59,7 @@ Never combine `-race` with `-coverpkg`: every covered statement becomes an atomi
 `vscode-install` regenerates the TextMate grammar first, and `install.sh` refuses to run without a bundle built by `make`.
 
 `nix flake check` runs every check the merge gate does: `nix/gate.nix` holds the race run, coverage, and the lints as checks (see [Nix](#nix)).
-Hercules also builds every package but `demo`, and until the cutover in #1187 the Linux Actions job stays required too (see [Review](#review)).
+Hercules also builds every package but `demo`, and until the cutover in #1187 the Linux Actions jobs stay required too (see [Review](#review)).
 
 `nix fmt` formats Go, Nix, YAML, JSON, TOML, Markdown, protobuf, and TypeScript, and `nix flake check` fails on anything unformatted.
 
@@ -477,7 +477,7 @@ The SDK holds framing, the handshake, a `Session` over the request and its analy
 The tests replay `testdata/plugin/*.binpb` byte for byte and check `LossCodes` against `reverse.md`.
 `deps.json` pins every NuGet package for `buildDotnetModule` but those the SDK carries; after changing a package reference, run `make dotnet-deps`, which needs `dotnet` and the network but not Nix.
 It runs `go run ./tools/nugetdeps`, which restores the solution for each runtime the flake builds into one empty folder and writes what nixpkgs' `nuget-to-json` would, laid out as jsonfmt lays it out; `internal/nugetdeps` lists what the SDK carries.
-CI runs the same command before the build and fails if `git diff` shows the lock changed, and Renovate runs it on every NuGet update through the `nuget2nix` preset in `UnstoppableMango/renovate-config`, which the-cluster's Renovate allows in `allowedCommands`.
+CI's `dotnet-deps` job runs the same command when a change touches `dotnet/`, `tools/nugetdeps/`, or `internal/nugetdeps/`, and fails if `git diff` shows the lock changed, and Renovate runs it on every NuGet update through the `nuget2nix` preset in `UnstoppableMango/renovate-config`, which the-cluster's Renovate allows in `allowedCommands`.
 `.github/renovate.json` pins Renovate's SDK to a release of the major `nix/dotnet.nix` builds with, since another major restores other implicit packages; Renovate reads the constraint as an exact version, so it names one.
 `checks.dotnet-sdk` builds and tests every project, and `checks.gen-dotnet-debug` runs the debug port through `tdl gen` beside the Go backend.
 
@@ -714,7 +714,7 @@ CodeRabbit reviews only the tip of a stack.
 A lower pull request with no comments may be unreviewed; check the CodeRabbit check, not the thread count.
 
 DeepSource (`.deepsource.toml`) runs the `go`, `shell`, `secrets`, and `test-coverage` analyzers.
-Coverage comes from the Linux Actions job's `cover.profile`, the `-short` run `checks.go-cover` also builds, uploaded with OIDC; the shared Hercules jobs have no coverage effect.
+Coverage comes from `checks.go-cover`'s `cover.profile`, the `-short` run, which `ci.yml`'s `coverage` job uploads with OIDC; the shared Hercules jobs have no coverage effect.
 Check a Go style finding against `.golangci.yml` before acting on it.
 
 CodeQL (`.github/workflows/codeql.yml`) analyses the Go `go build ./...` compiles, so neither tests nor `cmd/tdl-gmk`, and the workflows, on every pull request, every push to `main`, and weekly.
@@ -727,7 +727,7 @@ Reply with what changed, or why nothing did, then resolve.
 The one required check is the `required` job in `.github/workflows/ci.yml`.
 It needs `nix`, which calls `unmango/ci`'s `nix-ci.yml`: a wait for Hercules's `onPush.default` status, which builds every check and every package but `demo` on x86_64-linux.
 No job runs the checks natively on darwin, since macOS runners spend Actions minutes; `checks.tdl-portable` still cross-compiles the darwin binaries.
-It also needs `windows`, which runs `go test -short ./...` without Nix on `windows-latest` and `windows-11-arm`, `windows-npm`, which installs the npm packages `check` packed on both and runs `tdl version`, and `check`, the Linux job on `ubuntu-latest`, which packs those npm packages and uploads coverage.
+It also needs `windows`, which runs `go test -short ./...` without Nix on `windows-latest` and `windows-11-arm`, `windows-npm`, which installs the npm packages `npm` packed on both and runs `tdl version`, and three jobs on `ubuntu-latest`: `npm`, which packs those npm packages, `coverage`, which uploads `checks.go-cover`'s profile, and `dotnet-deps`, which runs the NuGet lock drift check (see [.NET SDK](#net-sdk)).
 A new check is a flake check, which Hercules runs; a new CI job goes in `required`'s `needs`, not in the ruleset (declared in Pulumi in `UnstoppableMango/vcs`), unless it is advisory like `buf.yml`, `codeql.yml`, `scorecard.yml`, and `ci.yml`'s `govulncheck` job, so a newly published advisory blocks no unrelated work.
 `.github/workflows/scorecard.yml` runs OpenSSF Scorecard weekly, on every push to `main`, and when branch protection changes, publishing to the README badge and code scanning.
 It is advisory, since a one-maintainer repository accepts low Code-Review, Contributors, and Branch-Protection scores.
