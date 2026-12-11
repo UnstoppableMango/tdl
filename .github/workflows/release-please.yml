@@ -12,7 +12,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: unmango/actions/.github/workflows/release-please.yml@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
+    uses: unmango/actions/.github/workflows/release-please.yml@a7b67d7c4b23b27a6d3455339ddd7ae08d0b2a25 # v2.1.0
     with:
       app-client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
       config-file: release-please-config.json
@@ -39,7 +39,7 @@ jobs:
           ref: ${{ needs.release.outputs.tag_name }}
           persist-credentials: false
 
-      - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
+      - uses: unmango/actions/setup-nix@a7b67d7c4b23b27a6d3455339ddd7ae08d0b2a25 # v2.1.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           cachix_name: unmango-tdl
@@ -91,7 +91,7 @@ jobs:
           ref: ${{ needs.release.outputs.tag_name }}
           persist-credentials: false
 
-      - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
+      - uses: unmango/actions/setup-nix@a7b67d7c4b23b27a6d3455339ddd7ae08d0b2a25 # v2.1.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           cachix_name: unmango-tdl
@@ -99,7 +99,7 @@ jobs:
 
       # Trusted publishing needs npm 11.5.1 or later, which Node 24 ships.
       # registry-url is what Scorecard's Packaging check looks for.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           registry-url: https://registry.npmjs.org
@@ -167,7 +167,7 @@ jobs:
           ref: ${{ needs.release.outputs.tag_name }}
           persist-credentials: false
 
-      - uses: unmango/actions/setup-nix@e8bbcbd12a2c521c5cb36957c00a7a8f4fe2e766 # v2.0.0
+      - uses: unmango/actions/setup-nix@a7b67d7c4b23b27a6d3455339ddd7ae08d0b2a25 # v2.1.0
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           cachix_name: unmango-tdl
