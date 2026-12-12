@@ -52,6 +52,9 @@ func (Backend) Describe() plugin.Description {
 			// an entity's field: the standard field it stands for, which is
 			// not written.
 			{Name: "standard", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnDecl, plugin.OnField)},
+			// On a value or a mixin: its class is an invocable action's
+			// input or output, each member an @InvocableVariable.
+			{Name: "invocable", Placements: plugin.On(plugin.OnDecl)},
 			// On the target block: prepended to every Apex type's name,
 			// since an org has one class namespace.
 			{Name: "prefix", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnBlock)},
@@ -139,6 +142,9 @@ func (g *generator) decl(d *ir.Decl) ([]*plugin.File, error) {
 
 	if d.GetStructure().GetKind() != ir.StructKind_STRUCT_KIND_ENTITY {
 		g.strayStandard(d)
+	}
+	if g.Tagged(d.GetDirectives(), "invocable") && !g.invocable(d) {
+		g.Warn(emit.Unsupported(d.GetMeta().GetPosition(), "invocable marks a value or a mixin, and %s is neither", d.GetMeta().GetName()))
 	}
 
 	var files []*plugin.File

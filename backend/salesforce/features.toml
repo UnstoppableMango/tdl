@@ -19,7 +19,7 @@ spelling = "expanded to its base"
 
 [optional]
 spelling = "a field that is not required"
-notes = "Every Apex variable may be null, so in Apex an optional type is the type it wraps."
+notes = "Every Apex variable may be null, so in Apex an optional type is the type it wraps; an `invocable` class's member is `required` unless optional."
 
 [collection]
 spelling = "Apex `List<T>`, `Set<T>`, and `Map<K, V>`"

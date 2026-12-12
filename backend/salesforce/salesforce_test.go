@@ -138,7 +138,7 @@ func TestDescribe(t *testing.T) {
 	for _, spec := range d.Directives {
 		declared[spec.GetName()] = true
 	}
-	for _, want := range []string{"name", "label", "plural", "key", "length", "scale", "standard", "prefix", "apiVersion"} {
+	for _, want := range []string{"name", "label", "plural", "key", "length", "scale", "standard", "invocable", "prefix", "apiVersion"} {
 		if !declared[want] {
 			t.Errorf("directive %q is acted on but not declared", want)
 		}
@@ -569,4 +569,65 @@ func TestStandardIgnored(t *testing.T) {
 	all := files(t, resp)
 	file(t, all, "objects/Account/fields/Tier__c.field-meta.xml")
 	contains(t, file(t, all, "classes/Receipt.cls"), "public String sku;")
+}
+
+func TestInvocable(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(entity("Customer", irtest.Field("email", b.Named("string"))))
+	b.Own(value("Address", irtest.Field("city", b.Named("string"))))
+	line := value("LineInput", irtest.Field("sku", b.Named("string")))
+	line.Directives = []*ir.Directive{directive("invocable")}
+	b.Own(line)
+	total := irtest.Field("grandTotal", b.Named("decimal"))
+	total.Meta.Doc = []string{"What it's owed."}
+	req := value("OrderRequest",
+		total,
+		irtest.Field("note", b.Named("Option", b.Named("string"))),
+		irtest.Field("memo", b.Named("Nullable", b.Named("string"))),
+		irtest.Field("buyer", b.Named("Customer")),
+		irtest.Field("lines", b.Named("List", b.Named("LineInput"))),
+		irtest.Field("tags", b.Named("Set", b.Named("string"))),
+		irtest.Field("shipTo", b.Named("Address")),
+		irtest.Field("nested", b.Named("List", b.Named("List", b.Named("string")))),
+	)
+	req.Directives = []*ir.Directive{directive("invocable")}
+	b.Own(req)
+
+	resp := generate(t, b)
+	warned(t, resp, "OrderRequest.memo is null or absent, and an invocable variable is only absent")
+	warned(t, resp, "OrderRequest.tags is a Set")
+	warned(t, resp, "OrderRequest.shipTo holds Address, which is not invocable")
+	warned(t, resp, "OrderRequest.nested is a List of collections")
+	codes := map[string]bool{}
+	for _, d := range resp.GetDiagnostics() {
+		codes[d.GetCode()] = true
+	}
+	for _, c := range []string{"lossy.optional", "lossy.collection", "lossy.unsupported"} {
+		if !codes[c] {
+			t.Errorf("no diagnostic carries %s: %+v", c, resp.GetDiagnostics())
+		}
+	}
+
+	all := files(t, resp)
+	src := file(t, all, "classes/OrderRequest.cls")
+	contains(t, src,
+		`@InvocableVariable(label='Grand Total' description='What it\'s owed.' required=true)
+		public Decimal grandTotal;`,
+		`@InvocableVariable(label='Note') public String note;`,
+		`@InvocableVariable(label='Memo') public String memo;`,
+		`@InvocableVariable(label='Buyer' required=true) public Customer__c buyer;`,
+		`@InvocableVariable(label='Lines' required=true) public List<LineInput> lines;`,
+	)
+	absent(t, src, "tags", "shipTo", "nested")
+	contains(t, file(t, all, "classes/LineInput.cls"), `@InvocableVariable(label='Sku' required=true) public String sku;`)
+	absent(t, file(t, all, "classes/Address.cls"), "@InvocableVariable")
+}
+
+// invocable warns on a declaration that is not a value or a mixin.
+func TestInvocableIgnored(t *testing.T) {
+	b := irtest.New("shop")
+	c := entity("Customer", irtest.Field("email", b.Named("string")))
+	c.Directives = []*ir.Directive{directive("invocable")}
+	b.Own(c)
+	warned(t, generate(t, b), "invocable marks a value or a mixin, and Customer is neither")
 }

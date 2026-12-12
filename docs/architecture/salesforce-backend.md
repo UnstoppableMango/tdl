@@ -96,6 +96,29 @@ A member keeps its TDL name, and an enum value keeps its variant's name, so `JSO
 
 Every class declares the API version in its `.cls-meta.xml`.
 
+## Invocable actions
+
+An invocable action is Apex a Flow calls, and the values it takes and returns are classes whose members carry `@InvocableVariable`.
+A bare `invocable` directive on a value or a mixin writes its class that way, and on any other declaration warns and does nothing:
+
+```apex
+public class OrderRequest {
+    @InvocableVariable(label='Grand Total' description='What is owed.' required=true)
+    public Decimal grandTotal;
+    @InvocableVariable(label='Note')
+    public String note;
+}
+```
+
+The `label` is the field's `label` directive, or its words capitalized and separated by spaces; the `description` is its doc comment and deprecation, left out when it has neither.
+A field that is not optional is `required=true`, the one nullness Apex declares.
+`T | null` is not required and warns `lossy.optional`, since Flow tells an absent value from a present one but has no null.
+
+Flow passes primitives, sObjects, other invocable classes, and a `List` of one of those.
+A field holding a `Set` or a `Map`, or a `List` of collections, warns `lossy.collection`, and one holding a value that is not invocable, or an enum, warns `lossy.unsupported`; either is left out of the class, which is still written.
+The backend writes data shapes only, never an `@InvocableMethod`.
+Reading an invocable class back waits on the Apex parser (#1459).
+
 ## Names
 
 An object or a field is named in Pascal case with `__c` after it, and labelled with its words capitalized and separated by spaces.
@@ -110,6 +133,7 @@ An Apex type is Pascal case, and a `prefix` directive on the target block prepen
 | `length(n)` | a `Text` field | its length, from 1 to 255 |
 | `scale(n)` | a `decimal` field | its decimal places |
 | `standard("X")` | an entity, an entity's field | the standard object or field it stands for (see [Standard objects](#standard-objects)) |
+| `invocable` | a value, a mixin | its class is an invocable action's input or output (see [Invocable actions](#invocable-actions)) |
 | `prefix("X")` | the target block | prepended to every Apex type's name |
 | `apiVersion("X")` | the target block | the API version each class declares, `66.0` by default |
 

@@ -104,7 +104,7 @@ func (g *generator) class(d *ir.Decl) ([]*plugin.File, error) {
 	var b strings.Builder
 	emit.DocComment(&b, "", d.GetMeta())
 	fmt.Fprintf(&b, "public class %s {\n", n)
-	if err := g.members(&b, "    ", d.GetMeta().GetName(), d.Fields()); err != nil {
+	if err := g.members(&b, "    ", d.GetMeta().GetName(), d.Fields(), g.invocable(d)); err != nil {
 		return nil, err
 	}
 	b.WriteString("}\n")
@@ -170,7 +170,7 @@ func (g *generator) sum(d *ir.Decl) ([]*plugin.File, error) {
 		emit.DocComment(&b, "    ", v.GetMeta())
 		fmt.Fprintf(&b, "    public %s %s;\n", cls, member)
 		fmt.Fprintf(&inner, "\n    public class %s {\n", cls)
-		if err := g.members(&inner, "        ", name+"."+vn, v.GetFields()); err != nil {
+		if err := g.members(&inner, "        ", name+"."+vn, v.GetFields(), false); err != nil {
 			return nil, err
 		}
 		inner.WriteString("    }\n")
@@ -203,8 +203,9 @@ func (g *generator) variants(b *strings.Builder, indent string, d *ir.Decl) erro
 	return nil
 }
 
-// members writes a public member per field.
-func (g *generator) members(b *strings.Builder, indent, owner string, fields []*ir.Field) error {
+// members writes a public member per field. A member of an invocable class
+// carries @InvocableVariable, and a field Flow cannot pass is left out.
+func (g *generator) members(b *strings.Builder, indent, owner string, fields []*ir.Field, invocable bool) error {
 	seen := map[string]bool{}
 	for _, f := range fields {
 		pos := f.GetMeta().GetPosition()
@@ -226,10 +227,89 @@ func (g *generator) members(b *strings.Builder, indent, owner string, fields []*
 		if err != nil {
 			return err
 		}
+		var annotation string
+		if invocable {
+			if annotation = g.invocableVariable(pos, what, f, ref); annotation == "" {
+				continue
+			}
+			annotation = indent + annotation + "\n"
+		}
 		emit.DocComment(b, indent, f.GetMeta())
+		b.WriteString(annotation)
 		fmt.Fprintf(b, "%spublic %s %s;\n", indent, typ, n)
 	}
 	return nil
+}
+
+// invocableVariable is the @InvocableVariable annotation for a member holding ref, or "" with a warning when Flow cannot
+// pass it. Flow tells an absent value from a present one but has no null,
+// so `T | null` reads as `T?`.
+func (g *generator) invocableVariable(pos *ir.Position, what string, f *ir.Field, ref *emit.Ref) string {
+	ref, _ = g.Expand(ref)
+	required := true
+	switch ref.Form {
+	case emit.Nullable:
+		g.Lossy(emit.LossOptional, pos, "%s is null or absent, and an invocable variable is only absent", what)
+		fallthrough
+	case emit.Option:
+		required, ref = false, ref.Elem
+	}
+	if code, why := g.passable(ref, true); why != "" {
+		g.Lossy(code, pos, "%s %s, which an invocable variable cannot hold, so it is left out", what, why)
+		return ""
+	}
+
+	lbl := label(f.GetMeta().GetName())
+	if s, ok := g.Text(f.GetDirectives(), "label"); ok {
+		lbl = s
+	}
+	args := "label=" + apexString(lbl)
+	if desc := description(f.GetMeta()); desc != "" {
+		args += " description=" + apexString(desc)
+	}
+	if required {
+		args += " required=true"
+	}
+	return "@InvocableVariable(" + args + ")"
+}
+
+// passable says why Flow cannot pass a value of ref, with the loss code,
+// if it cannot: it passes primitives, sObjects, invocable classes, and a
+// List of one of those.
+func (g *generator) passable(ref *emit.Ref, top bool) (string, string) {
+	ref, _ = g.Expand(ref)
+	switch ref.Form {
+	case emit.Prim:
+		return "", ""
+	case emit.Option, emit.Nullable:
+		return g.passable(ref.Elem, top)
+	case emit.List, emit.Set, emit.Map:
+		switch {
+		case !top:
+			return emit.LossCollection, "is a List of collections"
+		case ref.Form == emit.Set:
+			return emit.LossCollection, "is a Set"
+		case ref.Form == emit.Map:
+			return emit.LossCollection, "is a Map"
+		}
+		return g.passable(ref.Elem, false)
+	}
+	if d := ref.Decl; d.GetStructure().GetKind() != ir.StructKind_STRUCT_KIND_ENTITY && !g.invocable(d) {
+		return emit.LossUnsupported, "holds " + d.GetMeta().GetName() + ", which is not invocable"
+	}
+	return "", ""
+}
+
+// invocable reports whether d is a value or a mixin an `invocable`
+// directive marks.
+func (g *generator) invocable(d *ir.Decl) bool {
+	k := d.GetStructure().GetKind()
+	return (k == ir.StructKind_STRUCT_KIND_VALUE || k == ir.StructKind_STRUCT_KIND_MIXIN) && g.Tagged(d.GetDirectives(), "invocable")
+}
+
+// apexString quotes s as an Apex string literal.
+func apexString(s string) string {
+	return "'" + strings.NewReplacer(`\`, `\\`, `'`, `\'`, "\n", `\n`).Replace(s) + "'"
 }
 
 // apexType is the Apex type for a reference. Every Apex variable is

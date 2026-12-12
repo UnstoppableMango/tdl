@@ -19,7 +19,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Fielded enum | Yes | No | an Apex class with a `Kind` enum and an inner class per variant | |
 | Newtype | Yes | No | expanded to its base | |
 | Alias | Yes | No | expanded to its base | |
-| Optional and nullable | Yes | No | a field that is not required | Every Apex variable may be null, so in Apex an optional type is the type it wraps. |
+| Optional and nullable | Yes | No | a field that is not required | Every Apex variable may be null, so in Apex an optional type is the type it wraps; an `invocable` class's member is `required` unless optional. |
 | List, set, and map | Yes | No | Apex `List<T>`, `Set<T>`, and `Map<K, V>` | On an object only a set of a fieldless enum has a column, a `MultiselectPicklist`. |
 | `min` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
 | `max` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
@@ -54,3 +54,18 @@ target salesforce for shop {
 On a field, `standard` names a field the object already has, which is not written.
 A lookup to `Customer` names `Account`.
 [Standard objects](../architecture/salesforce-backend.md#standard-objects) has the details.
+
+## Invocable actions
+
+An `invocable` directive on a value or a mixin writes its class as the input or output of an invocable action, so Flow can pass it:
+
+```tdl
+target salesforce for shop {
+  OrderRequest => invocable
+}
+```
+
+Every member carries `@InvocableVariable`, with a label from the field's name and its doc comment as the description, and is `required` unless the field is optional.
+A field Flow cannot pass is left out with a warning.
+Import does not read invocable classes back yet.
+[Invocable actions](../architecture/salesforce-backend.md#invocable-actions) has the details.
