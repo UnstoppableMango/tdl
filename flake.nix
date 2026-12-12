@@ -79,8 +79,7 @@
         {
           checks.graphify = pkgs.callPackage ./nix/checks/graphify.nix { inherit graphify; };
 
-          # What `make tidy dotnet-deps generate textmate` runs, the Renovate
-          # fixup's first step (nix/hercules.nix), so it builds no other tool.
+          # The Renovate fixup's first step (nix/hercules.nix) and nothing else.
           devShells.fixup = pkgs.mkShell {
             packages = with pkgs; [
               # 10 builds dotnet/; 8 builds the C# backend's generated code,

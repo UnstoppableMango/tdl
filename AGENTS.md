@@ -136,7 +136,7 @@ Run generators through the devShell: `nix develop --command make tidy`, and `buf
 - `hercules.nix`: settings for `flakeModules.ci` from the `mangonix` input (UnstoppableMango/nix), which writes `herculesCI` on `herculesCI.ciSystems` alone (x86_64-linux, from the `systems` input).
   `onPush.default` builds the checks and every package but `demo`, and no devShell.
   `onSchedule.nightly`, at 04:00 UTC, builds `demo` and every devShell, so vhs and the editors stay out of a pull request's fetch, and a Hydra failure in them blocks nothing; its result shows only on Hercules.
-  `perSystem.ci.fixup.steps` become `apps.renovate-fixup`, which `.github/workflows/renovate-fixup.yml` runs on each Renovate branch, the first in `devShells.fixup`, which holds only what that step runs.
+  `perSystem.ci.fixup.steps` become `apps.renovate-fixup`, which `.github/workflows/renovate-fixup.yml` runs on each Renovate branch; the first step runs in `devShells.fixup`, which holds only what it runs.
   They regenerate `nix/gomod2nix.toml`, `dotnet/deps.json`, the protobuf code, and both derived grammars.
   It is not `nix/ci.nix`, since Hercules evaluates a file by that name in place of the flake.
 - `overlay.nix`: names both packages and composes gomod2nix's overlay, so a consumer adding it also gets `buildGoApplication` and `mkGoEnv`.
