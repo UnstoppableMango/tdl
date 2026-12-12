@@ -1,0 +1,17 @@
+package salesforce
+
+type Order: Entity {
+  customer: Account
+  owner: User?
+}
+
+type Account: Entity {
+  tier: string
+}
+
+type User: Entity { }
+
+target salesforce for salesforce {
+  Account => standard("Account")
+  User => standard("User")
+}
