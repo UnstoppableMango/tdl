@@ -15,11 +15,7 @@ import (
 func TestSessionServesSeveralRequests(t *testing.T) {
 	onPath(t, pluginDir(t))
 
-	sub, err := gen.Find(debug.Name)
-	if err != nil {
-		t.Fatalf("find: %v", err)
-	}
-	session, err := gen.Open(context.Background(), sub)
+	session, err := gen.Hold(context.Background(), debug.Name)
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
@@ -51,11 +47,7 @@ func TestSessionWithoutReuse(t *testing.T) {
 	writeScript(t, dir, "once", "exec "+run+"\n", run+"\r\n")
 	onPath(t, dir)
 
-	sub, err := gen.Find("once")
-	if err != nil {
-		t.Fatalf("find: %v", err)
-	}
-	session, err := gen.Open(context.Background(), sub)
+	session, err := gen.Hold(context.Background(), "once")
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
@@ -79,11 +71,7 @@ func TestSessionRestartsOnANewBinary(t *testing.T) {
 	build(t, binary)
 	onPath(t, dir)
 
-	sub, err := gen.Find(debug.Name)
-	if err != nil {
-		t.Fatalf("find: %v", err)
-	}
-	session, err := gen.Open(context.Background(), sub)
+	session, err := gen.Hold(context.Background(), debug.Name)
 	if err != nil {
 		t.Fatalf("open: %v", err)
 	}
