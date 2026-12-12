@@ -89,6 +89,12 @@ type generator struct {
 	// Salesforce ignores case, to the declaration declaring it.
 	objects map[string]string
 	classes map[string]string
+
+	// masters maps each MasterDetail field to its relationship order, and
+	// composed holds each owned collection a master-detail field or a
+	// lossy.owned warning stands for.
+	masters  map[*ir.Field]int
+	composed map[*ir.Field]bool
 }
 
 // Generate returns the objects and Apex classes the model's declarations
@@ -99,6 +105,8 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 		apiVersion: defaultAPIVersion,
 		objects:    map[string]string{},
 		classes:    map[string]string{},
+		masters:    map[*ir.Field]int{},
+		composed:   map[*ir.Field]bool{},
 	}
 	if d, ok := g.Block("prefix"); ok {
 		g.prefix = d.GetArgs()[0].GetText()
@@ -109,6 +117,7 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 	g.Annotate, g.Readback = g.Bare("annotate"), g.Bare("readback")
 
 	own := g.Own()
+	g.masterDetail(own)
 	out := map[*ir.Decl][]*plugin.File{}
 	skipped := map[*ir.Decl]bool{}
 	for _, d := range own {
@@ -137,7 +146,7 @@ func (g *generator) decl(d *ir.Decl) ([]*plugin.File, error) {
 		return nil, err
 	}
 
-	if d.GetStructure().GetKind() != ir.StructKind_STRUCT_KIND_ENTITY {
+	if !isEntity(d) {
 		g.strayStandard(d)
 	}
 
@@ -151,7 +160,7 @@ func (g *generator) decl(d *ir.Decl) ([]*plugin.File, error) {
 		if ref, err = g.Resolve(d.GetNewtype().GetBase()); err == nil {
 			_, err = g.Expand(ref)
 		}
-	case d.GetStructure().GetKind() == ir.StructKind_STRUCT_KIND_ENTITY:
+	case isEntity(d):
 		files, err = g.object(d)
 	case d.GetStructure() != nil:
 		files, err = g.class(d)
