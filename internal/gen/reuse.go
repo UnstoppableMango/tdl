@@ -19,10 +19,14 @@ type Session struct {
 	restarts int
 }
 
-// Open starts a plugin and holds the connection if it declared reuse;
-// otherwise each generation gets a fresh process. A failed handshake is
-// an error.
-func Open(ctx context.Context, sub *Subprocess) (*Session, error) {
+// Hold starts tdl-gen-<name> and holds the connection if it declared
+// reuse; otherwise each generation gets a fresh process. A failed
+// handshake is an error.
+func Hold(ctx context.Context, name string) (*Session, error) {
+	sub, err := lookup(name)
+	if err != nil {
+		return nil, err
+	}
 	s := &Session{sub: sub}
 	if err := s.start(ctx); err != nil {
 		return nil, err
@@ -91,12 +95,12 @@ func (s *Session) refresh(ctx context.Context) error {
 }
 
 // Close stops a held plugin.
-func (s *Session) Close() {
-	if s.live == nil {
-		return
+func (s *Session) Close() error {
+	if s.live != nil {
+		s.live.close()
+		s.live = nil
 	}
-	s.live.close()
-	s.live = nil
+	return nil
 }
 
 func binaryTime(path string) time.Time {

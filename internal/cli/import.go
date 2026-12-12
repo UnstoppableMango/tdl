@@ -68,10 +68,10 @@ func importCmd(resolve func(string) (plugin.Backend, error)) *cobra.Command {
 
 			backend, err := resolve(from)
 			if err != nil {
-				return fmt.Errorf("%w; compiled in: %v", err, gen.BuiltinNames())
+				return err
 			}
-			importer, ok := asImporter(backend)
-			if !ok {
+			importer, ok := backend.(plugin.Importer)
+			if !ok || !backend.Describe().Reverse {
 				return fmt.Errorf("%s does not import; compiled-in backends that do: %v", from, gen.ReverseNames())
 			}
 
@@ -162,16 +162,9 @@ func importCmd(resolve func(string) (plugin.Backend, error)) *cobra.Command {
 }
 
 // importPaths expands each directory argument into the files under it
-// the backend reads. The backend is asked which those are only when an
-// argument is a directory, since a plugin's description costs a process.
+// the backend reads.
 func importPaths(backend plugin.Backend, from string, args []string) ([]string, error) {
-	if !slices.ContainsFunc(args, isDir) {
-		return args, nil
-	}
-	patterns, err := importPatterns(backend)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", from, err)
-	}
+	patterns := backend.Describe().ImportPatterns
 	var paths []string
 	for _, arg := range args {
 		if !isDir(arg) {
@@ -187,15 +180,6 @@ func importPaths(backend plugin.Backend, from string, args []string) ([]string, 
 	return paths, nil
 }
 
-// importPatterns returns the files a backend says its importer reads.
-func importPatterns(b plugin.Backend) ([]string, error) {
-	if sub, ok := b.(*gen.Subprocess); ok {
-		desc, err := sub.Probe()
-		return desc.ImportPatterns, err
-	}
-	return b.Describe().ImportPatterns, nil
-}
-
 // isDir reports whether a command-line argument names a directory.
 func isDir(arg string) bool {
 	if isStdin(arg) {
@@ -203,16 +187,6 @@ func isDir(arg string) bool {
 	}
 	info, err := os.Stat(arg)
 	return err == nil && info.IsDir()
-}
-
-// asImporter returns a backend that imports. A plugin is asked when it
-// runs, since its description costs a process of its own.
-func asImporter(b plugin.Backend) (plugin.Importer, bool) {
-	if sub, ok := b.(*gen.Subprocess); ok {
-		return sub, true
-	}
-	i, ok := b.(plugin.Importer)
-	return i, ok && b.Describe().Reverse
 }
 
 // relower checks that printed TDL lowers, so import never writes a file

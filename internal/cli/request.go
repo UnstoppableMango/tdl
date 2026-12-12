@@ -74,14 +74,9 @@ func requestCmd(resolve func(string) (plugin.Backend, error)) *cobra.Command {
 
 			backend, err := r.resolve(r.target)
 			if err != nil {
-				return fmt.Errorf("%w; compiled in: %v", err, gen.BuiltinNames())
+				return err
 			}
 			r.desc = backend.Describe()
-			if sub, ok := backend.(*gen.Subprocess); ok {
-				if r.desc, err = sub.Probe(); err != nil {
-					return fmt.Errorf("%s: %w", sub.Path, err)
-				}
-			}
 
 			r.set = &plugin.RequestSet{}
 			for _, path := range paths {

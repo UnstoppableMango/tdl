@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -20,12 +21,16 @@ import (
 )
 
 func newGenCmd() *cobra.Command {
-	return genCmd(gen.Resolve)
+	return genWith(gen.Open)
 }
 
 // genCmd builds the command over a resolver, so a test can serve a
 // backend tdl does not compile in.
 func genCmd(resolve func(string) (plugin.Backend, error)) *cobra.Command {
+	return genWith(func(_ context.Context, name string, _ bool) (plugin.Backend, error) { return resolve(name) })
+}
+
+func genWith(resolve func(ctx context.Context, name string, watch bool) (plugin.Backend, error)) *cobra.Command {
 	r := &genRun{resolve: resolve}
 
 	cmd := &cobra.Command{
@@ -180,8 +185,9 @@ type genRun struct {
 	// given, and --verify finds orphans once every file has run.
 	dirs *output.Dirs
 
-	// resolve finds the backend serving a target name.
-	resolve func(string) (plugin.Backend, error)
+	// resolve finds the backend serving a target name, holding a plugin
+	// open under --watch.
+	resolve func(ctx context.Context, name string, watch bool) (plugin.Backend, error)
 
 	// backends caches each resolved backend. Under --watch a plugin that
 	// declared reuse is held open here across saves.
@@ -194,16 +200,9 @@ func (r *genRun) backend(ctx context.Context, name string) (plugin.Backend, erro
 		return b, nil
 	}
 
-	b, err := r.resolve(name)
+	b, err := r.resolve(ctx, name, r.watch)
 	if err != nil {
-		return nil, fmt.Errorf("%w; compiled in: %v", err, gen.BuiltinNames())
-	}
-	if sub, ok := b.(*gen.Subprocess); ok && r.watch {
-		session, err := gen.Open(ctx, sub)
-		if err != nil {
-			return nil, err
-		}
-		b = session
+		return nil, err
 	}
 	r.backends[name] = b
 	return b, nil
@@ -211,8 +210,8 @@ func (r *genRun) backend(ctx context.Context, name string) (plugin.Backend, erro
 
 func (r *genRun) close() {
 	for _, b := range r.backends {
-		if s, ok := b.(*gen.Session); ok {
-			s.Close()
+		if c, ok := b.(io.Closer); ok {
+			_ = c.Close()
 		}
 	}
 }

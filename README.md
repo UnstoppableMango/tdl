@@ -293,6 +293,18 @@ tdl completion powershell | Out-String | Invoke-Expression  # PowerShell, in $PR
 
 `tdl completion <shell> --help` says how to install a script once instead.
 
+### Agent skills
+
+[skills](skills) holds Agent Skills for agents writing TDL models in other projects.
+In Claude Code, add this repository as a marketplace and install its `tdl-skills` entry:
+
+```text
+/plugin marketplace add UnstoppableMango/tdl
+/plugin install tdl-skills@tdl
+```
+
+Append a release tag, `UnstoppableMango/tdl#v<version>`, to pin the skills to that release; tags before the marketplace existed have none.
+
 ## Usage
 
 ```shell
