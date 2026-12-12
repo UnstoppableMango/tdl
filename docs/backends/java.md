@@ -1,42 +1,40 @@
 # Java
 
-The `java` backend is designed and not built yet: [#1281](https://github.com/UnstoppableMango/tdl/issues/1281) is its spec, and its sub-issues are the phases.
-No phase is done.
+The `java` backend generates Java 21 source.
+Records carry value types and entities, fieldless enums become Java enums, fielded enums become sealed interfaces, and newtypes become records.
+It uses JSpecify nullness by default and can disable package-level null marking with `nullness("none")`.
 
 ## Features
 
-What the backend will do with each feature of the language, and the phase that builds it.
-No means no phase plans it.
-No importer is planned, so every Import cell is No.
-Once the backend is built, `make features` measures this table like every other.
+No importer is implemented.
 
 <!-- tdl:features java -->
 
 | Feature | Generate | Import | Target spelling | Notes |
 | --- | --- | --- | --- | --- |
-| Entity, value, and mixin | Planned (phase 1) | No | | |
-| Mixin `include` | Planned (phase 1) | No | | |
-| Fieldless enum | Planned (phase 1) | No | | |
-| Fielded enum | Planned (phase 1) | No | | |
-| Newtype | Planned (phase 1) | No | | |
-| Alias | Planned (phase 1) | No | | |
-| Optional and nullable | Planned (phase 1) | No | | |
-| List, set, and map | Planned (phase 1) | No | | |
-| `min` | Planned (phase 5) | No | | |
-| `max` | Planned (phase 5) | No | | |
-| `length` | Planned (phase 5) | No | | |
-| `matches` | Planned (phase 5) | No | | |
-| `oneOf` | Planned (phase 5) | No | | |
-| `unique` | Planned (phase 5) | No | | |
-| `owned` | No | No | | No phase plans it. |
-| Field default | Planned (phase 2) | No | | |
-| `key` directive | Planned (phase 2) | No | | |
-| `name` directive | Planned (phase 1) | No | | |
+| Entity, value, and mixin | Yes | No | a Java `record` | Entities, values, and mixins have the same record shape; entity conformance itself is not generated. |
+| Mixin `include` | Yes | No | record components, flattened into the including type | |
+| Fieldless enum | Yes | No | a Java `enum` | Constants keep their TDL spelling, with `name` as an override. |
+| Fielded enum | Yes | No | a sealed interface with one nested record per variant | |
+| Newtype | Yes | No | a distinct record holding its base in a `value` component | |
+| Alias | Yes | No | expanded where used | |
+| Optional and nullable | Yes | No | `Optional<T>` and `@Nullable T` | Package types are `@NullMarked` by default; optional values remain `Optional<T>` inside collections. |
+| List, set, and map | Yes | No | `List<T>`, `Set<T>`, and `Map<K, V>` | Record constructors copy collections into unmodifiable values. |
+| `min` | Warns | No | | Validation is not generated. |
+| `max` | Warns | No | | Validation is not generated. |
+| `length` | Warns | No | | Validation is not generated. |
+| `matches` | Warns | No | | Validation is not generated. |
+| `oneOf` | Warns | No | | Validation is not generated. |
+| `unique` | Warns | No | | Validation is not generated. |
+| `owned` | Warns | No | | Owned fields are not represented in Java records. |
+| Field default | Warns | No | | Defaults are not written. |
+| `key` directive | Warns | No | | Key records and methods are not generated yet. |
+| `name` directive | Yes | No | a Java identifier, escaping keywords with a trailing underscore | |
 | `number` directive | No | No | | The target has no field numbers. |
-| Doc comment | Planned (phase 1) | No | | |
-| Type parameters | Planned (phase 3) | No | | |
-| Class | Planned (phase 4) | No | | |
-| Unit | Planned (phase 7) | No | | |
-| Import and extern | Planned (phase 2) | No | | |
+| Doc comment | Yes | No | Javadoc, with `@Deprecated` for deprecated declarations and members | |
+| Type parameters | Warns | No | | Generics are not generated yet. |
+| Class | No | No | | Classes are not generated yet. |
+| Unit | Warns | No | | Unit types are not generated yet. |
+| Import and extern | No | No | | Extern types are not generated yet. |
 
 <!-- /tdl:features -->

@@ -13,6 +13,7 @@ import (
 	"github.com/unstoppablemango/tdl/backend/golang"
 	"github.com/unstoppablemango/tdl/backend/graphql"
 	"github.com/unstoppablemango/tdl/backend/haskell"
+	"github.com/unstoppablemango/tdl/backend/java"
 	"github.com/unstoppablemango/tdl/backend/jsonschema"
 	"github.com/unstoppablemango/tdl/backend/likec4"
 	"github.com/unstoppablemango/tdl/backend/nix"
@@ -29,6 +30,7 @@ import (
 // builtin maps a target name to a backend compiled into tdl. Any other
 // name resolves to tdl-gen-<name> on PATH; see docs/architecture/plugins.md.
 var builtin = map[string]plugin.Backend{
+	java.Name:       java.Backend{},
 	debug.Name:      debug.Backend{},
 	golang.Name:     golang.Backend{},
 	graphql.Name:    graphql.Backend{},

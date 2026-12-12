@@ -25,7 +25,7 @@ Early, incomplete, and changing.
 
 - **Front end: done.** The lexer and parser read the whole [grammar](docs/grammar.ebnf).
 - **Resolved model: nearly done.** `tdl ir` resolves names, imports, mixins, class satisfaction, constraints, defaults, units, and target directives. Merging a dependency's target blocks is partial.
-- **Code generation:** Go, GraphQL, JSON Schema, OpenAPI, protobuf, Salesforce, Smithy, Thrift, TypeScript, and Zod. `tdl gen` also runs any `tdl-gen-<name>` plugin on `PATH`.
+- **Code generation:** Go, GraphQL, Java, JSON Schema, OpenAPI, protobuf, Salesforce, Smithy, Thrift, TypeScript, and Zod. `tdl gen` also runs any `tdl-gen-<name>` plugin on `PATH`.
 - **Editors:** a language server, a tree-sitter grammar for Neovim, a VS Code extension, and highlighting in bat.
 
 ## Documents

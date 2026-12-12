@@ -311,6 +311,15 @@ in
             touch $out
           '';
 
+      # Compiles the Java 21 backend's smoke output with all warnings fatal.
+      checks.gen-java = pkgs.callPackage ./checks/java.nix {
+        jdk21 = pkgs.jdk21;
+        jspecify = pkgs.fetchurl {
+          url = "https://repo.maven.apache.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar";
+          sha256 = "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab";
+        };
+      };
+
       # Type checks the zod backend's module against the oldest zod it
       # supports, and loads it under node, which fails if a schema reads a
       # const before it is initialized.
