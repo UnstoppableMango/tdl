@@ -68,9 +68,7 @@ func comesBack(t *testing.T, src string) {
 	t.Helper()
 	got, diags := readBack(t, generateTDL(t, src))
 	for _, d := range diags {
-		if !strings.Contains(d.GetMessage(), "Apex classes are not read yet") {
-			t.Errorf("import warns: %s", d.GetMessage())
-		}
+		t.Errorf("import warns: %s", d.GetMessage())
 	}
 	if got != src {
 		t.Errorf("reads back as\n%s\nwant\n%s", got, src)
@@ -255,7 +253,6 @@ func TestObjectsWarn(t *testing.T) {
 		{Path: "objects/Thing__c/validationRules/Positive.validationRule-meta.xml", Content: []byte("<ValidationRule/>")},
 		{Path: "objects/Thing__c/listViews/All.listView-meta.xml", Content: []byte("<ListView/>")},
 		{Path: "layouts/Thing__c-Layout.layout-meta.xml", Content: []byte("<Layout/>")},
-		{Path: "classes/Thing.cls", Content: []byte("public class Thing {}")},
 	}
 	got, diags := readBack(t, files)
 	for _, want := range []struct{ code, text string }{
@@ -264,15 +261,14 @@ func TestObjectsWarn(t *testing.T) {
 		{"lossy.unsupported", "enableHistory, listViews"},
 		{"lossy.unsupported", "managed package"},
 		{"lossy.unsupported", "no object file"},
-		{"lossy.unsupported", "is not an object or a field"},
-		{"", "Apex classes are not read yet"},
+		{"lossy.unsupported", "is not an object, a field, or a class"},
 	} {
 		if !hasDiag(diags, want.code, want.text) {
 			t.Errorf("no %q warning containing %q in %v", want.code, want.text, diags)
 		}
 	}
-	if len(diags) != 7 {
-		t.Errorf("%d warnings, want 7: %v", len(diags), diags)
+	if len(diags) != 6 {
+		t.Errorf("%d warnings, want 6: %v", len(diags), diags)
 	}
 	if want := "package salesforce\n\ntype Thing: Entity { }\n\ntype Account: Entity {\n  tier: string?\n}\n\n" +
 		"target salesforce for salesforce {\n  Account => standard(\"Account\")\n}\n"; got != want {

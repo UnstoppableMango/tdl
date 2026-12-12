@@ -1,0 +1,130 @@
+package salesforce_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/unstoppablemango/tdl/plugin"
+)
+
+// Values and fieldless enums read back as the source.
+func TestClassesReadBack(t *testing.T) {
+	comesBack(t, `package salesforce
+
+type Order: Entity { }
+
+/// A line of an order.
+///
+/// Spans lines.
+type Line {
+  text: string
+  count: int32
+  total: int64
+  ratio: float64
+  price: decimal
+  done: bool
+  data: bytes
+  at: instant
+  day: date
+  tags: [string]
+  ids: {int64}
+  extra: {string -> Line}
+  order: Order
+  /// Old.
+  deprecated("use status") state: Status
+  status: Status
+}
+
+enum Status {
+  /// Not yet shipped.
+  Open
+  Closed
+}
+`)
+}
+
+// A member's T? reads back as T, without a warning.
+func TestOptionalMemberReadsAsT(t *testing.T) {
+	got, diags := readBack(t, generateTDL(t, "package salesforce\n\ntype Line { note: string? }\n"))
+	if len(diags) > 0 {
+		t.Errorf("import warns: %v", diags)
+	}
+	if want := "package salesforce\n\ntype Line {\n  note: string\n}\n"; got != want {
+		t.Errorf("reads as\n%s\nwant\n%s", got, want)
+	}
+}
+
+// A class or member in a shape generating never writes warns and is
+// skipped, and the rest reads.
+func TestClassesWarn(t *testing.T) {
+	files := []*plugin.File{
+		class("Dto", `public class Dto {
+    public Id id;
+    public Time at;
+    public String[] names;
+    public Other other;
+    public static String shared;
+    public String name = 'x';
+    public String label;
+    public Dto() {}
+}`),
+		class("Shape", "public interface Shape { }"),
+		class("Child", "public class Child extends Dto { }"),
+		class("Nested", "public class Nested { public class Inner { } }"),
+	}
+	got, diags := readBack(t, files)
+	for _, want := range []struct{ code, text string }{
+		{"lossy.unsupported", "type Id is a standard type"},
+		{"lossy.unsupported", "type Time is a standard type"},
+		{"lossy.unsupported", "type Other is a standard type or one not imported"},
+		{"lossy.unsupported", "type String[] is not one generating writes"},
+		{"lossy.unsupported", `"publicstaticStringshared;"`},
+		{"lossy.unsupported", `"publicDto(){}"`},
+		{"lossy.default", "Dto.name has an initializer"},
+		{"lossy.unsupported", "Shape.cls is an interface"},
+		{"lossy.unsupported", "Child.cls extends or implements"},
+		{"lossy.unsupported", "Nested.cls holds inner types, which"},
+	} {
+		if !hasDiag(diags, want.code, want.text) {
+			t.Errorf("no %q warning containing %q in %v", want.code, want.text, diags)
+		}
+	}
+	if len(diags) != 10 {
+		t.Errorf("%d warnings, want 10: %v", len(diags), diags)
+	}
+	if want := "package salesforce\n\ntype Dto {\n  name: string\n  label: string\n}\n"; got != want {
+		t.Errorf("reads as\n%s\nwant\n%s", got, want)
+	}
+}
+
+// A class or Apex enum named like a picklist's enum, with other values,
+// warns and is skipped, and a member naming it is skipped too.
+func TestClassesNamedLikeAPicklist(t *testing.T) {
+	files := []*plugin.File{
+		object("Thing__c", ""),
+		field("Thing__c", "Status__c", `<label>Status</label><type>Picklist</type><valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted>
+<value><fullName>Open</fullName><default>false</default><label>Open</label></value></valueSetDefinition></valueSet>`),
+		class("Status", "public enum Status { Open, Closed }"),
+		class("Line", "public class Line { public Status status; public String sku; }"),
+	}
+	got, diags := readBack(t, files)
+	if !hasDiag(diags, "lossy.unsupported", "Status.cls reads as Status, which a picklist declares") ||
+		!hasDiag(diags, "lossy.unsupported", "type Status is a standard type or one not imported") || len(diags) != 2 {
+		t.Errorf("warns %v", diags)
+	}
+	if !strings.Contains(got, "type Line {\n  sku: string\n}") {
+		t.Errorf("reads as\n%s", got)
+	}
+}
+
+// A class that does not parse fails the import where it fails.
+func TestClassesRefuseSyntaxErrors(t *testing.T) {
+	_, diags := readBack(t, []*plugin.File{class("A", "public class A {\n    public String;\n}")})
+	if len(diags) != 1 || diags[0].GetSeverity() != plugin.Severity_SEVERITY_ERROR || diags[0].GetPosition().GetLine() != 2 {
+		t.Errorf("got %v, want one error on line 2", diags)
+	}
+}
+
+func class(name, src string) *plugin.File {
+	return &plugin.File{Path: "classes/" + name + ".cls", Content: []byte(src)}
+}

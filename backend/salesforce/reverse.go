@@ -37,6 +37,12 @@ type reader struct {
 	// bare is each standard object a lookup names and no folder extends,
 	// which reads as an empty entity.
 	bare []bareObject
+
+	classFiles []*plugin.File
+	// classes maps each class read, by its lower-cased Apex name, to the
+	// declaration it reads as; order is the order they are read in.
+	classes map[string]*class
+	order   []*class
 }
 
 // bareObject is a standard object only a lookup names.
@@ -78,7 +84,7 @@ var preludeNames = sync.OnceValue(func() map[string]bool {
 // model: each custom object an entity, and each picklist's values an enum.
 // What has no TDL form warns and is skipped.
 func readObjects(files []*plugin.File, readback bool) (*plugin.ImportResponse, error) {
-	r := &reader{entities: map[string]string{}, enums: map[string][]string{}}
+	r := &reader{entities: map[string]string{}, enums: map[string][]string{}, classes: map[string]*class{}}
 	r.Readback = readback
 	return r.Response(r.read(files))
 }
@@ -97,6 +103,10 @@ func (r *reader) read(files []*plugin.File) (*ir.Model, error) {
 		r.decls = append(r.decls, entityDecl(ast.DeclHead{N: b.name, P: astPos(b.pos)}))
 		r.Directive(b.name, "standard", reverse.StrLit(b.api))
 	}
+	if err := r.parseClasses(); err != nil {
+		return nil, err
+	}
+	r.readClasses()
 	file := &ast.File{Package: &ast.PackageDecl{Path: importPackage}, Decls: r.decls}
 	if len(r.Entries) > 0 {
 		file.Decls = append(file.Decls, &ast.TargetDecl{DeclHead: ast.DeclHead{N: Name}, For: importPackage, Entries: r.Entries})
@@ -109,21 +119,17 @@ func (r *reader) read(files []*plugin.File) (*ir.Model, error) {
 func (r *reader) group(files []*plugin.File) []*objectFiles {
 	var out []*objectFiles
 	byAPI := map[string]*objectFiles{}
-	apex := false
 	for _, f := range files {
 		p := f.GetPath()
 		api, rest, ok := objectPath(p)
-		if !ok {
-			if strings.HasSuffix(p, ".cls") || strings.HasSuffix(p, ".cls-meta.xml") {
-				if !apex {
-					// No loss code: the classes are not lost, only not read
-					// yet (#1459).
-					r.Warn("", filePos(f), "Apex classes are not read yet, so %s and every other class is skipped", p)
-				}
-				apex = true
-				continue
-			}
-			r.Warn(emit.LossUnsupported, filePos(f), "%s is not an object or a field, and is not read", p)
+		switch {
+		case path.Ext(p) == ".cls":
+			r.classFiles = append(r.classFiles, f)
+			continue
+		case strings.HasSuffix(p, ".cls-meta.xml"):
+			continue
+		case !ok:
+			r.Warn(emit.LossUnsupported, filePos(f), "%s is not an object, a field, or a class, and is not read", p)
 			continue
 		}
 		o := byAPI[api]
