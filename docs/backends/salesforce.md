@@ -53,4 +53,5 @@ target salesforce for shop {
 
 On a field, `standard` names a field the object already has, which is not written.
 A lookup to `Customer` names `Account`.
+Import reads a standard object's folder of custom fields back as an entity marked `standard`, named for the object.
 [Standard objects](../architecture/salesforce-backend.md#standard-objects) has the details.

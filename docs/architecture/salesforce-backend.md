@@ -82,7 +82,11 @@ Two fields standing for one standard field warn.
 The directive names a standard object or field, so a name holding `__`, a custom object's `Tier__c` or a managed package's `acme__Thing`, warns: on an entity it skips the entity, and on a field it drops the field.
 The backend holds no list of standard objects or their fields, so it trusts the name.
 `standard` on a declaration that is not an entity, or on its fields, warns and does nothing.
-Import reading standard objects back waits on #1458, and is the rest of #1463.
+Import reads a folder `objects/<Name>/` with no object file, where `<Name>` holds no `__`, as an entity named for it with `standard("<Name>")` and its custom fields, and a lookup to a standard object no folder extends as an empty entity marked `standard`.
+The standard object's own object file, if the folder holds one, warns and is not read.
+A standard field is not in the source, so a field marked `standard` does not read back: read-back loss under `lossy.unsupported`.
+An entity whose name is not the object's reads back under the object's, read-back loss under `lossy.name`.
+One with no custom field writes nothing, so it reads back only where a lookup names it.
 
 A `key` directive, as the `go` target reads it, makes the named field a unique external ID.
 An external ID is one `Text` or `Number` field, so a key of several fields or of any other type warns and the object is written without one.
@@ -155,7 +159,7 @@ A custom object is an entity, and its fields read back as generating writes them
 | `Number`, scale above 0 | `decimal`, with `scale` when it is not 6 |
 | `Checkbox` | `bool` |
 | `Date`, `DateTime` | `date`, `instant` |
-| `Lookup` | the entity its object reads as |
+| `Lookup` | the entity its object reads as, marked `standard` for a standard object (see [Standard objects](#standard-objects)) |
 | restricted `Picklist` | an enum named for the field, or for its entity and the field when another enum takes the name |
 | restricted `MultiselectPicklist` | a set of that enum |
 
@@ -166,8 +170,8 @@ Names come back by the convention: `__c` stripped, a declaration in Pascal case 
 
 What has no TDL form warns and is not read:
 
-- a field type generating never writes, such as `Time`, `Formula`, or `Email`, and a `Lookup` to a standard object or one not imported, drop the field under `lossy.unsupported`
-- a field or object on a standard object, `objects/Account/fields/...`, or in a managed package's namespace, `acme__Tier__c`, drops under `lossy.unsupported`
+- a field type generating never writes, such as `Time`, `Formula`, or `Email`, and a `Lookup` to a custom object not imported or in a managed package's namespace, drop the field under `lossy.unsupported`
+- a standard object's own object file, `objects/Account/Account.object-meta.xml`, warns and its custom fields are still read, and a field or object in a managed package's namespace, `acme__Tier__c`, drops under `lossy.unsupported`
 - a validation rule, in the object file or under `validationRules/`, warns `lossy.constraint`, and a `unique` field that is not an external ID does too
 - a checkbox default other than false, and a picklist value marked default, warn `lossy.default`
 - every other element and folder generating does not write, or writes differently, such as a `sharingModel` other than `ReadWrite` or a `listViews` folder, is named in one `lossy.unsupported` warning per object
