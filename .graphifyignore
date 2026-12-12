@@ -6,6 +6,8 @@ dotnet/Tdl.Plugin/Generated/
 rust/tdl-plugin/src/generated/
 js/tdl-plugin/src/generated/
 CHANGELOG.md
+backend/salesforce/internal/apex/apex_*.go
+backend/salesforce/internal/apex/grammar/
 tree-sitter/grammar.js
 tree-sitter/src/*
 !tree-sitter/src/scanner.c

@@ -126,6 +126,7 @@
                 inherit (inputs'.mangopkgs.packages) context-mapper-cli;
               })
               tree-sitter
+              antlr4 # make apex
               deepsource
               zip
               biome

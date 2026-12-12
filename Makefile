@@ -16,7 +16,7 @@ TS_GRAMMAR  := tree-sitter/grammar.js
 FEATURES    := $(shell git grep -l '<!-- tdl:features' -- '*.md')
 SKILL_REFS  := $(addprefix skills/tdl-modeling/references/,spec.md grammar.ebnf std.tdl version.md)
 
-.PHONY: build test cover play demo generate treesitter textmate features skills vscode-install \
+.PHONY: build test cover play demo generate apex treesitter textmate features skills vscode-install \
 	vscode-check test-treesitter check-treesitter dotnet-test rust-test js-test js-check dotnet-deps mutate update lint check fmt tidy
 
 build:
@@ -48,6 +48,9 @@ ${PROTO_GO} ${PROTO_CS} ${PROTO_RS} ${PROTO_JS} &: ${PROTO_SRC} buf.gen.yaml buf
 
 js/node_modules/.package-lock.json: js/package.json js/package-lock.json
 	${MAKE} -C js node_modules/.package-lock.json
+
+apex:
+	${MAKE} -C backend/salesforce/internal/apex
 
 treesitter: ${TS_GRAMMAR}
 	${MAKE} -C tree-sitter generate
