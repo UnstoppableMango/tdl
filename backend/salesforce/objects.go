@@ -204,6 +204,7 @@ func (g *generator) object(d *ir.Decl) ([]*plugin.File, error) {
 			}
 			if err == nil {
 				seen[strings.ToLower(std)] = true
+				g.Lose(emit.LossUnsupported, f.GetMeta().GetPosition(), "%s stands for %s.%s, which is not written, so it does not read back", what, api, std)
 			}
 			continue
 		}
