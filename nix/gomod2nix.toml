@@ -21,6 +21,10 @@ schema = 3
     version = 'v2.19.0'
     hash = 'sha256-E0iqqXOBI8JwNa63B7gssXZKUUo5lB07Pk0+nzxC1gQ='
 
+  [mod.'github.com/antlr4-go/antlr/v4']
+    version = 'v4.13.1'
+    hash = 'sha256-beAuxHNRUuhzcSJUh/8ztVf1zCUiaT72fg2Jvx0AuNQ='
+
   [mod.'github.com/bahlo/generic-list-go']
     version = 'v0.2.0'
     hash = 'sha256-BIzqwG61hnMDknZOn/5+VX09yemzFzMjhPF48XoALto='

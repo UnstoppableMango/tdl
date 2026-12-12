@@ -256,6 +256,26 @@ in
             touch $out
           '';
 
+      # make apex leaves no diff: ANTLR regenerates the Apex parser from
+      # the grammar beside it, and the result must be what is committed.
+      checks.generate-apex =
+        pkgs.runCommand "tdl-generate-apex"
+          {
+            nativeBuildInputs = [
+              pkgs.antlr4
+              pkgs.gnumake
+              pkgs.go_1_27 # ANTLR formats its Go output with gofmt
+            ];
+            src = ../backend/salesforce/internal/apex;
+          }
+          ''
+            cp -r $src work
+            chmod -R u+w work
+            make -B -C work
+            diff -r $src work
+            touch $out
+          '';
+
       # Builds bat's cache with the TDL syntax, which refuses a context
       # that does not resolve, and highlights the corpus with it, which
       # compiles every regex.
