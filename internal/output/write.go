@@ -12,6 +12,9 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+const markerHeader = "# Written by `tdl gen`, which owns the files listed below.\n" +
+	"# `tdl gen --clean` removes them; anything else here is left alone.\n"
+
 // marker is the marker's content: every file listed, then each target's
 // reused output.
 func (d *Dir) marker() []byte {

@@ -14,7 +14,7 @@ import (
 // commit plans and commits files in a fresh invocation, as a run does.
 func commit(t *testing.T, out string, clean bool, reuse *output.Reuse, files ...*plugin.File) (written, removed []string) {
 	t.Helper()
-	_, d := open(t, out)
+	d := open(t, out)
 	plan, err := d.Plan(files, clean)
 	if err != nil {
 		t.Fatal(err)
@@ -56,7 +56,7 @@ func TestPlanRefusesEscapingPaths(t *testing.T) {
 	for _, path := range paths {
 		t.Run(path, func(t *testing.T) {
 			out := t.TempDir()
-			_, d := open(t, out)
+			d := open(t, out)
 			if _, err := d.Plan([]*plugin.File{{Path: "good.txt"}, {Path: path}}, false); err == nil {
 				t.Fatal("the path was accepted")
 			}
@@ -70,7 +70,7 @@ func TestPlanRefusesEscapingPaths(t *testing.T) {
 func TestPlanRefusesAFileItDidNotWrite(t *testing.T) {
 	out := t.TempDir()
 	handwrite(t, filepath.Join(out, "health.go"))
-	_, d := open(t, out)
+	d := open(t, out)
 	if _, err := d.Plan([]*plugin.File{{Path: "node.go"}, {Path: "health.go"}}, true); err == nil {
 		t.Fatal("planned to overwrite a file tdl did not write")
 	}
@@ -86,7 +86,7 @@ func TestCleanRemovesOnlyWhatItWrote(t *testing.T) {
 	handwrite(t, filepath.Join(out, "mine.go"))
 	write(t, out, &plugin.File{Path: "a.txt"}, &plugin.File{Path: "nested/b.txt"})
 
-	_, d := open(t, out)
+	d := open(t, out)
 	plan, err := d.Plan(nil, true)
 	if err != nil || len(plan.Removes()) != 2 {
 		t.Fatalf("plan removes %v, %v", plan.Removes(), err)
@@ -136,7 +136,7 @@ func TestReuse(t *testing.T) {
 		&plugin.File{Path: "lib/order.ex", Content: []byte("x")})
 	write(t, out, &plugin.File{Path: "other.txt"})
 
-	_, d := open(t, out)
+	d := open(t, out)
 	r, ok := d.Reused("yolo")
 	if !ok || r.Request != "abc" || r.Files["lib/order.ex"] != output.Digest([]byte("x")) || len(r.Files) != 1 {
 		t.Fatalf("reused %+v, %v", r, ok)
@@ -152,7 +152,7 @@ func TestReuse(t *testing.T) {
 	if _, _, err := d.Commit(plan, nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, d := open(t, out); func() bool { _, ok := d.Reused("yolo"); return ok }() {
+	if d := open(t, out); func() bool { _, ok := d.Reused("yolo"); return ok }() {
 		t.Error("clean left the record behind")
 	}
 }
@@ -168,7 +168,7 @@ func TestCommitWritesTheMarkerOnceByRename(t *testing.T) {
 		t.Skipf("cannot link: %v", err)
 	}
 
-	_, d := open(t, out)
+	d := open(t, out)
 	plan, err := d.Plan([]*plugin.File{{Path: "new.txt"}}, true)
 	if err != nil {
 		t.Fatal(err)
@@ -192,7 +192,7 @@ func TestCommitWritesTheMarkerOnceByRename(t *testing.T) {
 // next run overwrites those files.
 func TestAFailedWriteListsWhatLanded(t *testing.T) {
 	out := t.TempDir()
-	_, d := open(t, out)
+	d := open(t, out)
 	plan, err := d.Plan([]*plugin.File{{Path: "a.txt"}, {Path: "a.txt/b.txt"}}, false)
 	if err != nil {
 		t.Fatal(err)
@@ -201,7 +201,7 @@ func TestAFailedWriteListsWhatLanded(t *testing.T) {
 	if err == nil || len(written) != 1 {
 		t.Fatalf("wrote %v, %v; want a.txt and an error", written, err)
 	}
-	_, d = open(t, out)
+	d = open(t, out)
 	if _, ok := d.Reused("yolo"); ok {
 		t.Error("a failed write recorded reused output")
 	}
@@ -210,7 +210,7 @@ func TestAFailedWriteListsWhatLanded(t *testing.T) {
 
 func TestPlanRefusesASymlinkLeavingTheTree(t *testing.T) {
 	out, outside := escapingLink(t)
-	_, d := open(t, out)
+	d := open(t, out)
 	_, err := d.Plan([]*plugin.File{{Path: "a.txt"}, {Path: "link/escaped.txt"}}, false)
 	assertLeaves(t, err, "link/escaped.txt")
 	assertEmpty(t, outside)
@@ -226,7 +226,7 @@ func TestCleanRefusesASymlinkLeavingTheTree(t *testing.T) {
 	marker(t, out, "mine.txt\nlink/victim.txt\n")
 
 	for range 2 {
-		_, d := open(t, out)
+		d := open(t, out)
 		plan, err := d.Plan(nil, true)
 		if err != nil {
 			t.Fatal(err)
@@ -285,5 +285,22 @@ func assertEmpty(t *testing.T, dir string) {
 	}
 	if len(entries) != 0 {
 		t.Errorf("%s holds %v, want nothing", dir, entries)
+	}
+}
+
+func read(t *testing.T, path string) string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// marker writes a marker by hand.
+func marker(t *testing.T, out, content string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(out, output.MarkerName), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }

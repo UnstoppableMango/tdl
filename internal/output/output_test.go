@@ -9,7 +9,7 @@ import (
 	"github.com/unstoppablemango/tdl/internal/output"
 )
 
-func open(t *testing.T, out string) (*output.Dirs, *output.Dir) {
+func open(t *testing.T, out string) *output.Dir {
 	t.Helper()
 	dirs := &output.Dirs{}
 	t.Cleanup(dirs.Close)
@@ -17,7 +17,7 @@ func open(t *testing.T, out string) (*output.Dirs, *output.Dir) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return dirs, d
+	return d
 }
 
 func handwrite(t *testing.T, path string) {
@@ -26,23 +26,6 @@ func handwrite(t *testing.T, path string) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(path, []byte("mine"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-}
-
-func read(t *testing.T, path string) string {
-	t.Helper()
-	b, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b)
-}
-
-// marker writes a marker by hand.
-func marker(t *testing.T, out, content string) {
-	t.Helper()
-	if err := os.WriteFile(filepath.Join(out, output.MarkerName), []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -81,7 +64,7 @@ func TestARecordWithACountReads(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(out, output.MarkerName), []byte(marker), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	_, d := open(t, out)
+	d := open(t, out)
 	if r, ok := d.Reused("yolo"); !ok || r.Request != "abc" || r.Files["out.txt"] != "0000" {
 		t.Errorf("reused %+v, %v", r, ok)
 	}
@@ -91,7 +74,7 @@ func TestStale(t *testing.T) {
 	out := t.TempDir()
 	want := map[string]string{"a.txt": output.Digest([]byte("mine"))}
 	stale := func() []output.Stale {
-		_, d := open(t, out)
+		d := open(t, out)
 		s, err := d.Stale(want)
 		if err != nil {
 			t.Fatal(err)
@@ -117,7 +100,7 @@ func TestStale(t *testing.T) {
 func TestStaleRefusesASymlinkLeavingTheTree(t *testing.T) {
 	out, outside := escapingLink(t)
 	handwrite(t, filepath.Join(outside, "x.txt"))
-	_, d := open(t, out)
+	d := open(t, out)
 	_, err := d.Stale(map[string]string{"link/x.txt": output.Digest([]byte("mine"))})
 	assertLeaves(t, err, "link/x.txt")
 }
@@ -125,7 +108,7 @@ func TestStaleRefusesASymlinkLeavingTheTree(t *testing.T) {
 func TestReadRefusesASymlinkLeavingTheTree(t *testing.T) {
 	out, outside := escapingLink(t)
 	handwrite(t, filepath.Join(outside, "x.txt"))
-	_, d := open(t, out)
+	d := open(t, out)
 	_, err := d.Read("link/x.txt")
 	assertLeaves(t, err, "link/x.txt")
 }
