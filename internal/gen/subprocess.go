@@ -34,13 +34,28 @@ type Subprocess struct {
 	Name    string
 	Path    string
 	Timeout time.Duration
+
+	desc plugin.Description // what the handshake in Find said
 }
 
-// Find locates the executable for a target name.
+// Find locates the executable for a target name and shakes hands with it
+// once, so a plugin that cannot describe itself fails here, with its
+// stderr, and Describe starts no process.
 func Find(name string) (*Subprocess, error) {
+	s, err := lookup(name)
+	if err != nil {
+		return nil, err
+	}
+	if s.desc, err = s.describe(); err != nil {
+		return nil, err
+	}
+	return s, nil
+}
+
+func lookup(name string) (*Subprocess, error) {
 	path, err := exec.LookPath(CommandPrefix + name)
 	if err != nil {
-		return nil, fmt.Errorf("no backend named %s: %w", name, err)
+		return nil, fmt.Errorf("no backend named %s: %w; compiled in: %v", name, err, BuiltinNames())
 	}
 	return &Subprocess{Name: name, Path: path, Timeout: DefaultTimeout}, nil
 }
@@ -72,7 +87,7 @@ func PathPlugins() map[string]string {
 			if _, seen := plugins[name]; seen {
 				continue
 			}
-			if sub, err := Find(name); err == nil {
+			if sub, err := lookup(name); err == nil {
 				plugins[name] = sub.Path
 			}
 		}
@@ -80,22 +95,9 @@ func PathPlugins() map[string]string {
 	return plugins
 }
 
-// Describe starts the plugin, shakes hands, and stops it again. Generate
-// starts a process of its own.
-func (s *Subprocess) Describe() plugin.Description {
-	desc, err := s.describe()
-	if err != nil {
-		// Describe cannot report an error; Generate reports why.
-		return plugin.Description{Name: s.Name}
-	}
-	return desc
-}
-
-// Probe is Describe that says why the plugin could not describe itself,
-// for a caller that has no Generate to report it.
-func (s *Subprocess) Probe() (plugin.Description, error) {
-	return s.describe()
-}
+// Describe reports what the plugin said when Find shook hands with it.
+// Generate and Import start a process of their own.
+func (s *Subprocess) Describe() plugin.Description { return s.desc }
 
 func (s *Subprocess) describe() (plugin.Description, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), s.timeout())

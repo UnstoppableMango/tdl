@@ -6,6 +6,7 @@
 package gen
 
 import (
+	"context"
 	"maps"
 	"slices"
 
@@ -51,14 +52,35 @@ func Builtin(name string) (plugin.Backend, bool) {
 	return b, ok
 }
 
-// Resolve returns the backend serving a target: the compiled-in one if
-// there is one, otherwise tdl-gen-<name> on PATH. A built-in name cannot
-// be shadowed from PATH.
-func Resolve(name string) (plugin.Backend, error) {
+// Open returns the backend serving a target: the compiled-in one if there
+// is one, otherwise tdl-gen-<name> on PATH, which has shaken hands once by
+// the time Open returns, so a failed handshake is the error. A built-in
+// name cannot be shadowed from PATH.
+//
+// Under watch, a plugin that declared reuse is held open across requests
+// and restarted when its binary changes; the backend is then an
+// [io.Closer] that stops it.
+func Open(ctx context.Context, name string, watching bool) (plugin.Backend, error) {
 	if b, ok := Builtin(name); ok {
 		return b, nil
 	}
-	return Find(name)
+	if !watching {
+		sub, err := Find(name)
+		if err != nil {
+			return nil, err
+		}
+		return sub, nil
+	}
+	session, err := Hold(ctx, name)
+	if err != nil {
+		return nil, err
+	}
+	return session, nil
+}
+
+// Resolve is Open without watch.
+func Resolve(name string) (plugin.Backend, error) {
+	return Open(context.Background(), name, false)
 }
 
 // BuiltinNames lists the compiled-in backends, sorted.

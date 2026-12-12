@@ -108,7 +108,8 @@ func TestFindReportsAMissingPlugin(t *testing.T) {
 	}
 }
 
-// A plugin that dies before answering has its stderr attached to the error.
+// A plugin that dies before answering the handshake fails Find, with its
+// stderr attached to the error.
 func TestPluginThatDies(t *testing.T) {
 	dir := t.TempDir()
 	writeScript(t, dir, "dies",
@@ -116,11 +117,7 @@ func TestPluginThatDies(t *testing.T) {
 		"echo the backend fell over 1>&2\r\ncmd /c exit 3\r\n")
 	onPath(t, dir)
 
-	sub, err := gen.Find("dies")
-	if err != nil {
-		t.Fatalf("find: %v", err)
-	}
-	_, err = sub.Generate(context.Background(), &plugin.Request{Target: "dies", Model: sampleModel()})
+	_, err := gen.Find("dies")
 	if err == nil {
 		t.Fatal("a plugin that exited 3 was treated as success")
 	}
@@ -161,11 +158,7 @@ func TestHandshakeNamesTheTarget(t *testing.T) {
 		}
 	}
 
-	sub, err := gen.Find("vb")
-	if err != nil {
-		t.Fatalf("find: %v", err)
-	}
-	_, err = sub.Generate(context.Background(), &plugin.Request{Target: "vb", Model: sampleModel()})
+	_, err := gen.Find("vb")
 	if want := "tdl-gen-vb refused: serves left, right; asked for vb"; err == nil || err.Error() != want {
 		t.Errorf("err = %v, want %q", err, want)
 	}
