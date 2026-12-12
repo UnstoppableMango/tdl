@@ -231,6 +231,9 @@ func (g *generator) object(d *ir.Decl) ([]*plugin.File, error) {
 	}
 
 	if isStd {
+		if n := emit.Pascal(std); n != name {
+			g.Lose(emit.LossName, pos, "%s stands for %s, which reads back as %s", name, std, n)
+		}
 		return files, nil
 	}
 	obj := &customObject{

@@ -34,12 +34,13 @@ type reader struct {
 	// enums maps each enum a picklist reads as to its values.
 	enums map[string][]string
 	decls []ast.Decl
-	// lookedUp is each standard object a lookup names and no folder
-	// extends, which reads as an empty entity.
-	lookedUp []lookedUp
+	// bare is each standard object a lookup names and no folder extends,
+	// which reads as an empty entity.
+	bare []bareObject
 }
 
-type lookedUp struct {
+// bareObject is a standard object only a lookup names.
+type bareObject struct {
 	api, name string
 	pos       *ir.Position
 }
@@ -92,9 +93,9 @@ func (r *reader) read(files []*plugin.File) (*ir.Model, error) {
 			return nil, err
 		}
 	}
-	for _, l := range r.lookedUp {
-		r.decls = append(r.decls, &ast.StructDecl{DeclHead: ast.DeclHead{N: l.name, P: astPos(l.pos)}, Keyword: "type", Conforms: []*ast.ClassRef{{N: "Entity"}}})
-		r.Directive(l.name, "standard", reverse.StrLit(l.api))
+	for _, b := range r.bare {
+		r.decls = append(r.decls, entityDecl(ast.DeclHead{N: b.name, P: astPos(b.pos)}))
+		r.Directive(b.name, "standard", reverse.StrLit(b.api))
 	}
 	file := &ast.File{Package: &ast.PackageDecl{Path: importPackage}, Decls: r.decls}
 	if len(r.Entries) > 0 {
@@ -180,14 +181,17 @@ func isStandard(api string) bool {
 // custom fields, reads as, so a lookup to it resolves whatever order the
 // objects come in.
 func (r *reader) name(o *objectFiles) {
-	n, at := emit.Pascal(o.api), o.first()
-	if base, err := custom(o.api); err == nil && o.object != nil {
-		n = emit.Pascal(base)
-	} else if o.object != nil || !isStandard(o.api) {
+	n := emit.Pascal(o.api)
+	base, err := custom(o.api)
+	switch {
+	case isStandard(o.api):
+	case err != nil || o.object == nil:
 		return
+	default:
+		n = emit.Pascal(base)
 	}
-	if r.taken(n) || preludeNames()[n] {
-		r.Warn(emit.LossUnsupported, filePos(at), "%s reads as %s, which another declaration has, so the object is not read", o.api, n)
+	if !r.free(n) {
+		r.Warn(emit.LossUnsupported, filePos(o.first()), "%s reads as %s, which another declaration has, so the object is not read", o.api, n)
 		o.skip = true
 		return
 	}
@@ -196,24 +200,24 @@ func (r *reader) name(o *objectFiles) {
 
 // first is the first file in an object folder.
 func (o *objectFiles) first() *plugin.File {
-	for _, group := range [][]*plugin.File{{o.object}, o.fields, o.rules, o.other} {
-		for _, f := range group {
-			if f != nil {
-				return f
-			}
-		}
+	return o.files()[0]
+}
+
+// files is every file in an object folder.
+func (o *objectFiles) files() []*plugin.File {
+	var out []*plugin.File
+	if o.object != nil {
+		out = append(out, o.object)
 	}
-	return nil
+	out = append(out, o.fields...)
+	out = append(out, o.rules...)
+	return append(out, o.other...)
 }
 
 // skipAll warns that every file in an object folder is not read, and why.
 func (r *reader) skipAll(o *objectFiles, why string) {
-	for _, group := range [][]*plugin.File{{o.object}, o.fields, o.rules, o.other} {
-		for _, f := range group {
-			if f != nil {
-				r.Warn(emit.LossUnsupported, filePos(f), "%s, so %s is not read", why, f.GetPath())
-			}
-		}
+	for _, f := range o.files() {
+		r.Warn(emit.LossUnsupported, filePos(f), "%s, so %s is not read", why, f.GetPath())
 	}
 }
 
@@ -226,7 +230,7 @@ func (r *reader) object(o *objectFiles) error {
 	name, ok := r.entities[strings.ToLower(o.api)]
 	base, err := custom(o.api)
 	switch {
-	case ok && o.object == nil:
+	case ok && isStandard(o.api):
 		return r.standardObject(name, o)
 	case err != nil:
 		r.skipAll(o, err.Error())
@@ -252,7 +256,7 @@ func (r *reader) object(o *objectFiles) error {
 
 	pos := filePos(o.object)
 	unread := r.unread(o, &obj, base)
-	decl := &ast.StructDecl{DeclHead: head(name, obj.Description, pos), Keyword: "type", Conforms: []*ast.ClassRef{{N: "Entity"}}}
+	decl := entityDecl(head(name, obj.Description, pos))
 	r.decls = append(r.decls, decl)
 	if err := r.fields(decl, o, base, unread); err != nil {
 		return err
@@ -269,9 +273,12 @@ func (r *reader) object(o *objectFiles) error {
 func (r *reader) standardObject(name string, o *objectFiles) error {
 	r.Directive(name, "standard", reverse.StrLit(o.api))
 	pos := filePos(o.first())
+	if o.object != nil {
+		r.Warn(emit.LossUnsupported, pos, "%s is a standard object, which the org declares, so %s is not read", o.api, o.object.GetPath())
+	}
 	unread := map[string]bool{}
-	r.extras(o, unread)
-	decl := &ast.StructDecl{DeclHead: head(name, "", pos), Keyword: "type", Conforms: []*ast.ClassRef{{N: "Entity"}}}
+	r.unreadFolders(o, unread)
+	decl := entityDecl(head(name, "", pos))
 	r.decls = append(r.decls, decl)
 	if err := r.fields(decl, o, o.api, unread); err != nil {
 		return err
@@ -281,6 +288,11 @@ func (r *reader) standardObject(name string, o *objectFiles) error {
 			o.api, strings.Join(slices.Sorted(maps.Keys(unread)), ", "))
 	}
 	return nil
+}
+
+// entityDecl is an entity with no fields yet.
+func entityDecl(h ast.DeclHead) *ast.StructDecl {
+	return &ast.StructDecl{DeclHead: h, Keyword: "type", Conforms: []*ast.ClassRef{{N: "Entity"}}}
 }
 
 // unread returns the names of what an object holds that means something to
@@ -295,7 +307,7 @@ func (r *reader) unread(o *objectFiles, obj *customObject, base string) map[stri
 		}
 		unread[e.XMLName.Local] = true
 	}
-	r.extras(o, unread)
+	r.unreadFolders(o, unread)
 	if obj.DeploymentStatus != "Deployed" {
 		unread["deploymentStatus"] = true
 	}
@@ -308,9 +320,9 @@ func (r *reader) unread(o *objectFiles, obj *customObject, base string) map[stri
 	return unread
 }
 
-// extras warns about each validation rule file in an object folder, and adds
-// the folders of every other file that is not a field to unread.
-func (r *reader) extras(o *objectFiles, unread map[string]bool) {
+// unreadFolders warns about each validation rule file in an object folder,
+// and adds the folders of every other file that is not a field to unread.
+func (r *reader) unreadFolders(o *objectFiles, unread map[string]bool) {
 	for _, f := range o.rules {
 		r.Warn(emit.LossConstraint, filePos(f), "%s has a validation rule, %s, which is not read", o.api, path.Base(f.GetPath()))
 	}
@@ -451,19 +463,16 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 	case "Lookup":
 		target, ok := r.entities[strings.ToLower(cf.ReferenceTo)]
 		if !ok && isStandard(cf.ReferenceTo) {
-			target, ok = r.lookUp(cf.ReferenceTo, pos)
+			target, ok = r.bareObject(cf.ReferenceTo, pos)
 		}
 		if !ok {
-			why := "is not among the objects imported"
-			switch {
-			case isStandard(cf.ReferenceTo):
-				why = "reads as " + emit.Pascal(cf.ReferenceTo) + ", which another declaration has"
-			case !strings.HasSuffix(cf.ReferenceTo, "__c"):
-				why = "is not a custom object"
-			case strings.Contains(strings.TrimSuffix(cf.ReferenceTo, "__c"), "__"):
-				why = "is in a managed package's namespace"
+			why := cf.ReferenceTo + " is not among the objects imported"
+			if isStandard(cf.ReferenceTo) {
+				why = cf.ReferenceTo + " reads as " + emit.Pascal(cf.ReferenceTo) + ", which another declaration has"
+			} else if _, err := custom(cf.ReferenceTo); err != nil {
+				why = err.Error()
 			}
-			r.Warn(emit.LossUnsupported, pos, "%s looks up %s, which %s, so the field is not read", what, cf.ReferenceTo, why)
+			r.Warn(emit.LossUnsupported, pos, "%s looks up %s, and %s, so the field is not read", what, cf.ReferenceTo, why)
 			return nil
 		}
 		want := "SetNull"
@@ -548,17 +557,23 @@ func (r *reader) picklist(cf *customField, entity, base, what string, pos *ir.Po
 	return name
 }
 
-// lookUp records a standard object a lookup names and no folder extends,
-// which reads as an empty entity, returning its name, or false when another
-// declaration has it.
-func (r *reader) lookUp(api string, pos *ir.Position) (string, bool) {
+// bareObject records a standard object a lookup names and no folder
+// extends, which reads as an empty entity, returning its name, or false
+// when another declaration has it.
+func (r *reader) bareObject(api string, pos *ir.Position) (string, bool) {
 	n := emit.Pascal(api)
-	if r.taken(n) || preludeNames()[n] {
+	if !r.free(n) {
 		return "", false
 	}
 	r.entities[strings.ToLower(api)] = n
-	r.lookedUp = append(r.lookedUp, lookedUp{api: api, name: n, pos: pos})
+	r.bare = append(r.bare, bareObject{api: api, name: n, pos: pos})
 	return n, true
+}
+
+// free reports whether no declaration read, nor the prelude, has name n.
+func (r *reader) free(n string) bool {
+	_, enum := r.enums[n]
+	return !enum && !r.taken(n) && !preludeNames()[n]
 }
 
 // taken reports whether an entity is named n.
