@@ -60,6 +60,8 @@ func Targets(short bool) []Target {
 		if !short {
 			if b, err := gen.Find(name); err == nil {
 				t.Backend = b
+			} else {
+				t.Needs = func() error { return err }
 			}
 		}
 		out = append(out, t)
@@ -68,9 +70,10 @@ func Targets(short bool) []Target {
 }
 
 // missing says why t cannot be measured whole here: a plugin missing from
-// PATH, or a tool its import runs. Nil means nothing is missing.
+// PATH or failing its handshake, or a tool its import runs. Nil means
+// nothing is missing.
 func (t Target) missing() error {
-	if t.Backend == nil {
+	if t.Backend == nil && t.Needs == nil {
 		return fmt.Errorf("%s%s is not on PATH", gen.CommandPrefix, t.Name)
 	}
 	if t.Needs != nil {
