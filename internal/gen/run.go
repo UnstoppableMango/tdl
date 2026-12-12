@@ -2,12 +2,14 @@ package gen
 
 import (
 	"context"
-	"errors"
 	"fmt"
+	"maps"
 	"path/filepath"
+	"slices"
 
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/host"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/plugin"
@@ -81,7 +83,8 @@ const (
 	ModeWrite Mode = iota
 	// ModeVerify compares them against disk and writes nothing.
 	ModeVerify
-	// ModeClean empties the output directory first, then writes.
+	// ModeClean empties the output directory first, unless a run earlier
+	// in the invocation did, then writes.
 	ModeClean
 )
 
@@ -90,34 +93,37 @@ type Result struct {
 	Target   string
 	Written  []string
 	Removed  []string
-	Stale    []Stale
+	Stale    []output.Stale
 	Expected []string // what a verify run would write
-	Kept     []string // what a nondeterministic backend wrote before, kept
-	Cleaned  bool     // whether ModeClean got as far as emptying the directory
+	Reused   []string // what a nondeterministic backend wrote before, reused
 	Read     []string // dependency output a nondeterministic backend's request holds
 
 	Diagnostics []*plugin.Diagnostic
 }
 
-// Run generates one target and does what mode says with the result.
-func Run(ctx context.Context, backend plugin.Backend, target Target, model *ir.Model, mode Mode) (Result, error) {
+// Run generates one target and does what mode says with the result,
+// opening its output directory, and each dependency's, through dirs.
+func Run(ctx context.Context, backend plugin.Backend, target Target, model *ir.Model, mode Mode, dirs *output.Dirs) (Result, error) {
 	req, problems := analysis.Request(model, backend.Describe(), target.Name, target.Out)
 	if host.Fatal(problems) {
 		return Result{Target: target.Name, Diagnostics: problems}, fmt.Errorf("target %s cannot be generated from this model", target.Name)
 	}
 	req.DryRun = mode == ModeVerify
+	dir, err := dirs.Open(target.Out)
+	if err != nil {
+		return Result{Target: target.Name}, fmt.Errorf("target %s: %w", target.Name, err)
+	}
 
 	var hash string
 	var read []string
 	if backend.Describe().Nondeterministic {
-		var err error
-		if read, err = Depend(req, target.Loader); err != nil {
+		if read, err = Depend(req, target.Loader, dirs); err != nil {
 			return Result{Target: target.Name}, fmt.Errorf("target %s: %w", target.Name, err)
 		}
 		if hash, err = RequestHash(req); err != nil {
 			return Result{Target: target.Name, Read: read}, fmt.Errorf("target %s: %w", target.Name, err)
 		}
-		if result, done, err := reuse(target, hash, mode); done || err != nil {
+		if result, done, err := reuse(target, dir, hash, mode); done || err != nil {
 			result.Read = read
 			return result, err
 		}
@@ -139,42 +145,33 @@ func Run(ctx context.Context, backend plugin.Backend, target Target, model *ir.M
 	}
 
 	if mode == ModeVerify {
-		stale, expected, err := Verify(target.Out, files)
-		result.Stale, result.Expected = stale, expected
+		want := map[string]string{}
+		for _, f := range files {
+			want[f.GetPath()] = output.Digest(f.GetContent())
+		}
+		result.Stale, err = dir.Stale(want)
+		result.Expected = joined(target.Out, want)
 		if err != nil {
 			return result, fmt.Errorf("target %s: %w", target.Name, err)
 		}
 		return result, nil
 	}
 
-	// Checked before anything is cleaned, written, or marked, so a failing
-	// check leaves the directory as it was.
-	var removed map[string]bool
-	if mode == ModeClean && target.Checks != nil {
-		var err error
-		if removed, err = Owned(target.Out); err != nil {
-			return result, fmt.Errorf("target %s: %w", target.Name, err)
-		}
-	}
-	if err := target.Checks.Run(ctx, target.Out, files, removed); err != nil {
+	plan, err := dir.Plan(files, mode == ModeClean)
+	if err != nil {
 		return result, fmt.Errorf("target %s: %w", target.Name, err)
 	}
-
-	if mode == ModeClean {
-		removed, err := Clean(target.Out)
-		result.Removed, result.Cleaned = removed, true
-		if err != nil {
-			return result, fmt.Errorf("target %s: %w", target.Name, err)
-		}
+	// Checked before anything is cleaned, written, or marked, so a failing
+	// check leaves the directory as it was.
+	if err := target.Checks.Run(ctx, target.Out, files, plan.Removes()); err != nil {
+		return result, fmt.Errorf("target %s: %w", target.Name, err)
 	}
-
+	var record *output.Reuse
+	if hash != "" {
+		record = &output.Reuse{Target: target.Name, Request: hash, Diagnostics: resp.GetDiagnostics()}
+	}
 	// Written files are listed even when writing fails part way.
-	written, err := Write(target.Out, files)
-	result.Written = written
-	err = errors.Join(err, Mark(target.Out, written))
-	if hash != "" && err == nil {
-		err = Keep(target.Out, target.Name, hash, written, resp.GetDiagnostics())
-	}
+	result.Written, result.Removed, err = dir.Commit(plan, record)
 	if err != nil {
 		return result, fmt.Errorf("target %s: %w", target.Name, err)
 	}
@@ -186,43 +183,49 @@ func Run(ctx context.Context, backend plugin.Backend, target Target, model *ir.M
 // verify run never sends it: a backend that answers differently each time
 // would always differ, so a changed request is stale without asking.
 // A clean run always regenerates.
-func reuse(target Target, hash string, mode Mode) (Result, bool, error) {
+func reuse(target Target, dir *output.Dir, hash string, mode Mode) (Result, bool, error) {
 	result := Result{Target: target.Name}
 	if mode == ModeClean {
 		return result, false, nil
 	}
-	kept, ok, err := Recorded(target.Out, target.Name)
-	if err != nil {
-		return result, true, fmt.Errorf("target %s: %w", target.Name, err)
-	}
-
-	same := ok && kept.Complete() && kept.Request == hash
-	var stale []Stale
-	if same {
-		if stale, err = kept.Check(target.Out); err != nil {
+	record, ok := dir.Reused(target.Name)
+	same := ok && record.Request == hash
+	var stale []output.Stale
+	// A verify run compares even a changed record's files, so they are
+	// expected rather than orphans.
+	if same || mode == ModeVerify {
+		var err error
+		if stale, err = dir.Stale(record.Files); err != nil {
 			return result, true, fmt.Errorf("target %s: %w", target.Name, err)
 		}
-		// Files kept are reported with the warnings they were written with.
-		result.Diagnostics = kept.Diagnostics
+	}
+	if same {
+		// Reused files are reported with the warnings they were written with.
+		result.Diagnostics = record.Diagnostics
 	}
 
 	switch {
 	case mode == ModeVerify && !ok:
-		result.Stale = []Stale{{Path: target.Out, Reason: "target " + target.Name + " has never been generated here"}}
-	case mode == ModeVerify && !kept.Complete():
-		result.Stale = []Stale{{Path: filepath.Join(target.Out, MarkerName), Reason: "the record of target " + target.Name + "'s files is incomplete"}}
-		result.Expected = kept.Paths()
+		result.Stale = []output.Stale{{Path: target.Out, Reason: "target " + target.Name + " has never been generated here"}}
 	case mode == ModeVerify && !same:
-		result.Stale = []Stale{{Path: target.Out, Reason: "target " + target.Name + "'s request changed since its files were generated"}}
-		result.Expected = kept.Paths()
+		result.Stale = []output.Stale{{Path: target.Out, Reason: "target " + target.Name + "'s request changed since its files were generated"}}
+		result.Expected = joined(target.Out, record.Files)
 	case mode == ModeVerify:
-		result.Stale, result.Expected = stale, kept.Paths()
+		result.Stale, result.Expected = stale, joined(target.Out, record.Files)
 	case same && len(stale) == 0:
-		result.Kept = kept.Paths()
+		result.Reused = joined(target.Out, record.Files)
 	default:
-		// A changed request, an incomplete record, or a kept file edited or
-		// removed: regenerate.
+		// A changed request, or a reused file edited or removed: regenerate.
 		return result, false, nil
 	}
 	return result, true, nil
+}
+
+// joined is each slash-separated path in files joined to out, sorted.
+func joined(out string, files map[string]string) []string {
+	var paths []string
+	for _, path := range slices.Sorted(maps.Keys(files)) {
+		paths = append(paths, filepath.Join(out, filepath.FromSlash(path)))
+	}
+	return paths
 }

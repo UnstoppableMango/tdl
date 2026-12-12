@@ -10,6 +10,7 @@ import (
 
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/gen"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/parser"
 	"github.com/unstoppablemango/tdl/plugin"
@@ -74,7 +75,7 @@ func runFile(t *testing.T, b plugin.Backend, path string, mode gen.Mode) gen.Res
 		t.Fatal(err)
 	}
 	targets[0].Loader = sema.FSLoader{}
-	result, err := gen.Run(context.Background(), b, targets[0], model, mode)
+	result, err := gen.Run(context.Background(), b, targets[0], model, mode, dirs(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +100,7 @@ func dependRequest(t *testing.T, dir string) *plugin.Request {
 		t.Fatal(diags)
 	}
 	req, _ := analysis.Request(model, (&fickle{}).Describe(), "fickle", filepath.Join(dir, "gen/shop"))
-	if _, err := gen.Depend(req, sema.FSLoader{}); err != nil {
+	if _, err := gen.Depend(req, sema.FSLoader{}, dirs(t)); err != nil {
 		t.Fatal(err)
 	}
 	return req
@@ -128,7 +129,7 @@ func TestDependSendsExternsAndOutput(t *testing.T) {
 }
 
 // Regenerating a dependency changes its dependent's request, so the
-// dependent regenerates rather than keeping what it wrote.
+// dependent regenerates rather than reusing what it wrote.
 func TestDependencyOutputEntersTheHash(t *testing.T) {
 	dir := depProject(t)
 	dep, shop := filepath.Join(dir, "billing.tdl"), filepath.Join(dir, "shop.tdl")
@@ -136,14 +137,14 @@ func TestDependencyOutputEntersTheHash(t *testing.T) {
 
 	runFile(t, depBackend, dep, gen.ModeWrite)
 	runFile(t, b, shop, gen.ModeWrite)
-	if r := runFile(t, b, shop, gen.ModeWrite); len(r.Kept) != 1 || b.calls != 1 {
-		t.Fatalf("an unchanged dependency regenerated: kept %v after %d calls", r.Kept, b.calls)
+	if r := runFile(t, b, shop, gen.ModeWrite); len(r.Reused) != 1 || b.calls != 1 {
+		t.Fatalf("an unchanged dependency regenerated: reused %v after %d calls", r.Reused, b.calls)
 	}
 
 	// The dependency's backend answers differently, so its file changes.
 	runFile(t, depBackend, dep, gen.ModeClean)
 	if r := runFile(t, b, shop, gen.ModeWrite); len(r.Written) != 1 || b.calls != 2 {
-		t.Errorf("a regenerated dependency kept the dependent: wrote %v after %d calls", r.Written, b.calls)
+		t.Errorf("a regenerated dependency reused the dependent: wrote %v after %d calls", r.Written, b.calls)
 	}
 }
 
@@ -159,7 +160,7 @@ func TestDependWithoutOutput(t *testing.T) {
 }
 
 // A dependency writing into the dependent's own out sends nothing, since
-// that record is the dependent's own last output, and the dependent keeps
+// that record is the dependent's own last output, and the dependent reuses
 // its files.
 func TestDependSkipsTheRequestsOwnOut(t *testing.T) {
 	dir := depProject(t)
@@ -170,8 +171,8 @@ func TestDependSkipsTheRequestsOwnOut(t *testing.T) {
 	b := &fickle{}
 	shop := filepath.Join(dir, "shop.tdl")
 	runFile(t, b, shop, gen.ModeWrite)
-	if r := runFile(t, b, shop, gen.ModeWrite); len(r.Kept) != 1 || b.calls != 1 {
-		t.Errorf("the dependent regenerated over its own output: kept %v after %d calls", r.Kept, b.calls)
+	if r := runFile(t, b, shop, gen.ModeWrite); len(r.Reused) != 1 || b.calls != 1 {
+		t.Errorf("the dependent regenerated over its own output: reused %v after %d calls", r.Reused, b.calls)
 	}
 }
 
@@ -190,7 +191,7 @@ func TestDependReadsEveryFileOfAPackage(t *testing.T) {
 	}
 	runFile(t, &fickle{}, filepath.Join(dir, "billing.tdl"), gen.ModeWrite)
 	r := runFile(t, &fickle{}, filepath.Join(dir, "shop.tdl"), gen.ModeWrite)
-	want := []string{filepath.Join(dir, "gen/billing", gen.MarkerName), filepath.Join(dir, "gen/billing/out.txt")}
+	want := []string{filepath.Join(dir, "gen/billing", output.MarkerName), filepath.Join(dir, "gen/billing/out.txt")}
 	if !slices.Equal(r.Read, want) {
 		t.Errorf("read %v, want %v", r.Read, want)
 	}

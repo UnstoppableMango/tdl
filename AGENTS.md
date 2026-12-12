@@ -224,12 +224,16 @@ The plugin protocol in `docs/architecture/plugins.md` is complete.
   It also reads each constraint (`constraints.go`) and, under a backend's declared `Numbering`, numbers every field and variant (`numbers.go`); `emit.Length`, `Pattern`, `ConstraintText`, and `Session.Numbers` share that code, and `Session.NumbersIn` reads the numbers a request carries.
   `Request` builds every request a host sends, returning a length that can never hold or a refused pin as errors to report before the backend runs, and renaming a block directive in a deprecated spelling (`host.Rename`).
   Under an `annotate` directive it also carries the model as TDL (`source.go`), which `emit`'s annotation helpers read; `Imported` lowers an import response that returns TDL source instead of a model.
-- `internal/gen`: the compiler side of the plugin protocol: the backend registry, request building, and writing returned files.
-  `keep.go` keeps a nondeterministic backend's output while its request hashes the same, recording the hashes in `.tdl-output` (ADR-0002).
+- `internal/gen`: the compiler side of the plugin protocol: the backend registry, request building, and running a target through `internal/output`.
+  `run.go` reuses a nondeterministic backend's output while its request hashes the same (`hash.go`, ADR-0002).
   `deps.go` adds to such a backend's request, before hashing, each extern's declaration and the files each dependency's own block for the target last wrote, so regenerating a dependency regenerates its dependents.
   `post.go` runs the commands a target block's `post` directive names, through `tdl.toml`'s `[post]` table, over each returned file before anything is compared or written.
-  It runs `internal/host`'s checks over a temporary copy of the output directory as the run would leave it before anything is cleaned, written, or marked; a verify run or kept output runs none.
+  It runs `internal/host`'s checks over a temporary copy of the output directory as the run would leave it before anything is cleaned, written, or marked; a verify run or reused output runs none.
   `internal/gen/echo` is a test backend that writes a model as JSON and imports it back; it is not compiled into `tdl`.
+- `internal/output`: the output directory (see `CONTEXT.md`'s Output): every path check below it, its marker `.tdl-output`, and the reused output the marker records.
+  A `Dirs` per `tdl gen` invocation opens each directory once as an `os.Root`, so `--clean` empties it once and `Orphans` lists, after a verify run, what nothing would write any more.
+  `Dir.Plan` refuses a response's bad paths before anything is written; `Dir.Commit` cleans, writes, and replaces the marker in one rename, recording reused output only when every file landed.
+  `Dir.Stale` compares digests on disk, for a verify run and for reused output alike.
 - `internal/host`: what a host does around a backend, importing none, so a backend hosting itself can use it.
   `loss.go` declares the loss codes, which `emit` re-exports, so `tdl`'s completion lists them too.
   `check.go` holds every directive to its backend's `DirectiveSpec` (arity, kinds, placement, allowed values, repeats) before the backend runs, so a backend need not check them itself; `Directives` holds the specs of those `tdl` reads itself for every target, `post` and `check`, and `out` is never checked.
@@ -393,7 +397,7 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   `testdata/yolo/<case>/` holds a model, its conversation, the files it wants in `want/`, and `diagnostics.golden`; a case with only a `target.tdl` appends it to the smoke model, and `import` holds dependencies beside its model, with one's output under `generated/`.
   `go test ./backend/yolo -record` re-records every case live against the provider its block names, which needs a key; the committed recordings were written by hand, `testdata/yolo/openai` among them.
   `TestHostsAgree` replays `testdata/yolo/order` in both hosts, its `shipped` row is `pluginOnly`, the round-trip `exempt` list holds it beside `debug`, and `checks.gen-yolo` replays `testdata/yolo/smoke` through the packaged binary.
-  It declares itself nondeterministic, so `tdl gen` keeps its output while the request is unchanged and `--verify` needs no key.
+  It declares itself nondeterministic, so `tdl gen` reuses its output while the request is unchanged and `--verify` needs no key.
   Phases 1 and 2 are built, and #1505 tracks the rest: the opt-in `agent`.
 
 `cmd/tdl-gen-<name>` serves each backend as a plugin.

@@ -69,12 +69,12 @@ claude = "claude -p"
 
 ## Regeneration and reuse
 
-The backend declares itself nondeterministic, so `tdl` keeps its output while the request is unchanged ([ADR-0002](../adr/0002-host-reuses-nondeterministic-output.md)).
+The backend declares itself nondeterministic, so `tdl` reuses its output while the request is unchanged ([ADR-0002](../adr/0002-host-reuses-nondeterministic-output.md)).
 `tdl gen` records a hash of the request in `.tdl-output`, with each file it wrote and the warnings the model reported.
-While the next request hashes the same and the files are there unedited, it keeps them, reports the recorded warnings again, and starts no conversation.
+While the next request hashes the same and the files are there unedited, it reuses them, reports the recorded warnings again, and starts no conversation.
 
 So regenerating is a deliberate act: change your model or a directive, or run `tdl gen --clean`.
-Shifting the model within its file, such as adding a comment above it, does not regenerate; reordering declarations, or editing or removing a kept file, does.
+Shifting the model within its file, such as adding a comment above it, does not regenerate; reordering declarations, or editing or removing a reused file, does.
 `tdl gen --verify`, the flake module's `tdl-gen` check, and CI only compare hashes, so they need no key and no network.
 Commit the output and `.tdl-output` together.
 

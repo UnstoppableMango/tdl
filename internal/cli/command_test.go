@@ -8,7 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/unstoppablemango/tdl/internal/gen"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/gen/echo"
 	"github.com/unstoppablemango/tdl/plugin"
 )
@@ -237,9 +237,14 @@ func TestGenCleansASharedOutputDirectoryOnce(t *testing.T) {
 	if err := os.WriteFile(orphan, []byte("old\n"), 0o644); err != nil {
 		t.Fatalf("writing the orphan: %v", err)
 	}
-	if err := gen.Mark(out, []string{orphan}); err != nil {
+	marker, err := os.OpenFile(filepath.Join(out, output.MarkerName), os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := marker.WriteString("orphan.txt\n"); err != nil {
 		t.Fatalf("listing the orphan: %v", err)
 	}
+	marker.Close()
 
 	stdout, _, err := run(t, newGenCmd(), append([]string{"-o", out, "--clean"}, paths...)...)
 	if err != nil {

@@ -124,25 +124,27 @@ message File {
 `tdl` writes them, which is what makes `--verify`, `--clean`, and the `.tdl-output` marker enforceable.
 
 An absolute path, or one containing `..`, is an error and nothing is written, so a plugin cannot reach outside its output directory.
-Writing a response's files, `--verify`, `--clean`, and the `.tdl-output` marker go through an `os.Root` opened at the output directory, so a symlink inside it pointing out of it is refused too: a write naming one writes nothing, and `--clean` reports a marker entry through one and removes the rest.
+Writing a response's files, `--verify`, `--clean`, and the `.tdl-output` marker go through `internal/output`, which opens it as an `os.Root`, so a symlink inside it pointing out of it is refused too: a write naming one writes nothing, and `--clean` reports a marker entry through one and removes the rest.
 An output directory that is itself a symlink opens at its target.
 The `--make` dependency file is the user's path, not a backend's, and is written without the root.
 
 ### Nondeterministic backends
 
 A backend whose same request may produce different files, such as one that hands the mapping to a language model, sets `Features.nondeterministic` in its handshake (ADR-0002).
-For such a target, `tdl gen` hashes the request and records the hash in `.tdl-output`, with how many files it wrote, a hash of each, and the diagnostics the backend reported, as comment lines:
+For such a target, `tdl gen` hashes the request and records the hash in `.tdl-output`, with a hash of each file it wrote, and the diagnostics the backend reported, as comment lines:
 
 ```text
-#@ yolo request <sha256> 1
+#@ yolo request <sha256>
 #@ yolo file <sha256> lib/order.ex
 #@ yolo diagnostics <base64>
 ```
 
 The hash leaves out positions, the output path, and the dry-run flag, so moving the model within its file or running from another directory keeps the output.
-While a later request hashes the same, the record lists as many files as it says, and every recorded file is unchanged, `tdl gen` keeps the files, reports the recorded diagnostics again, and sends no request; otherwise it sends the request and records anew.
-`--verify` never sends the request: a changed request, a target never generated here, an incomplete record, and a recorded file that is missing or edited are stale.
+While a later request hashes the same and every recorded file is unchanged, `tdl gen` reuses the files, reports the recorded diagnostics again, and sends no request; otherwise it sends the request and records anew.
+`--verify` never sends the request: a changed request, a target never generated here, and a recorded file that is missing or edited are stale.
 `--clean` always sends it.
+The marker is replaced in one rename once a target's files are written, and a write failing part way lists the files that landed and records nothing to reuse, so the next run regenerates them.
+A request line ending in a file count, as earlier releases wrote it, reads the same.
 
 A nondeterministic backend's request also carries what it needs to refer to each import's dependency, since it writes from the model as TDL rather than from the IR.
 `Analysis.source` is set for it as under `roundtrip`, and `Source.externs`, indexed like `Model.externs`, holds the declaration each extern names as `tdl fmt` prints it, read from the dependency's file; an extern whose file could not be read has an empty item.
@@ -180,7 +182,7 @@ Several names run in order, each one's output feeding the next, over every file 
 Post-processing runs before anything is compared or written, so `--verify`, `--clean`, `.tdl-output`, and `--make` see the bytes that land on disk.
 A command that exits non-zero or is not found, or a name `[post]` does not declare, including when there is no `tdl.toml`, is an error naming the target, with the command's stderr relayed, and nothing is written for that target; skipping it instead would make `--verify` depend on the machine.
 `--watch` runs the commands on every regeneration, and `tdl request`, `tdl import`, `tdl play`, and the language server, which write no target output, never run them.
-A nondeterministic backend's kept files were post-processed when written, and its request hash covers the directive's names but not the command lines `[post]` maps them to, so changing a command line alone keeps them; `--clean` regenerates.
+A nondeterministic backend's reused files were post-processed when written, and its request hash covers the directive's names but not the command lines `[post]` maps them to, so changing a command line alone reuses them; `--clean` regenerates.
 The flake-parts module's `post.packages` puts the commands on `PATH` for `checks.tdl-gen`, and for `devShells.tdl` under `devShell.enable`.
 The table is a record of what a build runs, not a security boundary, since the plugin is already arbitrary code.
 
@@ -214,8 +216,8 @@ A command exiting non-zero is an error naming the target and the command, carryi
 A name `[check]` does not declare, including when there is no `tdl.toml`, or a command that is not found, is an error too, never a skip, so a result does not depend on the machine.
 The temporary directory is always removed.
 
-`--verify` runs no check, though it still refuses a name `[check]` does not declare, and neither does reusing a nondeterministic backend's kept output (ADR-0002): both compare bytes that were checked when they were written.
-As with `[post]`, the request hash covers the directive's names but not the command lines `[check]` maps them to, so changing a command line alone reuses kept output without running the new line; `--clean` regenerates and checks it.
+`--verify` runs no check, though it still refuses a name `[check]` does not declare, and neither does reusing a nondeterministic backend's output (ADR-0002): both compare bytes that were checked when they were written.
+As with `[post]`, the request hash covers the directive's names but not the command lines `[check]` maps them to, so changing a command line alone reuses the output without running the new line; `--clean` regenerates and checks it.
 So the flake-parts module's `checks.tdl-gen`, which runs `tdl gen --verify`, needs no check command on its `PATH`.
 `tdl request`, `tdl import`, `tdl play`, and the language server never run checks.
 The delegated backend reads the same directive from its request, and the same `[check]` table, for its retry loop: each time the model ends its turn it stages the output directory with the files written over it, as the host does without `--clean`, and runs the commands. `tries(N)` (3 by default) caps the model's answers, so the model is sent at most N-1 failures, each with its exit status and output; the failure of the last answer is an error that writes nothing, and under `tries(1)` the first failure is.

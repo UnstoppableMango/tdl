@@ -14,6 +14,7 @@ import (
 	"github.com/unstoppablemango/tdl/internal/config"
 	"github.com/unstoppablemango/tdl/internal/gen"
 	"github.com/unstoppablemango/tdl/internal/host"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
@@ -187,12 +188,14 @@ func (r *requestRun) request(path string) {
 	if host.Fatal(problems) {
 		return
 	}
+	dirs := &output.Dirs{}
+	defer dirs.Close()
 	for _, block := range blocks {
 		req, problems := analysis.Request(model, r.desc, r.target, gen.Out(block))
 		r.set.Diagnostics = append(r.set.Diagnostics, host.Silence(problems, allowed)...)
 		if r.desc.Nondeterministic && !host.Fatal(problems) {
 			// As gen sends it, so a host running the backend sees the same.
-			if _, err := gen.Depend(req, loader); err != nil {
+			if _, err := gen.Depend(req, loader, dirs); err != nil {
 				r.fail(block.GetMeta().GetPosition(), err.Error())
 				continue
 			}
