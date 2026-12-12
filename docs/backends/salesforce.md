@@ -16,7 +16,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Entity, value, and mixin | Yes | No | a `CustomObject`, or an Apex class | An entity is a custom object; a value and a mixin are Apex classes. |
 | Mixin `include` | Yes | No | the mixin's fields, copied in | |
 | Fieldless enum | Yes | No | an Apex `enum`, and a restricted `Picklist` on an object | |
-| Fielded enum | Yes | Yes | an Apex class with a `Kind` enum and an inner class per variant | |
+| Fielded enum | Yes | No | an Apex class with a `Kind` enum and an inner class per variant | |
 | Newtype | Yes | No | expanded to its base | |
 | Alias | Yes | No | expanded to its base | |
 | Optional and nullable | Yes | No | a field that is not required | Every Apex variable may be null, so in Apex an optional type is the type it wraps. |

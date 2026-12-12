@@ -274,14 +274,17 @@ func (g *generator) apexType(r *emit.Ref) (string, error) {
 	return g.className(r.Decl), nil
 }
 
+// classMeta is a class's metadata file.
+type classMeta struct {
+	XMLName    xml.Name `xml:"ApexClass"`
+	NS         string   `xml:"xmlns,attr"`
+	APIVersion string   `xml:"apiVersion"`
+	Status     string   `xml:"status"`
+}
+
 // apex is a class's source and the metadata file every class carries.
 func (g *generator) apex(n, src string) []*plugin.File {
-	meta := &struct {
-		XMLName    xml.Name `xml:"ApexClass"`
-		NS         string   `xml:"xmlns,attr"`
-		APIVersion string   `xml:"apiVersion"`
-		Status     string   `xml:"status"`
-	}{NS: metadataNS, APIVersion: g.apiVersion, Status: "Active"}
+	meta := &classMeta{NS: metadataNS, APIVersion: g.apiVersion, Status: "Active"}
 
 	p := path.Join("classes", n+".cls")
 	return []*plugin.File{
