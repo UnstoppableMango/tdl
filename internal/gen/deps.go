@@ -4,12 +4,15 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/unstoppablemango/tdl/ast"
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/host"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/parser"
 	"github.com/unstoppablemango/tdl/plugin"
@@ -22,13 +25,13 @@ import (
 // part of the request, so regenerating one changes the request's hash.
 //
 // It reads each dependency through loader, as lowering did, and its output
-// through the dependency's `.tdl-output`, returning every marker and file
+// through the dependency's marker, opened through dirs, returning every marker and file
 // it read, for `--make`. A dependency that cannot be read was reported by
 // lowering; one with no block for the target, no out directive, an out
 // that is the request's own, or no output yet contributes nothing. A
 // record that lists a file outside its directory, or one that cannot be
 // read, is an error.
-func Depend(req *plugin.Request, loader sema.Loader) ([]string, error) {
+func Depend(req *plugin.Request, loader sema.Loader, dirs *output.Dirs) ([]string, error) {
 	model := req.GetModel()
 	if len(model.GetImports()) == 0 || loader == nil {
 		return nil, nil
@@ -76,7 +79,7 @@ func Depend(req *plugin.Request, loader sema.Loader) ([]string, error) {
 			// Its record is this target's own last output.
 			continue
 		}
-		files, paths, err := dependencyFiles(req.GetOut(), req.GetTarget(), pkg, dir)
+		files, paths, err := dependencyFiles(dirs, req.GetOut(), req.GetTarget(), pkg, dir)
 		if err != nil {
 			return nil, fmt.Errorf("reading %s's output: %w", pkg, err)
 		}
@@ -121,28 +124,24 @@ func depOut(dep *ast.File, name, target, pkg string) string {
 // dependencyFiles reads the files target's record in depOut's marker
 // lists, each with its path relative to out, and returns every path it
 // read: the marker, then the files.
-func dependencyFiles(out, target, pkg, depOut string) ([]*plugin.DependencyFile, []string, error) {
+func dependencyFiles(dirs *output.Dirs, out, target, pkg, depOut string) ([]*plugin.DependencyFile, []string, error) {
 	if depOut == "" {
 		return nil, nil, nil
 	}
-	kept, ok, err := Recorded(depOut, target)
-	if err != nil || !ok {
-		return nil, nil, err
-	}
-	t, err := openTree(depOut)
+	dir, err := dirs.Open(depOut)
 	if err != nil {
 		return nil, nil, err
 	}
-	defer t.Close()
+	record, ok := dir.Reused(target)
+	if !ok {
+		return nil, nil, nil
+	}
 
-	read := []string{filepath.Join(depOut, MarkerName)}
+	read := []string{filepath.Join(depOut, output.MarkerName)}
 	var files []*plugin.DependencyFile
-	for _, path := range kept.Paths() {
-		rel, err := t.local(path, "read")
-		if err != nil {
-			return nil, nil, err
-		}
-		content, err := t.readFile(rel)
+	for _, rel := range slices.Sorted(maps.Keys(record.Files)) {
+		path := filepath.Join(depOut, filepath.FromSlash(rel))
+		content, err := dir.Read(rel)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		}

@@ -17,6 +17,7 @@ import (
 	"github.com/unstoppablemango/tdl/backend/yolo"
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/gen"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
@@ -103,7 +104,7 @@ func caseRequest(t *testing.T, dir string) *plugin.Request {
 	if len(problems) > 0 {
 		t.Fatalf("request: %v", problems)
 	}
-	if _, err := gen.Depend(req, sema.FSLoader{}); err != nil {
+	if _, err := gen.Depend(req, sema.FSLoader{}, &output.Dirs{}); err != nil {
 		t.Fatal(err)
 	}
 	return req

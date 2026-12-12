@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/unstoppablemango/tdl/internal/gen"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/tooltest"
 )
 
@@ -85,7 +85,7 @@ func TestGenPostListsTheSameFiles(t *testing.T) {
 	dir := t.TempDir()
 	toml := "[post]\nup = \"tr a-z A-Z\"\n"
 	stamp := filepath.Join(dir, ".stamp")
-	marker := filepath.Join(dir, "models", "out", gen.MarkerName)
+	marker := filepath.Join(dir, "models", "out", output.MarkerName)
 
 	generate := func(block string) (string, string) {
 		t.Helper()
