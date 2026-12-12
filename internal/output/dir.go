@@ -78,8 +78,10 @@ type Dir struct {
 	dir  string
 	root *os.Root // nil while dir does not exist
 
-	owned map[string]bool  // the files the marker lists, slash-separated
-	reuse map[string]Reuse // by target
+	owned   map[string]bool  // the files the marker lists, slash-separated
+	reuse   map[string]Reuse // by target
+	cleaned bool             // whether a commit emptied it in this invocation
+	writes  int              // how many times the marker was written
 
 	// expected holds every path [Dir.Stale] was asked about; nil until it
 	// is first asked.
