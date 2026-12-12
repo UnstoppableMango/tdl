@@ -67,4 +67,5 @@ target salesforce for shop {
 
 Every member carries `@InvocableVariable`, with a label from the field's name and its doc comment as the description, and is `required` unless the field is optional.
 A field Flow cannot pass is left out with a warning.
+Import does not read invocable classes back yet.
 [Invocable actions](../architecture/salesforce-backend.md#invocable-actions) has the details.

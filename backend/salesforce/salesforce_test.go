@@ -623,7 +623,7 @@ func TestInvocable(t *testing.T) {
 	absent(t, file(t, all, "classes/Address.cls"), "@InvocableVariable")
 }
 
-// invocable does nothing on what is not a class.
+// invocable warns on a declaration that is not a value or a mixin.
 func TestInvocableIgnored(t *testing.T) {
 	b := irtest.New("shop")
 	c := entity("Customer", irtest.Field("email", b.Named("string")))

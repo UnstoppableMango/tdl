@@ -104,7 +104,7 @@ func (g *generator) class(d *ir.Decl) ([]*plugin.File, error) {
 	var b strings.Builder
 	emit.DocComment(&b, "", d.GetMeta())
 	fmt.Fprintf(&b, "public class %s {\n", n)
-	if err := g.members(&b, "    ", d.GetMeta().GetName(), d.Fields(), g.Tagged(d.GetDirectives(), "invocable")); err != nil {
+	if err := g.members(&b, "    ", d.GetMeta().GetName(), d.Fields(), g.invocable(d)); err != nil {
 		return nil, err
 	}
 	b.WriteString("}\n")
@@ -227,16 +227,15 @@ func (g *generator) members(b *strings.Builder, indent, owner string, fields []*
 		if err != nil {
 			return err
 		}
-		annotation := ""
+		var annotation string
 		if invocable {
-			if annotation = g.invocableVariable(owner, f, ref); annotation == "" {
+			if annotation = g.invocableVariable(pos, what, f, ref); annotation == "" {
 				continue
 			}
+			annotation = indent + annotation + "\n"
 		}
 		emit.DocComment(b, indent, f.GetMeta())
-		if annotation != "" {
-			fmt.Fprintf(b, "%s%s\n", indent, annotation)
-		}
+		b.WriteString(annotation)
 		fmt.Fprintf(b, "%spublic %s %s;\n", indent, typ, n)
 	}
 	return nil
@@ -245,9 +244,7 @@ func (g *generator) members(b *strings.Builder, indent, owner string, fields []*
 // invocableVariable is the @InvocableVariable annotation for a member holding ref, or "" with a warning when Flow cannot
 // pass it. Flow tells an absent value from a present one but has no null,
 // so `T | null` reads as `T?`.
-func (g *generator) invocableVariable(owner string, f *ir.Field, ref *emit.Ref) string {
-	pos := f.GetMeta().GetPosition()
-	what := owner + "." + f.GetMeta().GetName()
+func (g *generator) invocableVariable(pos *ir.Position, what string, f *ir.Field, ref *emit.Ref) string {
 	ref, _ = g.Expand(ref)
 	required := true
 	switch ref.Form {
@@ -297,11 +294,17 @@ func (g *generator) passable(ref *emit.Ref, top bool) (string, string) {
 		}
 		return g.passable(ref.Elem, false)
 	}
-	d := ref.Decl
-	if d.GetStructure().GetKind() == ir.StructKind_STRUCT_KIND_ENTITY || d.GetStructure() != nil && g.Tagged(d.GetDirectives(), "invocable") {
-		return "", ""
+	if d := ref.Decl; d.GetStructure().GetKind() != ir.StructKind_STRUCT_KIND_ENTITY && !g.invocable(d) {
+		return emit.LossUnsupported, "holds " + d.GetMeta().GetName() + ", which is not invocable"
 	}
-	return emit.LossUnsupported, "holds " + d.GetMeta().GetName() + ", which is not invocable"
+	return "", ""
+}
+
+// invocable reports whether d is a value or a mixin an `invocable`
+// directive marks.
+func (g *generator) invocable(d *ir.Decl) bool {
+	k := d.GetStructure().GetKind()
+	return (k == ir.StructKind_STRUCT_KIND_VALUE || k == ir.StructKind_STRUCT_KIND_MIXIN) && g.Tagged(d.GetDirectives(), "invocable")
 }
 
 // apexString quotes s as an Apex string literal.

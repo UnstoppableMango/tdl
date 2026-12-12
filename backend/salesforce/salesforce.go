@@ -143,7 +143,7 @@ func (g *generator) decl(d *ir.Decl) ([]*plugin.File, error) {
 	if d.GetStructure().GetKind() != ir.StructKind_STRUCT_KIND_ENTITY {
 		g.strayStandard(d)
 	}
-	if g.Tagged(d.GetDirectives(), "invocable") && (d.GetStructure() == nil || d.GetStructure().GetKind() == ir.StructKind_STRUCT_KIND_ENTITY) {
+	if g.Tagged(d.GetDirectives(), "invocable") && !g.invocable(d) {
 		g.Warn(emit.Unsupported(d.GetMeta().GetPosition(), "invocable marks a value or a mixin, and %s is neither", d.GetMeta().GetName()))
 	}
 
