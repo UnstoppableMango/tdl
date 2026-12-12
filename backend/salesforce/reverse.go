@@ -251,7 +251,9 @@ func (r *reader) unread(o *objectFiles, obj *customObject, base string) map[stri
 	if obj.DeploymentStatus != "Deployed" {
 		unread["deploymentStatus"] = true
 	}
-	if obj.SharingModel != "ReadWrite" {
+	// Only a detail's sharing follows its master's, which its master-detail
+	// field says.
+	if obj.SharingModel != "ReadWrite" && obj.SharingModel != "ControlledByParent" {
 		unread["sharingModel"] = true
 	}
 	if obj.NameField != (nameField{DisplayFormat: base + "-{0000}", Label: obj.Label + " Number", Type: "AutoNumber"}) {
@@ -318,7 +320,8 @@ func (r *reader) field(entity, api, object string, f *plugin.File, unread map[st
 	}
 	typed := slices.Clone(r.Entries[before:])
 	r.Entries = r.Entries[:before]
-	if !cf.Required && cf.Type != "Checkbox" && cf.Type != "MultiselectPicklist" {
+	// A master-detail field is always required, so it has no required element.
+	if !cf.Required && cf.Type != "Checkbox" && cf.Type != "MultiselectPicklist" && cf.Type != "MasterDetail" {
 		typ.Optional = true
 	}
 
@@ -388,7 +391,7 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 		return &ast.TypeRef{N: "date"}
 	case "DateTime":
 		return &ast.TypeRef{N: "instant"}
-	case "Lookup":
+	case "Lookup", "MasterDetail":
 		target, ok := r.entities[strings.ToLower(cf.ReferenceTo)]
 		if !ok {
 			why := "is not among the objects imported"
@@ -399,7 +402,11 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 			return nil
 		}
 		want := "SetNull"
-		if cf.Required {
+		switch {
+		case cf.Type == "MasterDetail":
+			want = ""
+			r.Respell(emit.LossOwned, pos, "%s is master-detail, which regenerates as a lookup, since nothing read says %s owns it", what, target)
+		case cf.Required:
 			want = "Restrict"
 		}
 		if cf.DeleteConstraint != want {

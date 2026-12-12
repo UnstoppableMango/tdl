@@ -202,6 +202,40 @@ func TestRequiredCheckboxIsReadBackLoss(t *testing.T) {
 	}
 }
 
+// A master-detail field reads back as a required reference, and the
+// composition it stood for is read-back loss.
+func TestMasterDetailReadsBack(t *testing.T) {
+	src := `package salesforce
+
+type Order: Entity { }
+
+type LineItem: Entity {
+  order: Order
+}
+`
+	files := generateTDL(t, src)
+	for _, f := range files {
+		s := string(f.GetContent())
+		s = strings.Replace(s, "<type>Lookup</type>", "<type>MasterDetail</type>", 1)
+		s = strings.Replace(s, "<deleteConstraint>Restrict</deleteConstraint>", "", 1)
+		s = strings.Replace(s, "<required>true</required>", "<relationshipOrder>0</relationshipOrder>", 1)
+		s = strings.Replace(s, "ReadWrite", "ControlledByParent", 1)
+		f.Content = []byte(s)
+	}
+	for _, readback := range []bool{false, true} {
+		resp, err := salesforce.Backend{}.Import(context.Background(), &plugin.ImportRequest{Target: salesforce.Name, Files: files, Readback: readback})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := hasDiag(resp.GetDiagnostics(), "lossy.owned", "LineItem__c.Order__c is master-detail"); got != readback || len(resp.GetDiagnostics()) > 1 {
+			t.Errorf("readback %t: %v", readback, resp.GetDiagnostics())
+		}
+	}
+	if got, _ := readBack(t, files); got != src {
+		t.Errorf("reads back as\n%s\nwant\n%s", got, src)
+	}
+}
+
 // What has no TDL form warns under its code and is not read.
 func TestObjectsWarn(t *testing.T) {
 	files := []*plugin.File{
