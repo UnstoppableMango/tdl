@@ -1,0 +1,32 @@
+{
+	"name": "tdl",
+	"owner": {
+		"name": "UnstoppableMango",
+		"url": "https://github.com/UnstoppableMango"
+	},
+	"description": "Agent skills for TDL, the Type Description Language.",
+	"plugins": [
+		{
+			"name": "tdl-skills",
+			"source": "./skills",
+			"version": "0.6.2",
+			"description": "Agent skills for writing, checking, and generating from TDL models.",
+			"author": {
+				"name": "UnstoppableMango",
+				"url": "https://github.com/UnstoppableMango"
+			},
+			"homepage": "https://github.com/UnstoppableMango/tdl#agent-skills",
+			"repository": "https://github.com/UnstoppableMango/tdl",
+			"license": "MIT",
+			"category": "development",
+			"keywords": [
+				"tdl",
+				"domain-model",
+				"codegen"
+			],
+			"skills": [
+				"./tdl-modeling"
+			]
+		}
+	]
+}

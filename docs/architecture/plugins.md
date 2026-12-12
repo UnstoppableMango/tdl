@@ -256,6 +256,7 @@ If a plugin exits non-zero or dies before responding, `tdl` relays its stderr ve
 ## Reuse and watch mode
 
 By default one process serves one generation and exits.
+`tdl` starts a plugin once more when it resolves the target, only to shake hands; the description from that reply serves every check and request built for the target, and a handshake that fails is the target's one error.
 
 A plugin that declared reuse stays alive under `--watch` and receives further requests on the same stream.
 It must treat each request as independent.
