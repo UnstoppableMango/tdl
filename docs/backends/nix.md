@@ -6,6 +6,7 @@ Type your own options with them, `lib.mkOption { type = (import ./shop/billing.n
 
 A struct is a submodule, which refuses an attribute it does not declare.
 An `open` directive on a struct, or on the target block for every struct, gives it a `freeformType` instead, so an undeclared attribute passes through to `toJSON`.
+It opens only the struct it is on, not one including it, and on an enum it warns.
 `T?` defaults to null and is left out of the value when unset, so `toJSON` does not write it; `T | null` must be set, and may be null.
 A target-block `file` directive names the file in place of the package's path.
 

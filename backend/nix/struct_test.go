@@ -160,6 +160,11 @@ target nix for shop {
 }
 
 func TestOpenBlock(t *testing.T) {
-	_, out := gen(t, "package shop\ntype A { a: int }\nenum E { X }\ntarget nix for shop { open }\n")
-	contains(t, out, "A = open (struct {", "E = types.enum [")
+	_, out := gen(t, "package shop\ntype A { a: int }\ntype B { }\nenum E { X }\ntarget nix for shop { open }\n")
+	contains(t, out, "A = open (struct {", "B = open (struct { });", "E = types.enum [")
+}
+
+func TestOpenEnumWarns(t *testing.T) {
+	resp, _ := gen(t, "package shop\nenum E { X }\ntarget nix for shop {\n  E => open\n}\n")
+	warns(t, resp, [2]string{"", "E is an enum"})
 }

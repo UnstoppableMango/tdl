@@ -96,6 +96,13 @@ const durationHelper = `  duration =
       (s: builtins.match "P|.*T" s == null);
 `
 
+// openHelper adds a freeformType to a struct, so an attribute it does not
+// declare passes through to its value.
+const openHelper = `  open =
+    type:
+    type.substSubModules (type.getSubModules ++ [ { freeformType = types.attrsOf types.anything; } ]);
+`
+
 // optionalHelper is an option that defaults to null, marked for struct.
 const optionalHelper = `  optional =
     attrs:
@@ -124,16 +131,15 @@ func (g *generator) structure(b *strings.Builder, d *ir.Decl, attr string) error
 			return err
 		}
 	}
-	open, end := "", ";"
+	expr := "struct { }"
+	if fields.Len() > 0 {
+		expr = "struct {\n" + fields.String() + "  }"
+	}
 	if g.Bare("open") || g.Tagged(d.GetDirectives(), "open") {
 		g.used["open"] = true
-		open, end = "open (", ");"
+		expr = "open (" + expr + ")"
 	}
-	if fields.Len() == 0 {
-		fmt.Fprintf(b, "  %s = %sstruct { }%s\n", attr, open, end)
-	} else {
-		fmt.Fprintf(b, "  %s = %sstruct {\n%s  }%s\n", attr, open, fields.String(), end)
-	}
+	fmt.Fprintf(b, "  %s = %s;\n", attr, expr)
 	return nil
 }
 

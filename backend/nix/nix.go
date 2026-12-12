@@ -54,7 +54,7 @@ type helper struct{ name, text string }
 var helpers = []helper{
 	{"after", afterHelper},
 	{"struct", structHelper},
-	{"open", "  open =\n    type:\n    type.substSubModules (type.getSubModules ++ [ { freeformType = types.attrsOf types.anything; } ]);\n"},
+	{"open", openHelper},
 	{"optional", optionalHelper},
 	{"nullable", "  nullable = type: types.nullOr type // { emptyValue = { }; };\n"},
 	{"opaque", opaqueHelper},
@@ -179,6 +179,9 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 	comment(&b, "  ", d.GetMeta())
 	var err error
 	if e != nil {
+		if g.Tagged(d.GetDirectives(), "open") {
+			g.Warn(emit.Unsupported(pos, "%s is an enum, and only a struct is open", name))
+		}
 		err = g.enum(&b, d, attr)
 	} else {
 		err = g.structure(&b, d, attr)
