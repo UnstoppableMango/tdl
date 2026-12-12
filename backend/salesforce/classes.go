@@ -57,6 +57,7 @@ type field struct {
 // class in a shape generating does not write warns and is not named, so a
 // member naming it is skipped.
 func (r *reader) parseClasses() error {
+	names := map[string]bool{}
 	for _, f := range r.classFiles {
 		src, err := apex.Parse(string(f.GetContent()))
 		if e, ok := errors.AsType[*apex.SyntaxError](err); ok {
@@ -71,6 +72,10 @@ func (r *reader) parseClasses() error {
 		switch cls := decl.ClassDeclaration(); {
 		case decl.EnumDeclaration() != nil:
 			id = decl.EnumDeclaration().Id()
+			if vs := constants(decl.EnumDeclaration()); slices.ContainsFunc(vs, isKeyword) {
+				r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s has a value, %s, that is a TDL keyword, so it is not read", f.GetPath(), vs[slices.IndexFunc(vs, isKeyword)])
+				continue
+			}
 		case cls == nil:
 			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s is an interface, which is not read", f.GetPath())
 			continue
@@ -90,10 +95,11 @@ func (r *reader) parseClasses() error {
 			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s reads as %s, which a picklist declares with other values, so it is not read", f.GetPath(), c.name)
 			continue
 		}
-		if r.taken(c.name) || preludeNames()[c.name] || r.classes[strings.ToLower(api)] != nil {
+		if r.taken(c.name) || preludeNames()[c.name] || names[c.name] {
 			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s reads as %s, which another declaration has, so it is not read", f.GetPath(), c.name)
 			continue
 		}
+		names[c.name] = true
 		r.classes[strings.ToLower(api)] = c
 		r.order = append(r.order, c)
 	}
@@ -187,7 +193,7 @@ func (r *reader) members(c *class, b *classBody) []*ast.Field {
 	for _, f := range b.fields {
 		name := f.v.Id().GetText()
 		pos := ctxPos(c.file, f.v)
-		if _, keyword := lex.Lookup(name); keyword {
+		if isKeyword(name) {
 			r.Warn(emit.LossUnsupported, pos, "%s.%s is a TDL keyword, so it is not read", c.name, name)
 			continue
 		}
@@ -198,11 +204,49 @@ func (r *reader) members(c *class, b *classBody) []*ast.Field {
 		if typ == nil {
 			continue
 		}
+		if to := r.valueClass(f.typ); to != nil && r.reaches(to, c, map[*class]bool{}) {
+			typ.Optional = true
+		}
 		head := r.head(c, name, f.decl)
 		head.P = astPos(pos)
 		out = append(out, &ast.Field{DeclHead: head, Type: typ})
 	}
 	return out
+}
+
+func isKeyword(name string) bool {
+	_, keyword := lex.Lookup(name)
+	return keyword
+}
+
+// valueClass is the class t names when t is that class alone, not held
+// in a collection.
+func (r *reader) valueClass(t apex.ITypeRefContext) *class {
+	if names := t.AllTypeName(); len(names) == 1 && t.ArraySubscripts().GetText() == "" && names[0].Id() != nil && names[0].TypeArguments() == nil {
+		if c := r.classes[strings.ToLower(names[0].Id().GetText())]; c != nil && c.body != nil {
+			return c
+		}
+	}
+	return nil
+}
+
+// reaches is whether from holds to through fields naming a class alone. A
+// field closing such a cycle reads as T?, since a value holding itself
+// has no finite value.
+func (r *reader) reaches(from, to *class, seen map[*class]bool) bool {
+	if from == to {
+		return true
+	}
+	if seen[from] {
+		return false
+	}
+	seen[from] = true
+	for _, f := range from.body.fields {
+		if next := r.valueClass(f.typ); next != nil && r.reaches(next, to, seen) {
+			return true
+		}
+	}
+	return false
 }
 
 // apexType is the type an Apex type reads as, or nil, having warned, when
@@ -256,12 +300,11 @@ func (r *reader) head(c *class, name string, ctx antlr.ParserRuleContext) ast.De
 		return h
 	}
 	lines := apex.DocLines(doc)
-	if n := len(lines); n > 0 {
-		if reason, ok := strings.CutPrefix(lines[n-1], "@deprecated"); ok {
-			h.Dep = &ast.Deprecation{Reason: strings.TrimSpace(reason)}
-			for lines = lines[:n-1]; len(lines) > 0 && lines[len(lines)-1] == ""; {
-				lines = lines[:len(lines)-1]
-			}
+	if i := slices.IndexFunc(lines, func(l string) bool { return strings.HasPrefix(l, "@deprecated") }); i >= 0 {
+		reason := strings.Join(append([]string{strings.TrimPrefix(lines[i], "@deprecated")}, lines[i+1:]...), "\n")
+		h.Dep = &ast.Deprecation{Reason: strings.TrimSpace(reason)}
+		for lines = lines[:i]; len(lines) > 0 && lines[len(lines)-1] == ""; {
+			lines = lines[:len(lines)-1]
 		}
 	}
 	if len(lines) > 0 {

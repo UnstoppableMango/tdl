@@ -128,3 +128,33 @@ func TestClassesRefuseSyntaxErrors(t *testing.T) {
 func class(name, src string) *plugin.File {
 	return &plugin.File{Path: "classes/" + name + ".cls", Content: []byte(src)}
 }
+
+// A member closing a cycle of classes reads as T?, since a value holding
+// itself has no finite value, and a multi-line deprecation reads whole.
+func TestClassesCycleAndDeprecation(t *testing.T) {
+	comesBack(t, `package salesforce
+
+type Node {
+  next: Node?
+  /// Old.
+  deprecated("use next\nor nothing") prev: string
+}
+`)
+}
+
+// Two classes reading as one name, and an enum holding a keyword, warn
+// and are skipped.
+func TestClassesClashAndKeywords(t *testing.T) {
+	got, diags := readBack(t, []*plugin.File{
+		class("Foo_Bar", "public class Foo_Bar { public String a; }"),
+		class("FooBar", "public class FooBar { public String b; }"),
+		class("Status", "public enum Status { alias, Open }"),
+	})
+	if !hasDiag(diags, "lossy.unsupported", "reads as FooBar") ||
+		!hasDiag(diags, "lossy.unsupported", "alias, that is a TDL keyword") || len(diags) != 2 {
+		t.Errorf("warns %v", diags)
+	}
+	if strings.Count(got, "type FooBar") != 1 || strings.Contains(got, "Status") {
+		t.Errorf("reads as\n%s", got)
+	}
+}
