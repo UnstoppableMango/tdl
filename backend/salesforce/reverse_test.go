@@ -250,7 +250,7 @@ func TestObjectsRefuseBrokenXML(t *testing.T) {
 // Objects reading as one entity, or as a prelude name, warn and skip all
 // but the first; a skipped folder warns for each file in it; and the last
 // objects/ segment of a path names the object, even with a folder named
-// objects above it.
+// objects above it. A standard object's own object file is not read.
 func TestObjectsSkip(t *testing.T) {
 	files := []*plugin.File{
 		object("Line_Item__c", ""),
@@ -261,7 +261,7 @@ func TestObjectsSkip(t *testing.T) {
 	}
 	files[0].Path = "objects/proj/" + files[0].Path
 	got, diags := readBack(t, files)
-	for _, text := range []string{"LineItem__c reads as LineItem", "Entity__c reads as Entity", "Account.object-meta.xml is not read", "R.validationRule-meta.xml is not read"} {
+	for _, text := range []string{"LineItem__c reads as LineItem", "Entity__c reads as Entity", "Account.object-meta.xml is not read"} {
 		if !hasDiag(diags, "lossy.unsupported", text) {
 			t.Errorf("no warning containing %q in %v", text, diags)
 		}
@@ -270,7 +270,10 @@ func TestObjectsSkip(t *testing.T) {
 	if len(diags) != 5 {
 		t.Errorf("%d warnings, want 5: %v", len(diags), diags)
 	}
-	if !strings.Contains(got, "type LineItem: Entity { }") || !strings.Contains(got, `LineItem => name("Line_Item")`) {
+	if !hasDiag(diags, "lossy.constraint", "R.validationRule-meta.xml, which is not read") {
+		t.Errorf("no validation rule warning in %v", diags)
+	}
+	if !strings.Contains(got, "type LineItem: Entity { }") || !strings.Contains(got, `LineItem => name("Line_Item")`) || !strings.Contains(got, `Account => standard("Account")`) {
 		t.Errorf("reads as\n%s", got)
 	}
 }
@@ -376,7 +379,8 @@ target salesforce for salesforce {
 }
 
 // A field standing for a standard field writes nothing, so it does not read
-// back: read-back loss.
+// back, and an entity reads back named for its standard object: read-back
+// loss.
 func TestStandardFieldIsReadBackLoss(t *testing.T) {
 	b := irtest.New("shop")
 	name := irtest.Field("name", b.Named("string"))
@@ -385,7 +389,11 @@ func TestStandardFieldIsReadBackLoss(t *testing.T) {
 	customer.Directives = []*ir.Directive{directive("standard", irtest.Text("Account"))}
 	b.Own(customer)
 	b.Model.Targets = []*ir.TargetBlock{{Meta: &ir.Meta{Name: salesforce.Name}, Directives: []*ir.Directive{directive("readback")}}}
-	if !hasDiag(generate(t, b).GetDiagnostics(), "lossy.unsupported", "Customer.name stands for Account.Name") {
+	diags := generate(t, b).GetDiagnostics()
+	if !hasDiag(diags, "lossy.unsupported", "Customer.name stands for Account.Name") {
 		t.Error("no read-back loss for a standard field")
+	}
+	if !hasDiag(diags, "lossy.name", "Customer stands for Account, which reads back as Account") {
+		t.Error("no read-back loss for the entity's name")
 	}
 }
