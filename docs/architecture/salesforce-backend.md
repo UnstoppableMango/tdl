@@ -223,6 +223,7 @@ Import reads the shapes generating writes:
 | a class holding a `Kind` enum, a `kind` member, and an inner class and member per fielded variant | a fielded enum |
 
 Each member reads as `T`, without a warning, since every Apex variable may be null; #1461 carries `T?` in annotations.
+A member closing a cycle of classes reads as `T?`, since a value holding itself has no finite value.
 A mixin reads as a value.
 `String`, `Integer`, `Long`, `Double`, `Decimal`, `Boolean`, `Blob`, `Datetime`, and `Date` read as `string`, `int32`, `int64`, `float64`, `decimal`, `bool`, `bytes`, `instant`, and `date`; `List<T>`, `Set<T>`, and `Map<K, V>` as `[T]`, `{T}`, and `{K -> V}`; `X__c` as the entity object `X__c` reads as; and a class's name as that class.
 An ApexDoc comment is a doc comment, and its `@deprecated` tag a deprecation.
