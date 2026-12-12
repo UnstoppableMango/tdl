@@ -57,8 +57,10 @@ func Targets(short bool) []Target {
 	}
 	for _, name := range sortedKeys(plugins) {
 		t := Target{Name: name, Hand: filepath.Join(plugins[name], HandFile)}
-		if b, err := gen.Find(name); err == nil && !short {
-			t.Backend = b
+		if !short {
+			if b, err := gen.Find(name); err == nil {
+				t.Backend = b
+			}
 		}
 		out = append(out, t)
 	}

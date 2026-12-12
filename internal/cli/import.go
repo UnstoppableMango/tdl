@@ -162,12 +162,8 @@ func importCmd(resolve func(string) (plugin.Backend, error)) *cobra.Command {
 }
 
 // importPaths expands each directory argument into the files under it
-// the backend reads. The backend is asked which those are only when an
-// argument is a directory, since a plugin's description costs a process.
+// the backend reads.
 func importPaths(backend plugin.Backend, from string, args []string) ([]string, error) {
-	if !slices.ContainsFunc(args, isDir) {
-		return args, nil
-	}
 	patterns := backend.Describe().ImportPatterns
 	var paths []string
 	for _, arg := range args {
