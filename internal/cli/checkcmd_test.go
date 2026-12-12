@@ -266,10 +266,10 @@ func TestGenCheckStagesElsewhereBesideAReadOnlyParent(t *testing.T) {
 func TestGenCleanAfterAFailedCheck(t *testing.T) {
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{
-		"tdl.toml":                     "[check]\nfail = 'sh -c \"exit 1\"'\n",
-		"models/a.tdl":                 postModel("  check(\"fail\")\n"),
-		"models/b.tdl":                 postModel(""),
-		"models/out/old.txt":           "old\n",
+		"tdl.toml":                        "[check]\nfail = 'sh -c \"exit 1\"'\n",
+		"models/a.tdl":                    postModel("  check(\"fail\")\n"),
+		"models/b.tdl":                    postModel(""),
+		"models/out/old.txt":              "old\n",
 		"models/out/" + output.MarkerName: "old.txt\n",
 	})
 
