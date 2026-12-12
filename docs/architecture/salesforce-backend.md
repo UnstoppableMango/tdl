@@ -142,9 +142,9 @@ A deprecation is appended to the description, and is an `@deprecated` ApexDoc ta
 
 ## Import
 
-`tdl import --from salesforce` reads the object and field metadata among its files, `objects/<Object>/<Object>.object-meta.xml` and `objects/<Object>/fields/*.field-meta.xml`, into package `salesforce`, since the source names none.
+`tdl import --from salesforce` reads the object and field metadata among its files, `objects/<Object>/<Object>.object-meta.xml` and `objects/<Object>/fields/*.field-meta.xml`, and the Apex classes, `*.cls` and `*.cls-meta.xml`, into package `salesforce`, since the source names none.
 A field's object is the `objects/<Object>/` segment of its path, and a field with no object file beside it warns and is not read.
-Apex is not read yet (#1459), so one warning without a loss code names the first class and skips every class, and `annotate` writes nothing yet (#1461).
+`annotate` writes nothing yet (#1461).
 
 A custom object is an entity, and its fields read back as generating writes them:
 
@@ -176,7 +176,38 @@ What has no TDL form warns and is not read:
 - an external ID on a field other than `Text` or `Number` is not read as the key and warns `lossy.unsupported`
 - an object or field whose name is another's, by case or by the convention, `Line_Item__c` beside `LineItem__c`, or a prelude declaration's, drops under `lossy.unsupported`, and a picklist's enum takes its entity's name first
 
+### Apex classes
+
+`internal/apex` parses a class file: ANTLR's Go target generates it from [apex-dev-tools/apex-parser](https://github.com/apex-dev-tools/apex-parser)'s grammar, vendored in `grammar/` with its BSD-3 license, so import needs neither cgo nor a JVM.
+The grammar folds case itself, so the parser needs no case-folding input stream.
+`make apex` regenerates it from a copy of the grammar renaming what Go cannot compile: the actions' `this`, and the `newExpression` label, whose context the Go target would name like the `expression` rule's constructor.
+`checks.generate-apex` runs the same regeneration and fails on any difference from what is committed.
+
+Import reads the shapes generating writes:
+
+| Apex | TDL |
+| --- | --- |
+| a class of fields | a value |
+| an enum | a fieldless enum, or the picklist's enum of the same name and values |
+| a class holding a `Kind` enum, a `kind` member, and an inner class and member per fielded variant | a fielded enum |
+
+Each member reads as `T`, without a warning, since every Apex variable may be null; #1461 carries `T?` in annotations.
+A mixin reads as a value.
+`String`, `Integer`, `Long`, `Double`, `Decimal`, `Boolean`, `Blob`, `Datetime`, and `Date` read as `string`, `int32`, `int64`, `float64`, `decimal`, `bool`, `bytes`, `instant`, and `date`; `List<T>`, `Set<T>`, and `Map<K, V>` as `[T]`, `{T}`, and `{K -> V}`; `X__c` as the entity object `X__c` reads as; and a class's name as that class.
+An ApexDoc comment is a doc comment, and its `@deprecated` tag a deprecation.
+A class whose name an object's entity has reads as `<Name>Class` with `name("<Name>")`.
+The classes' `apiVersion` is the target block's `apiVersion` when it is not `66.0`; when they disagree, the highest, with one `lossy.unsupported` warning.
+A class file that does not parse fails the import at the syntax error.
+
+A shape generating never writes warns under `lossy.unsupported` and is not read; #1460 reads hand-written Apex:
+
+- a member of a standard type, such as `Id`, `Time`, `Object`, or `SObject`, an array, a qualified type, or a type not imported
+- a method, constructor, initializer, property, or `static` member, and an initializer on a field, which warns `lossy.default` and keeps the field
+- an interface, a class that extends or implements a type, a class holding inner types in another shape, and a class or Apex enum named like a picklist's enum with other values, with every member naming it
+- a class metadata file naming no API version
+
 Each object and field file's normal form for the round-trip corpus is the file parsed and written again without those elements.
+A class's normal form is its tokens and ApexDoc text, one per line, so layout and line comments do not count, and its metadata's is its API version.
 
 ## Checking the output
 

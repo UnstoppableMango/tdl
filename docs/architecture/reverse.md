@@ -169,7 +169,7 @@ An importer keeps its own limits: `thrift`, `graphql`, and `typescript` read one
 | `typescript` | the TypeScript compiler API, run by an embedded script under `node` |
 | `smithy` | `smithy ast`, the CLI's JSON AST |
 | `jsonschema` | `encoding/json`, after `santhosh-tekuri/jsonschema` compiles the document |
-| `salesforce` | `encoding/xml` for objects and fields; Apex is not read yet (#1459) |
+| `salesforce` | `encoding/xml` for objects and fields, and a parser ANTLR generates from apex-parser's grammar for Apex classes |
 
 `typescript` needs `node` and `tsc` on `PATH`, and `smithy` the Smithy CLI, and each says so when one is missing.
 Each is replaced by a Go parser: Smithy IDL is small enough to parse from its published grammar, and TypeScript moves to `microsoft/typescript-go` once its AST is importable.
@@ -189,7 +189,7 @@ Schema-first tests compare each schema in a normal form:
 | `typescript` | the compiler API's outline as JSON, without positions, its JSDoc read into doc comments and tags |
 | `smithy` | the `smithy ast` JSON of the shapes each file declares, and the metadata |
 | `jsonschema` | the parsed document with object keys sorted |
-| `salesforce` | each object and field parsed and written again without the elements import does not read; Apex compared as written until it is read |
+| `salesforce` | each object and field parsed and written again without the elements import does not read, and a class as its tokens and ApexDoc text |
 
 Formatting and ordinary comments are not part of a model, so they are not compared.
 

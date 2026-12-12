@@ -13,6 +13,7 @@ import (
 	"github.com/unstoppablemango/tdl/ast"
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
 	"github.com/unstoppablemango/tdl/backend/internal/reverse"
+	"github.com/unstoppablemango/tdl/backend/salesforce/internal/apex"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/lex"
 	"github.com/unstoppablemango/tdl/parser"
@@ -544,14 +545,24 @@ func astPos(p *ir.Position) ast.Position {
 	return ast.Position{Filename: p.GetFilename(), Line: int(p.GetLine()), Col: int(p.GetColumn())}
 }
 
-// Normalize is the normal form of objects and fields for the round-trip
-// corpus: each parsed and written again without the elements import does
-// not read. Every other file is compared as written until Apex is read.
+// Normalize is the normal form for the round-trip corpus: an object or a
+// field parsed and written again without the elements import does not
+// read, a class's tokens and doc comments, and a class's metadata with
+// only its API version.
 func Normalize(files []*plugin.File) ([]*plugin.File, error) {
 	out := make([]*plugin.File, len(files))
 	for i, f := range files {
 		var v any
 		switch p := f.GetPath(); {
+		case path.Ext(p) == ".cls":
+			src, err := apex.Normal(string(f.GetContent()))
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", p, err)
+			}
+			out[i] = &plugin.File{Path: p, Content: []byte(src)}
+			continue
+		case strings.HasSuffix(p, ".cls-meta.xml"):
+			v = &classMeta{}
 		case strings.HasSuffix(p, ".object-meta.xml"):
 			v = &customObject{}
 		case strings.HasSuffix(p, ".field-meta.xml"):
@@ -574,6 +585,8 @@ func Normalize(files []*plugin.File) ([]*plugin.File, error) {
 			v.NameField = nameField{DisplayFormat: base + "-{0000}", Label: v.Label + " Number", Type: "AutoNumber"}
 		case *customField:
 			v.NS, v.Other = metadataNS, nil
+		case *classMeta:
+			v.NS, v.Status = metadataNS, "Active"
 		}
 		out[i] = xmlFile(f.GetPath(), v)
 	}
