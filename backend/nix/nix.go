@@ -36,6 +36,8 @@ func (Backend) Describe() plugin.Description {
 			{Name: "wire", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnField, plugin.OnVariant)},
 			// The file's path under out.
 			{Name: "file", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnBlock)},
+			// A struct accepts attributes it does not declare; on the block, every struct.
+			{Name: "open", Placements: plugin.On(plugin.OnBlock, plugin.OnDecl)},
 		},
 	}
 }
@@ -52,6 +54,7 @@ type helper struct{ name, text string }
 var helpers = []helper{
 	{"after", afterHelper},
 	{"struct", structHelper},
+	{"open", openHelper},
 	{"optional", optionalHelper},
 	{"nullable", "  nullable = type: types.nullOr type // { emptyValue = { }; };\n"},
 	{"opaque", opaqueHelper},
@@ -176,6 +179,9 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 	comment(&b, "  ", d.GetMeta())
 	var err error
 	if e != nil {
+		if g.Tagged(d.GetDirectives(), "open") {
+			g.Warn(emit.Unsupported(pos, "%s is an enum, and only a struct is open", name))
+		}
 		err = g.enum(&b, d, attr)
 	} else {
 		err = g.structure(&b, d, attr)

@@ -1,6 +1,6 @@
 [struct-kind]
 spelling = "a `submodule`"
-notes = "Entities, values, and mixins are all submodules, closed to undeclared attributes."
+notes = "Entities, values, and mixins are all submodules, closed to undeclared attributes unless `open`."
 
 [include]
 spelling = "the mixin's options, copied in"

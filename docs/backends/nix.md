@@ -5,6 +5,8 @@ Type your own options with them, `lib.mkOption { type = (import ./shop/billing.n
 [#1437](https://github.com/UnstoppableMango/tdl/issues/1437) is its spec, and its sub-issues are the phases; phase 1 is built.
 
 A struct is a submodule, which refuses an attribute it does not declare.
+An `open` directive on a struct, or on the target block for every struct, gives it a `freeformType` instead, so an undeclared attribute passes through to `toJSON`.
+It opens only the struct it is on, not one including it, and on an enum it warns.
 `T?` defaults to null and is left out of the value when unset, so `toJSON` does not write it; `T | null` must be set, and may be null.
 A target-block `file` directive names the file in place of the package's path.
 
@@ -19,7 +21,7 @@ No importer is planned, so every Import cell is No.
 
 | Feature | Generate | Import | Target spelling | Notes |
 | --- | --- | --- | --- | --- |
-| Entity, value, and mixin | Yes | No | a `submodule` | Entities, values, and mixins are all submodules, closed to undeclared attributes. |
+| Entity, value, and mixin | Yes | No | a `submodule` | Entities, values, and mixins are all submodules, closed to undeclared attributes unless `open`. |
 | Mixin `include` | Yes | No | the mixin's options, copied in | |
 | Fieldless enum | Yes | No | `types.enum` of the wire values | A `wire` directive on a variant renames its wire value. |
 | Fielded enum | Planned (phase 2) | No | | |
