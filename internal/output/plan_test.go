@@ -264,7 +264,7 @@ func TestSymlinksWithinTheTree(t *testing.T) {
 			t.Fatalf("not written through the link: %v", err)
 		}
 	}
-	_, d := open(t, out)
+	d := open(t, out)
 	want := map[string]string{"nested/a.txt": output.Digest([]byte("a")), "link/b.txt": output.Digest([]byte("b"))}
 	if stale, err := d.Stale(want); err != nil || len(stale) != 0 {
 		t.Errorf("stale: %v, %v", stale, err)
