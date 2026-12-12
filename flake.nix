@@ -63,7 +63,12 @@
       _module.args.version = "0.6.2"; # x-release-please-version
 
       perSystem =
-        { inputs', pkgs, ... }:
+        {
+          config,
+          inputs',
+          pkgs,
+          ...
+        }:
         let
           # graphify reading TDL through the grammar's Python binding, built
           # against graphify's own interpreter.
@@ -74,9 +79,9 @@
         {
           checks.graphify = pkgs.callPackage ./nix/checks/graphify.nix { inherit graphify; };
 
-          devShells.default = pkgs.mkShell {
+          # The Renovate fixup's first step (nix/hercules.nix) and nothing else.
+          devShells.fixup = pkgs.mkShell {
             packages = with pkgs; [
-              direnv
               # 10 builds dotnet/; 8 builds the C# backend's generated code,
               # whose floor is net8.0.
               (dotnetCorePackages.combinePackages [
@@ -85,18 +90,25 @@
               ])
               go_1_27 # TODO: consolidate with nix/overlay.nix
               gomod2nix
+              gnumake
+              nodejs
+              buf
+              protobuf # protoc, for buf's C# generator
+              protoc-gen-go
+              protoc-gen-buffa # for rust/, from nix/protoc-gen-buffa.nix
+            ];
+          };
+
+          devShells.default = pkgs.mkShell {
+            inputsFrom = [ config.devShells.fixup ];
+            packages = with pkgs; [
+              direnv
               gopls
               golangci-lint
               govulncheck
               ghc
-              gnumake
               nixfmt
-              nodejs
-              buf
               markdownlint-cli2
-              protobuf # protoc, for buf's C# generator
-              protoc-gen-go
-              protoc-gen-buffa # for rust/, from nix/protoc-gen-buffa.nix
               bun # js/'s tests run under bun test as well as node --test
               cargo
               rustc

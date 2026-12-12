@@ -8,7 +8,7 @@
   ci.nightly.packages = [ "demo" ];
 
   perSystem.ci.fixup.steps = [
-    "nix develop --command make -B tidy dotnet-deps generate textmate"
+    "nix develop .#fixup --command make -B tidy dotnet-deps generate textmate"
     "nix develop .#treesitter --command make -B treesitter"
   ];
 }
