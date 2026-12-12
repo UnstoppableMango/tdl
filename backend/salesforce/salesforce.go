@@ -65,15 +65,16 @@ func (Backend) Describe() plugin.Description {
 			{Name: "readback", Placements: plugin.On(plugin.OnBlock)},
 		},
 		Reverse: true,
-		// Import reads objects and their fields, and is handed every other
-		// component too, so a directory's Apex classes and unread folders
-		// warn as named files do; Apex waits on #1459.
+		// Import reads objects, their fields, and Apex classes, and is
+		// handed every other component too, so a directory's unread folders
+		// warn as named files do.
 		ImportPatterns: []string{"*-meta.xml", "*.cls"},
 	}
 }
 
-// Import reads custom objects and their fields into entities, and each
-// picklist's values into an enum. The mapping is in
+// Import reads custom objects and their fields into entities, each
+// picklist's values into an enum, and each Apex class into a value or an
+// enum. The mapping is in
 // docs/architecture/salesforce-backend.md.
 func (Backend) Import(_ context.Context, req *plugin.ImportRequest) (*plugin.ImportResponse, error) {
 	return readObjects(req.GetFiles(), req.GetReadback())

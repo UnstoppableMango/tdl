@@ -16,17 +16,17 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Entity, value, and mixin | Yes | No | a `CustomObject`, or an Apex class | An entity is a custom object; a value and a mixin are Apex classes. |
 | Mixin `include` | Yes | No | the mixin's fields, copied in | |
 | Fieldless enum | Yes | No | an Apex `enum`, and a restricted `Picklist` on an object | |
-| Fielded enum | Yes | No | an Apex class with a `Kind` enum and an inner class per variant | |
+| Fielded enum | Yes | Yes | an Apex class with a `Kind` enum and an inner class per variant | |
 | Newtype | Yes | No | expanded to its base | |
 | Alias | Yes | No | expanded to its base | |
 | Optional and nullable | Yes | No | a field that is not required | Every Apex variable may be null, so in Apex an optional type is the type it wraps. |
 | List, set, and map | Yes | No | Apex `List<T>`, `Set<T>`, and `Map<K, V>` | On an object only a set of a fieldless enum has a column, a `MultiselectPicklist`. |
-| `min` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
-| `max` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
-| `length` | Warns (`lossy.constraint`) | No | | Validation is not generated yet; a `length` directive sets a `Text` field's length. |
-| `matches` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
-| `oneOf` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
-| `unique` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
+| `min` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet. |
+| `max` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet. |
+| `length` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet; a `length` directive sets a `Text` field's length. |
+| `matches` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet. |
+| `oneOf` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet. |
+| `unique` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet. |
 | `owned` | No | No | | `owned` is not read, and the corpus's owned list has no field type, so the object is written without it. |
 | Field default | Yes | No | | Not written, and nothing warns. |
 | `key` directive | Yes | No | a unique external ID | One `Text` or `Number` field; a key of several fields warns. |

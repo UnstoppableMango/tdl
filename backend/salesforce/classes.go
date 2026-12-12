@@ -1,0 +1,277 @@
+package salesforce
+
+import (
+	"errors"
+	"slices"
+	"strings"
+
+	"github.com/antlr4-go/antlr/v4"
+	"github.com/unstoppablemango/tdl/ast"
+	"github.com/unstoppablemango/tdl/backend/internal/emit"
+	"github.com/unstoppablemango/tdl/backend/internal/reverse"
+	"github.com/unstoppablemango/tdl/backend/salesforce/internal/apex"
+	"github.com/unstoppablemango/tdl/ir"
+	"github.com/unstoppablemango/tdl/lex"
+	"github.com/unstoppablemango/tdl/plugin"
+)
+
+// primitives maps an Apex type, lower-cased since Apex ignores case, to
+// the TDL primitive it reads as.
+var primitives = map[string]string{
+	"string":   "string",
+	"integer":  "int32",
+	"long":     "int64",
+	"double":   "float64",
+	"decimal":  "decimal",
+	"boolean":  "bool",
+	"blob":     "bytes",
+	"datetime": "instant",
+	"date":     "date",
+}
+
+// class is a parsed class file and the declaration it reads as.
+type class struct {
+	file *plugin.File
+	src  *apex.File
+	name string
+	body *classBody // nil for an enum
+}
+
+// classBody is what a class body declares.
+type classBody struct {
+	fields  []field
+	other   []apex.IClassBodyDeclarationContext
+	classes map[string]apex.IClassDeclarationContext
+	enums   map[string]apex.IEnumDeclarationContext
+}
+
+// field is one variable a field declaration declares.
+type field struct {
+	decl apex.IClassBodyDeclarationContext
+	typ  apex.ITypeRefContext
+	v    apex.IVariableDeclaratorContext
+}
+
+// parseClasses parses each class file and names the declaration it reads
+// as, so a member naming it resolves whatever order the files come in. A
+// class in a shape generating does not write warns and is not named, so a
+// member naming it is skipped.
+func (r *reader) parseClasses() error {
+	for _, f := range r.classFiles {
+		src, err := apex.Parse(string(f.GetContent()))
+		if e, ok := errors.AsType[*apex.SyntaxError](err); ok {
+			return reverse.Failf(&ir.Position{Filename: f.GetPath(), Line: int32(e.Line), Column: int32(e.Column)},
+				"%s is not an Apex class: %s", f.GetPath(), e.Msg)
+		} else if err != nil {
+			return err
+		}
+		decl := src.Unit.TypeDeclaration()
+		c := &class{file: f, src: src}
+		var id apex.IIdContext
+		switch cls := decl.ClassDeclaration(); {
+		case decl.EnumDeclaration() != nil:
+			id = decl.EnumDeclaration().Id()
+		case cls == nil:
+			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s is an interface, which is not read", f.GetPath())
+			continue
+		case cls.EXTENDS() != nil || cls.IMPLEMENTS() != nil:
+			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s extends or implements a type, so it is not read", f.GetPath())
+			continue
+		default:
+			id, c.body = cls.Id(), body(cls.ClassBody())
+			if len(c.body.classes)+len(c.body.enums) > 0 {
+				r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s holds inner types, which generating writes only for a fielded enum, so it is not read", f.GetPath())
+				continue
+			}
+		}
+		api := id.GetText()
+		c.name = emit.Pascal(api)
+		if have, ok := r.enums[c.name]; ok && (c.body != nil || !slices.Equal(have, constants(decl.EnumDeclaration()))) {
+			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s reads as %s, which a picklist declares with other values, so it is not read", f.GetPath(), c.name)
+			continue
+		}
+		if r.taken(c.name) || preludeNames()[c.name] || r.classes[strings.ToLower(api)] != nil {
+			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s reads as %s, which another declaration has, so it is not read", f.GetPath(), c.name)
+			continue
+		}
+		r.classes[strings.ToLower(api)] = c
+		r.order = append(r.order, c)
+	}
+	return nil
+}
+
+// body sorts what a class body declares.
+func body(b apex.IClassBodyContext) *classBody {
+	out := &classBody{classes: map[string]apex.IClassDeclarationContext{}, enums: map[string]apex.IEnumDeclarationContext{}}
+	for _, d := range b.AllClassBodyDeclaration() {
+		m := d.MemberDeclaration()
+		static := d.STATIC() != nil || slices.ContainsFunc(d.AllModifier(), func(m apex.IModifierContext) bool { return m.STATIC() != nil })
+		switch {
+		case m == nil || static:
+			out.other = append(out.other, d)
+		case m.FieldDeclaration() != nil:
+			f := m.FieldDeclaration()
+			for _, v := range f.VariableDeclarators().AllVariableDeclarator() {
+				out.fields = append(out.fields, field{d, f.TypeRef(), v})
+			}
+		case m.ClassDeclaration() != nil:
+			out.classes[strings.ToLower(m.ClassDeclaration().Id().GetText())] = m.ClassDeclaration()
+		case m.EnumDeclaration() != nil:
+			out.enums[strings.ToLower(m.EnumDeclaration().Id().GetText())] = m.EnumDeclaration()
+		default:
+			out.other = append(out.other, d)
+		}
+	}
+	return out
+}
+
+// constants are an enum's values.
+func constants(e apex.IEnumDeclarationContext) []string {
+	var out []string
+	if c := e.EnumConstants(); c != nil {
+		for _, id := range c.AllId() {
+			out = append(out, id.GetText())
+		}
+	}
+	return out
+}
+
+// readClasses reads each class named into a value or an enum.
+func (r *reader) readClasses() {
+	for _, c := range r.order {
+		decl := c.src.Unit.TypeDeclaration()
+		if c.body == nil {
+			r.enum(c, decl.EnumDeclaration(), decl)
+			continue
+		}
+		r.decls = append(r.decls, &ast.StructDecl{DeclHead: r.head(c, c.name, decl), Keyword: "type", Members: fieldMembers(r.members(c, c.body))})
+	}
+}
+
+func fieldMembers(fields []*ast.Field) []ast.Member {
+	out := make([]ast.Member, len(fields))
+	for i, f := range fields {
+		out[i] = f
+	}
+	return out
+}
+
+// enum reads an Apex enum. One a picklist has read with the same values
+// is the same enum, and only takes the class's docs.
+func (r *reader) enum(c *class, e apex.IEnumDeclarationContext, decl antlr.ParserRuleContext) {
+	enum := &ast.EnumDecl{DeclHead: r.head(c, c.name, decl)}
+	if consts := e.EnumConstants(); consts != nil {
+		for _, id := range consts.AllId() {
+			enum.Variants = append(enum.Variants, &ast.Variant{DeclHead: r.head(c, id.GetText(), id)})
+		}
+	}
+	for _, d := range r.decls {
+		if have, ok := d.(*ast.EnumDecl); ok && have.N == c.name && r.enums[c.name] != nil {
+			have.Doc, have.DocP, have.Dep = enum.Doc, enum.DocP, enum.Dep
+			for i, v := range have.Variants {
+				v.Doc, v.DocP, v.Dep = enum.Variants[i].Doc, enum.Variants[i].DocP, enum.Variants[i].Dep
+			}
+			return
+		}
+	}
+	r.decls = append(r.decls, enum)
+}
+
+// members reads a body's fields, each as T, warning about every other
+// member.
+func (r *reader) members(c *class, b *classBody) []*ast.Field {
+	for _, d := range b.other {
+		r.Warn(emit.LossUnsupported, ctxPos(c.file, d), "%s has a member that is not a field, %q, which is not read", c.file.GetPath(), d.GetText())
+	}
+	var out []*ast.Field
+	for _, f := range b.fields {
+		name := f.v.Id().GetText()
+		pos := ctxPos(c.file, f.v)
+		if _, keyword := lex.Lookup(name); keyword {
+			r.Warn(emit.LossUnsupported, pos, "%s.%s is a TDL keyword, so it is not read", c.name, name)
+			continue
+		}
+		if f.v.ASSIGN() != nil {
+			r.Warn(emit.LossDefault, pos, "%s.%s has an initializer, which is not read", c.name, name)
+		}
+		typ := r.apexType(c, f.typ, pos)
+		if typ == nil {
+			continue
+		}
+		head := r.head(c, name, f.decl)
+		head.P = astPos(pos)
+		out = append(out, &ast.Field{DeclHead: head, Type: typ})
+	}
+	return out
+}
+
+// apexType is the type an Apex type reads as, or nil, having warned, when
+// it has none.
+func (r *reader) apexType(c *class, t apex.ITypeRefContext, pos *ir.Position) *ast.TypeRef {
+	names := t.AllTypeName()
+	if len(names) != 1 || t.ArraySubscripts().GetText() != "" {
+		r.Warn(emit.LossUnsupported, pos, "%s's type %s is not one generating writes, so the member is not read", c.name, t.GetText())
+		return nil
+	}
+	n := names[0]
+	var args []apex.ITypeRefContext
+	if a := n.TypeArguments(); a != nil {
+		args = a.TypeList().AllTypeRef()
+	}
+	elems := make([]*ast.TypeRef, len(args))
+	for i, a := range args {
+		if elems[i] = r.apexType(c, a, pos); elems[i] == nil {
+			return nil
+		}
+	}
+	switch {
+	case n.LIST() != nil && len(elems) == 1:
+		return &ast.TypeRef{List: elems[0]}
+	case n.SET() != nil && len(elems) == 1:
+		return &ast.TypeRef{Set: elems[0]}
+	case n.MAP() != nil && len(elems) == 2:
+		return &ast.TypeRef{MapKey: elems[0], MapValue: elems[1]}
+	case n.Id() != nil && len(elems) == 0:
+		id := strings.ToLower(n.Id().GetText())
+		if p, ok := primitives[id]; ok {
+			return &ast.TypeRef{N: p}
+		}
+		if e, ok := r.entities[id]; ok {
+			return &ast.TypeRef{N: e}
+		}
+		if cls, ok := r.classes[id]; ok {
+			return &ast.TypeRef{N: cls.name}
+		}
+	}
+	r.Warn(emit.LossUnsupported, pos, "%s's type %s is a standard type or one not imported, so the member is not read", c.name, t.GetText())
+	return nil
+}
+
+// head is a declaration's head from the ApexDoc before ctx, whose
+// @deprecated tag is its deprecation.
+func (r *reader) head(c *class, name string, ctx antlr.ParserRuleContext) ast.DeclHead {
+	h := ast.DeclHead{N: name, P: astPos(ctxPos(c.file, ctx))}
+	doc := c.src.Doc(ctx)
+	if doc == "" {
+		return h
+	}
+	lines := apex.DocLines(doc)
+	if n := len(lines); n > 0 {
+		if reason, ok := strings.CutPrefix(lines[n-1], "@deprecated"); ok {
+			h.Dep = &ast.Deprecation{Reason: strings.TrimSpace(reason)}
+			for lines = lines[:n-1]; len(lines) > 0 && lines[len(lines)-1] == ""; {
+				lines = lines[:len(lines)-1]
+			}
+		}
+	}
+	if len(lines) > 0 {
+		h.Doc, h.DocP = lines, make([]ast.Position, len(lines))
+	}
+	return h
+}
+
+// ctxPos is where ctx starts in f.
+func ctxPos(f *plugin.File, ctx antlr.ParserRuleContext) *ir.Position {
+	t := ctx.GetStart()
+	return &ir.Position{Filename: f.GetPath(), Line: int32(t.GetLine()), Column: int32(t.GetColumn() + 1)}
+}
