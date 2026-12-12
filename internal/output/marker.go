@@ -17,9 +17,6 @@ import (
 // tdl neither overwrites nor removes it.
 const MarkerName = ".tdl-output"
 
-const markerHeader = "# Written by `tdl gen`, which owns the files listed below.\n" +
-	"# `tdl gen --clean` removes them; anything else here is left alone.\n"
-
 // legacyMarker is the content of a marker that claimed its whole directory
 // rather than listing files, so every file present is read as listed.
 const legacyMarker = "This directory is written by `tdl gen`.\n" +
