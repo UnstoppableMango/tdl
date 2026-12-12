@@ -25,6 +25,7 @@ command make update           # nix flake update
 command make tidy             # go mod tidy + regenerate nix/gomod2nix.toml
 command make generate         # buf generate: proto/ -> ir/ir.pb.go
 command make treesitter       # docs/grammar.ebnf -> tree-sitter/grammar.js -> tree-sitter/src/
+command make apex             # ANTLR over the Apex grammar -> backend/salesforce/internal/apex/apex_*.go
 command make textmate         # docs/grammar.ebnf -> the TextMate grammar and editors/bat/tdl.sublime-syntax
 command make features         # testdata/features -> each backend's feature table in docs/
 command make skills           # docs/spec.md, the grammar, the prelude, and the versions -> each skill's references/
@@ -48,8 +49,8 @@ The devShell has them all, and `checks.go-test` runs the suite with them.
 `-short` skips those tests, so it is the fast suite without the devShell.
 A test finds a tool through `internal/tooltest` (`Require`, `Lookup`, `Need`, `RequireVersion`), never `exec.LookPath` and a skip of its own.
 
-`generate`, `treesitter`, `textmate`, and `skills` are file targets, so each reruns only when its inputs are newer.
-`tree-sitter/Makefile`, `editors/vscode/Makefile`, and `js/Makefile` hold the targets for their directories; the root delegates to them.
+`generate`, `apex`, `treesitter`, `textmate`, and `skills` are file targets, so each reruns only when its inputs are newer.
+`tree-sitter/Makefile`, `editors/vscode/Makefile`, `js/Makefile`, and `backend/salesforce/internal/apex/Makefile` hold the targets for their directories; the root delegates to them.
 `check-treesitter` passes `-B`, because a fresh checkout gives every file the same mtime and a file target would skip the regeneration the diff is meant to test.
 `mutate` runs `tools/mutate`, which runs gremlins once per package with `GOFLAGS=-short`, merges the reports into `mutate.json`, and prints the survivors `mutation/equivalent.txt` does not list; `internal/mutation` reads both.
 It mutates `lex`, `parser`, `ast`, `internal/sema`, and `internal/analysis`, and nothing runs it in CI (see `docs/architecture/mutation-testing.md`).
@@ -71,7 +72,7 @@ treefmt also runs it over `js/**/*.ts`, but for the generated code, and `npm/**/
 Biome's JSON formatter is off, because jsonfmt owns JSON.
 
 `.markdownlint-cli2.yaml` lists which markdown files are linted, so a bare `markdownlint-cli2` checks what CI checks.
-Files with no formatter: the four Makefiles, `.editorconfig`, `.gitattributes`, `docs/grammar.ebnf`, `docs/notation.ebnf`, `.github/skills/**/SKILL.md` and `skills/**/SKILL.md` (mdformat would break the frontmatter), `.graphifyignore`, `docs/demo/demo.tape`, `docs/demo/demo.bash`, `tree-sitter/corpus.sh`, `editors/vscode/install.sh`, `nix/vendor-modules.sh`, `nix/sbom.jq`, `backend/typescript/outline.js`, `tree-sitter/src/scanner.c`, and everything in `dotnet/` but `deps.json`.
+Files with no formatter: the five Makefiles, the ANTLR grammars in `backend/salesforce/internal/apex/grammar/`, `.editorconfig`, `.gitattributes`, `docs/grammar.ebnf`, `docs/notation.ebnf`, `.github/skills/**/SKILL.md` and `skills/**/SKILL.md` (mdformat would break the frontmatter), `.graphifyignore`, `docs/demo/demo.tape`, `docs/demo/demo.bash`, `tree-sitter/corpus.sh`, `editors/vscode/install.sh`, `nix/vendor-modules.sh`, `nix/sbom.jq`, `backend/typescript/outline.js`, `tree-sitter/src/scanner.c`, and everything in `dotnet/` but `deps.json`.
 rustfmt formats `rust/`, but for `Cargo.lock` and the generated code.
 `internal/ebnf` lints the two grammars instead, and their column alignment is deliberate.
 Also excluded from formatting: `*.tdl` (until `tdl fmt` is wired in, #1308), generated files, and `.claude/`.
@@ -344,6 +345,7 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   An `invocable` directive on a value or a mixin writes each member with `@InvocableVariable`, `required` unless optional, leaving out with a loss code a field Flow cannot pass; import reads none back until #1459.
   Tests check the XML is well formed and `checks.gen-salesforce` runs `xmllint`; nothing checks the Apex.
   It imports objects and fields: `reverse.go` reads them with `encoding/xml` into package `salesforce`, each custom object an entity and each picklist an enum; Apex waits on #1459 and `annotate` annotations on #1461.
+  `internal/apex` parses Apex class files: ANTLR's Go target generates it from apex-dev-tools/apex-parser's grammar in `grammar/`, vendored with its license, through `make apex`, which renames what Go cannot compile in a copy first; `checks.generate-apex` regenerates it and fails on any difference.
   `Normalize` is its normal form for the round-trip corpus, whose `Pending` skips smoke, the conformance corpus, and `TestLossKinds` until they land.
   See `docs/architecture/salesforce-backend.md`.
 - `backend/haskell`: one module per model, `Shop/Billing.hs` for package `shop.billing` unless a `module` directive names it.
