@@ -7,7 +7,7 @@ import (
 	"github.com/unstoppablemango/tdl/plugin"
 )
 
-// Values and fieldless enums read back as the source.
+// Values and both kinds of enum read back as the source.
 func TestClassesReadBack(t *testing.T) {
 	comesBack(t, `package salesforce
 
@@ -33,12 +33,21 @@ type Line {
   /// Old.
   deprecated("use status") state: Status
   status: Status
+  payment: Payment
 }
 
 enum Status {
   /// Not yet shipped.
   Open
   Closed
+}
+
+/// How a line is paid.
+deprecated
+enum Payment {
+  Cash
+  Card { digits: string last4: string }
+  Wire { iban: string }
 }
 `)
 }
@@ -51,6 +60,51 @@ func TestOptionalMemberReadsAsT(t *testing.T) {
 	}
 	if want := "package salesforce\n\ntype Line {\n  note: string\n}\n"; got != want {
 		t.Errorf("reads as\n%s\nwant\n%s", got, want)
+	}
+}
+
+// A class an object's entity has the name of reads as <Name>Class.
+func TestClassNamedLikeAnObject(t *testing.T) {
+	files := []*plugin.File{object("Thing__c", ""), class("Thing", "public class Thing { public Thing__c thing; }")}
+	got, diags := readBack(t, files)
+	if len(diags) > 0 {
+		t.Errorf("import warns: %v", diags)
+	}
+	want := "package salesforce\n\ntype Thing: Entity { }\n\ntype ThingClass {\n  thing: Thing\n}\n\ntarget salesforce for salesforce {\n  ThingClass => name(\"Thing\")\n}\n"
+	if got != want {
+		t.Errorf("reads as\n%s\nwant\n%s", got, want)
+	}
+}
+
+// The classes' apiVersion is the target block's, and the highest when they
+// disagree.
+func TestAPIVersion(t *testing.T) {
+	for _, c := range []struct {
+		versions []string
+		want     string
+		warns    bool
+	}{
+		{[]string{"66.0", "66.0"}, "", false},
+		{[]string{"62.0", "62.0"}, `apiVersion("62.0")`, false},
+		{[]string{"9.0", "62.0"}, `apiVersion("62.0")`, true},
+		{[]string{"62.0", "x"}, `apiVersion("62.0")`, false},
+	} {
+		var files []*plugin.File
+		for i, v := range c.versions {
+			n := string(rune('A' + i))
+			files = append(files, class(n, "public class "+n+" { }"), &plugin.File{
+				Path:    "classes/" + n + ".cls-meta.xml",
+				Content: []byte("<ApexClass><apiVersion>" + v + "</apiVersion><status>Active</status></ApexClass>"),
+			})
+		}
+		got, diags := readBack(t, files)
+		if c.want != "" && !strings.Contains(got, c.want) || c.want == "" && strings.Contains(got, "apiVersion") {
+			t.Errorf("%v reads as\n%s\nwant %q", c.versions, got, c.want)
+		}
+		if warned := hasDiag(diags, "lossy.unsupported", "read as the highest, 62.0"); warned != c.warns || len(diags) > 1 ||
+			c.versions[1] == "x" && !hasDiag(diags, "lossy.unsupported", "names no API version") {
+			t.Errorf("%v warns %v", c.versions, diags)
+		}
 	}
 }
 
@@ -83,7 +137,7 @@ func TestClassesWarn(t *testing.T) {
 		{"lossy.default", "Dto.name has an initializer"},
 		{"lossy.unsupported", "Shape.cls is an interface"},
 		{"lossy.unsupported", "Child.cls extends or implements"},
-		{"lossy.unsupported", "Nested.cls holds inner types, which"},
+		{"lossy.unsupported", "Nested.cls holds inner types"},
 	} {
 		if !hasDiag(diags, want.code, want.text) {
 			t.Errorf("no %q warning containing %q in %v", want.code, want.text, diags)
