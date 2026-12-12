@@ -36,6 +36,8 @@ func (Backend) Describe() plugin.Description {
 			{Name: "wire", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnField, plugin.OnVariant)},
 			// The file's path under out.
 			{Name: "file", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnBlock)},
+			// A struct accepts attributes it does not declare; on the block, every struct.
+			{Name: "open", Placements: plugin.On(plugin.OnBlock, plugin.OnDecl)},
 		},
 	}
 }
@@ -52,6 +54,7 @@ type helper struct{ name, text string }
 var helpers = []helper{
 	{"after", afterHelper},
 	{"struct", structHelper},
+	{"open", "  open =\n    type:\n    type.substSubModules (type.getSubModules ++ [ { freeformType = types.attrsOf types.anything; } ]);\n"},
 	{"optional", optionalHelper},
 	{"nullable", "  nullable = type: types.nullOr type // { emptyValue = { }; };\n"},
 	{"opaque", opaqueHelper},

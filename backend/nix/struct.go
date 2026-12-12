@@ -124,10 +124,15 @@ func (g *generator) structure(b *strings.Builder, d *ir.Decl, attr string) error
 			return err
 		}
 	}
+	open, end := "", ";"
+	if g.Bare("open") || g.Tagged(d.GetDirectives(), "open") {
+		g.used["open"] = true
+		open, end = "open (", ");"
+	}
 	if fields.Len() == 0 {
-		fmt.Fprintf(b, "  %s = struct { };\n", attr)
+		fmt.Fprintf(b, "  %s = %sstruct { }%s\n", attr, open, end)
 	} else {
-		fmt.Fprintf(b, "  %s = struct {\n%s  };\n", attr, fields.String())
+		fmt.Fprintf(b, "  %s = %sstruct {\n%s  }%s\n", attr, open, fields.String(), end)
 	}
 	return nil
 }

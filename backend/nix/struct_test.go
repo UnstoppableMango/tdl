@@ -138,3 +138,28 @@ func TestRecursiveEvaluates(t *testing.T) {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }
+
+func TestOpen(t *testing.T) {
+	_, out := gen(t, `package shop
+type Shut { a: int }
+type Ajar { a: int }
+target nix for shop {
+  Ajar => open
+}
+`)
+	contains(t, out, "Shut = struct {", "Ajar = open (struct {")
+	got := evaluate(t, out, `[
+  (ok m.Shut { a = 1; b = 2; })
+  (eval m.Ajar { a = 1; b = { c = [ 2 ]; }; })
+  (ok m.Ajar { b = 2; })
+  (ok (lib.types.listOf m.Ajar) [ { a = 1; b = 2; } ])
+]`)
+	if want := `[false,"{\"a\":1,\"b\":{\"c\":[2]}}",false,true]`; got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}
+
+func TestOpenBlock(t *testing.T) {
+	_, out := gen(t, "package shop\ntype A { a: int }\nenum E { X }\ntarget nix for shop { open }\n")
+	contains(t, out, "A = open (struct {", "E = types.enum [")
+}
