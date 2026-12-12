@@ -268,7 +268,7 @@ func (g *generator) apexType(r *emit.Ref) (string, error) {
 		}
 		return "Map<" + key + ", " + val + ">", nil
 	}
-	if r.Decl.GetStructure().GetKind() == ir.StructKind_STRUCT_KIND_ENTITY {
+	if isEntity(r.Decl) {
 		return g.objectName(r.Decl), nil
 	}
 	return g.className(r.Decl), nil

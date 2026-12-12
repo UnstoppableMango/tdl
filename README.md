@@ -450,7 +450,7 @@ Warns counts only what the output loses: what a later `tdl import` would not rea
 | `matches` | Planned | Yes | Warns | Warns | Yes | Yes | Yes | Planned | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
 | `oneOf` | Planned | Yes | Warns | Planned | Yes | Yes | Yes | Planned | Yes | Warns | Warns | Warns | Warns | Yes | Depends | Yes |
 | `unique` | Planned | Yes | Warns | Planned | Yes | Yes | Yes | Planned | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
-| `owned` | Yes | Warns | Warns | Yes | Yes | Yes | Yes | Yes | Yes | Warns | No | Warns | Warns | Warns | Depends | Yes |
+| `owned` | Yes | Warns | Warns | Yes | Yes | Yes | Yes | Yes | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
 | Field default | Yes | Warns | Warns | Yes | Yes | Yes | Yes | Planned | Yes | Warns | Yes | Warns | Warns | Warns | Depends | Yes |
 | `key` directive | Yes | Yes | No | Yes | No | No | No | No | No | No | Yes | No | No | No | Depends | No |
 | `name` directive | Yes | Yes | Yes | Yes | Yes | No | No | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |

@@ -27,7 +27,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | `matches` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
 | `oneOf` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
 | `unique` | Warns (`lossy.constraint`) | No | | Validation is not generated yet. |
-| `owned` | No | No | | `owned` is not read, and the corpus's owned list has no field type, so the object is written without it. |
+| `owned` | Warns (`lossy.owned`) | Yes | | The child's one required reference to its owner is a `MasterDetail`; with none, it warns. |
 | Field default | Yes | No | | Not written, and nothing warns. |
 | `key` directive | Yes | No | a unique external ID | One `Text` or `Number` field; a key of several fields warns. |
 | `name` directive | Yes | No | the API name, or the Apex name | |
