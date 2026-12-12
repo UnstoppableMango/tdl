@@ -4,7 +4,7 @@
 		"name": "UnstoppableMango",
 		"url": "https://github.com/UnstoppableMango"
 	},
-	"description": "Agent skills for TDL, the Type Description Language.",
+	"description": "Agent skills and the language server for TDL, the Type Description Language.",
 	"plugins": [
 		{
 			"name": "tdl-skills",
@@ -27,6 +27,36 @@
 			"skills": [
 				"./tdl-modeling"
 			]
+		},
+		{
+			"name": "tdl-lsp",
+			"source": "./editors/claude-code",
+			"version": "0.6.2",
+			"description": "Diagnostics, hover, and go to definition for .tdl files through tdl lsp. Needs tdl installed and on PATH.",
+			"author": {
+				"name": "UnstoppableMango",
+				"url": "https://github.com/UnstoppableMango"
+			},
+			"homepage": "https://github.com/UnstoppableMango/tdl/tree/main/editors/claude-code",
+			"repository": "https://github.com/UnstoppableMango/tdl",
+			"license": "MIT",
+			"category": "development",
+			"keywords": [
+				"tdl",
+				"lsp",
+				"language-server"
+			],
+			"lspServers": {
+				"tdl": {
+					"command": "tdl",
+					"args": [
+						"lsp"
+					],
+					"extensionToLanguage": {
+						".tdl": "tdl"
+					}
+				}
+			}
 		}
 	]
 }
