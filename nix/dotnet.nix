@@ -6,6 +6,9 @@
   stdenv,
   swift,
   version,
+  # Off for the shipped build, so a fixture change rebuilds only
+  # checks.dotnet-sdk and not tdl, which links tdl-gen-csharp.
+  withTests ? false,
 }:
 buildDotnetModule {
   pname = "tdl-dotnet";
@@ -15,12 +18,14 @@ buildDotnetModule {
   # the C# backend's read the requests in testdata/csharp.
   src = lib.fileset.toSource {
     root = ../.;
-    fileset = lib.fileset.unions [
-      ../dotnet
-      ../testdata/plugin
-      ../testdata/csharp
-      ../docs/architecture/reverse.md
-    ];
+    fileset = lib.fileset.unions (
+      [ ../dotnet ]
+      ++ lib.optionals withTests [
+        ../testdata/plugin
+        ../testdata/csharp
+        ../docs/architecture/reverse.md
+      ]
+    );
   };
 
   projectFile = [
@@ -57,7 +62,7 @@ buildDotnetModule {
     darwin.ICU
   ];
 
-  doCheck = true;
+  doCheck = withTests;
   executables = [
     "tdl-gen-csharp"
     "tdl-gen-dotnet_debug"

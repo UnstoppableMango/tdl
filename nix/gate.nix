@@ -12,6 +12,7 @@
       ...
     }:
     let
+      goSrc = import ./go-src.nix { inherit lib; };
       goCheck = pkgs.callPackage ./checks/go.nix {
         go = pkgs.go_1_27;
         inherit version;
@@ -71,6 +72,7 @@
 
       checks.golangci-lint = goCheck {
         name = "golangci-lint";
+        src = goSrc.lint;
         nativeBuildInputs = [ pkgs.golangci-lint ];
         script = ''
           export GOLANGCI_LINT_CACHE=$TMPDIR/golangci-lint
@@ -142,6 +144,12 @@
       # committed, and the conformance corpus parses through it.
       checks.treesitter = goCheck {
         name = "treesitter";
+        src = goSrc.build [
+          ../tools/treesitter
+          ../tree-sitter
+          ../testdata/conformance
+          ../testdata/invalid
+        ];
         nativeBuildInputs = [
           pkgs.tree-sitter
           pkgs.nodejs

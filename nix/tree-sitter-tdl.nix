@@ -18,7 +18,16 @@ buildPythonPackage {
   inherit (metadata) version;
   pyproject = true;
 
-  src = ../tree-sitter;
+  src = lib.fileset.toSource {
+    root = ../tree-sitter;
+    fileset = lib.fileset.difference ../tree-sitter (
+      lib.fileset.unions [
+        ../tree-sitter/Makefile
+        ../tree-sitter/corpus.sh
+        ../tree-sitter/grammar.js
+      ]
+    );
+  };
 
   build-system = [
     setuptools
