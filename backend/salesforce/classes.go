@@ -230,9 +230,9 @@ func (r *reader) valueClass(t apex.ITypeRefContext) *class {
 	return nil
 }
 
-// reaches is whether from holds to through fields naming a class alone. A
-// field closing such a cycle reads as T?, since a value holding itself
-// has no finite value.
+// reaches is whether from holds to through fields naming a class alone,
+// leaving out those members skips. A field closing such a cycle reads as
+// T?, since a value holding itself has no finite value.
 func (r *reader) reaches(from, to *class, seen map[*class]bool) bool {
 	if from == to {
 		return true
@@ -242,7 +242,7 @@ func (r *reader) reaches(from, to *class, seen map[*class]bool) bool {
 	}
 	seen[from] = true
 	for _, f := range from.body.fields {
-		if next := r.valueClass(f.typ); next != nil && r.reaches(next, to, seen) {
+		if next := r.valueClass(f.typ); next != nil && !isKeyword(f.v.Id().GetText()) && r.reaches(next, to, seen) {
 			return true
 		}
 	}

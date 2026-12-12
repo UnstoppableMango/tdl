@@ -142,6 +142,18 @@ type Node {
 `)
 }
 
+// A member skipped as a keyword closes no cycle, so the member it would
+// close one with stays T.
+func TestClassesSkippedMemberClosesNoCycle(t *testing.T) {
+	got, _ := readBack(t, []*plugin.File{
+		class("A", "public class A { public B b; }"),
+		class("B", "public class B { public A alias; }"),
+	})
+	if !strings.Contains(got, "  b: B\n") {
+		t.Errorf("reads as\n%s", got)
+	}
+}
+
 // Two classes reading as one name or sharing one Apex name, and an enum holding a keyword, warn
 // and are skipped.
 func TestClassesClashAndKeywords(t *testing.T) {
