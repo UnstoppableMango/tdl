@@ -189,6 +189,7 @@ func (g *generator) object(d *ir.Decl) ([]*plugin.File, error) {
 	key := g.key(d)
 	dir := path.Join("objects", api)
 	seen := map[string]bool{}
+	sharing := "ReadWrite"
 	var files []*plugin.File
 	for _, f := range d.Fields() {
 		what := name + "." + f.GetMeta().GetName()
@@ -210,7 +211,10 @@ func (g *generator) object(d *ir.Decl) ([]*plugin.File, error) {
 		}
 		fld, err := g.field(base, f)
 		if err != nil {
-			g.Warn(err)
+			// An owned collection has no column, and masterDetail warned.
+			if !g.composed[f] {
+				g.Warn(err)
+			}
 			continue
 		}
 		lower := strings.ToLower(fld.FullName)
@@ -228,6 +232,10 @@ func (g *generator) object(d *ir.Decl) ([]*plugin.File, error) {
 			}
 		}
 		files = append(files, xmlFile(path.Join(dir, "fields", fld.FullName+".field-meta.xml"), fld))
+		// A detail's records are shared as its master's are.
+		if fld.Type == "MasterDetail" {
+			sharing = "ControlledByParent"
+		}
 	}
 
 	if isStd {
@@ -244,7 +252,7 @@ func (g *generator) object(d *ir.Decl) ([]*plugin.File, error) {
 			Type:          "AutoNumber",
 		},
 		PluralLabel:  plural,
-		SharingModel: "ReadWrite",
+		SharingModel: sharing,
 	}
 	objFile := xmlFile(path.Join(dir, api+".object-meta.xml"), obj)
 	return append([]*plugin.File{objFile}, files...), nil
@@ -285,16 +293,8 @@ func (g *generator) field(object string, f *ir.Field) (*customField, error) {
 		return nil, err
 	}
 
-	ref, err := g.Resolve(f.GetType())
+	ref, required, err := g.unwrap(f)
 	if err != nil {
-		return nil, err
-	}
-	required := true
-	for ref.Form == emit.Option || ref.Form == emit.Nullable {
-		required = false
-		ref = ref.Elem
-	}
-	if ref, err = g.Expand(ref); err != nil {
 		return nil, err
 	}
 
@@ -329,11 +329,16 @@ func (g *generator) field(object string, f *ir.Field) (*customField, error) {
 			return nil, err
 		}
 
-	case ref.Form == emit.Named && ref.Decl.GetStructure().GetKind() == ir.StructKind_STRUCT_KIND_ENTITY:
-		fld.Type = "Lookup"
+	case ref.Form == emit.Named && isEntity(ref.Decl):
 		fld.ReferenceTo = g.objectName(ref.Decl)
 		fld.RelationshipName = object + base
 		fld.RelationshipLabel = label(object) + " " + fld.Label
+		if order, ok := g.masters[f]; ok {
+			// A detail is always required, and is deleted with its master.
+			fld.Type, fld.Required, fld.RelationshipOrder = "MasterDetail", false, &order
+			break
+		}
+		fld.Type = "Lookup"
 		// A required lookup cannot be cleared, so it restricts deletion.
 		fld.DeleteConstraint = "SetNull"
 		if required {
@@ -360,6 +365,26 @@ func (g *generator) field(object string, f *ir.Field) (*customField, error) {
 		return nil, emit.Unsupported(pos, "%s has no Salesforce field type, and the object is written without it", what)
 	}
 	return fld, nil
+}
+
+// unwrap resolves a field's type, without any option, and whether it is
+// required.
+func (g *generator) unwrap(f *ir.Field) (*emit.Ref, bool, error) {
+	ref, err := g.Resolve(f.GetType())
+	if err != nil {
+		return nil, false, err
+	}
+	required := true
+	for ref.Form == emit.Option || ref.Form == emit.Nullable {
+		required = false
+		ref = ref.Elem
+	}
+	ref, err = g.Expand(ref)
+	return ref, required, err
+}
+
+func isEntity(d *ir.Decl) bool {
+	return d.GetStructure().GetKind() == ir.StructKind_STRUCT_KIND_ENTITY
 }
 
 // sizes applies a field's `length` and `scale` directives.

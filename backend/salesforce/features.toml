@@ -44,7 +44,7 @@ notes = "Validation is not generated yet."
 notes = "Validation is not generated yet."
 
 [owned]
-notes = "`owned` is not read, and the corpus's owned list has no field type, so the object is written without it."
+notes = "The child's one required reference to its owner is a `MasterDetail`; with none, it warns."
 
 [default]
 notes = "Not written, and nothing warns."

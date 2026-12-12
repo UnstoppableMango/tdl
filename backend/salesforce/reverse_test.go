@@ -18,6 +18,16 @@ import (
 // generateTDL generates src, failing on any diagnostic.
 func generateTDL(t *testing.T, src string) []*plugin.File {
 	t.Helper()
+	resp := generateSource(t, src)
+	for _, d := range resp.GetDiagnostics() {
+		t.Errorf("generating: %s", d.GetMessage())
+	}
+	return resp.GetFiles()
+}
+
+// generateSource lowers and generates src.
+func generateSource(t *testing.T, src string) *plugin.Response {
+	t.Helper()
 	file, err := parser.Parse("source.tdl", strings.NewReader(src))
 	if err != nil {
 		t.Fatal(err)
@@ -35,10 +45,7 @@ func generateTDL(t *testing.T, src string) []*plugin.File {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, d := range resp.GetDiagnostics() {
-		t.Errorf("generating: %s", d.GetMessage())
-	}
-	return resp.GetFiles()
+	return resp
 }
 
 // readBack imports files and prints the model as TDL.
