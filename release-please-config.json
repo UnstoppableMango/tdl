@@ -47,6 +47,11 @@
 					"type": "json",
 					"path": "js/package-lock.json",
 					"jsonpath": "$.packages['remark-tdl-mermaid'].version"
+				},
+				{
+					"type": "json",
+					"path": ".claude-plugin/marketplace.json",
+					"jsonpath": "$.plugins[?(@.name=='tdl-skills')].version"
 				}
 			],
 			"changelog-sections": [

@@ -2,6 +2,7 @@ package skills_test
 
 import (
 	"bufio"
+	"encoding/json"
 	"io/fs"
 	"maps"
 	"os"
@@ -13,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/unstoppablemango/tdl/ast"
+	"github.com/unstoppablemango/tdl/internal/cli"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/internal/skills"
 	"github.com/unstoppablemango/tdl/parser"
@@ -63,6 +65,64 @@ func TestReleasePleaseBumpsVersions(t *testing.T) {
 			t.Errorf("release-please-config.json's extra-files does not list %s", file)
 		}
 	}
+}
+
+// The Claude Code marketplace entry offers exactly the skills/ folders, in
+// sorted order, at the release's version, which release-please bumps.
+func TestMarketplaceEntry(t *testing.T) {
+	entry := marketplaceEntry(t, "tdl-skills")
+	var want []string
+	for _, dir := range skillDirs(t) {
+		want = append(want, "./"+filepath.Base(dir))
+	}
+	var got struct {
+		Source  string
+		Version string
+		Skills  []string
+	}
+	if err := json.Unmarshal(entry, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Source != "./"+skills.Dir {
+		t.Errorf("source is %q, want ./%s", got.Source, skills.Dir)
+	}
+	if !slices.Equal(got.Skills, want) {
+		t.Errorf("skills is %v, want %v", got.Skills, want)
+	}
+	if tool, _ := cli.Versions(); got.Version != tool {
+		t.Errorf("version is %q, want tdl's %q", got.Version, tool)
+	}
+	data, err := os.ReadFile(filepath.Join(root, "release-please-config.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), `"$.plugins[?(@.name=='tdl-skills')].version"`) {
+		t.Error("release-please-config.json does not bump tdl-skills' version")
+	}
+}
+
+// marketplaceEntry is the named entry of .claude-plugin/marketplace.json.
+func marketplaceEntry(t *testing.T, name string) json.RawMessage {
+	t.Helper()
+	data, err := os.ReadFile(filepath.Join(root, ".claude-plugin", "marketplace.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m struct{ Plugins []json.RawMessage }
+	if err := json.Unmarshal(data, &m); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range m.Plugins {
+		var e struct{ Name string }
+		if err := json.Unmarshal(p, &e); err != nil {
+			t.Fatal(err)
+		}
+		if e.Name == name {
+			return p
+		}
+	}
+	t.Fatalf("the marketplace has no %s entry", name)
+	return nil
 }
 
 // Every skill's frontmatter names it after its folder, under the tdl-
