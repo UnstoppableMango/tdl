@@ -56,6 +56,7 @@ type customField struct {
 	ReferenceTo       string    `xml:"referenceTo,omitempty"`
 	RelationshipLabel string    `xml:"relationshipLabel,omitempty"`
 	RelationshipName  string    `xml:"relationshipName,omitempty"`
+	RelationshipOrder *int      `xml:"relationshipOrder,omitempty"`
 	Required          bool      `xml:"required,omitempty"`
 	Scale             *int      `xml:"scale,omitempty"`
 	Type              string    `xml:"type"`

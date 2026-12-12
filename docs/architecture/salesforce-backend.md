@@ -156,6 +156,7 @@ A custom object is an entity, and its fields read back as generating writes them
 | `Checkbox` | `bool` |
 | `Date`, `DateTime` | `date`, `instant` |
 | `Lookup` | the entity its object reads as |
+| `MasterDetail` | the same, required, with read-back loss `lossy.owned`, since it regenerates as a `Lookup` |
 | restricted `Picklist` | an enum named for the field, or for its entity and the field when another enum takes the name |
 | restricted `MultiselectPicklist` | a set of that enum |
 
@@ -170,7 +171,7 @@ What has no TDL form warns and is not read:
 - a field or object on a standard object, `objects/Account/fields/...`, or in a managed package's namespace, `acme__Tier__c`, drops under `lossy.unsupported`
 - a validation rule, in the object file or under `validationRules/`, warns `lossy.constraint`, and a `unique` field that is not an external ID does too
 - a checkbox default other than false, and a picklist value marked default, warn `lossy.default`
-- every other element and folder generating does not write, or writes differently, such as a `sharingModel` other than `ReadWrite` or a `listViews` folder, is named in one `lossy.unsupported` warning per object
+- every other element and folder generating does not write, or writes differently, such as a `sharingModel` other than `ReadWrite` or `ControlledByParent`, or a `listViews` folder, is named in one `lossy.unsupported` warning per object
 - a `Number` whose precision is not 18 is read and warns `lossy.unsupported`, until a `precision` directive exists (#1458)
 - a `Text` length outside 1 to 255, or a scale above 18, is read without its `length` or `scale` and warns `lossy.unsupported`
 - an external ID on a field other than `Text` or `Number` is not read as the key and warns `lossy.unsupported`
