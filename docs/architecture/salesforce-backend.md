@@ -48,8 +48,8 @@ A variant's class is an inner class, such as `Payment.Card`, since an org has on
 A `Number` holds 18 digits, the most an org stores; a duration is ISO 8601 text; an org has no binary field, so `bytes` has no column.
 
 A field naming another entity is a `Lookup` to its object, or a `MasterDetail` when that entity owns this one (#1464).
-An entity holding a list or set of another `owned` makes the child's one required field naming it a `MasterDetail`.
-The owned field itself is written as nothing more, and warns `lossy.owned` when the child holds no such field, holds two, holds an optional one, is a standard object, or is the owner itself; under `readback` a written one warns `lossy.owned` too, since import cannot recover the owner's field.
+An entity holding a list or set of another `owned` makes the child's one required field naming it a `MasterDetail`, at most two per child in its field order, as an org allows.
+The owned field itself is written as nothing more, and warns `lossy.owned` when the child holds no such field, holds two, holds an optional one, is a standard object, is the owner itself, is already the owner's master, or already has two master-detail fields; under `readback` a written one warns `lossy.owned` too, since import cannot recover the owner's field.
 A field holding a fieldless enum is a restricted `Picklist`, and one holding a `Set` of one is a restricted `MultiselectPicklist`.
 
 A field that is not optional is required, except a `Checkbox`, which is never empty, and a `MultiselectPicklist`, where an empty set is a value.

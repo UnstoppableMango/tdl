@@ -2,6 +2,7 @@ package salesforce
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
 	"github.com/unstoppablemango/tdl/ir"
@@ -40,12 +41,30 @@ func (g *generator) masterDetail(own []*ir.Decl) {
 		}
 	}
 
+	// The first two in the child's field order win, as an org allows two.
+	masters := map[*ir.Decl][]*ir.Decl{}
 	for _, c := range children {
-		for n, cand := range byChild[c] {
-			g.masters[cand.ref] = n
+		cands := byChild[c]
+		slices.SortStableFunc(cands, func(a, b candidate) int {
+			return slices.Index(c.Fields(), a.ref) - slices.Index(c.Fields(), b.ref)
+		})
+		for _, cand := range cands {
+			cn := c.GetMeta().GetName()
+			if _, ok := g.masters[cand.ref]; !ok {
+				switch {
+				case len(masters[c]) == 2:
+					g.notComposed(cand.parent, cand.owned, cn+" already has two master-detail relationships")
+					continue
+				case detailOf(masters, cand.parent, c):
+					g.notComposed(cand.parent, cand.owned, cn+" is already its master, through master-detail")
+					continue
+				}
+				g.masters[cand.ref] = len(masters[c])
+				masters[c] = append(masters[c], cand.parent)
+			}
 			g.Lose(emit.LossOwned, cand.owned.GetMeta().GetPosition(),
 				"%s.%s is owned, which is written as %s.%s's master-detail relationship, and import reads back only that",
-				cand.parent.GetMeta().GetName(), cand.owned.GetMeta().GetName(), c.GetMeta().GetName(), cand.ref.GetMeta().GetName())
+				cand.parent.GetMeta().GetName(), cand.owned.GetMeta().GetName(), cn, cand.ref.GetMeta().GetName())
 		}
 	}
 }
@@ -68,6 +87,16 @@ func (g *generator) notDetail(child, parent *ir.Decl, refs []*ir.Field) string {
 		return cn + "." + refs[0].GetMeta().GetName() + " is optional"
 	}
 	return ""
+}
+
+// detailOf reports whether d is, through master-detail, a detail of m.
+func detailOf(masters map[*ir.Decl][]*ir.Decl, d, m *ir.Decl) bool {
+	for _, p := range masters[d] {
+		if p == m || detailOf(masters, p, m) {
+			return true
+		}
+	}
+	return false
 }
 
 func (g *generator) notComposed(parent *ir.Decl, f *ir.Field, why string) {
