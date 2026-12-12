@@ -1,5 +1,45 @@
 # Changelog
 
+## [0.6.3](https://github.com/UnstoppableMango/tdl/compare/v0.6.2...v0.6.3) (2026-12-12)
+
+
+### Features
+
+* **gen:** handshake a plugin once, behind one resolver ([#1703](https://github.com/UnstoppableMango/tdl/issues/1703)) ([3ab5244](https://github.com/UnstoppableMango/tdl/commit/3ab5244700d05ec6e0c889f3c193ac8cfc1615f3))
+* **nix:** open directive for structs that accept undeclared attributes ([#1709](https://github.com/UnstoppableMango/tdl/issues/1709)) ([ecf8030](https://github.com/UnstoppableMango/tdl/commit/ecf8030d6c550f86559cb956e30bd1f709c4930a))
+* **output:** open output directories once and read their marker ([#1704](https://github.com/UnstoppableMango/tdl/issues/1704)) ([a8ae52f](https://github.com/UnstoppableMango/tdl/commit/a8ae52f2e8bb9c09704d7e64fac2dcfb0ef2780c))
+* **salesforce:** invocable classes write @InvocableVariable members ([#1710](https://github.com/UnstoppableMango/tdl/issues/1710)) ([b23570e](https://github.com/UnstoppableMango/tdl/commit/b23570e6ebf425676c5dc811cc155f23eadf0abc))
+* **skills:** offer the skill library through a Claude Code marketplace ([#1707](https://github.com/UnstoppableMango/tdl/issues/1707)) ([9ea2d29](https://github.com/UnstoppableMango/tdl/commit/9ea2d298a5a89657728a032bded4a084ed4ded9a)), closes [#1454](https://github.com/UnstoppableMango/tdl/issues/1454)
+
+
+### Bug Fixes
+
+* **nix:** run the Renovate fixup in a shell without Maven downloads ([#1700](https://github.com/UnstoppableMango/tdl/issues/1700)) ([fad424f](https://github.com/UnstoppableMango/tdl/commit/fad424f43ccb9c9e68b4c4a7df237425e28782f0))
+
+
+### Documentation
+
+* **context:** name the output directory and its marker ([#1685](https://github.com/UnstoppableMango/tdl/issues/1685)) ([29ac2de](https://github.com/UnstoppableMango/tdl/commit/29ac2de66ae5557ed7e96c4196c7a2cbaa91d41c))
+
+
+### Build System
+
+* **nix:** read only Go inputs in the Go derivations ([#1692](https://github.com/UnstoppableMango/tdl/issues/1692)) ([cb2c394](https://github.com/UnstoppableMango/tdl/commit/cb2c39407acf5abbab60634fa0cb7dee29d241f0)), closes [#1690](https://github.com/UnstoppableMango/tdl/issues/1690)
+
+
+### Dependencies
+
+* update dependency microsoft.net.test.sdk to 18.13.0 ([#1701](https://github.com/UnstoppableMango/tdl/issues/1701)) ([97591ac](https://github.com/UnstoppableMango/tdl/commit/97591ac8f770dcc6692ed70d3e4ba18e07c034b6))
+* update dependency vscode-languageclient to v12 ([#1667](https://github.com/UnstoppableMango/tdl/issues/1667)) ([04aa180](https://github.com/UnstoppableMango/tdl/commit/04aa180da8d970f9f9eb95f078b10263aaab2ac1))
+* update module github.com/openai/openai-go/v3 to v4 ([#1695](https://github.com/UnstoppableMango/tdl/issues/1695)) ([8bb933a](https://github.com/UnstoppableMango/tdl/commit/8bb933a66726e28b65f3f67ce29f6b2a945610f7))
+
+
+### Continuous Integration
+
+* bump unmango/ci to 755d205 ([#1693](https://github.com/UnstoppableMango/tdl/issues/1693)) ([a0f9d95](https://github.com/UnstoppableMango/tdl/commit/a0f9d95e95cade1957af2d32661b422124faf660))
+* drop the macOS flake check ([#1683](https://github.com/UnstoppableMango/tdl/issues/1683)) ([c735dd8](https://github.com/UnstoppableMango/tdl/commit/c735dd807a1df6fa2b1adab6f7e86bbd1d91c606))
+* split the check job into npm, coverage, and dotnet-deps ([#1691](https://github.com/UnstoppableMango/tdl/issues/1691)) ([01780c6](https://github.com/UnstoppableMango/tdl/commit/01780c69c96cf49ef412293ea51e3f9d7c461f61)), closes [#1689](https://github.com/UnstoppableMango/tdl/issues/1689)
+
 ## [0.6.2](https://github.com/UnstoppableMango/tdl/compare/v0.6.1...v0.6.2) (2026-12-07)
 
 
