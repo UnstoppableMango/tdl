@@ -434,7 +434,7 @@ Each built-in backend also ships as a `tdl-gen-<name>` plugin.
 | [`smithy`](docs/backends/smithy.md) | Structures, both enum shapes, named collection shapes |
 | [`thrift`](docs/backends/thrift.md) | Structs, both enum shapes, newtypes as typedefs, collections, `number` pins |
 | [`typescript`](docs/backends/typescript.md) | JSON wire types: interfaces, both enum shapes, newtypes as aliases |
-| [`yolo`](docs/backends/yolo.md) | Whatever a language model writes for the `language` you name, kept until the request changes |
+| [`yolo`](docs/backends/yolo.md) | Whatever a language model writes for the `language` you name, reused until the request changes |
 | `debug` | A description of the model it was given |
 | Anything else | `tdl-gen-<name>` on `PATH`, over the [plugin protocol](docs/architecture/plugins.md) |
 

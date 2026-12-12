@@ -242,6 +242,41 @@ func TestCleanRefusesASymlinkLeavingTheTree(t *testing.T) {
 	}
 }
 
+// An output directory that is itself a symlink is opened at its target,
+// and a symlink inside it that points within it is followed.
+func TestSymlinksWithinTheTree(t *testing.T) {
+	dir := t.TempDir()
+	real, out := filepath.Join(dir, "real"), filepath.Join(dir, "out")
+	if err := os.MkdirAll(filepath.Join(real, "inner"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("real", out); err != nil {
+		t.Skipf("cannot make a symlink: %v", err)
+	}
+	if err := os.Symlink("inner", filepath.Join(real, "link")); err != nil {
+		t.Fatal(err)
+	}
+
+	files := []*plugin.File{{Path: "nested/a.txt", Content: []byte("a")}, {Path: "link/b.txt", Content: []byte("b")}}
+	write(t, out, files...)
+	for _, path := range []string{"nested/a.txt", "inner/b.txt"} {
+		if _, err := os.Stat(filepath.Join(real, path)); err != nil {
+			t.Fatalf("not written through the link: %v", err)
+		}
+	}
+	d := open(t, out)
+	want := map[string]string{"nested/a.txt": output.Digest([]byte("a")), "link/b.txt": output.Digest([]byte("b"))}
+	if stale, err := d.Stale(want); err != nil || len(stale) != 0 {
+		t.Errorf("stale: %v, %v", stale, err)
+	}
+	if _, removed := commit(t, out, true, nil); len(removed) != 2 {
+		t.Errorf("removed %v", removed)
+	}
+	if _, err := os.Stat(filepath.Join(real, "nested")); !os.IsNotExist(err) {
+		t.Errorf("the emptied directory survived: %v", err)
+	}
+}
+
 func assertEmpty(t *testing.T, dir string) {
 	t.Helper()
 	entries, err := os.ReadDir(dir)

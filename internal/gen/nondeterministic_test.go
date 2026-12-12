@@ -10,6 +10,7 @@ import (
 
 	"github.com/unstoppablemango/tdl/internal/gen"
 	"github.com/unstoppablemango/tdl/internal/host"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
@@ -60,7 +61,7 @@ func lowerSource(t *testing.T, name, src string) *ir.Model {
 	return model
 }
 
-const keepSource = `package shop
+const reuseSource = `package shop
 
 type Money {
   cents: int64
@@ -70,11 +71,19 @@ type Money {
 func runFickle(t *testing.T, b *fickle, out, src string, mode gen.Mode) gen.Result {
 	t.Helper()
 	target := gen.Target{Name: "fickle", Out: out}
-	result, err := gen.Run(context.Background(), b, target, lowerSource(t, "shop.tdl", src), mode)
+	result, err := gen.Run(context.Background(), b, target, lowerSource(t, "shop.tdl", src), mode, dirs(t))
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
 	return result
+}
+
+// dirs is a fresh invocation's output directories.
+func dirs(t *testing.T) *output.Dirs {
+	t.Helper()
+	d := &output.Dirs{}
+	t.Cleanup(d.Close)
+	return d
 }
 
 func read(t *testing.T, path string) string {
@@ -86,36 +95,36 @@ func read(t *testing.T, path string) string {
 	return string(b)
 }
 
-// The same request keeps the files a nondeterministic backend wrote, and
+// The same request reuses the files a nondeterministic backend wrote, and
 // does not ask it again; --verify passes without asking it at all.
-func TestUnchangedRequestKeepsOutput(t *testing.T) {
+func TestUnchangedRequestReusesOutput(t *testing.T) {
 	out, b := t.TempDir(), &fickle{}
-	first := runFickle(t, b, out, keepSource, gen.ModeWrite)
+	first := runFickle(t, b, out, reuseSource, gen.ModeWrite)
 	if len(first.Written) != 1 || b.calls != 1 {
 		t.Fatalf("first run wrote %v after %d calls", first.Written, b.calls)
 	}
 	want := read(t, filepath.Join(out, "out.txt"))
 
-	again := runFickle(t, b, out, keepSource, gen.ModeWrite)
-	if b.calls != 1 || len(again.Written) != 0 || len(again.Kept) != 1 {
-		t.Errorf("second run: %d calls, wrote %v, kept %v", b.calls, again.Written, again.Kept)
+	again := runFickle(t, b, out, reuseSource, gen.ModeWrite)
+	if b.calls != 1 || len(again.Written) != 0 || len(again.Reused) != 1 {
+		t.Errorf("second run: %d calls, wrote %v, reused %v", b.calls, again.Written, again.Reused)
 	}
 	if got := read(t, filepath.Join(out, "out.txt")); got != want {
-		t.Errorf("kept file changed: %q, want %q", got, want)
+		t.Errorf("reused file changed: %q, want %q", got, want)
 	}
 
-	verify := runFickle(t, b, out, keepSource, gen.ModeVerify)
+	verify := runFickle(t, b, out, reuseSource, gen.ModeVerify)
 	if b.calls != 1 || len(verify.Stale) != 0 || len(verify.Expected) != 1 {
 		t.Errorf("verify: %d calls, stale %v, expected %v", b.calls, verify.Stale, verify.Expected)
 	}
 }
 
 // Where the model is written, and so every position in the request, does
-// not change the hash: moving a declaration down a line keeps the output.
+// not change the hash: moving a declaration down a line reuses the output.
 func TestPositionsDoNotChangeTheRequest(t *testing.T) {
 	out, b := t.TempDir(), &fickle{}
-	runFickle(t, b, out, keepSource, gen.ModeWrite)
-	runFickle(t, b, out, "// a comment\n\n"+keepSource, gen.ModeWrite)
+	runFickle(t, b, out, reuseSource, gen.ModeWrite)
+	runFickle(t, b, out, "// a comment\n\n"+reuseSource, gen.ModeWrite)
 	if b.calls != 1 {
 		t.Errorf("moving the model asked the backend again: %d calls", b.calls)
 	}
@@ -125,15 +134,15 @@ func TestPositionsDoNotChangeTheRequest(t *testing.T) {
 // a write regenerates and records the new request.
 func TestChangedRequestRegenerates(t *testing.T) {
 	out, b := t.TempDir(), &fickle{}
-	runFickle(t, b, out, keepSource, gen.ModeWrite)
-	changed := keepSource + "\ntype Sku {\n  code: string\n}\n"
+	runFickle(t, b, out, reuseSource, gen.ModeWrite)
+	changed := reuseSource + "\ntype Sku {\n  code: string\n}\n"
 
 	verify := runFickle(t, b, out, changed, gen.ModeVerify)
 	if b.calls != 1 || len(verify.Stale) != 1 || !strings.Contains(verify.Stale[0].Reason, "request changed") {
 		t.Errorf("verify: %d calls, stale %v", b.calls, verify.Stale)
 	}
 	if len(verify.Expected) != 1 {
-		t.Errorf("verify expected %v, want the kept file so it is not an orphan", verify.Expected)
+		t.Errorf("verify expected %v, want the reused file so it is not an orphan", verify.Expected)
 	}
 
 	written := runFickle(t, b, out, changed, gen.ModeWrite)
@@ -145,20 +154,20 @@ func TestChangedRequestRegenerates(t *testing.T) {
 	}
 }
 
-// A kept file edited by hand fails --verify, and a write replaces it.
-func TestEditedKeptFile(t *testing.T) {
+// A reused file edited by hand fails --verify, and a write replaces it.
+func TestEditedReusedFile(t *testing.T) {
 	out, b := t.TempDir(), &fickle{}
-	runFickle(t, b, out, keepSource, gen.ModeWrite)
+	runFickle(t, b, out, reuseSource, gen.ModeWrite)
 	path := filepath.Join(out, "out.txt")
 	if err := os.WriteFile(path, []byte("edited\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
-	verify := runFickle(t, b, out, keepSource, gen.ModeVerify)
+	verify := runFickle(t, b, out, reuseSource, gen.ModeVerify)
 	if b.calls != 1 || len(verify.Stale) != 1 || verify.Stale[0].Reason != "differs" {
 		t.Errorf("verify: %d calls, stale %v", b.calls, verify.Stale)
 	}
-	runFickle(t, b, out, keepSource, gen.ModeWrite)
+	runFickle(t, b, out, reuseSource, gen.ModeWrite)
 	if b.calls != 2 || read(t, path) == "edited\n" {
 		t.Errorf("write: %d calls, file %q", b.calls, read(t, path))
 	}
@@ -167,7 +176,7 @@ func TestEditedKeptFile(t *testing.T) {
 // A target never generated is stale under --verify, without asking.
 func TestNeverGeneratedIsStale(t *testing.T) {
 	b := &fickle{}
-	verify := runFickle(t, b, t.TempDir(), keepSource, gen.ModeVerify)
+	verify := runFickle(t, b, t.TempDir(), reuseSource, gen.ModeVerify)
 	if b.calls != 0 || len(verify.Stale) != 1 {
 		t.Errorf("verify: %d calls, stale %v", b.calls, verify.Stale)
 	}
@@ -176,131 +185,63 @@ func TestNeverGeneratedIsStale(t *testing.T) {
 // --clean always asks the backend again.
 func TestCleanRegenerates(t *testing.T) {
 	out, b := t.TempDir(), &fickle{}
-	runFickle(t, b, out, keepSource, gen.ModeWrite)
-	runFickle(t, b, out, keepSource, gen.ModeClean)
+	runFickle(t, b, out, reuseSource, gen.ModeWrite)
+	runFickle(t, b, out, reuseSource, gen.ModeClean)
 	if b.calls != 2 {
 		t.Errorf("clean made %d calls, want 2", b.calls)
 	}
-	if verify := runFickle(t, b, out, keepSource, gen.ModeVerify); len(verify.Stale) != 0 {
+	if verify := runFickle(t, b, out, reuseSource, gen.ModeVerify); len(verify.Stale) != 0 {
 		t.Errorf("verify after clean: %v", verify.Stale)
 	}
 }
 
-// The record sits in the marker as comments, so the files stay listed for
-// --clean, and a deterministic backend writing there leaves it alone.
-func TestKeptRecordSurvivesOtherWrites(t *testing.T) {
-	out, b := t.TempDir(), &fickle{}
-	runFickle(t, b, out, keepSource, gen.ModeWrite)
-	write(t, out, &plugin.File{Path: "other.txt", Content: []byte("x")})
-
-	if again := runFickle(t, b, out, keepSource, gen.ModeWrite); b.calls != 1 || len(again.Kept) != 1 {
-		t.Errorf("after another write: %d calls, kept %v", b.calls, again.Kept)
-	}
-	owned, err := gen.Owned(out)
-	if err != nil || !owned[filepath.Join(out, "out.txt")] || !owned[filepath.Join(out, "other.txt")] {
-		t.Errorf("owned = %v, %v", owned, err)
-	}
-	removed, err := gen.Clean(out)
-	if err != nil || len(removed) != 2 {
-		t.Errorf("clean removed %v, %v", removed, err)
-	}
-	if _, ok, _ := gen.Recorded(out, "fickle"); ok {
-		t.Error("clean left the record behind")
-	}
-}
-
-// Kept files are reported with the warnings the backend gave when it wrote
-// them, so a lossy generation stays visible on every later run.
-func TestKeptOutputKeepsItsWarnings(t *testing.T) {
+// Reused files are reported with the warnings the backend gave when it
+// wrote them, so a lossy generation stays visible on every later run.
+func TestReusedOutputReportsItsWarnings(t *testing.T) {
 	out, b := t.TempDir(), &fickle{warn: "dropped a constraint"}
-	runFickle(t, b, out, keepSource, gen.ModeWrite)
+	runFickle(t, b, out, reuseSource, gen.ModeWrite)
 	b.warn = ""
 
 	for _, mode := range []gen.Mode{gen.ModeWrite, gen.ModeVerify} {
-		result := runFickle(t, b, out, keepSource, mode)
+		result := runFickle(t, b, out, reuseSource, mode)
 		if b.calls != 1 || len(result.Diagnostics) != 1 || result.Diagnostics[0].GetMessage() != "dropped a constraint" || result.Diagnostics[0].GetCode() != "lossy.constraint" {
 			t.Errorf("mode %v: %d calls, diagnostics %v", mode, b.calls, result.Diagnostics)
 		}
 	}
 }
 
-// A record that lost a file line no longer says what was written, so it is
-// stale under --verify and a write regenerates.
-func TestIncompleteRecordRegenerates(t *testing.T) {
-	for name, damage := range map[string]func(line string) string{
-		"file lines lost": func(line string) string {
-			if strings.HasPrefix(line, "#@ fickle file ") {
-				return ""
-			}
-			return line
-		},
-		"count lost too": func(line string) string {
-			switch {
-			case strings.HasPrefix(line, "#@ fickle file "):
-				return ""
-			case strings.HasPrefix(line, "#@ fickle request "):
-				fields := strings.Fields(line)
-				return strings.Join(fields[:len(fields)-1], " ") + "\n"
-			}
-			return line
-		},
-	} {
-		t.Run(name, func(t *testing.T) {
-			out, b := t.TempDir(), &fickle{}
-			runFickle(t, b, out, keepSource, gen.ModeWrite)
-			marker := filepath.Join(out, gen.MarkerName)
-			var kept []string
-			for line := range strings.Lines(read(t, marker)) {
-				kept = append(kept, damage(line))
-			}
-			if err := os.WriteFile(marker, []byte(strings.Join(kept, "")), 0o644); err != nil {
-				t.Fatal(err)
-			}
-
-			verify := runFickle(t, b, out, keepSource, gen.ModeVerify)
-			if b.calls != 1 || len(verify.Stale) != 1 || !strings.Contains(verify.Stale[0].Reason, "incomplete") {
-				t.Errorf("verify: %d calls, stale %v", b.calls, verify.Stale)
-			}
-			if runFickle(t, b, out, keepSource, gen.ModeWrite); b.calls != 2 {
-				t.Errorf("write made %d calls, want 2", b.calls)
-			}
-		})
-	}
-}
-
-// A generation that wrote no files is a complete record, kept like any
-// other.
-func TestEmptyOutputIsKept(t *testing.T) {
+// A generation that wrote no files is reused like any other.
+func TestEmptyOutputIsReused(t *testing.T) {
 	out, b := t.TempDir(), &fickle{empty: true}
-	runFickle(t, b, out, keepSource, gen.ModeWrite)
+	runFickle(t, b, out, reuseSource, gen.ModeWrite)
 	if b.calls != 1 {
 		t.Fatalf("first run made %d calls", b.calls)
 	}
-	if again := runFickle(t, b, out, keepSource, gen.ModeWrite); b.calls != 1 || len(again.Written) != 0 {
+	if again := runFickle(t, b, out, reuseSource, gen.ModeWrite); b.calls != 1 || len(again.Written) != 0 {
 		t.Errorf("second run: %d calls, wrote %v", b.calls, again.Written)
 	}
-	if verify := runFickle(t, b, out, keepSource, gen.ModeVerify); b.calls != 1 || len(verify.Stale) != 0 {
+	if verify := runFickle(t, b, out, reuseSource, gen.ModeVerify); b.calls != 1 || len(verify.Stale) != 0 {
 		t.Errorf("verify: %d calls, stale %v", b.calls, verify.Stale)
 	}
 }
 
-// Kept output was checked when it was written, so reusing it runs no check:
-// a check that would now fail does not fail the run.
-func TestKeptOutputRunsNoCheck(t *testing.T) {
+// Reused output was checked when it was written, so reusing it runs no
+// check: a check that would now fail does not fail the run.
+func TestReusedOutputRunsNoCheck(t *testing.T) {
 	out, b := t.TempDir(), &fickle{}
-	runFickle(t, b, out, keepSource, gen.ModeWrite)
+	runFickle(t, b, out, reuseSource, gen.ModeWrite)
 
 	ran := filepath.ToSlash(filepath.Join(t.TempDir(), "ran"))
 	checks := &host.Checks{Commands: []host.Command{{Name: "fail", Args: []string{"sh", "-c", "touch " + ran + "; exit 1"}}}}
 	target := gen.Target{Name: "fickle", Out: out, Checks: checks}
-	result, err := gen.Run(context.Background(), b, target, lowerSource(t, "shop.tdl", keepSource), gen.ModeWrite)
+	result, err := gen.Run(context.Background(), b, target, lowerSource(t, "shop.tdl", reuseSource), gen.ModeWrite, dirs(t))
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
-	if b.calls != 1 || len(result.Kept) != 1 {
-		t.Errorf("%d calls, kept %v", b.calls, result.Kept)
+	if b.calls != 1 || len(result.Reused) != 1 {
+		t.Errorf("%d calls, reused %v", b.calls, result.Reused)
 	}
 	if _, err := os.Stat(ran); err == nil {
-		t.Error("reusing kept output ran the check")
+		t.Error("reusing output ran the check")
 	}
 }

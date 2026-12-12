@@ -12,6 +12,7 @@ import (
 
 	"github.com/unstoppablemango/tdl/internal/config"
 	"github.com/unstoppablemango/tdl/internal/host"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/plugin"
 )
@@ -57,7 +58,7 @@ func (p *Post) Apply(ctx context.Context, out string, files []*plugin.File) ([]*
 	for i, f := range files {
 		// A path the write would refuse is refused before any command
 		// sees it.
-		dest, err := resolve(out, f.GetPath())
+		dest, err := output.Join(out, f.GetPath())
 		if err != nil {
 			return nil, err
 		}

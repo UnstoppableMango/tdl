@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -16,6 +15,7 @@ import (
 	"github.com/unstoppablemango/tdl/internal/config"
 	"github.com/unstoppablemango/tdl/internal/gen"
 	"github.com/unstoppablemango/tdl/internal/host"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/plugin"
 )
@@ -105,7 +105,8 @@ func genWith(resolve func(ctx context.Context, name string, watch bool) (plugin.
 			defer r.close()
 
 			if !r.watch {
-				r.cleaned, r.expected = map[string]bool{}, map[string]map[string]bool{}
+				r.dirs = &output.Dirs{}
+				defer r.dirs.Close()
 				r.read, r.outputs = map[string]bool{}, map[string]bool{}
 				if err := eachFile(cmd, args, r.generate); err != nil {
 					return errors.Join(err, strictError(r.warned))
@@ -123,8 +124,9 @@ func genWith(resolve func(ctx context.Context, name string, watch bool) (plugin.
 			path := args[0]
 			save := func() {
 				// Each save is its own run for --clean.
-				r.cleaned, r.warned = map[string]bool{}, 0
+				r.dirs, r.warned = &output.Dirs{}, 0
 				err := r.generate(path)
+				r.dirs.Close()
 				if err := errors.Join(err, strictError(r.warned)); err != nil {
 					fmt.Fprintln(cmd.ErrOrStderr(), err)
 				}
@@ -178,13 +180,10 @@ type genRun struct {
 	strict bool
 	warned int
 
-	// cleaned holds the output directories --clean has emptied in this run.
-	// Each is emptied once, since -o applies to every file given.
-	cleaned map[string]bool
-
-	// expected holds, per output directory, every path --verify found a
-	// target would write there, known only once every file has run.
-	expected map[string]map[string]bool
+	// dirs holds the output directories of this run, or of this save under
+	// --watch, so --clean empties each once, since -o applies to every file
+	// given, and --verify finds orphans once every file has run.
+	dirs *output.Dirs
 
 	// resolve finds the backend serving a target name, holding a plugin
 	// open under --watch.
@@ -268,14 +267,10 @@ func (r *genRun) generate(path string) error {
 		}
 
 		mode := gen.ModeWrite
-		out := filepath.Clean(t.Out)
 		switch {
 		case r.verify:
 			mode = gen.ModeVerify
-			if r.expected[out] == nil {
-				r.expected[out] = map[string]bool{}
-			}
-		case r.clean && !r.cleaned[out]:
+		case r.clean:
 			mode = gen.ModeClean
 		}
 
@@ -300,13 +295,7 @@ func (r *genRun) generate(path string) error {
 		}
 		t.Loader = loader
 
-		result, err := gen.Run(cmd.Context(), backend, t, model, mode)
-		// A directory counts as cleaned once Clean has run on it, or once a
-		// run reusing kept output succeeds; a failure before then, such as
-		// a check, leaves it for the next file to clean.
-		if mode == gen.ModeClean && (result.Cleaned || err == nil) {
-			r.cleaned[out] = true
-		}
+		result, err := gen.Run(cmd.Context(), backend, t, model, mode, r.dirs)
 		report(host.Silence(result.Diagnostics, slices.Concat(cfg.Allowed(t.Name), r.allowLossy)))
 		if err != nil {
 			return err
@@ -318,15 +307,12 @@ func (r *genRun) generate(path string) error {
 			fmt.Fprintln(cmd.OutOrStdout(), w)
 		}
 		if r.makeTarget != "" {
-			for _, p := range slices.Concat(result.Written, result.Expected, result.Kept) {
+			for _, p := range slices.Concat(result.Written, result.Expected, result.Reused) {
 				r.outputs[p] = true
 			}
 			for _, p := range result.Read {
 				r.read[p] = true
 			}
-		}
-		for _, p := range result.Expected {
-			r.expected[out][p] = true
 		}
 		for _, s := range result.Stale {
 			fmt.Fprintf(cmd.ErrOrStderr(), "%s: %s\n", s.Path, s.Reason)
@@ -347,19 +333,18 @@ func (r *genRun) generate(path string) error {
 // orphans reports, after --verify has run every file, each file tdl wrote
 // into an output directory that nothing given would write any more.
 func (r *genRun) orphans() error {
-	stale := 0
-	for _, out := range slices.Sorted(maps.Keys(r.expected)) {
-		orphans, err := gen.Orphaned(out, r.expected[out])
-		if err != nil {
-			return err
-		}
-		for _, s := range orphans {
-			fmt.Fprintf(r.cmd.ErrOrStderr(), "%s: %s\n", s.Path, s.Reason)
-		}
-		stale += len(orphans)
+	if !r.verify {
+		return nil
 	}
-	if stale > 0 {
-		return fmt.Errorf("%d file(s) would change; run without --verify to update them", stale)
+	orphans, err := r.dirs.Orphans()
+	if err != nil {
+		return err
+	}
+	for _, s := range orphans {
+		fmt.Fprintf(r.cmd.ErrOrStderr(), "%s: %s\n", s.Path, s.Reason)
+	}
+	if len(orphans) > 0 {
+		return fmt.Errorf("%d file(s) would change; run without --verify to update them", len(orphans))
 	}
 	return nil
 }

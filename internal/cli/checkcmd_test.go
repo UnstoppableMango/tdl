@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/unstoppablemango/tdl/internal/gen"
+	"github.com/unstoppablemango/tdl/internal/output"
 )
 
 // A passing check lets the run write as usual, and runs in the staged
@@ -203,7 +203,7 @@ func TestGenCheckSeesTheWholeOutputDirectory(t *testing.T) {
 	if err := os.WriteFile(owned, []byte("old\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	marker := filepath.Join(out, gen.MarkerName)
+	marker := filepath.Join(out, output.MarkerName)
 	m, err := os.ReadFile(marker)
 	if err != nil {
 		t.Fatal(err)
@@ -266,11 +266,11 @@ func TestGenCheckStagesElsewhereBesideAReadOnlyParent(t *testing.T) {
 func TestGenCleanAfterAFailedCheck(t *testing.T) {
 	dir := t.TempDir()
 	writeFiles(t, dir, map[string]string{
-		"tdl.toml":                     "[check]\nfail = 'sh -c \"exit 1\"'\n",
-		"models/a.tdl":                 postModel("  check(\"fail\")\n"),
-		"models/b.tdl":                 postModel(""),
-		"models/out/old.txt":           "old\n",
-		"models/out/" + gen.MarkerName: "old.txt\n",
+		"tdl.toml":                        "[check]\nfail = 'sh -c \"exit 1\"'\n",
+		"models/a.tdl":                    postModel("  check(\"fail\")\n"),
+		"models/b.tdl":                    postModel(""),
+		"models/out/old.txt":              "old\n",
+		"models/out/" + output.MarkerName: "old.txt\n",
 	})
 
 	_, errOut, err := run(t, newGenCmd(), "--clean", filepath.Join(dir, "models", "a.tdl"), filepath.Join(dir, "models", "b.tdl"))
