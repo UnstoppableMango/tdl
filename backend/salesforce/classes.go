@@ -1,8 +1,11 @@
 package salesforce
 
 import (
+	"cmp"
+	"encoding/xml"
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/antlr4-go/antlr/v4"
@@ -79,13 +82,17 @@ func (r *reader) parseClasses() error {
 			continue
 		default:
 			id, c.body = cls.Id(), body(cls.ClassBody())
-			if len(c.body.classes)+len(c.body.enums) > 0 {
-				r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s holds inner types, which generating writes only for a fielded enum, so it is not read", f.GetPath())
+			if len(c.body.classes)+len(c.body.enums) > 0 && !c.body.sum() {
+				r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s holds inner types in a shape generating does not write, so it is not read", f.GetPath())
 				continue
 			}
 		}
 		api := id.GetText()
 		c.name = emit.Pascal(api)
+		if r.taken(c.name) {
+			r.Directive(c.name+"Class", "name", reverse.StrLit(api))
+			c.name += "Class"
+		}
 		if have, ok := r.enums[c.name]; ok && (c.body != nil || !slices.Equal(have, constants(decl.EnumDeclaration()))) {
 			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s reads as %s, which a picklist declares with other values, so it is not read", f.GetPath(), c.name)
 			continue
@@ -125,6 +132,35 @@ func body(b apex.IClassBodyContext) *classBody {
 	return out
 }
 
+// sum reports whether a class body has the shape generating writes for a
+// fielded enum: a Kind enum, a kind member, and an inner class and member
+// per variant with fields, and nothing else.
+func (b *classBody) sum() bool {
+	kind, ok := b.enums["kind"]
+	if len(b.enums) != 1 || !ok || kind.EnumConstants() == nil || len(b.other) > 0 {
+		return false
+	}
+	members := map[string]string{}
+	for _, f := range b.fields {
+		members[strings.ToLower(f.v.Id().GetText())] = strings.ToLower(f.typ.GetText())
+	}
+	if members["kind"] != "kind" {
+		return false
+	}
+	used := 1
+	for _, id := range kind.EnumConstants().AllId() {
+		cls := emit.Pascal(id.GetText())
+		if inner, ok := b.classes[strings.ToLower(cls)]; ok {
+			nested := body(inner.ClassBody())
+			if members[strings.ToLower(emit.Camel(cls))] != strings.ToLower(cls) || len(nested.classes)+len(nested.enums) > 0 {
+				return false
+			}
+			used++
+		}
+	}
+	return used == len(b.fields) && used-1 == len(b.classes)
+}
+
 // constants are an enum's values.
 func constants(e apex.IEnumDeclarationContext) []string {
 	var out []string
@@ -140,11 +176,23 @@ func constants(e apex.IEnumDeclarationContext) []string {
 func (r *reader) readClasses() {
 	for _, c := range r.order {
 		decl := c.src.Unit.TypeDeclaration()
-		if c.body == nil {
+		switch {
+		case c.body == nil:
 			r.enum(c, decl.EnumDeclaration(), decl)
-			continue
+		case len(c.body.enums) > 0:
+			kind := c.body.enums["kind"]
+			enum := &ast.EnumDecl{DeclHead: r.head(c, c.name, decl)}
+			for _, id := range kind.EnumConstants().AllId() {
+				v := &ast.Variant{DeclHead: r.head(c, id.GetText(), id)}
+				if inner, ok := c.body.classes[strings.ToLower(emit.Pascal(v.N))]; ok {
+					v.Fields = r.members(c, body(inner.ClassBody()))
+				}
+				enum.Variants = append(enum.Variants, v)
+			}
+			r.decls = append(r.decls, enum)
+		default:
+			r.decls = append(r.decls, &ast.StructDecl{DeclHead: r.head(c, c.name, decl), Keyword: "type", Members: fieldMembers(r.members(c, c.body))})
 		}
-		r.decls = append(r.decls, &ast.StructDecl{DeclHead: r.head(c, c.name, decl), Keyword: "type", Members: fieldMembers(r.members(c, c.body))})
 	}
 }
 
@@ -268,6 +316,36 @@ func (r *reader) head(c *class, name string, ctx antlr.ParserRuleContext) ast.De
 		h.Doc, h.DocP = lines, make([]ast.Position, len(lines))
 	}
 	return h
+}
+
+// apiVersion writes the apiVersion directive the class metadata agrees on,
+// or the highest when it does not, with one warning.
+func (r *reader) apiVersion() {
+	var versions []string
+	nums := map[string]float64{}
+	for _, f := range r.classMeta {
+		var meta classMeta
+		if xml.Unmarshal(f.GetContent(), &meta) != nil {
+			continue
+		}
+		n, err := strconv.ParseFloat(meta.APIVersion, 64)
+		if err != nil {
+			r.Warn(emit.LossUnsupported, filePos(f), "%s names no API version, so it is not read", f.GetPath())
+			continue
+		}
+		versions, nums[meta.APIVersion] = append(versions, meta.APIVersion), n
+	}
+	if len(versions) == 0 {
+		return
+	}
+	highest := slices.MaxFunc(versions, func(a, b string) int { return cmp.Compare(nums[a], nums[b]) })
+	if slices.ContainsFunc(versions, func(v string) bool { return nums[v] != nums[highest] }) {
+		r.Warn(emit.LossUnsupported, filePos(r.classMeta[0]), "the classes name API versions %s, and read as the highest, %s",
+			strings.Join(slices.Compact(slices.Sorted(slices.Values(versions))), ", "), highest)
+	}
+	if highest != defaultAPIVersion {
+		r.Directive("", "apiVersion", reverse.StrLit(highest))
+	}
 }
 
 // ctxPos is where ctx starts in f.

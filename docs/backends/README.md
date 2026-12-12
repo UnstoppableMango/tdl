@@ -48,7 +48,7 @@ A backend that imports nothing has no column.
 | Entity, value, and mixin | Warns | Warns | Warns | No | Warns | Warns | Warns |
 | Mixin `include` | Warns | Warns | Warns | No | Warns | Warns | Warns |
 | Fieldless enum | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| Fielded enum | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Fielded enum | Yes | Yes | Yes | No | Yes | Yes | Yes |
 | Newtype | Yes | Yes | Yes | No | Yes | Yes | Yes |
 | Alias | Warns | Warns | Warns | No | Warns | Warns | Warns |
 | Optional and nullable | Warns | Warns | Warns | No | Warns | Warns | Yes |

@@ -35,7 +35,7 @@ type reader struct {
 	enums map[string][]string
 	decls []ast.Decl
 
-	classFiles []*plugin.File
+	classFiles, classMeta []*plugin.File
 	// classes maps each class read, by its lower-cased Apex name, to the
 	// declaration it reads as; order is the order they are read in.
 	classes map[string]*class
@@ -94,6 +94,7 @@ func (r *reader) read(files []*plugin.File) (*ir.Model, error) {
 		return nil, err
 	}
 	r.readClasses()
+	r.apiVersion()
 	file := &ast.File{Package: &ast.PackageDecl{Path: importPackage}, Decls: r.decls}
 	if len(r.Entries) > 0 {
 		file.Decls = append(file.Decls, &ast.TargetDecl{DeclHead: ast.DeclHead{N: Name}, For: importPackage, Entries: r.Entries})
@@ -114,6 +115,7 @@ func (r *reader) group(files []*plugin.File) []*objectFiles {
 			r.classFiles = append(r.classFiles, f)
 			continue
 		case strings.HasSuffix(p, ".cls-meta.xml"):
+			r.classMeta = append(r.classMeta, f)
 			continue
 		case !ok:
 			r.Warn(emit.LossUnsupported, filePos(f), "%s is not an object, a field, or a class, and is not read", p)
