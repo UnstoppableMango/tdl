@@ -95,7 +95,7 @@ func (r *reader) parseClasses() error {
 			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s reads as %s, which a picklist declares with other values, so it is not read", f.GetPath(), c.name)
 			continue
 		}
-		if r.taken(c.name) || preludeNames()[c.name] || names[c.name] {
+		if r.taken(c.name) || preludeNames()[c.name] || names[c.name] || r.classes[strings.ToLower(api)] != nil {
 			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s reads as %s, which another declaration has, so it is not read", f.GetPath(), c.name)
 			continue
 		}

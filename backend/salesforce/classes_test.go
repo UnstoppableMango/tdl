@@ -142,16 +142,19 @@ type Node {
 `)
 }
 
-// Two classes reading as one name, and an enum holding a keyword, warn
+// Two classes reading as one name or sharing one Apex name, and an enum holding a keyword, warn
 // and are skipped.
 func TestClassesClashAndKeywords(t *testing.T) {
 	got, diags := readBack(t, []*plugin.File{
 		class("Foo_Bar", "public class Foo_Bar { public String a; }"),
 		class("FooBar", "public class FooBar { public String b; }"),
 		class("Status", "public enum Status { alias, Open }"),
+		class("userID", "public class userID { public String c; }"),
+		class("userid", "public class userid { public String d; }"),
 	})
 	if !hasDiag(diags, "lossy.unsupported", "reads as FooBar") ||
-		!hasDiag(diags, "lossy.unsupported", "alias, that is a TDL keyword") || len(diags) != 2 {
+		!hasDiag(diags, "lossy.unsupported", "alias, that is a TDL keyword") ||
+		!hasDiag(diags, "lossy.unsupported", "userid.cls reads as") || len(diags) != 3 {
 		t.Errorf("warns %v", diags)
 	}
 	if strings.Count(got, "type FooBar") != 1 || strings.Contains(got, "Status") {
