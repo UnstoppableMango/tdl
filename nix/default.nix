@@ -33,9 +33,14 @@ in
   perSystem =
     { pkgs, system, ... }:
     {
+      # overlays.go carries Go point releases nixpkgs has yet to ship, so
+      # govulncheck sees a patched standard library.
       _module.args.pkgs = import inputs.nixpkgs {
         inherit system;
-        overlays = [ overlay ];
+        overlays = [
+          inputs.mangopkgs.overlays.go
+          overlay
+        ];
       };
 
       packages = {
