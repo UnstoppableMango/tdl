@@ -40,7 +40,7 @@ target salesforce for shop {
 }
 
 // Each owned entity the child cannot be the detail of warns and keeps its
-// lookup.
+// lookup, and the first two in the child's field order win.
 func TestOwnedWithoutMasterDetail(t *testing.T) {
 	resp := generateSource(t, `package shop
 
@@ -74,10 +74,44 @@ type F: Entity {
   second: E
 }
 
+type G: Entity {
+  id: string
+  hs: [H] owned
+}
+
+type I: Entity {
+  id: string
+  hs: [H] owned
+}
+
+type J: Entity {
+  id: string
+  hs: [H] owned
+}
+
+type H: Entity {
+  id: string
+  j: J
+  i: I
+  g: G
+}
+
 type K: Entity {
   id: string
   ks: [K] owned
   parent: K
+}
+
+type L: Entity {
+  id: string
+  ms: [M] owned
+  m: M
+}
+
+type M: Entity {
+  id: string
+  ls: [L] owned
+  l: L
 }
 `)
 	all := files(t, resp)
@@ -85,16 +119,21 @@ type K: Entity {
 		{"lossy.owned", "A.bs is owned, and is not written as master-detail, since B holds no reference to A"},
 		{"lossy.owned", "C.ds is owned, and is not written as master-detail, since D.c is optional"},
 		{"lossy.owned", "E.fs is owned, and is not written as master-detail, since F holds 2 references to E"},
+		{"lossy.owned", "G.hs is owned, and is not written as master-detail, since H already has two master-detail relationships"},
 		{"lossy.owned", "K.ks is owned, and is not written as master-detail, since K cannot be its own master"},
+		{"lossy.owned", "M.ls is owned, and is not written as master-detail, since L is already its master, through master-detail"},
 	} {
 		if !hasDiag(resp.GetDiagnostics(), want.code, want.text) {
 			t.Errorf("no %s warning %q: %v", want.code, want.text, resp.GetDiagnostics())
 		}
 	}
-	if n := len(resp.GetDiagnostics()); n != 4 {
+	if n := len(resp.GetDiagnostics()); n != 6 {
 		t.Errorf("%d diagnostics: %v", n, resp.GetDiagnostics())
 	}
-	for _, p := range []string{"D__c/fields/C__c", "F__c/fields/First__c", "K__c/fields/Parent__c"} {
+	for _, p := range []string{"D__c/fields/C__c", "F__c/fields/First__c", "H__c/fields/G__c", "K__c/fields/Parent__c", "L__c/fields/M__c"} {
 		contains(t, file(t, all, "objects/"+p+".field-meta.xml"), "<type>Lookup</type>")
 	}
+	contains(t, file(t, all, "objects/H__c/fields/J__c.field-meta.xml"), "<relationshipOrder>0</relationshipOrder>", "<type>MasterDetail</type>")
+	contains(t, file(t, all, "objects/H__c/fields/I__c.field-meta.xml"), "<relationshipOrder>1</relationshipOrder>", "<type>MasterDetail</type>")
+	contains(t, file(t, all, "objects/M__c/fields/L__c.field-meta.xml"), "<type>MasterDetail</type>")
 }
