@@ -31,13 +31,13 @@
 	},
 	{
 		"pname": "Microsoft.CodeCoverage",
-		"version": "18.11.1",
-		"hash": "sha256-FtaSJkL/Mxh04f991S/xgL2wxlWL5QWZOGDcoFcKdvI="
+		"version": "18.13.0",
+		"hash": "sha256-EhuOhvKsGuRUMmmy/BOQ7fApFrhCZP7XPxdoI5VJLA0="
 	},
 	{
 		"pname": "Microsoft.NET.Test.Sdk",
-		"version": "18.11.1",
-		"hash": "sha256-/6mmdlzSZRA6Akt+sT5CKwB+Ds1oeQ2zUvCRmu2eVnY="
+		"version": "18.13.0",
+		"hash": "sha256-fSDsPWbFCSgoDymlHlie4277iK0U5s6oIJMfNEUW17g="
 	},
 	{
 		"pname": "Microsoft.Testing.Extensions.Telemetry",
@@ -61,13 +61,13 @@
 	},
 	{
 		"pname": "Microsoft.TestPlatform.ObjectModel",
-		"version": "18.11.1",
-		"hash": "sha256-pc62L6e88PEhoJLWTSwa3tVHZ/JefDL4gDzf7FzjTSo="
+		"version": "18.13.0",
+		"hash": "sha256-y8HU1978VOSSNpyrW5TFYrn+uQ+Ijk0UWZYEl6I7vBU="
 	},
 	{
 		"pname": "Microsoft.TestPlatform.TestHost",
-		"version": "18.11.1",
-		"hash": "sha256-F1WDed6YvffV+nnYyZ8WqIJ6mx94H9ujh5MFve5ROaw="
+		"version": "18.13.0",
+		"hash": "sha256-noEIjcxlGGAoHT8BPRm6P8s1Ek8TRfWxpfKnEpTUas4="
 	},
 	{
 		"pname": "Microsoft.Win32.Registry",
