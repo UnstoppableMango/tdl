@@ -1,0 +1,18 @@
+package salesforce
+
+/// A line of an order.
+type Line {
+  sku: string
+  quantity: int32
+  prices: [decimal]
+  payment: Payment
+}
+
+enum Payment {
+  Cash
+  Card { digits: string }
+}
+
+target salesforce for salesforce {
+  apiVersion("62.0")
+}

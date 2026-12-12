@@ -343,7 +343,7 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   A `key` directive makes a field a unique external ID.
   A `standard` directive maps an entity to a standard object, writing its fields under `objects/<Object>/fields/` and no object file, and on a field names a standard field, which is not written.
   Tests check the XML is well formed and `checks.gen-salesforce` runs `xmllint`; nothing checks the Apex.
-  It imports objects and fields: `reverse.go` reads them with `encoding/xml` into package `salesforce`, each custom object an entity and each picklist an enum; Apex waits on #1459 and `annotate` annotations on #1461.
+  It imports objects and fields: `reverse.go` reads them with `encoding/xml` into package `salesforce`, each custom object an entity and each picklist an enum, and `classes.go` reads the Apex classes generating writes, each a value or an enum; hand-written Apex waits on #1460 and `annotate` annotations on #1461.
   `internal/apex` parses Apex class files: ANTLR's Go target generates it from apex-dev-tools/apex-parser's grammar in `grammar/`, vendored with its license, through `make apex`, which renames what Go cannot compile in a copy first; `checks.generate-apex` regenerates it and fails on any difference.
   `Normalize` is its normal form for the round-trip corpus, whose `Pending` skips smoke, the conformance corpus, and `TestLossKinds` until they land.
   See `docs/architecture/salesforce-backend.md`.
