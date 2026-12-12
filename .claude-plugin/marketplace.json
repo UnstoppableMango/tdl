@@ -9,7 +9,7 @@
 		{
 			"name": "tdl-skills",
 			"source": "./skills",
-			"version": "0.6.2",
+			"version": "0.6.3",
 			"description": "Agent skills for writing, checking, and generating from TDL models.",
 			"author": {
 				"name": "UnstoppableMango",
