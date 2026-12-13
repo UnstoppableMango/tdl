@@ -43,31 +43,31 @@ A backend that imports nothing has no column.
 
 <!-- tdl:features import -->
 
-| Feature | `go` | `graphql` | `protobuf` | `smithy` | `thrift` | `typescript` |
-| --- | --- | --- | --- | --- | --- | --- |
-| Entity, value, and mixin | Warns | Warns | Warns | Warns | Warns | Warns |
-| Mixin `include` | Warns | Warns | Warns | Warns | Warns | Warns |
-| Fieldless enum | Yes | Yes | Yes | Yes | Yes | Yes |
-| Fielded enum | Yes | Yes | Yes | Yes | Yes | Yes |
-| Newtype | Yes | Yes | Yes | Yes | Yes | Yes |
-| Alias | Warns | Warns | Warns | Warns | Warns | Warns |
-| Optional and nullable | Warns | Warns | Warns | Warns | Warns | Yes |
-| List, set, and map | Yes | No | Yes | Yes | Yes | Yes |
-| `min` | Yes | Yes | Yes | Yes | Yes | Yes |
-| `max` | Yes | Yes | Yes | Yes | Yes | Yes |
-| `length` | Yes | Yes | Yes | Yes | Yes | Yes |
-| `matches` | Yes | Yes | Yes | Yes | Yes | Yes |
-| `oneOf` | Yes | Yes | Yes | Yes | Yes | Yes |
-| `unique` | Yes | Yes | Yes | Yes | Yes | Yes |
-| `owned` | Yes | Yes | Yes | Yes | Yes | Yes |
-| Field default | Yes | Yes | Yes | Yes | Yes | Yes |
-| `key` directive | Yes | No | No | No | No | No |
-| `name` directive | Warns | Warns | Warns | Warns | Warns | Warns |
-| `number` directive | No | No | Yes | No | Yes | No |
-| Doc comment | Yes | Yes | Yes | Yes | Yes | Yes |
-| Type parameters | Yes | No | No | No | No | No |
-| Class | Yes | Yes | Yes | Yes | Yes | Yes |
-| Unit | No | Yes | Yes | Yes | Yes | Yes |
-| Import and extern | No | No | No | No | No | Yes |
+| Feature | `go` | `graphql` | `protobuf` | `salesforce` | `smithy` | `thrift` | `typescript` |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Entity, value, and mixin | Warns | Warns | Warns | No | Warns | Warns | Warns |
+| Mixin `include` | Warns | Warns | Warns | No | Warns | Warns | Warns |
+| Fieldless enum | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| Fielded enum | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| Newtype | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| Alias | Warns | Warns | Warns | No | Warns | Warns | Warns |
+| Optional and nullable | Warns | Warns | Warns | No | Warns | Warns | Yes |
+| List, set, and map | Yes | No | Yes | No | Yes | Yes | Yes |
+| `min` | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| `max` | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| `length` | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| `matches` | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| `oneOf` | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| `unique` | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| `owned` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Field default | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| `key` directive | Yes | No | No | No | No | No | No |
+| `name` directive | Warns | Warns | Warns | No | Warns | Warns | Warns |
+| `number` directive | No | No | Yes | No | No | Yes | No |
+| Doc comment | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| Type parameters | Yes | No | No | No | No | No | No |
+| Class | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| Unit | No | Yes | Yes | No | Yes | Yes | Yes |
+| Import and extern | No | No | No | No | No | No | Yes |
 
 <!-- /tdl:features -->

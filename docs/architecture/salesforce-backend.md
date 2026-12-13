@@ -47,17 +47,19 @@ A variant's class is an inner class, such as `Payment.Card`, since an org has on
 
 A `Number` holds 18 digits, the most an org stores; a duration is ISO 8601 text; an org has no binary field, so `bytes` has no column.
 
-A field naming another entity is a `Lookup` to its object.
+A field naming another entity is a `Lookup` to its object, or a `MasterDetail` when that entity owns this one (#1464).
+An entity holding a list or set of another `owned` makes the child's one required field naming it a `MasterDetail`.
+The owned field itself is written as nothing more, and warns `lossy.owned` when the child holds no such field, holds two, holds an optional one, is a standard object, or is the owner itself; under `readback` a written one warns `lossy.owned` too, since import cannot recover the owner's field.
 A field holding a fieldless enum is a restricted `Picklist`, and one holding a `Set` of one is a restricted `MultiselectPicklist`.
 
 A field that is not optional is required, except a `Checkbox`, which is never empty, and a `MultiselectPicklist`, where an empty set is a value.
-A required `Lookup` refuses the delete of what it points at, and an optional one clears itself.
+A required `Lookup` refuses the delete of what it points at, and an optional one clears itself; a `MasterDetail` is always required and deleted with its master.
 
 Every other shape has no column: a `List`, a `Map`, a set of anything but a fieldless enum, a value, and a fielded enum.
 Such a field warns and the object is written without it, where a schema backend would skip the declaration, because an object missing a column still deploys.
 
 An object's name field is an auto number, `<Name>-{0000}`, since a model says nothing about what names a row.
-Its sharing model is `ReadWrite` and its deployment status is deployed.
+Its sharing model is `ReadWrite`, or `ControlledByParent` when it has a `MasterDetail` field, and its deployment status is deployed.
 
 ## Standard objects
 

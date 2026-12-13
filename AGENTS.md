@@ -345,6 +345,7 @@ Every backend reports what it cannot generate as a positioned warning rather tha
 - `backend/salesforce`: Salesforce DX source, one file per component.
   An entity is a custom object, with a warning for each field that has no column; values, mixins, and enums are Apex.
   A `key` directive makes a field a unique external ID.
+  `master.go` writes a child's one required reference to the entity owning it as `MasterDetail`, and warns `lossy.owned` for an owned field it cannot; import reads one back as a required reference, with read-back loss.
   A `standard` directive maps an entity to a standard object, writing its fields under `objects/<Object>/fields/` and no object file, and on a field names a standard field, which is not written.
   An `invocable` directive on a value or a mixin writes each member with `@InvocableVariable`, `required` unless optional, leaving out with a loss code a field Flow cannot pass; import reads none back until #1459.
   Tests check the XML is well formed and `checks.gen-salesforce` runs `xmllint`; nothing checks the Apex.
