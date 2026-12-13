@@ -52,6 +52,11 @@
 					"type": "json",
 					"path": ".claude-plugin/marketplace.json",
 					"jsonpath": "$.plugins[?(@.name=='tdl-skills')].version"
+				},
+				{
+					"type": "json",
+					"path": ".claude-plugin/marketplace.json",
+					"jsonpath": "$.plugins[?(@.name=='tdl-lsp')].version"
 				}
 			],
 			"changelog-sections": [

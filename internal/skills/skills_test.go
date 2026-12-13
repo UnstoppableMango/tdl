@@ -2,6 +2,8 @@ package skills_test
 
 import (
 	"bufio"
+	"bytes"
+	"cmp"
 	"encoding/json"
 	"io/fs"
 	"maps"
@@ -68,19 +70,17 @@ func TestReleasePleaseBumpsVersions(t *testing.T) {
 }
 
 // The Claude Code marketplace entry offers exactly the skills/ folders, in
-// sorted order, at the release's version, which release-please bumps.
+// sorted order.
 func TestMarketplaceEntry(t *testing.T) {
-	entry := marketplaceEntry(t, "tdl-skills")
 	var want []string
 	for _, dir := range skillDirs(t) {
 		want = append(want, "./"+filepath.Base(dir))
 	}
 	var got struct {
-		Source  string
-		Version string
-		Skills  []string
+		Source string
+		Skills []string
 	}
-	if err := json.Unmarshal(entry, &got); err != nil {
+	if err := json.Unmarshal(marketplaceEntry(t, "tdl-skills"), &got); err != nil {
 		t.Fatal(err)
 	}
 	if got.Source != "./"+skills.Dir {
@@ -89,15 +89,60 @@ func TestMarketplaceEntry(t *testing.T) {
 	if !slices.Equal(got.Skills, want) {
 		t.Errorf("skills is %v, want %v", got.Skills, want)
 	}
-	if tool, _ := cli.Versions(); got.Version != tool {
-		t.Errorf("version is %q, want tdl's %q", got.Version, tool)
+}
+
+// The tdl-lsp entry runs the tdl on PATH as the one server for .tdl files,
+// with only the keys Claude Code's plugins reference documents.
+func TestLSPEntry(t *testing.T) {
+	var got struct {
+		LSPServers map[string]map[string]json.RawMessage
 	}
+	if err := json.Unmarshal(marketplaceEntry(t, "tdl-lsp"), &got); err != nil {
+		t.Fatal(err)
+	}
+	server, ok := got.LSPServers["tdl"]
+	if len(got.LSPServers) != 1 || !ok {
+		t.Fatalf("lspServers is %v, want only tdl", slices.Sorted(maps.Keys(got.LSPServers)))
+	}
+	want := map[string]string{
+		"command":             `"tdl"`,
+		"args":                `["lsp"]`,
+		"extensionToLanguage": `{".tdl":"tdl"}`,
+	}
+	for k, v := range server {
+		var compact bytes.Buffer
+		if err := json.Compact(&compact, v); err != nil {
+			t.Fatal(err)
+		}
+		if want[k] != compact.String() {
+			t.Errorf("%s is %s, want %s", k, &compact, cmp.Or(want[k], "nothing"))
+		}
+	}
+	for k := range want {
+		if _, ok := server[k]; !ok {
+			t.Errorf("no %s", k)
+		}
+	}
+}
+
+// Every marketplace entry is at tdl's version, which release-please bumps.
+func TestMarketplaceVersions(t *testing.T) {
 	data, err := os.ReadFile(filepath.Join(root, "release-please-config.json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(data), `"$.plugins[?(@.name=='tdl-skills')].version"`) {
-		t.Error("release-please-config.json does not bump tdl-skills' version")
+	tool, _ := cli.Versions()
+	for _, name := range []string{"tdl-skills", "tdl-lsp"} {
+		var got struct{ Version string }
+		if err := json.Unmarshal(marketplaceEntry(t, name), &got); err != nil {
+			t.Fatal(err)
+		}
+		if got.Version != tool {
+			t.Errorf("%s's version is %q, want tdl's %q", name, got.Version, tool)
+		}
+		if !strings.Contains(string(data), `"$.plugins[?(@.name=='`+name+`')].version"`) {
+			t.Errorf("release-please-config.json does not bump %s's version", name)
+		}
 	}
 }
 

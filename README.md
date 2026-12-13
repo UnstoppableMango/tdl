@@ -386,6 +386,16 @@ The extension runs `tdl lsp` for diagnostics, hover, go to definition, formattin
 The nix build points it at its own `tdl`; otherwise it runs `tdl` from `PATH`, or the `tdl.server.path` setting.
 Without a server, highlighting still works.
 
+### Claude Code
+
+The `tdl-lsp` entry of this repository's marketplace gives Claude Code the language server's diagnostics, hover, and go to definition while it edits a model.
+It runs the `tdl` on `PATH`, so [install](#install) that first:
+
+```text
+/plugin marketplace add UnstoppableMango/tdl
+/plugin install tdl-lsp@tdl
+```
+
 ### bat
 
 `programs.tdl.bat.enable` gives bat the syntax, and is on whenever `programs.bat.enable` is.

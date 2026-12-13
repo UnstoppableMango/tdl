@@ -69,8 +69,13 @@ A reference into it has no definition to jump to, and the server returns nothing
 Hover answers instead: `[T]` resolving to `List` is a fact a user wants to be told.
 Serving the prelude under a `tdl:` URI would need a content provider in every client.
 
+## Clients
+
+- **VS Code**: [editors/vscode](../../editors/vscode) runs `tdl lsp`, from its `tdl.server.path` setting or `PATH`.
+- **Claude Code**: the `tdl-lsp` entry of `.claude-plugin/marketplace.json` declares `tdl lsp` for `.tdl` files and runs the `tdl` on `PATH`; see [editors/claude-code](../../editors/claude-code).
+
 ## Not in this document
 
 - **Completion, rename, and references.** Completion needs the bindings in scope at a cursor; rename and references need every occurrence rather than every resolution. [#1216](https://github.com/UnstoppableMango/tdl/issues/1216) plans both.
-- **Editor clients.** [#1216](https://github.com/UnstoppableMango/tdl/issues/1216).
+- **Other editor clients.** [#1216](https://github.com/UnstoppableMango/tdl/issues/1216).
 - **The MCP server.** [#1312](https://github.com/UnstoppableMango/tdl/issues/1312). It reads a resolved model rather than a file being edited.
