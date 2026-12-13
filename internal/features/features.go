@@ -58,7 +58,7 @@ var Rows = []Row{
 	{"struct-kind", "Entity, value, and mixin", []string{"lossy.struct-kind"}},
 	{"include", "Mixin `include`", []string{"lossy.include"}},
 	{"enum", "Fieldless enum", nil},
-	{"fielded-enum", "Fielded enum", nil},
+	{"fielded-enum", "Fielded enum", []string{"lossy.unsupported"}},
 	{"newtype", "Newtype", []string{"lossy.newtype"}},
 	{"alias", "Alias", []string{"lossy.alias"}},
 	{"optional", "Optional and nullable", []string{"lossy.optional"}},
