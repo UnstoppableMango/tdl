@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.6.4](https://github.com/UnstoppableMango/tdl/compare/v0.6.3...v0.6.4) (2026-12-13)
+
+
+### Features
+
+* **lsp:** register tdl lsp with Claude Code through a marketplace entry ([#1708](https://github.com/UnstoppableMango/tdl/issues/1708)) ([c5040d1](https://github.com/UnstoppableMango/tdl/commit/c5040d1a1ac47ed95f28305cf9d903121c39e7cc)), closes [#1555](https://github.com/UnstoppableMango/tdl/issues/1555)
+* **salesforce:** cap and order inferred master-detail fields ([#1714](https://github.com/UnstoppableMango/tdl/issues/1714)) ([3eecbd7](https://github.com/UnstoppableMango/tdl/commit/3eecbd7253ce07296d44a5500f60f31cc6f24328)), closes [#1464](https://github.com/UnstoppableMango/tdl/issues/1464)
+* **salesforce:** import standard objects as entities marked standard ([#1711](https://github.com/UnstoppableMango/tdl/issues/1711)) ([f85e35f](https://github.com/UnstoppableMango/tdl/commit/f85e35f6816428c51737718309aa8b7c7c3832e7))
+* **salesforce:** infer master-detail from owned ([#1713](https://github.com/UnstoppableMango/tdl/issues/1713)) ([e81e509](https://github.com/UnstoppableMango/tdl/commit/e81e5092b03b1ab733c401fa71e244176f7c3b7c))
+* **salesforce:** normal form and round-trip cases for Apex classes ([#1719](https://github.com/UnstoppableMango/tdl/issues/1719)) ([9b003d1](https://github.com/UnstoppableMango/tdl/commit/9b003d1cf650905e7265f01acbd9dec03987a455))
+* **salesforce:** read Apex classes into values and enums ([#1717](https://github.com/UnstoppableMango/tdl/issues/1717)) ([cb4a2db](https://github.com/UnstoppableMango/tdl/commit/cb4a2db169896b4c40c35c2e356fe8d145267094))
+* **salesforce:** read fielded enums, class names, and apiVersion ([#1718](https://github.com/UnstoppableMango/tdl/issues/1718)) ([23703e7](https://github.com/UnstoppableMango/tdl/commit/23703e716c5e07a4b229eae81fc022733bbd57e8))
+* **salesforce:** read master-detail fields back ([#1712](https://github.com/UnstoppableMango/tdl/issues/1712)) ([eabb094](https://github.com/UnstoppableMango/tdl/commit/eabb094ef0a8f6569832a7f0f0d02ee2136a934b))
+
+
+### Build System
+
+* **nix:** narrow derivation sources to what each reads ([#1723](https://github.com/UnstoppableMango/tdl/issues/1723)) ([ae75c03](https://github.com/UnstoppableMango/tdl/commit/ae75c035eade7d8ebd1b1f287f7256de4f807295))
+
 ## [0.6.3](https://github.com/UnstoppableMango/tdl/compare/v0.6.2...v0.6.3) (2026-12-12)
 
 
