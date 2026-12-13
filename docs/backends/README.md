@@ -48,17 +48,17 @@ A backend that imports nothing has no column.
 | Entity, value, and mixin | Warns | Warns | Warns | No | Warns | Warns | Warns |
 | Mixin `include` | Warns | Warns | Warns | No | Warns | Warns | Warns |
 | Fieldless enum | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| Fielded enum | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| Fielded enum | Yes | Yes | Yes | Warns | Yes | Yes | Yes |
 | Newtype | Yes | Yes | Yes | No | Yes | Yes | Yes |
 | Alias | Warns | Warns | Warns | No | Warns | Warns | Warns |
 | Optional and nullable | Warns | Warns | Warns | No | Warns | Warns | Yes |
 | List, set, and map | Yes | No | Yes | No | Yes | Yes | Yes |
-| `min` | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| `max` | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| `length` | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| `matches` | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| `oneOf` | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| `unique` | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| `min` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| `max` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| `length` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| `matches` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| `oneOf` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| `unique` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | `owned` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Field default | Yes | Yes | Yes | No | Yes | Yes | Yes |
 | `key` directive | Yes | No | No | No | No | No | No |
