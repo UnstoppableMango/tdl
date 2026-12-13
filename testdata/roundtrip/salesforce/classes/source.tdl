@@ -1,0 +1,29 @@
+package salesforce
+
+type Order: Entity {
+  status: Status
+}
+
+enum Status {
+  /// Not yet shipped.
+  Open
+  Closed
+}
+
+/// A line of an order.
+type Line {
+  sku: string
+  quantity: int32
+  price: decimal
+  tags: {string}
+  extra: {string -> int64}
+  order: Order
+  payment: Payment
+}
+
+/// How a line is paid.
+enum Payment {
+  Cash
+  Card { digits: string }
+  Wire { iban: string reference: string }
+}

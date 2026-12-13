@@ -60,6 +60,28 @@ func (f *File) Doc(ctx antlr.ParserRuleContext) string {
 	return ""
 }
 
+// Normal is a class file's tokens one per line, with each doc comment and
+// without the other comments, so two files differing only in layout are
+// equal.
+func Normal(src string) (string, error) {
+	f, err := Parse(src)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	for _, t := range f.tokens.GetAllTokens() {
+		text := t.GetText()
+		switch {
+		case t.GetTokenType() == antlr.TokenEOF:
+		case t.GetChannel() == antlr.TokenDefaultChannel:
+			b.WriteString(text + "\n")
+		case strings.HasPrefix(text, "/**"):
+			b.WriteString("/**\n" + strings.Join(DocLines(text), "\n") + "\n*/\n")
+		}
+	}
+	return b.String(), nil
+}
+
 // DocLines is the text of a /** */ comment's lines, without the leading
 // stars or the blank lines at either end.
 func DocLines(comment string) []string {

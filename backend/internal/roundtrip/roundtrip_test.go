@@ -50,7 +50,7 @@ var targets = []roundtrip.Target{
 	{Backend: nix.Backend{}},
 	{Backend: openapi.Backend{}},
 	{Backend: protobuf.Backend{}, Normalize: protobuf.Normalize},
-	{Backend: salesforce.Backend{}, Normalize: salesforce.Normalize, Pending: "salesforce reads only objects until Apex (#1459) and annotations (#1461)"},
+	{Backend: salesforce.Backend{}, Normalize: salesforce.Normalize, Pending: "salesforce reads mixins, T?, and the rest back only with annotations (#1461)"},
 	{Backend: smithy.Backend{}, Normalize: smithy.Normalize, Needs: func() error {
 		_, err := smithy.CLI()
 		return err
