@@ -47,17 +47,19 @@ A variant's class is an inner class, such as `Payment.Card`, since an org has on
 
 A `Number` holds 18 digits, the most an org stores; a duration is ISO 8601 text; an org has no binary field, so `bytes` has no column.
 
-A field naming another entity is a `Lookup` to its object.
+A field naming another entity is a `Lookup` to its object, or a `MasterDetail` when that entity owns this one (#1464).
+An entity holding a list or set of another `owned` makes the child's one required field naming it a `MasterDetail`, at most two per child in its field order, as an org allows.
+The owned field itself is written as nothing more, and warns `lossy.owned` when the child holds no such field, holds two, holds an optional one, is a standard object, is the owner itself, is already the owner's master, or already has two master-detail fields; under `readback` a written one warns `lossy.owned` too, since import cannot recover the owner's field.
 A field holding a fieldless enum is a restricted `Picklist`, and one holding a `Set` of one is a restricted `MultiselectPicklist`.
 
 A field that is not optional is required, except a `Checkbox`, which is never empty, and a `MultiselectPicklist`, where an empty set is a value.
-A required `Lookup` refuses the delete of what it points at, and an optional one clears itself.
+A required `Lookup` refuses the delete of what it points at, and an optional one clears itself; a `MasterDetail` is always required and deleted with its master.
 
 Every other shape has no column: a `List`, a `Map`, a set of anything but a fieldless enum, a value, and a fielded enum.
 Such a field warns and the object is written without it, where a schema backend would skip the declaration, because an object missing a column still deploys.
 
 An object's name field is an auto number, `<Name>-{0000}`, since a model says nothing about what names a row.
-Its sharing model is `ReadWrite` and its deployment status is deployed.
+Its sharing model is `ReadWrite`, or `ControlledByParent` when it has a `MasterDetail` field, and its deployment status is deployed.
 
 ## Standard objects
 
@@ -184,6 +186,7 @@ A custom object is an entity, and its fields read back as generating writes them
 | `Checkbox` | `bool` |
 | `Date`, `DateTime` | `date`, `instant` |
 | `Lookup` | the entity its object reads as, marked `standard` for a standard object (see [Standard objects](#standard-objects)) |
+| `MasterDetail` | the same, required, with read-back loss `lossy.owned`, since it regenerates as a `Lookup` |
 | restricted `Picklist` | an enum named for the field, or for its entity and the field when another enum takes the name |
 | restricted `MultiselectPicklist` | a set of that enum |
 
@@ -198,7 +201,7 @@ What has no TDL form warns and is not read:
 - a standard object's own object file, `objects/Account/Account.object-meta.xml`, warns and its custom fields are still read, and a field or object in a managed package's namespace, `acme__Tier__c`, drops under `lossy.unsupported`
 - a validation rule, in the object file or under `validationRules/`, warns `lossy.constraint`, and a `unique` field that is not an external ID does too
 - a checkbox default other than false, and a picklist value marked default, warn `lossy.default`
-- every other element and folder generating does not write, or writes differently, such as a `sharingModel` other than `ReadWrite` or a `listViews` folder, is named in one `lossy.unsupported` warning per object
+- every other element and folder generating does not write, or writes differently, such as a `sharingModel` other than `ReadWrite` or `ControlledByParent`, or a `listViews` folder, is named in one `lossy.unsupported` warning per object
 - a `Number` whose precision is not 18 is read and warns `lossy.unsupported`, until a `precision` directive exists (#1458)
 - a `Text` length outside 1 to 255, or a scale above 18, is read without its `length` or `scale` and warns `lossy.unsupported`
 - an external ID on a field other than `Text` or `Number` is not read as the key and warns `lossy.unsupported`
