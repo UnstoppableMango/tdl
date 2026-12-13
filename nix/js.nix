@@ -5,6 +5,9 @@
   makeWrapper,
   nodejs,
   version,
+  # Off for the shipped build, so a fixture change rebuilds only the
+  # checks and not tdl, which links tdl-gen-mermaid.
+  withTests ? false,
 }:
 buildNpmPackage {
   pname = "tdl-js";
@@ -14,18 +17,22 @@ buildNpmPackage {
   # and the mermaid backend's answer testdata/mermaid.
   src = lib.fileset.toSource {
     root = ../.;
-    fileset = lib.fileset.unions [
-      ../js/package.json
-      ../js/package-lock.json
-      ../js/tsconfig.base.json
-      (lib.fileset.fileFilter (f: !(lib.hasPrefix "." f.name)) ../js/tdl-plugin)
-      (lib.fileset.fileFilter (f: !(lib.hasPrefix "." f.name)) ../js/tdl-plugin-debug)
-      (lib.fileset.fileFilter (f: !(lib.hasPrefix "." f.name)) ../js/tdl-gen-mermaid)
-      (lib.fileset.fileFilter (f: !(lib.hasPrefix "." f.name)) ../js/remark-tdl-mermaid)
-      ../testdata/plugin
-      ../testdata/mermaid
-      ../docs/architecture/reverse.md
-    ];
+    fileset = lib.fileset.unions (
+      [
+        ../js/package.json
+        ../js/package-lock.json
+        ../js/tsconfig.base.json
+        (lib.fileset.fileFilter (f: !(lib.hasPrefix "." f.name)) ../js/tdl-plugin)
+        (lib.fileset.fileFilter (f: !(lib.hasPrefix "." f.name)) ../js/tdl-plugin-debug)
+        (lib.fileset.fileFilter (f: !(lib.hasPrefix "." f.name)) ../js/tdl-gen-mermaid)
+        (lib.fileset.fileFilter (f: !(lib.hasPrefix "." f.name)) ../js/remark-tdl-mermaid)
+      ]
+      ++ lib.optionals withTests [
+        ../testdata/plugin
+        ../testdata/mermaid
+        ../docs/architecture/reverse.md
+      ]
+    );
   };
 
   # The workspace sits in js/, beside the files its tests read.
@@ -39,7 +46,7 @@ buildNpmPackage {
   # The tests are compiled with the sources; the bun check swaps this phase.
   # The remark plugin's need tdl, so they skip here, and
   # checks.remark-tdl-mermaid runs them against the packaged one.
-  doCheck = true;
+  doCheck = withTests;
   checkPhase = ''
     runHook preCheck
     node --test '*/dist/test/**/*.test.js'

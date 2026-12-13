@@ -12,7 +12,16 @@ let
     pname = "vscode-tdl-bundle";
     inherit version;
 
-    src = ../editors/vscode;
+    src = lib.fileset.toSource {
+      root = ../editors/vscode;
+      fileset = lib.fileset.difference ../editors/vscode (
+        lib.fileset.unions [
+          ../editors/vscode/Makefile
+          ../editors/vscode/install.sh
+          ../editors/vscode/biome.json
+        ]
+      );
+    };
 
     npmDeps = importNpmLock { npmRoot = ../editors/vscode; };
     npmConfigHook = importNpmLock.npmConfigHook;

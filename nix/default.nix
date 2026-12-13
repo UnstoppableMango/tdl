@@ -32,6 +32,9 @@ in
 
   perSystem =
     { pkgs, system, ... }:
+    let
+      jsTested = pkgs.tdl-js.override { withTests = true; };
+    in
     {
       # overlays.go carries Go point releases nixpkgs has yet to ship, so
       # govulncheck sees a patched standard library.
@@ -101,7 +104,7 @@ in
 
       # Building the .NET plugins runs their tests: the SDK's replay
       # testdata/plugin, and the C# backend's compile what it generates.
-      checks.dotnet-sdk = pkgs.tdl-dotnet;
+      checks.dotnet-sdk = pkgs.tdl-dotnet.override { withTests = true; };
 
       # Installs the .NET tool offline and holds what it writes for the smoke
       # model to what the AOT plugin writes.
@@ -160,10 +163,10 @@ in
 
       # Building the JS workspace runs its tests under node, which replay
       # testdata/plugin through the debug port.
-      checks.js-sdk-node = pkgs.tdl-js;
+      checks.js-sdk-node = jsTested;
 
       # The same compiled tests under bun test.
-      checks.js-sdk-bun = pkgs.tdl-js.overrideAttrs (old: {
+      checks.js-sdk-bun = jsTested.overrideAttrs (old: {
         pname = "tdl-js-bun";
         nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.bun ];
         checkPhase = ''
@@ -175,7 +178,7 @@ in
 
       # The remark plugin's tests, under node and bun, against the packaged
       # tdl, which carries tdl-gen-mermaid beside it.
-      checks.remark-tdl-mermaid = pkgs.tdl-js.overrideAttrs (old: {
+      checks.remark-tdl-mermaid = jsTested.overrideAttrs (old: {
         pname = "remark-tdl-mermaid";
         nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.bun ];
         checkPhase = ''
@@ -271,7 +274,15 @@ in
               pkgs.gnumake
               pkgs.go_1_27 # ANTLR formats its Go output with gofmt
             ];
-            src = ../backend/salesforce/internal/apex;
+            src = pkgs.lib.fileset.toSource {
+              root = ../backend/salesforce/internal/apex;
+              fileset = pkgs.lib.fileset.unions [
+                ../backend/salesforce/internal/apex/Makefile
+                ../backend/salesforce/internal/apex/grammar
+                ../backend/salesforce/internal/apex/apex_lexer.go
+                ../backend/salesforce/internal/apex/apex_parser.go
+              ];
+            };
           }
           ''
             cp -r $src work
