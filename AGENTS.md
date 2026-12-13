@@ -349,7 +349,7 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   A `standard` directive maps an entity to a standard object, writing its fields under `objects/<Object>/fields/` and no object file, and on a field names a standard field, which is not written.
   An `invocable` directive on a value or a mixin writes each member with `@InvocableVariable`, `required` unless optional, leaving out with a loss code a field Flow cannot pass; import reads none back until #1459.
   Tests check the XML is well formed and `checks.gen-salesforce` runs `xmllint`; nothing checks the Apex.
-  It imports objects and fields: `reverse.go` reads them with `encoding/xml` into package `salesforce`, each custom object an entity and each picklist an enum; Apex waits on #1459 and `annotate` annotations on #1461.
+  It imports objects and fields: `reverse.go` reads them with `encoding/xml` into package `salesforce`, each custom object an entity, each standard object's folder of custom fields, or a lookup to a standard object, an entity marked `standard`, and each picklist an enum; Apex waits on #1459 and `annotate` annotations on #1461.
   `internal/apex` parses Apex class files: ANTLR's Go target generates it from apex-dev-tools/apex-parser's grammar in `grammar/`, vendored with its license, through `make apex`, which renames what Go cannot compile in a copy first; `checks.generate-apex` regenerates it and fails on any difference.
   `Normalize` is its normal form for the round-trip corpus, whose `Pending` skips smoke, the conformance corpus, and `TestLossKinds` until they land.
   See `docs/architecture/salesforce-backend.md`.
