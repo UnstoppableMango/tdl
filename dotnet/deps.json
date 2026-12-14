@@ -1,8 +1,8 @@
 [
 	{
 		"pname": "Google.Protobuf",
-		"version": "3.36.2",
-		"hash": "sha256-EYJZDbF1+QV3B4V6HfSLIXIm0HMnFs01P6SqRoPTjcs="
+		"version": "3.37.0",
+		"hash": "sha256-PdmYiOu1MTX38ZfHbG2fpInXAE/vRQ9rSo1NNRhk08U="
 	},
 	{
 		"pname": "Microsoft.ApplicationInsights",
