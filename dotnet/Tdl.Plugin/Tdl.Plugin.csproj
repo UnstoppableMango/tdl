@@ -7,7 +7,7 @@
 
 	<ItemGroup>
 		<!-- Matches the protoc that generates Generated/; see buf.gen.yaml. -->
-		<PackageReference Include="Google.Protobuf" Version="3.36.2" />
+		<PackageReference Include="Google.Protobuf" Version="3.37.0" />
 	</ItemGroup>
 
 	<ItemGroup>
