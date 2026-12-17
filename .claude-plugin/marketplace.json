@@ -9,7 +9,7 @@
 		{
 			"name": "tdl-skills",
 			"source": "./skills",
-			"version": "0.6.4",
+			"version": "0.6.5",
 			"description": "Agent skills for writing, checking, and generating from TDL models.",
 			"author": {
 				"name": "UnstoppableMango",
@@ -31,7 +31,7 @@
 		{
 			"name": "tdl-lsp",
 			"source": "./editors/claude-code",
-			"version": "0.6.4",
+			"version": "0.6.5",
 			"description": "Diagnostics, hover, and go to definition for .tdl files through tdl lsp. Needs tdl installed and on PATH.",
 			"author": {
 				"name": "UnstoppableMango",
