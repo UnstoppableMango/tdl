@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.5](https://github.com/UnstoppableMango/tdl/compare/v0.6.4...v0.6.5) (2026-12-17)
+
+
+### Bug Fixes
+
+* **nix:** bundle portable tdl-gen-mermaid with its pinned Bun ([#1727](https://github.com/UnstoppableMango/tdl/issues/1727)) ([7fe4370](https://github.com/UnstoppableMango/tdl/commit/7fe437068de3eb290a8eecd00bc42285106ddc13))
+
 ## [0.6.4](https://github.com/UnstoppableMango/tdl/compare/v0.6.3...v0.6.4) (2026-12-13)
 
 
