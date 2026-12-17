@@ -13,8 +13,9 @@ let
   entry = "${tdl-js}/lib/tdl-js/tdl-gen-mermaid/dist/src/main.js";
 
   # Each tdl-portable target's Bun, which bun build --compile writes the
-  # bundle into. A release must match the Bun that bundles, so bumping
-  # nixpkgs' bun means bumping these hashes.
+  # bundle into. A release must match the Bun that bundles, so the portable
+  # build bundles with this version's release for the build platform, not
+  # nixpkgs' bun, and a nixpkgs update leaves it alone.
   bunVersion = "1.4.4";
   releases = {
     "linux/amd64" = {
@@ -53,6 +54,15 @@ let
 
   bundler = buildPackages.bun;
 
+  # nixpkgs' bun, unpacked from this version's release for the build platform.
+  build = stdenvNoCC.buildPlatform;
+  native = releases."${build.parsed.kernel.name}/${if build.isAarch64 then "arm64" else "amd64"}";
+  pinned = buildPackages.bun.overrideAttrs {
+    version = bunVersion;
+    src = fetch native;
+    sourceRoot = native.name;
+  };
+
   # Every byte as bun wrote it: the bundle is a section of the executable,
   # which strip and patchelf's rpath rewrite break, and bun signs a darwin
   # executable itself.
@@ -76,7 +86,7 @@ let
     // {
       pname = "tdl-gen-mermaid-portable";
       nativeBuildInputs = [
-        bundler
+        pinned
         unzip
       ];
       buildPhase = ''
@@ -99,8 +109,6 @@ let
     }
   );
 in
-assert lib.assertMsg (bundler.version == bunVersion)
-  "nix/mermaid.nix fetches Bun ${bunVersion}, but nixpkgs' bun is ${bundler.version}: update bunVersion and the hashes";
 # tdl-gen-mermaid as a Bun single executable for this platform, written into
 # nixpkgs' own bun so it runs under Nix, for nix/cmd.nix to ship.
 stdenvNoCC.mkDerivation (
