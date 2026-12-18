@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/openai/openai-go/v3/option"
+	"github.com/openai/openai-go/v4/option"
 )
 
 // Provider is a language model service: it takes a conversation and
