@@ -1,4 +1,4 @@
-# The checks that make `nix flake check` the whole merge gate (#1187): the
+# The checks that make `nix flake check` the whole merge gate: the
 # race run, coverage, and the lints, each a derivation, so Hercules CI runs
 # them and a contributor runs the same with one command.
 { version, ... }:

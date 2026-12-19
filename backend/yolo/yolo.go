@@ -1,6 +1,6 @@
 // Package yolo is a delegated backend: it hands the mapping from a model to
 // a language to a language model, and keeps for itself the prompt, the
-// file paths, and the loss the model reports. See CONTEXT.md and #1505.
+// file paths, and the loss the model reports.
 //
 // It is served only as tdl-gen-yolo, so the model client never links into
 // tdl itself.

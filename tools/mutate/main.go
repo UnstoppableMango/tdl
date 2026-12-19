@@ -6,8 +6,6 @@
 //	go run ./tools/mutate              # every package in scope
 //	go run ./tools/mutate ./lex        # one
 //	go run ./tools/mutate -report mutate.json   # reprint a report
-//
-// See docs/architecture/mutation-testing.md.
 package main
 
 import (

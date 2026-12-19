@@ -33,7 +33,7 @@ export function invalid(message: string, position?: Position): Problem {
 /**
  * Loss codes name a fact a conversion cannot carry, in either direction. A
  * warning carrying one can be silenced in `tdl.toml` or with
- * `--allow-lossy`. `docs/architecture/reverse.md` describes each.
+ * `--allow-lossy`.
  */
 export const loss = {
 	PRIMITIVE: "lossy.primitive",

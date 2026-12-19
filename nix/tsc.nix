@@ -1,5 +1,5 @@
 # The TypeScript compiler of the 7.1 beta, the first with content mappers,
-# for checks.go-test, where the content mapper's test runs it (#1187).
+# for checks.go-test, where the content mapper's test runs it.
 # nixpkgs' typescript is 7.0; drop this for it once it reaches 7.1.
 #
 # The registry's platform package holds tsc, a static Go binary, and the

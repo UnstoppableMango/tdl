@@ -1,6 +1,5 @@
 // Package likec4 generates LikeC4 source from a resolved model, so a model
-// renders as an architecture diagram. The mapping is in
-// docs/architecture/likec4-backend.md.
+// renders as an architecture diagram.
 package likec4
 
 import (

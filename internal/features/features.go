@@ -50,8 +50,7 @@ type Row struct {
 	Codes      []string
 }
 
-// Rows is every feature, in table order. The loss codes in
-// docs/architecture/reverse.md name most of them, spelled out here because
+// Rows is every feature, in table order. The loss codes name most of them, spelled out here because
 // backend/internal/emit is out of reach, so a Warns cell names a code
 // the reader can allow; primitives are left to each design's type table.
 var Rows = []Row{

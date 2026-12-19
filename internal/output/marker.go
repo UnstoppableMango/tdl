@@ -24,8 +24,7 @@ const legacyMarker = "This directory is written by `tdl gen`.\n" +
 
 // reusePrefix starts a marker line recording a target's reused output. A
 // nondeterministic backend may answer one request with different files
-// each time, so tdl reuses what it wrote while the request is unchanged
-// (docs/adr/0002-host-reuses-nondeterministic-output.md):
+// each time, so tdl reuses what it wrote while the request is unchanged:
 //
 //	#@ yolo request <sha256>
 //	#@ yolo file <sha256> lib/order.ex

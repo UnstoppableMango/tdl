@@ -75,7 +75,6 @@ func CLI() (string, error) {
 // the package. What regenerating needs goes in a smithy target block.
 // Under the tdl metadata and tdl#source traits an `annotate` directive
 // writes, it rebuilds the model the files were generated from.
-// docs/architecture/schema-backends.md has the mapping.
 func (Backend) Import(ctx context.Context, req *plugin.ImportRequest) (*plugin.ImportResponse, error) {
 	r := &reader{}
 	r.Readback = req.GetReadback()

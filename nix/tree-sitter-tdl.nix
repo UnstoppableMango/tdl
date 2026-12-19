@@ -1,5 +1,4 @@
-# The tree-sitter grammar's Python binding, which graphify reads TDL with
-# (see docs/architecture/graphify.md).
+# The tree-sitter grammar's Python binding, which graphify reads TDL with.
 {
   buildPythonPackage,
   lib,

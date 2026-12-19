@@ -306,7 +306,7 @@ func (s *session) wrap(err error) error {
 }
 
 // stopped reports whether err means the plugin closed its end: stdout at
-// EOF, or stdin, which fails a write with a broken pipe (#1545). A pipe
+// EOF, or stdin, which fails a write with a broken pipe. A pipe
 // already closed by an earlier wait means the same.
 func stopped(err error) bool {
 	return errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) ||

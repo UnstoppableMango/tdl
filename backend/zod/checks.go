@@ -15,8 +15,7 @@ import (
 // and the schema is branded, so its inferred type is a checked type: a
 // value that went through the check. A constrained newtype brands its own
 // schema; a constrained field gets a schema of its own, named for its
-// struct and field. docs/architecture/zod-backend.md's "Checked and
-// branded" is the table.
+// struct and field.
 
 // qualified is a declaration's or a field's name qualified by the model's
 // package,

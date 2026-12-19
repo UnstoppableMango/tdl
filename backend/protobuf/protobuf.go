@@ -1,6 +1,5 @@
 // Package protobuf generates a proto3 schema, or one under the edition an
-// `edition` directive names, from a resolved model. The mapping is in
-// docs/architecture/schema-backends.md.
+// `edition` directive names, from a resolved model.
 package protobuf
 
 import (

@@ -328,8 +328,8 @@ export type Features = Message<"tdl.plugin.v1.Features"> & {
    * nondeterministic says the same request may not produce the same files,
    * as from a backend that hands the mapping to a language model. tdl then
    * records a hash of each request beside the files it writes and, while a
-   * later request hashes the same, keeps those files rather than sending
-   * the request. See docs/adr/0002-host-reuses-nondeterministic-output.md.
+   * later request hashes the same, reuses those files rather than sending
+   * the request.
    *
    * @generated from field: bool nondeterministic = 3;
    */
@@ -445,7 +445,7 @@ export const DependencyFileSchema: GenMessage<DependencyFile> = /*@__PURE__*/
 /**
  * Analysis holds facts about a model that are the same for every backend
  * serving one target: each type reference resolved to the prelude's shapes,
- * and what each declaration names. See docs/architecture/plugin-sdk.md.
+ * and what each declaration names.
  *
  * @generated from message tdl.plugin.v1.Analysis
  */
@@ -1130,7 +1130,7 @@ export type Diagnostic = Message<"tdl.plugin.v1.Diagnostic"> & {
 
   /**
    * code names the kind of problem, such as "lossy.collection". A warning
-   * a user can silence carries one; see docs/architecture/reverse.md.
+   * a user can silence carries one.
    *
    * @generated from field: string code = 4;
    */
@@ -1147,7 +1147,7 @@ export const DiagnosticSchema: GenMessage<Diagnostic> = /*@__PURE__*/
 /**
  * RequestSet is what `tdl request` writes after its Handshake: every
  * request `tdl gen` would send one target for the files given, and what
- * stopped the others. See docs/architecture/csharp-source-generator.md.
+ * stopped the others.
  *
  * @generated from message tdl.plugin.v1.RequestSet
  */

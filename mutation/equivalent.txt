@@ -5,10 +5,8 @@
 #
 #   # The loop index starts at 0 and steps by 1, so it reaches n exactly.
 #   lex/lexer.go:212:14 conditionals-boundary
-#
-# See docs/architecture/mutation-testing.md.
 
-# From the 2026-10-20 run (#1135).
+# From the 2026-10-20 run.
 
 # peekRune returns RuneError instead of eof at the end of input; its only
 # caller tests isDigit, which is false for both.
@@ -48,7 +46,7 @@ internal/sema/defaults.go:118:4 invert-loopctrl
 internal/sema/defaults.go:148:16 invert-logical
 internal/sema/defaults.go:148:40 invert-logical
 
-# From the 2026-10-22 run (#1151).
+# From the 2026-10-22 run.
 
 # An empty doc is nil, so append(nil, f.Doc...) equals f.Doc.
 parser/class.go:84:16 conditionals-boundary
@@ -69,7 +67,7 @@ internal/sema/types.go:127:5 invert-loopctrl
 # With no arguments the branch builds the same ParamRef.
 internal/sema/types.go:92:18 conditionals-boundary
 
-# From the triage of #1134 (#1353).
+# From a triage of surviving mutants.
 
 # Problems' only caller in the module, Request, builds one view per
 # constraint, so the guard against fewer views than constraints never fires;

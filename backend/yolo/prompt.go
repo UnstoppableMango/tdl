@@ -10,8 +10,7 @@ import (
 	"github.com/unstoppablemango/tdl/plugin"
 )
 
-// lossMeanings says what each loss code names, as
-// docs/architecture/reverse.md's table does, so the model picks the code
+// lossMeanings says what each loss code names, so the model picks the code
 // for what it dropped. TestPrompt keeps it complete.
 var lossMeanings = map[string]string{
 	emit.LossPrimitive:   "a primitive's width or kind, such as uuid written as a string",

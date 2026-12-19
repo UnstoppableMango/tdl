@@ -1,5 +1,4 @@
-// Package thrift generates a Thrift IDL file from a resolved model. The
-// mapping is in docs/architecture/schema-backends.md.
+// Package thrift generates a Thrift IDL file from a resolved model.
 package thrift
 
 import (

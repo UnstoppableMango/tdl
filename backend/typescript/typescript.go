@@ -1,7 +1,6 @@
 // Package typescript generates TypeScript declarations of JSON wire types
 // from a resolved model: interfaces and type aliases, with no runtime code
 // but a newtype's constructor under a construct or brand directive.
-// The mapping is in docs/architecture/schema-backends.md.
 package typescript
 
 import (

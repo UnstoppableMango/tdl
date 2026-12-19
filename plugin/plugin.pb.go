@@ -813,8 +813,8 @@ type Features struct {
 	// nondeterministic says the same request may not produce the same files,
 	// as from a backend that hands the mapping to a language model. tdl then
 	// records a hash of each request beside the files it writes and, while a
-	// later request hashes the same, keeps those files rather than sending
-	// the request. See docs/adr/0002-host-reuses-nondeterministic-output.md.
+	// later request hashes the same, reuses those files rather than sending
+	// the request.
 	Nondeterministic bool `protobuf:"varint,3,opt,name=nondeterministic" json:"nondeterministic,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -1037,7 +1037,7 @@ func (x *DependencyFile) GetContent() []byte {
 
 // Analysis holds facts about a model that are the same for every backend
 // serving one target: each type reference resolved to the prelude's shapes,
-// and what each declaration names. See docs/architecture/plugin-sdk.md.
+// and what each declaration names.
 type Analysis struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Types []*TypeView            `protobuf:"bytes,1,rep,name=types" json:"types,omitempty"` // indexed like Model.types
@@ -2031,7 +2031,7 @@ type Diagnostic struct {
 	Message  string                 `protobuf:"bytes,2,opt,name=message" json:"message,omitempty"`
 	Position *ir.Position           `protobuf:"bytes,3,opt,name=position" json:"position,omitempty"`
 	// code names the kind of problem, such as "lossy.collection". A warning
-	// a user can silence carries one; see docs/architecture/reverse.md.
+	// a user can silence carries one.
 	Code          string `protobuf:"bytes,4,opt,name=code" json:"code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2097,7 +2097,7 @@ func (x *Diagnostic) GetCode() string {
 
 // RequestSet is what `tdl request` writes after its Handshake: every
 // request `tdl gen` would send one target for the files given, and what
-// stopped the others. See docs/architecture/csharp-source-generator.md.
+// stopped the others.
 type RequestSet struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// requests holds one request per target block, for each file whose model

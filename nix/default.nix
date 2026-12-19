@@ -577,7 +577,7 @@ in
           implied = consumer model;
           shelled = consumer (model // { devShell.enable = true; });
           # A consumer taking package from the flake rather than applying the
-          # overlay has no pkgs.tdl-gmk, and still evaluates (#1401).
+          # overlay has no pkgs.tdl-gmk, and still evaluates.
           bare = consumerWith (import inputs.nixpkgs { inherit system; }) (model // { package = pkgs.tdl; });
           # post.packages reach the generation check's PATH and the shell.
           posted = consumer (

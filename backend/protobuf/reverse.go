@@ -26,8 +26,7 @@ import (
 // nested messages, as Generate writes a fielded enum, an enum with fields.
 // What regenerating needs goes in a protobuf target block. Under the
 // annotations an `annotate` directive writes, it rebuilds the model the
-// files were generated from. docs/architecture/schema-backends.md has the
-// mapping.
+// files were generated from.
 func (Backend) Import(ctx context.Context, req *plugin.ImportRequest) (*plugin.ImportResponse, error) {
 	r := &reader{
 		names:   map[string]string{},

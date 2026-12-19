@@ -13,8 +13,7 @@ import (
 // the target block, since it runs the author's pattern on a backtracking
 // engine. The pattern is printed from RE2's parse by [emit.ECMAScript], so
 // it means what RE2 means, and declared as a module constant before the
-// schema checking it, named for that schema. docs/architecture/
-// zod-backend.md's Patterns is the design.
+// schema checking it, named for that schema.
 
 // pattern is a module constant holding a printed pattern.
 type pattern struct {

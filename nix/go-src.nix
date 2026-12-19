@@ -1,5 +1,5 @@
 # The sources the Go derivations read, so a change to a file nothing compiles
-# or tests rebuilds none of them (#1690).
+# or tests rebuilds none of them.
 { lib }:
 let
   fs = lib.fileset;

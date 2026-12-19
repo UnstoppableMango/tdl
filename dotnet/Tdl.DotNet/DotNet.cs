@@ -17,8 +17,7 @@ public sealed record Qualified(string Namespace, string Name);
 
 /// <summary>
 /// What the C# and F# backends decide alike because both target .NET. It
-/// holds decisions, not syntax; each backend spells a type its own way. See
-/// docs/architecture/csharp-backend.md.
+/// holds decisions, not syntax; each backend spells a type its own way.
 /// </summary>
 public static class Net
 {
