@@ -32,7 +32,7 @@ command make skills           # docs/spec.md, the grammar, the prelude, and the 
 command make vscode-install   # package editors/vscode and install it into a running VS Code
 command make vscode-check     # npm ci, then typecheck and biome check editors/vscode
 command make vscode-test      # in `nix develop .#vscode`: the extension in a headless VSCodium
-command make dotnet-test      # dotnet test dotnet/Tdl.slnx: the .NET plugin SDK and the csharp backend
+command make dotnet-test      # dotnet test --solution dotnet/Tdl.slnx: the .NET plugin SDK and the csharp backend
 command make dotnet-deps      # restore dotnet/ and rewrite dotnet/deps.json, the NuGet lock Nix builds from
 command make rust-test        # cargo test over rust/: the Rust plugin SDK and its debug port
 command make js-test          # npm ci, then js/'s tests under node --test and bun test

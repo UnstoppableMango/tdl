@@ -63,6 +63,15 @@ buildDotnetModule {
   ];
 
   doCheck = withTests;
+  # The test projects run on Microsoft.Testing.Platform, which refuses the
+  # VSTest flags the default check passes, so each runs as its own runner.
+  checkPhase = ''
+    runHook preCheck
+    for test in Tdl.Gen.CSharp.Tests Tdl.Plugin.Tests; do
+      dotnet dotnet/$test/bin/Release/net10.0/*/$test.dll
+    done
+    runHook postCheck
+  '';
   executables = [
     "tdl-gen-csharp"
     "tdl-gen-dotnet_debug"
