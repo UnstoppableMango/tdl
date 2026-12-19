@@ -49,9 +49,9 @@ static class Check
 
 	public static IEnumerable<Diagnostic> Errors(Response resp) => resp.Diagnostics.Where(d => d.Severity == Severity.Error);
 
-	// The generated files promise to build with C# 12 on .NET 8, with
+	// The generated files promise to build with C# 14 on .NET 10, with
 	// nullable references and documentation checked.
-	static readonly CSharpParseOptions Parse = new(LanguageVersion.CSharp12, DocumentationMode.Diagnose);
+	static readonly CSharpParseOptions Parse = new(LanguageVersion.CSharp14, DocumentationMode.Diagnose);
 
 	static readonly MetadataReference[] References =
 		((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)

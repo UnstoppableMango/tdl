@@ -82,12 +82,7 @@
           # The Renovate fixup's first step (nix/hercules.nix) and nothing else.
           devShells.fixup = pkgs.mkShell {
             packages = with pkgs; [
-              # 10 builds dotnet/; 8 builds the C# backend's generated code,
-              # whose floor is net8.0.
-              (dotnetCorePackages.combinePackages [
-                dotnetCorePackages.sdk_10_0
-                dotnetCorePackages.sdk_8_0
-              ])
+              dotnetCorePackages.sdk_10_0
               go_1_27 # TODO: consolidate with nix/overlay.nix
               gomod2nix
               gnumake
