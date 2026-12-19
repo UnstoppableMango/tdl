@@ -1,7 +1,6 @@
 // Package contextmapper generates Context Mapper Language (CML) from a
 // resolved model: one bounded context per package, its aggregates found
-// from identity and ownership. It is a spike, not a registered backend; the
-// findings are in docs/architecture/contextmapper-spike.md.
+// from identity and ownership. It is a spike, not a registered backend.
 package contextmapper
 
 import (

@@ -41,7 +41,7 @@ func startUntilBrokenPipe(t *testing.T, ctx context.Context, body string) (*sess
 }
 
 // A plugin that stops reading before it writes its stderr still has that
-// stderr in the error (#1545).
+// stderr in the error.
 func TestWrapWaitsAfterABrokenPipe(t *testing.T) {
 	s, err := startUntilBrokenPipe(t, context.Background(),
 		"exec 0<&-\nsleep 0.3\necho 'the backend fell over' >&2\nexit 3\n")

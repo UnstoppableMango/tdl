@@ -1,7 +1,5 @@
 // Package lsp serves the Language Server Protocol for TDL: diagnostics,
 // go to definition, hover, document symbols, and formatting.
-//
-// See docs/architecture/lsp.md.
 package lsp
 
 import (

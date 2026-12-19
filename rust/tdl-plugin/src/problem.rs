@@ -58,9 +58,9 @@ impl Problem {
 
 /// Loss codes name a fact a conversion cannot carry, in either direction. A
 /// warning carrying one can be silenced in `tdl.toml` or with
-/// `--allow-lossy`. `docs/architecture/reverse.md` describes each.
+/// `--allow-lossy`.
 pub mod loss {
-    #![allow(missing_docs)] // Each is described in reverse.md.
+    #![allow(missing_docs)] // Each value is its own name.
 
     pub const PRIMITIVE: &str = "lossy.primitive";
     pub const NEWTYPE: &str = "lossy.newtype";

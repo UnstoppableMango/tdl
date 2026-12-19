@@ -10,7 +10,7 @@ import (
 
 // Loss codes name a fact a conversion cannot carry, in either direction.
 // internal/host declares them, so a host outside backend/ reads the same
-// list; docs/architecture/reverse.md describes each.
+// list.
 const (
 	LossPrimitive   = host.LossPrimitive
 	LossNewtype     = host.LossNewtype

@@ -5,8 +5,7 @@
 *.gif binary
 
 # Files a tool writes, marked so GitHub collapses them in diffs and the
-# code reduction routine leaves them out of its line count
-# (docs/agents/routines.md).
+# code reduction routine leaves them out of its line count.
 
 # Generated code
 *.pb.go linguist-generated

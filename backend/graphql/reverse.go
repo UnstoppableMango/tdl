@@ -45,7 +45,6 @@ var primitives = map[string]string{
 // name is the package. What regenerating needs goes in a graphql target
 // block. Under the @tdl directives an `annotate` directive writes, it
 // rebuilds the model the schema was generated from.
-// docs/architecture/schema-backends.md has the mapping.
 func (Backend) Import(_ context.Context, req *plugin.ImportRequest) (*plugin.ImportResponse, error) {
 	r := &reader{names: map[string]string{}, sums: map[string]bool{}, variants: map[string]bool{}}
 	r.Readback = req.GetReadback()

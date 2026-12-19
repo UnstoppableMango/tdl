@@ -1,5 +1,5 @@
 // Package roundtrip runs a backend forward and back over the corpus in
-// testdata/roundtrip, holding it to docs/architecture/reverse.md's goal.
+// testdata/roundtrip, holding it to giving back the model it was given.
 //
 // A case is a directory. One holding source.tdl is model first: the model
 // is generated with the `annotate` directive on and must import back

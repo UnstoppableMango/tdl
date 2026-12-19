@@ -1,5 +1,5 @@
 // Package config reads tdl.toml, the project manifest. It reads only the
-// [lossy], [post], and [check] tables so far; issue #1307 describes the rest.
+// [lossy], [post], and [check] tables so far.
 package config
 
 import (

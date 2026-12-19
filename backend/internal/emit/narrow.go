@@ -36,7 +36,7 @@ const (
 )
 
 // Narrowed is a narrowed type: a constraint a target with literal and
-// tuple types states as a type (CONTEXT.md).
+// tuple types states as a type.
 type Narrowed struct {
 	Kind NarrowKind
 	// Values is a union's members: each string's text, each number as

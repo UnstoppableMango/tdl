@@ -11,7 +11,7 @@ import (
 )
 
 // RequestHash is the hash a nondeterministic backend's output is reused
-// under (docs/adr/0002-host-reuses-nondeterministic-output.md). It covers
+// under. It covers
 // everything the backend reads but what varies with where tdl runs:
 // positions, the output path, and whether this is a dry run.
 func RequestHash(req *plugin.Request) (string, error) {

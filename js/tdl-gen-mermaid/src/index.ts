@@ -1,6 +1,6 @@
 /**
  * The mermaid backend: a model drawn as one Mermaid class diagram per
- * package. The mapping is in docs/architecture/mermaid-backend.md.
+ * package.
  *
  * @module
  */

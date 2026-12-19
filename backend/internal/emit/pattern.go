@@ -13,7 +13,7 @@ import (
 // RE2 matches: case folds and classes are written out as the code points
 // Go's Unicode tables give them, `.` is a class, and the line anchors are
 // lookaround, so the consumer's engine reads no flag and no Unicode table
-// of its own. docs/architecture/zod-backend.md's Patterns is the table.
+// of its own.
 func ECMAScript(re *syntax.Regexp) string {
 	p := &ecmaPrinter{named: map[string]bool{}}
 	p.print(re)

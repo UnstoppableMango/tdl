@@ -1,7 +1,6 @@
 // Package salesforce generates Salesforce DX source, one file per
 // component, from a resolved model: a custom object for each entity, and an
-// Apex class or enum for each value, mixin, and enum. The mapping is in
-// docs/architecture/salesforce-backend.md.
+// Apex class or enum for each value, mixin, and enum.
 package salesforce
 
 import (
@@ -61,7 +60,7 @@ func (Backend) Describe() plugin.Description {
 			// On the target block: the API version each Apex class declares.
 			{Name: "apiVersion", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnBlock)},
 			// On the target block: write what generating loses, for import.
-			// Nothing is written yet (#1461).
+			// TODO: nothing is written yet.
 			{Name: "annotate", Placements: plugin.On(plugin.OnBlock)},
 			// On the target block: also report what import would not read
 			// back.
@@ -77,8 +76,7 @@ func (Backend) Describe() plugin.Description {
 
 // Import reads custom objects and their fields into entities, each
 // picklist's values into an enum, and each Apex class into a value or an
-// enum. The mapping is in
-// docs/architecture/salesforce-backend.md.
+// enum.
 func (Backend) Import(_ context.Context, req *plugin.ImportRequest) (*plugin.ImportResponse, error) {
 	return readObjects(req.GetFiles(), req.GetReadback())
 }

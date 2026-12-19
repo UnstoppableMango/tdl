@@ -47,8 +47,7 @@ func generate(t *testing.T, m *ir.Model) (string, *plugin.Response) {
 }
 
 // validate runs cml-check, the Context Mapper parser and validator, over a
-// file. nix/cml-check.nix builds it from testdata/cmlcheck;
-// docs/architecture/contextmapper-spike.md weighs Context Mapper's own CLI.
+// file. nix/cml-check.nix builds it from testdata/cmlcheck.
 func validate(t *testing.T, f *plugin.File) {
 	t.Helper()
 	cli, ok := tooltest.Lookup(t, "cml-check")

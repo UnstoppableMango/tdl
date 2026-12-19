@@ -1475,8 +1475,8 @@ pub struct Features {
     /// nondeterministic says the same request may not produce the same files,
     /// as from a backend that hands the mapping to a language model. tdl then
     /// records a hash of each request beside the files it writes and, while a
-    /// later request hashes the same, keeps those files rather than sending
-    /// the request. See docs/adr/0002-host-reuses-nondeterministic-output.md.
+    /// later request hashes the same, reuses those files rather than sending
+    /// the request.
     ///
     /// Field 3: `nondeterministic`
     pub nondeterministic: bool,
@@ -1995,7 +1995,7 @@ impl ::buffa::ExtensionSet for DependencyFile {
 }
 /// Analysis holds facts about a model that are the same for every backend
 /// serving one target: each type reference resolved to the prelude's shapes,
-/// and what each declaration names. See docs/architecture/plugin-sdk.md.
+/// and what each declaration names.
 #[derive(Clone, PartialEq, Default)]
 pub struct Analysis {
     /// indexed like Model.types
@@ -4691,7 +4691,7 @@ pub struct Diagnostic {
         ::buffa::Inline<super::super::ir::v1::Position>,
     >,
     /// code names the kind of problem, such as "lossy.collection". A warning
-    /// a user can silence carries one; see docs/architecture/reverse.md.
+    /// a user can silence carries one.
     ///
     /// Field 4: `code`
     pub code: ::buffa::alloc::string::String,
@@ -4858,7 +4858,7 @@ impl ::buffa::ExtensionSet for Diagnostic {
 }
 /// RequestSet is what `tdl request` writes after its Handshake: every
 /// request `tdl gen` would send one target for the files given, and what
-/// stopped the others. See docs/architecture/csharp-source-generator.md.
+/// stopped the others.
 #[derive(Clone, PartialEq, Default)]
 pub struct RequestSet {
     /// requests holds one request per target block, for each file whose model

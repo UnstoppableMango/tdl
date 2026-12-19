@@ -2,7 +2,6 @@ package host
 
 // Loss codes name a fact a conversion cannot carry, in either direction.
 // A warning carrying one can be silenced in tdl.toml or with --allow-lossy.
-// docs/architecture/reverse.md describes each.
 const (
 	LossPrimitive   = "lossy.primitive"
 	LossNewtype     = "lossy.newtype"
