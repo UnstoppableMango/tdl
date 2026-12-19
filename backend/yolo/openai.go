@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/openai/openai-go/v3"
-	"github.com/openai/openai-go/v3/option"
-	"github.com/openai/openai-go/v3/shared"
+	"github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4/option"
+	"github.com/openai/openai-go/v4/shared"
 )
 
 // OpenAIEfforts are the effort levels the openai provider sends as
@@ -24,8 +24,10 @@ type OpenAI struct {
 
 // NewOpenAI returns a provider configured by opts, on top of what the
 // SDK reads from OPENAI_BASE_URL and OPENAI_API_KEY.
+// A local server often speaks plain HTTP, which the SDK allows only on
+// loopback.
 func NewOpenAI(opts ...option.RequestOption) *OpenAI {
-	return &OpenAI{client: openai.NewClient(opts...)}
+	return &OpenAI{client: openai.NewClient(append([]option.RequestOption{option.WithUnsafeAllowHTTP()}, opts...)...)}
 }
 
 // Send asks for one turn. An empty Effort sends no reasoning_effort, so a
