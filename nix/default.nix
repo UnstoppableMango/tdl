@@ -384,7 +384,7 @@ in
           {
             nativeBuildInputs = [
               pkgs.tdl
-              pkgs.dotnet-sdk
+              pkgs.dotnetCorePackages.sdk_10_0
             ];
           }
           ''

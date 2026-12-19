@@ -127,7 +127,7 @@ The generator kills the `tdl` process when Roslyn cancels the step, and passes n
 The library, `Tdl.Plugin`, and `Tdl.DotNet` target netstandard2.0 beside net10.0, since an analyzer loads into compilers on .NET Framework and .NET alike.
 A polyfill package supplies what the C# 14 syntax they use needs on netstandard2.0, such as `IsExternalInit` and `RequiredMemberAttribute`, and the few runtime APIs missing there are rewritten.
 
-Both hosts reference Roslyn 4.8, the compiler in the .NET 8 SDK, which matches the generated code's net8.0 floor.
+Both hosts reference Roslyn 5.0, the compiler in the .NET 10 SDK, which matches the generated code's net10.0 floor.
 An analyzer cannot reference a newer Roslyn than the compiler loading it, and one version in both hosts keeps them from diverging.
 
 A test like `TestHostsAgree` holds the generator to the plugin's bytes for every conformance case and the smoke model, after stripping `#line`.

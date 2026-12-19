@@ -43,7 +43,7 @@ It is file-scoped, and every type the file names outside it is written `global::
 The examples below drop `global::` for reading.
 
 The backend writes no `.csproj`.
-The output needs C# 12 and .NET 8, and nothing beyond the base class library; under `json("stj")` it needs .NET 9, for `JsonStringEnumMemberName`.
+The output needs C# 14 and .NET 10, and nothing beyond the base class library.
 
 ## The type mapping
 
@@ -467,7 +467,7 @@ Whichever of `csharp` and `fsharp` is built first creates it, and the other impo
 1. **F# writes `requires` on a type** as `type Envelope<'T when 'T :> Auditable>`, where it had warned.
 1. **F# reads `json("stj")` and `discriminant`.** FSharp.SystemTextJson's default union encoding is an adjacent `Case` and `Fields` pair, so an F# and a C# service generated from one model would have disagreed on every fielded enum. F# now writes the converter with `InternalTag`, `NamedFields`, and `UnionTagName = "kind"`, and the two profiles have one body.
 1. **F# resolves an extern through a `csharp` block** when the dependency has no `fsharp` one. F# consumes C# records and interfaces directly; the reverse needs `FSharp.Core` and reads unions through generated `Is` and `New` members, so `csharp` never reads an `fsharp` block.
-1. **The floor is .NET 8 with F# 8,** up from .NET 6, which is out of support, so both checks share one SDK.
+1. **The floor is .NET 10 with F# 10,** up from .NET 6, which is out of support, so both checks share one SDK.
 1. **F# writes `#nowarn "44"`** in the generated file, since a companion module's validation reads a deprecated field.
 
 ## Open questions
