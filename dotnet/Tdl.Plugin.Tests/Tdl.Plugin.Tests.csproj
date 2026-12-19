@@ -6,10 +6,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- xunit.v3 3.x runs under VSTest as well as Microsoft.Testing.Platform,
-		     so buildDotnetModule's dotnet test runs it. -->
+		<!-- xunit.v3.mtp-off runs under VSTest, which the .NET 10 SDK refuses
+		     for Microsoft.Testing.Platform, so buildDotnetModule's dotnet test runs it. -->
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
-		<PackageReference Include="xunit.v3" Version="4.0.4" />
+		<PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
 		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" />
 	</ItemGroup>
 
