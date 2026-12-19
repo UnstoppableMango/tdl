@@ -11,6 +11,7 @@ The cells are measured by `make features`, so a page cannot claim more than the 
 | [`smithy`](smithy.md) | Smithy |
 | [`graphql`](graphql.md) | GraphQL |
 | [`typescript`](typescript.md) | TypeScript |
+| [`java`](java.md) | Java |
 | [`jsonschema`](jsonschema.md) | JSON Schema |
 | [`openapi`](openapi.md) | OpenAPI |
 | [`salesforce`](salesforce.md) | Salesforce |
@@ -24,7 +25,6 @@ These are designed and not built yet, and each page names the phase that builds 
 
 | Backend | Target |
 | --- | --- |
-| [`java`](java.md) | Java |
 | [`python`](python.md) | Python |
 | [`rust`](rust.md) | Rust |
 | [`ocaml`](ocaml.md) | OCaml |
