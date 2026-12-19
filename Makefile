@@ -81,7 +81,7 @@ vscode-check:
 	${MAKE} -C ${VSCODE} check
 
 dotnet-test:
-	dotnet test dotnet/Tdl.slnx
+	dotnet test --solution dotnet/Tdl.slnx
 
 rust-test:
 	cargo test --manifest-path rust/Cargo.toml
