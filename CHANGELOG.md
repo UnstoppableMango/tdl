@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.7.0](https://github.com/UnstoppableMango/tdl/compare/v0.6.5...v0.7.0) (2026-12-19)
+
+
+### ⚠ BREAKING CHANGES
+
+* **csharp:** raise the generated code's floor to .NET 10 ([#1730](https://github.com/UnstoppableMango/tdl/issues/1730))
+
+### Bug Fixes
+
+* **csharp:** raise the generated code's floor to .NET 10 ([#1730](https://github.com/UnstoppableMango/tdl/issues/1730)) ([2b7a19a](https://github.com/UnstoppableMango/tdl/commit/2b7a19a733f8574d16a44135d7ac0ad23b429fe1))
+* **js:** hold jsdom below 31.3 for bun test ([#1731](https://github.com/UnstoppableMango/tdl/issues/1731)) ([bd52534](https://github.com/UnstoppableMango/tdl/commit/bd52534a0c92d00035e67fb41f236397b6f49960))
+
+
+### Dependencies
+
+* update openai-go to v4 and allow loopback HTTP ([#1729](https://github.com/UnstoppableMango/tdl/issues/1729)) ([d6553e2](https://github.com/UnstoppableMango/tdl/commit/d6553e2a2e61205746e8eb86208cf801083abfdf))
+* update xunit to v4 on Microsoft.Testing.Platform ([#1732](https://github.com/UnstoppableMango/tdl/issues/1732)) ([2ca0f25](https://github.com/UnstoppableMango/tdl/commit/2ca0f25e60be1073886573d2d3d43747a23754db))
+
 ## [0.6.5](https://github.com/UnstoppableMango/tdl/compare/v0.6.4...v0.6.5) (2026-12-17)
 
 
