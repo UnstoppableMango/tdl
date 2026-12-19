@@ -378,13 +378,13 @@ in
       # Builds the csharp plugin's files with every warning an error and the
       # SDK's analyzers, which the plugin's own tests do not run. The project
       # references nothing but the framework, so it restores nothing from
-      # NuGet.
+      # NuGet; only the SDK of its net8.0 target carries that framework.
       checks.gen-csharp =
         pkgs.runCommand "tdl-gen-csharp"
           {
             nativeBuildInputs = [
               pkgs.tdl
-              pkgs.dotnet-sdk
+              pkgs.dotnetCorePackages.sdk_8_0
             ];
           }
           ''
