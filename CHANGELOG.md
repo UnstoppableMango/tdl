@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.1](https://github.com/UnstoppableMango/tdl/compare/v0.7.0...v0.7.1) (2026-12-21)
+
+
+### Features
+
+* **salesforce:** read invocable classes back ([#1740](https://github.com/UnstoppableMango/tdl/issues/1740)) ([56d8a2a](https://github.com/UnstoppableMango/tdl/commit/56d8a2aedc455d1053af1180750813262f94e6d4))
+
+
+### Dependencies
+
+* update dependency @vscode/test-electron to v4 ([#1737](https://github.com/UnstoppableMango/tdl/issues/1737)) ([9985103](https://github.com/UnstoppableMango/tdl/commit/9985103d6c67a3ddc704ac2132dc6a85e8a1f26c))
+* update dependency mermaid to v13 ([#1738](https://github.com/UnstoppableMango/tdl/issues/1738)) ([7847cc2](https://github.com/UnstoppableMango/tdl/commit/7847cc247fd3bcfcff222cd2d4abef0702d4606c))
+
 ## [0.7.0](https://github.com/UnstoppableMango/tdl/compare/v0.6.5...v0.7.0) (2026-12-19)
 
 
