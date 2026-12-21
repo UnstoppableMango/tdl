@@ -1,0 +1,25 @@
+package salesforce
+
+type Customer: Entity {
+  name: string
+}
+
+/// What a flow sends to place an order.
+type OrderRequest {
+  /// What it's owed.
+  grandTotal: decimal
+  note: string?
+  buyer: Customer
+  lines: [LineInput]
+}
+
+type LineInput {
+  sku: string
+  quantity: int32?
+}
+
+target salesforce for salesforce {
+  OrderRequest => invocable
+  OrderRequest.note => label("Memo")
+  LineInput => invocable
+}

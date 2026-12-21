@@ -309,7 +309,7 @@ func (g *generator) invocable(d *ir.Decl) bool {
 
 // apexString quotes s as an Apex string literal.
 func apexString(s string) string {
-	return "'" + strings.NewReplacer(`\`, `\\`, `'`, `\'`, "\n", `\n`).Replace(s) + "'"
+	return "'" + strings.NewReplacer(`\`, `\\`, `'`, `\'`, "\n", `\n`, "\r", `\r`).Replace(s) + "'"
 }
 
 // apexType is the Apex type for a reference. Every Apex variable is

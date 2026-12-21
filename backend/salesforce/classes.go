@@ -191,13 +191,16 @@ func (r *reader) readClasses() {
 			for _, id := range kind.EnumConstants().AllId() {
 				v := &ast.Variant{DeclHead: r.head(c, id.GetText(), id)}
 				if inner, ok := c.body.classes[strings.ToLower(emit.Pascal(v.N))]; ok {
-					v.Fields = r.members(c, body(inner.ClassBody()))
+					v.Fields = r.members(c, c.name+"."+v.N, body(inner.ClassBody()))
 				}
 				enum.Variants = append(enum.Variants, v)
 			}
 			r.decls = append(r.decls, enum)
 		default:
-			r.decls = append(r.decls, &ast.StructDecl{DeclHead: r.head(c, c.name, decl), Keyword: "type", Members: fieldMembers(r.members(c, c.body))})
+			r.decls = append(r.decls, &ast.StructDecl{DeclHead: r.head(c, c.name, decl), Keyword: "type", Members: fieldMembers(r.members(c, c.name, c.body))})
+			if c.body.invocable() {
+				r.Directive(c.name, "invocable")
+			}
 		}
 	}
 }
@@ -232,8 +235,10 @@ func (r *reader) enum(c *class, e apex.IEnumDeclarationContext, decl antlr.Parse
 }
 
 // members reads a body's fields, each as T, warning about every other
-// member.
-func (r *reader) members(c *class, b *classBody) []*ast.Field {
+// member. An @InvocableVariable member is T only when it is required, and
+// its label and description stand for a label directive and a doc comment.
+// owner is the path a directive on a member starts with.
+func (r *reader) members(c *class, owner string, b *classBody) []*ast.Field {
 	for _, d := range b.other {
 		r.Warn(emit.LossUnsupported, ctxPos(c.file, d), "%s has a member that is not a field, %q, which is not read", c.file.GetPath(), d.GetText())
 	}
@@ -257,9 +262,78 @@ func (r *reader) members(c *class, b *classBody) []*ast.Field {
 		}
 		head := r.head(c, name, f.decl)
 		head.P = astPos(pos)
+		switch params := invocableVariable(f.decl); {
+		case params != nil:
+			typ.Optional = typ.Optional || params["required"] != "true"
+			if lbl, ok := params["label"]; ok && lbl != label(name) {
+				r.Directive(owner+"."+name, "label", reverse.StrLit(lbl))
+			}
+			if desc := params["description"]; desc != "" && c.src.Doc(f.decl) == "" {
+				head.Doc = strings.Split(desc, "\n")
+				head.DocP = make([]ast.Position, len(head.Doc))
+			}
+		case b.invocable():
+			r.Respell(emit.LossUnsupported, pos, "%s.%s has no @InvocableVariable, and regenerates with one", c.name, name)
+		}
 		out = append(out, &ast.Field{DeclHead: head, Type: typ})
 	}
 	return out
+}
+
+// invocableVariable is the parameters of the @InvocableVariable on d, by
+// lower-cased name, each a string's text or a literal as written, or nil
+// when d has none.
+func invocableVariable(d apex.IClassBodyDeclarationContext) map[string]string {
+	for _, m := range d.AllModifier() {
+		a := m.Annotation()
+		if a == nil || !strings.EqualFold(a.Id().GetText(), "InvocableVariable") {
+			continue
+		}
+		params := map[string]string{}
+		if pairs := a.ElementValuePairs(); pairs != nil {
+			for _, p := range pairs.AllElementValuePair() {
+				lit := p.ElementValue().Literal()
+				v := lit.GetText()
+				if lit.BooleanLiteral() != nil {
+					v = strings.ToLower(v)
+				} else if lit.StringLiteral() != nil {
+					v = apexUnquote(lit.GetText())
+				}
+				params[strings.ToLower(p.Id().GetText())] = v
+			}
+		}
+		return params
+	}
+	return nil
+}
+
+// invocable reports whether a body has an @InvocableVariable member.
+func (b *classBody) invocable() bool {
+	return slices.ContainsFunc(b.fields, func(f field) bool { return invocableVariable(f.decl) != nil })
+}
+
+// escapes are the characters Apex's one-letter escapes stand for.
+var escapes = map[byte]rune{'n': '\n', 'r': '\r', 't': '\t', 'b': '\b', 'f': '\f'}
+
+// apexUnquote is the text of an Apex string literal.
+func apexUnquote(s string) string {
+	var b strings.Builder
+	for i := 1; i < len(s)-1; i++ {
+		if s[i] != '\\' {
+			b.WriteByte(s[i])
+			continue
+		}
+		i++
+		if r, ok := escapes[s[i]]; ok {
+			b.WriteRune(r)
+		} else if n, err := strconv.ParseUint(s[i+1:min(i+5, len(s)-1)], 16, 16); s[i] == 'u' && err == nil && i+5 <= len(s)-1 {
+			b.WriteRune(rune(n))
+			i += 4
+		} else {
+			b.WriteByte(s[i])
+		}
+	}
+	return b.String()
 }
 
 func isKeyword(name string) bool {
