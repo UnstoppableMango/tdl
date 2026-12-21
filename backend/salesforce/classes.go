@@ -326,7 +326,7 @@ func apexUnquote(s string) string {
 		i++
 		if r, ok := escapes[s[i]]; ok {
 			b.WriteRune(r)
-		} else if n, err := strconv.ParseUint(s[i+1:min(i+5, len(s)-1)], 16, 32); s[i] == 'u' && err == nil && i+5 <= len(s)-1 {
+		} else if n, err := strconv.ParseUint(s[i+1:min(i+5, len(s)-1)], 16, 16); s[i] == 'u' && err == nil && i+5 <= len(s)-1 {
 			b.WriteRune(rune(n))
 			i += 4
 		} else {
