@@ -20,6 +20,7 @@ let
     ../backend/typescript/outline.js
     ../docs/spec.md
     ../docs/grammar.ebnf
+    ../skills
   ];
 in
 {

@@ -20,6 +20,7 @@ import (
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/internal/skills"
 	"github.com/unstoppablemango/tdl/parser"
+	library "github.com/unstoppablemango/tdl/skills"
 )
 
 const root = "../.."
@@ -316,22 +317,9 @@ func frontmatter(t *testing.T, p string) map[string]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	head, ok := strings.CutPrefix(string(data), "---\n")
-	if !ok {
-		t.Fatal("SKILL.md does not open with frontmatter")
-	}
-	head, _, ok = strings.Cut(head, "\n---\n")
-	if !ok {
-		t.Fatal("frontmatter is not closed")
-	}
-	fields := map[string]string{}
-	for line := range strings.SplitSeq(head, "\n") {
-		k, v, ok := strings.Cut(line, ":")
-		if !ok {
-			t.Errorf("frontmatter line %q is not a key and a value", line)
-			continue
-		}
-		fields[k] = strings.TrimSpace(v)
+	fields, err := library.Frontmatter(data)
+	if err != nil {
+		t.Fatal(err)
 	}
 	return fields
 }
