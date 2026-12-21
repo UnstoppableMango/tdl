@@ -1,0 +1,39 @@
+[struct-kind]
+spelling = "a Java `record`"
+notes = "Entities, values, and mixins have the same record shape; the entity conformance itself is not generated."
+
+[include]
+spelling = "record components, flattened into the including type"
+
+[enum]
+spelling = "a Java `enum`"
+notes = "Constants keep their TDL spelling, with a `name` directive as an override."
+
+[fielded-enum]
+spelling = "a sealed interface with one nested record per variant"
+
+[newtype]
+spelling = "a distinct record holding its base in a `value` component"
+
+[alias]
+spelling = "expanded where used"
+
+[optional]
+spelling = "`Optional<T>` for absence and `@Nullable T` for nullable values"
+notes = "Package types are `@NullMarked` by default; optional values remain `Optional<T>` inside collections."
+
+[collection]
+spelling = "`List<T>`, `Set<T>`, and `Map<K, V>`"
+notes = "Record constructors copy collections into unmodifiable values."
+
+[owned]
+notes = "Java has no ownership model."
+
+[name]
+spelling = "a Java identifier, escaping keywords with a trailing underscore"
+
+[number]
+notes = "Java types have no field numbers."
+
+[doc]
+spelling = "Javadoc, with `@Deprecated` for deprecated declarations and members"
