@@ -198,6 +198,9 @@ func (r *reader) readClasses() {
 			r.decls = append(r.decls, enum)
 		default:
 			r.decls = append(r.decls, &ast.StructDecl{DeclHead: r.head(c, c.name, decl), Keyword: "type", Members: fieldMembers(r.members(c, c.body))})
+			if slices.ContainsFunc(c.body.fields, func(f field) bool { return invocableVariable(f.decl) != nil }) {
+				r.Directive(c.name, "invocable")
+			}
 		}
 	}
 }
@@ -232,7 +235,8 @@ func (r *reader) enum(c *class, e apex.IEnumDeclarationContext, decl antlr.Parse
 }
 
 // members reads a body's fields, each as T, warning about every other
-// member.
+// member. An @InvocableVariable member is T only when it is required, and
+// its label and description stand for a label directive and a doc comment.
 func (r *reader) members(c *class, b *classBody) []*ast.Field {
 	for _, d := range b.other {
 		r.Warn(emit.LossUnsupported, ctxPos(c.file, d), "%s has a member that is not a field, %q, which is not read", c.file.GetPath(), d.GetText())
@@ -257,9 +261,49 @@ func (r *reader) members(c *class, b *classBody) []*ast.Field {
 		}
 		head := r.head(c, name, f.decl)
 		head.P = astPos(pos)
+		if params := invocableVariable(f.decl); params != nil {
+			typ.Optional = typ.Optional || params["required"] != "true"
+			if lbl, ok := params["label"]; ok && lbl != label(name) {
+				r.Directive(c.name+"."+name, "label", reverse.StrLit(lbl))
+			}
+			if desc := params["description"]; desc != "" && head.Doc == nil {
+				head.Doc = strings.Split(desc, "\n")
+				head.DocP = make([]ast.Position, len(head.Doc))
+			}
+		}
 		out = append(out, &ast.Field{DeclHead: head, Type: typ})
 	}
 	return out
+}
+
+// invocableVariable is the parameters of the @InvocableVariable on d, by
+// lower-cased name, each a string's text or a literal as written, or nil
+// when d has none.
+func invocableVariable(d apex.IClassBodyDeclarationContext) map[string]string {
+	for _, m := range d.AllModifier() {
+		a := m.Annotation()
+		if a == nil || !strings.EqualFold(a.Id().GetText(), "InvocableVariable") {
+			continue
+		}
+		params := map[string]string{}
+		if pairs := a.ElementValuePairs(); pairs != nil {
+			for _, p := range pairs.AllElementValuePair() {
+				lit := p.ElementValue().Literal()
+				v := strings.ToLower(lit.GetText())
+				if lit.StringLiteral() != nil {
+					v = apexUnquote(lit.GetText())
+				}
+				params[strings.ToLower(p.Id().GetText())] = v
+			}
+		}
+		return params
+	}
+	return nil
+}
+
+// apexUnquote is the text of an Apex string literal.
+func apexUnquote(s string) string {
+	return strings.NewReplacer(`\\`, `\`, `\'`, `'`, `\"`, `"`, `\n`, "\n", `\r`, "\r", `\t`, "\t").Replace(s[1 : len(s)-1])
 }
 
 func isKeyword(name string) bool {

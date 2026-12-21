@@ -227,3 +227,36 @@ func TestClassesClashAndKeywords(t *testing.T) {
 		t.Errorf("reads as\n%s", got)
 	}
 }
+
+// An @InvocableVariable is T only with required=true, whatever the case
+// of its names, and its description is the doc comment when ApexDoc is
+// missing.
+func TestInvocableClassReadBack(t *testing.T) {
+	src := `public class Ask {
+    @invocablevariable(Label='Total' Description='What it\'s owed.\nIn full.' Required=TRUE) public Decimal total;
+    @InvocableVariable(label='Memo' required=false) public String note;
+    @InvocableVariable public String sku;
+}`
+	got, diags := readBack(t, []*plugin.File{class("Ask", src)})
+	if len(diags) > 0 {
+		t.Errorf("import warns: %v", diags)
+	}
+	want := `package salesforce
+
+type Ask {
+  /// What it's owed.
+  /// In full.
+  total: decimal
+  note: string?
+  sku: string?
+}
+
+target salesforce for salesforce {
+  Ask => invocable
+  Ask.note => label("Memo")
+}
+`
+	if got != want {
+		t.Errorf("reads as\n%s\nwant\n%s", got, want)
+	}
+}

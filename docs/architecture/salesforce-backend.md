@@ -123,7 +123,8 @@ A field that is not optional is `required=true`, the one nullness Apex declares.
 Flow passes primitives, sObjects, other invocable classes, and a `List` of one of those.
 A field holding a `Set` or a `Map`, or a `List` of collections, warns `lossy.collection`, and one holding a value that is not invocable, or an enum, warns `lossy.unsupported`; either is left out of the class, which is still written.
 The backend writes data shapes only, never an `@InvocableMethod`.
-Reading an invocable class back waits on the Apex parser (#1459).
+Import reads a class with an `@InvocableVariable` member back as a struct marked `invocable`.
+A member is `T` only under `required=true`, and `T?` otherwise; a `label` other than the one its name gives is a `label` directive, and a `description` is the doc comment when the class has no ApexDoc there.
 
 ## Names
 
