@@ -236,6 +236,7 @@ func TestInvocableClassReadBack(t *testing.T) {
     @invocablevariable(Label='Total' Description='What it\'s owed.\nIn full.' Required=TRUE) public Decimal total;
     @InvocableVariable(label='Memo' required=false) public String note;
     @InvocableVariable public String sku;
+    @InvocableVariable(label='\u0041\\u0041') public String code;
 }`
 	got, diags := readBack(t, []*plugin.File{class("Ask", src)})
 	if len(diags) > 0 {
@@ -249,14 +250,49 @@ type Ask {
   total: decimal
   note: string?
   sku: string?
+  code: string?
 }
 
 target salesforce for salesforce {
   Ask => invocable
   Ask.note => label("Memo")
+  Ask.code => label("A\\u0041")
 }
 `
 	if got != want {
 		t.Errorf("reads as\n%s\nwant\n%s", got, want)
+	}
+}
+
+// A deprecated invocable member comes back without its description as a
+// doc comment.
+func TestInvocableDeprecatedComesBack(t *testing.T) {
+	comesBack(t, `package salesforce
+
+type Ask {
+  deprecated("use next") note: string
+}
+
+target salesforce for salesforce {
+  Ask => invocable
+}
+`)
+}
+
+// A variant's label directive names the variant, and a member of an
+// invocable class without @InvocableVariable is read-back loss.
+func TestInvocableVariantAndUnannotated(t *testing.T) {
+	src := `public class Pay {
+    public enum Kind { CARD }
+    public Kind kind;
+    public Card card;
+    public class Card { @InvocableVariable(label='Number') public String digits; }
+}`
+	got, diags := readBack(t, []*plugin.File{class("Pay", src), class("Ask", "public class Ask { @InvocableVariable public String a; public String b; }")})
+	if !strings.Contains(got, `Pay.CARD.digits => label("Number")`) {
+		t.Errorf("reads as\n%s\nwant a label on Pay.CARD.digits", got)
+	}
+	if len(diags) != 1 || !strings.Contains(diags[0].GetMessage(), "Ask.b has no @InvocableVariable") {
+		t.Errorf("import warns %v, want Ask.b's missing annotation", diags)
 	}
 }
