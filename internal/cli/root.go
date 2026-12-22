@@ -24,6 +24,7 @@ func newRootCmd() *cobra.Command {
 	root.AddCommand(newLspCmd())
 	root.AddCommand(newPlayCmd())
 	root.AddCommand(newRequestCmd())
+	root.AddCommand(newSkillsCmd())
 	root.AddCommand(newTokensCmd())
 	root.AddCommand(newVersionCmd())
 	return root
