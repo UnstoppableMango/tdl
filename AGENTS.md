@@ -554,7 +554,8 @@ Under `--strict`, or `[lossy] strict = true`, a warning that survives exits 1 on
 It runs no backend and writes nothing to disk, for a host that runs the backend itself, such as the C# source generator.
 With `--overlay`, standard input holds one framed `Overlay` whose texts `sema.Overlay` reads in place of the disk; the language server's loader is the same type.
 
-`skills list` prints the skill library embedded from `skills/embed.go`, each skill's name and description.
+`skills list` prints the skill library embedded from `skills/embed.go`, each skill's name and description, and `skills install` writes it into `.claude/skills/` and `.agents/skills/` at the git root, under the home directory with `--global`, or into `--dir`.
+Each folder it writes carries a `.tdl-skill` marker holding `toolVersion`; it replaces a marked folder wholesale and refuses an unmarked one without `--force`.
 
 `examples/` holds files to experiment with and is outside the conformance corpus.
 The unist, mdast, and hast models moved to [unmango/treespec](https://github.com/unmango/treespec)'s `defs/`.

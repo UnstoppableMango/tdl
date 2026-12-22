@@ -13,6 +13,7 @@ import (
 	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/parser"
+	"github.com/unstoppablemango/tdl/skills"
 )
 
 // Shell completion is cobra's: `tdl completion <shell>` writes a script
@@ -159,4 +160,17 @@ func registerCompletion(cmd *cobra.Command, flag string, f cobra.CompletionFunc)
 	if err := cmd.RegisterFlagCompletionFunc(flag, f); err != nil {
 		panic(err)
 	}
+}
+
+// completeSkills offers the embedded skills not already named, described
+// by their frontmatter.
+func completeSkills(_ *cobra.Command, args []string, toComplete string) ([]cobra.Completion, cobra.ShellCompDirective) {
+	list, _ := skills.List()
+	var out []cobra.Completion
+	for _, s := range list {
+		if strings.HasPrefix(s.Name, toComplete) && !slices.Contains(args, s.Name) {
+			out = append(out, cobra.CompletionWithDesc(s.Name, s.Description))
+		}
+	}
+	return out, cobra.ShellCompDirectiveNoFileComp
 }
