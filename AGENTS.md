@@ -59,7 +59,7 @@ Never combine `-race` with `-coverpkg`: every covered statement becomes an atomi
 `checks.go-test` and `checks.go-cover` are two derivations for this reason.
 `vscode-install` regenerates the TextMate grammar first, and `install.sh` refuses to run without a bundle built by `make`.
 
-`nix flake check` runs every check the merge gate does, and fails on anything `nix fmt` would change; `treefmt` in `flake.nix` says which files each formatter owns.
+`nix flake check` runs every check the merge gate does but the Windows jobs and Hercules's package builds, and fails on anything `nix fmt` would change; `treefmt` in `flake.nix` says which files each formatter owns.
 `.markdownlint-cli2.yaml` lists which markdown files are linted.
 
 After changing `go.mod`, run `make tidy` so `nix/gomod2nix.toml` stays in sync; otherwise `nix build` fails.
@@ -93,7 +93,7 @@ Read the doc for an area before changing it.
 
 ## Docs
 
-A change updates the one doc for its area, in the same pull request, and nothing else.
+A change updates the one doc for its area in the same pull request, plus whatever generated docs its tests hold current, such as the feature tables.
 `AGENTS.md` changes only when a command, a convention, or a rule an agent must follow changes; it never describes a feature.
 `README.md` changes only for installation and usage; what a backend generates lives in `docs/backends/`, whose tables `make features` writes.
 
