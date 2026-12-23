@@ -4,6 +4,7 @@
 package nix
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"maps"
@@ -78,25 +79,45 @@ type generator struct {
 
 	// current is the struct being rendered.
 	current *ir.Decl
+
+	// aliases is the binding of each alias the file binds.
+	aliases map[*ir.Decl]string
 }
 
 // Generate returns one .nix file: a function of lib returning an attribute
-// set of option types, one per declaration.
+// set of option types, one per declaration, with aliases bound beside them.
 func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Response, error) {
-	g := &generator{Session: emit.NewSession(req, "Nix")}
+	g := &generator{Session: emit.NewSession(req, "Nix"), aliases: map[*ir.Decl]string{}}
 	own := g.Own()
 	text := map[*ir.Decl]string{}
 	used := map[*ir.Decl]map[string]bool{}
 	skipped := map[*ir.Decl]bool{}
+	// Aliases go first, so a declaration names the ones bound. One that
+	// cannot be bound, or whose name another declaration takes, is
+	// expanded where used instead.
+	isAlias := func(d *ir.Decl) bool { return d.GetAlias() != nil }
+	taken := map[string]bool{}
 	for _, d := range own {
+		taken[g.attr(d)] = taken[g.attr(d)] || !isAlias(d)
+	}
+	order := slices.Clone(own)
+	slices.SortStableFunc(order, func(a, b *ir.Decl) int { return cmp.Compare(boolInt(!isAlias(a)), boolInt(!isAlias(b))) })
+	for _, d := range order {
 		mark := len(g.Diags)
 		g.used = map[string]bool{}
 		s, err := g.decl(d)
-		if err != nil {
+		switch {
+		case isAlias(d) && (err != nil || taken[g.attr(d)]):
+			g.Diags = g.Diags[:mark]
+			continue
+		case err != nil:
 			g.Diags = g.Diags[:mark]
 			g.Skip(err)
 			skipped[d] = true
 			continue
+		case isAlias(d) && s != "":
+			g.aliases[d] = g.attr(d)
+			taken[g.attr(d)] = true
 		}
 		text[d], used[d] = s, g.used
 	}
@@ -117,16 +138,26 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 		names[attr] = name
 	}
 	g.Cascade(own, skipped)
+	// An alias naming a skipped declaration is dropped, as is everything
+	// naming it, which Cascade has already skipped.
+	for d := range g.aliases {
+		if slices.ContainsFunc(g.TypeReferences(d.GetAlias().GetTarget()), func(r *ir.Decl) bool { return skipped[r] }) {
+			skipped[d] = true
+		}
+	}
 
-	var body []string
+	var body, exported []string
 	helped := map[string]bool{}
 	for _, d := range own {
 		if !skipped[d] && text[d] != "" {
 			body = append(body, text[d])
 			maps.Copy(helped, used[d])
+			if !isAlias(d) {
+				exported = append(exported, g.attr(d))
+			}
 		}
 	}
-	if len(body) == 0 {
+	if len(exported) == 0 {
 		return g.Response(nil), nil
 	}
 
@@ -137,9 +168,8 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 			b.WriteString(h.text)
 		}
 	}
-	b.WriteString("in\nrec {\n")
-	b.WriteString(strings.Join(body, "\n"))
-	b.WriteString("}\n")
+	b.WriteString("\n" + strings.Join(body, "\n"))
+	b.WriteString("in\n{\n  inherit\n    " + strings.Join(exported, "\n    ") + "\n    ;\n}\n")
 
 	path := "model.nix"
 	if pkg := req.GetModel().GetPackage(); pkg != "" {
@@ -155,14 +185,13 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 // nothing.
 func (g *generator) decl(d *ir.Decl) (string, error) {
 	pos, name := d.GetMeta().GetPosition(), d.GetMeta().GetName()
-	if ok, err := g.DeclaresLossy(d, func(*ir.ID) {}); !ok {
-		return "", err
+	if d.GetAlias() == nil || len(d.Params()) > 0 {
+		if ok, err := g.DeclaresLossy(d, func(*ir.ID) {}); !ok {
+			return "", err
+		}
 	}
 	e := d.GetEnumeration()
-	switch {
-	case d.GetNewtype() != nil:
-		return "", emit.Unsupported(pos, "%s is a newtype, and newtypes are not generated yet", name)
-	case e != nil && emit.Fielded(e):
+	if e != nil && emit.Fielded(e) {
 		return "", emit.Unsupported(pos, "%s has variants carrying fields, and those are not generated yet", name)
 	}
 
@@ -178,12 +207,17 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 	var b strings.Builder
 	comment(&b, "  ", d.GetMeta())
 	var err error
-	if e != nil {
+	switch {
+	case d.GetAlias() != nil:
+		err = g.alias(&b, d, attr)
+	case d.GetNewtype() != nil:
+		err = g.newtype(&b, d, attr)
+	case e != nil:
 		if g.Tagged(d.GetDirectives(), "open") {
 			g.Warn(emit.Unsupported(pos, "%s is an enum, and only a struct is open", name))
 		}
 		err = g.enum(&b, d, attr)
-	} else {
+	default:
 		err = g.structure(&b, d, attr)
 	}
 	if err != nil {
@@ -191,6 +225,14 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 	}
 	g.WarnConstraints(d)
 	return b.String(), nil
+}
+
+// boolInt is 1 for true.
+func boolInt(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
 }
 
 // attr is a declaration's attribute in the file's set.

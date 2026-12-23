@@ -25,8 +25,8 @@ No importer is planned, so every Import cell is No.
 | Mixin `include` | Yes | No | the mixin's options, copied in | |
 | Fieldless enum | Yes | No | `types.enum` of the wire values | A `wire` directive on a variant renames its wire value. |
 | Fielded enum | Planned (phase 2) | No | | |
-| Newtype | Planned (phase 2) | No | | |
-| Alias | Yes | No | expanded where used | Phase 2 makes it a `let` binding. |
+| Newtype | Warns (`lossy.newtype`) | No | its base, under its own `name` and `description` | |
+| Alias | Yes | No | a `let` binding, which the file does not export | |
 | Optional and nullable | Yes | No | `T?` left out of the value when unset, a nullable one a required `nullOr` | |
 | List, set, and map | Yes | No | `listOf`, `listOf` refusing duplicates, and `attrsOf` | A map's key is a string, a string's wire form, or a fieldless enum. |
 | `min` | Planned (phase 3) | No | | |
