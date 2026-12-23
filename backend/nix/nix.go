@@ -33,6 +33,8 @@ func (Backend) Describe() plugin.Description {
 			// A declaration's attribute in the file's set. On a field it
 			// renames the attribute and warns, since wire renames a JSON key.
 			{Name: "name", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.OnMembers()},
+			// The attribute a fielded enum's variants are told apart by.
+			{Name: "discriminant", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnBlock, plugin.OnDecl)},
 			// A field's attribute and a variant's tag on the wire.
 			{Name: "wire", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnField, plugin.OnVariant)},
 			// The file's path under out.
@@ -61,6 +63,7 @@ var helpers = []helper{
 	{"opaque", opaqueHelper},
 	{"duration", durationHelper},
 	{"set", setHelper},
+	{"taggedUnion", taggedUnionHelper},
 	{"keyed", "  keyed = key: value: types.addCheck (types.attrsOf value) (m: lib.all key.check (lib.attrNames m));\n"},
 }
 
@@ -191,10 +194,6 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 		}
 	}
 	e := d.GetEnumeration()
-	if e != nil && emit.Fielded(e) {
-		return "", emit.Unsupported(pos, "%s has variants carrying fields, and those are not generated yet", name)
-	}
-
 	attr := g.attr(d)
 	switch {
 	case !ident.MatchString(attr) || slices.Contains(keywords, attr):
@@ -245,6 +244,9 @@ func (g *generator) attr(d *ir.Decl) string {
 func (g *generator) enum(b *strings.Builder, d *ir.Decl, attr string) error {
 	if err := g.CheckTags(d); err != nil {
 		return err
+	}
+	if emit.Fielded(d.GetEnumeration()) {
+		return g.tagged(b, d, attr)
 	}
 	variants := d.GetEnumeration().GetVariants()
 	if len(variants) == 0 {

@@ -78,6 +78,26 @@ type Parcel { weight: decimal<kg> where { min(0) } }
 // and ok whether that succeeds, and returns the list as JSON.
 func evaluate(t *testing.T, out, checks string) string {
 	t.Helper()
+	b, err := run(t, out, checks)
+	if err != nil {
+		t.Fatalf("nix-instantiate: %v\n%s", err, b)
+	}
+	return b
+}
+
+// failure evaluates expr as evaluate does, and returns the error it fails
+// with.
+func failure(t *testing.T, out, expr string) string {
+	t.Helper()
+	b, err := run(t, out, expr)
+	if err == nil {
+		t.Fatalf("%s evaluates to %s", expr, b)
+	}
+	return b
+}
+
+func run(t *testing.T, out, checks string) (string, error) {
+	t.Helper()
 	if testing.Short() {
 		t.Skip("short")
 	}
@@ -98,10 +118,7 @@ func evaluate(t *testing.T, out, checks string) string {
   ok = type: v: (builtins.tryEval (eval type v)).success;
 in ` + checks
 	b, err := exec.Command("nix-instantiate", "--eval", "--strict", "--json", "-E", expr).CombinedOutput()
-	if err != nil {
-		t.Fatalf("nix-instantiate: %v\n%s", err, b)
-	}
-	return strings.TrimSpace(string(b))
+	return strings.TrimSpace(string(b)), err
 }
 
 func TestStructEvaluates(t *testing.T) {
