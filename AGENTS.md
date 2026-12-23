@@ -342,7 +342,8 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   A primitive JSON writes as a string is a `strMatching` its wire form, and `uint64` warns under `lossy.primitive`.
   A newtype is its base under its own `name` and `description` (`lossy.newtype`), and a reference written through an alias names the alias's binding, which `emit.Ref.Alias` carries.
   A fielded enum is `taggedUnion`, which picks a variant's `struct` by the discriminant, renamed by `discriminant`, and delegates the merge to it; each variant's discriminant option is an `enum` of its one wire value.
-  Phase 1 is built, and #1437 tracks the rest: defaults, constraints, generics, and externs warn or are skipped.
+  A default is the option's `default`, checked in `default.go` against the field's type, so one the type refuses, or one on `T?`, warns under `lossy.default` and is left out.
+  Phases 1 and 2 are built, and #1437 tracks the rest: constraints, generics, and externs warn or are skipped.
   Tests run `nixfmt --check` when it is on `PATH`, and evaluate values through `lib.evalModules` when `nix-instantiate` and `<nixpkgs>` are found; `checks.gen-nix` always does both over the smoke model with `testdata/nix/smoke.nix`.
 - `backend/salesforce`: Salesforce DX source, one file per component.
   An entity is a custom object, with a warning for each field that has no column; values, mixins, and enums are Apex.
