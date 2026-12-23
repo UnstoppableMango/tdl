@@ -47,8 +47,10 @@ type Ref struct {
 	Extern *ir.Extern
 
 	// ID is the type table entry, after alias expansion.
-	ID  *ir.ID
-	Pos *ir.Position
+	ID *ir.ID
+	// Alias is the alias the reference was written through, if any.
+	Alias *ir.Decl
+	Pos   *ir.Position
 }
 
 // Resolve walks a type reference into a [Ref], or returns an
@@ -67,7 +69,7 @@ func (s *Session) Resolve(id *ir.ID) (*Ref, error) {
 		return nil, s.refuse(r)
 	}
 
-	ref := &Ref{ID: id}
+	ref := &Ref{ID: id, Alias: s.alias(id)}
 	if v.GetId().GetIndex() != id.GetIndex() {
 		ref.ID = v.GetId()
 	}
@@ -117,7 +119,22 @@ func (s *Session) Resolve(id *ir.ID) (*Ref, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The analysis expands an element's alias, which the type as written
+	// still names.
+	if args := t.GetArgs(); ref.Key != nil && len(args) == 2 {
+		ref.Key.Alias, ref.Elem.Alias = s.alias(args[0]), s.alias(args[1])
+	} else if ref.Elem != nil && len(args) == 1 {
+		ref.Elem.Alias = s.alias(args[0])
+	}
 	return ref, nil
+}
+
+// alias is the alias a type reference names, or nil.
+func (s *Session) alias(id *ir.ID) *ir.Decl {
+	if d := s.Model.Decl(s.Model.Type(id).GetCtor()); d.GetAlias() != nil {
+		return d
+	}
+	return nil
 }
 
 // refuse words a refusal from the analysis as this target's warning.

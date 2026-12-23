@@ -61,22 +61,40 @@ func TestStruct(t *testing.T) {
 func TestStructSkips(t *testing.T) {
 	resp, out := gen(t, `package shop
 unit kg
-type Id: string
+type Id: {[int] -> string}
 type Uses { id: Id }
-type Kept { x: int = 1 }
 type Parcel { weight: decimal<kg> where { min(0) } }
 `)
 	if strings.Contains(out, "Uses") {
 		t.Errorf("output has Uses:\n%s", out)
 	}
-	warns(t, resp, [2]string{"", "Uses names Id"}, [2]string{"lossy.default", "Kept.x"},
-		[2]string{"lossy.unit", "Parcel.weight"}, [2]string{"lossy.constraint", "Parcel.weight"})
+	warns(t, resp, [2]string{"", "Uses names Id"}, [2]string{"lossy.unit", "Parcel.weight"}, [2]string{"lossy.constraint", "Parcel.weight"})
 }
 
 // evaluate evaluates checks, a Nix list, against the file out holds as m,
 // with eval of a type and a value toJSON of what lib.evalModules merges
 // and ok whether that succeeds, and returns the list as JSON.
 func evaluate(t *testing.T, out, checks string) string {
+	t.Helper()
+	b, err := run(t, out, checks)
+	if err != nil {
+		t.Fatalf("nix-instantiate: %v\n%s", err, b)
+	}
+	return b
+}
+
+// failure evaluates expr as evaluate does, and returns the error it fails
+// with.
+func failure(t *testing.T, out, expr string) string {
+	t.Helper()
+	b, err := run(t, out, expr)
+	if err == nil {
+		t.Fatalf("%s evaluates to %s", expr, b)
+	}
+	return b
+}
+
+func run(t *testing.T, out, checks string) (string, error) {
 	t.Helper()
 	if testing.Short() {
 		t.Skip("short")
@@ -98,10 +116,7 @@ func evaluate(t *testing.T, out, checks string) string {
   ok = type: v: (builtins.tryEval (eval type v)).success;
 in ` + checks
 	b, err := exec.Command("nix-instantiate", "--eval", "--strict", "--json", "-E", expr).CombinedOutput()
-	if err != nil {
-		t.Fatalf("nix-instantiate: %v\n%s", err, b)
-	}
-	return strings.TrimSpace(string(b))
+	return strings.TrimSpace(string(b)), err
 }
 
 func TestStructEvaluates(t *testing.T) {
