@@ -10,14 +10,14 @@ spelling = "`types.enum` of the wire values"
 notes = "A `wire` directive on a variant renames its wire value."
 
 [fielded-enum]
-planned = "phase 2"
+spelling = "a `taggedUnion` of submodules, told apart by `kind`"
+notes = "A `discriminant` directive renames `kind`; each variant's holds only its wire value."
 
 [newtype]
-planned = "phase 2"
+spelling = "its base, under its own `name` and `description`"
 
 [alias]
-spelling = "expanded where used"
-notes = "Phase 2 makes it a `let` binding."
+spelling = "a `let` binding, which the file does not export"
 
 [optional]
 spelling = "`T?` left out of the value when unset, a nullable one a required `nullOr`"
@@ -46,7 +46,8 @@ planned = "phase 3"
 planned = "phase 3"
 
 [default]
-planned = "phase 2"
+spelling = "the option's `default`"
+notes = "One the field's type refuses, or on `T?`, warns and is left out."
 
 [key]
 notes = "The target has no methods."

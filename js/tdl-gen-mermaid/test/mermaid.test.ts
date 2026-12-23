@@ -88,7 +88,7 @@ describe("mermaid", () => {
 		assert.ok(d.reuse);
 		assert.deepEqual(
 			d.directives?.map((s) => s.name),
-			["format", "service", "rpc", "stream"],
+			["format", "direction", "hide", "link", "service", "rpc", "stream"],
 		);
 	});
 
