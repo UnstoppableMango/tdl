@@ -226,6 +226,7 @@ The plugin protocol in `docs/architecture/plugins.md` is complete.
   `Request` builds every request a host sends, returning a length that can never hold or a refused pin as errors to report before the backend runs, and renaming a block directive in a deprecated spelling (`host.Rename`).
   Under an `annotate` directive it also carries the model as TDL (`source.go`), which `emit`'s annotation helpers read; `Imported` lowers an import response that returns TDL source instead of a model.
 - `internal/gen`: the compiler side of the plugin protocol: the backend registry, request building, and running a target through `internal/output`.
+  `requests.go`'s `Requests` builds every block's request for one model and target: the directive check once, `analysis.Request` per block, and `Depend` for a nondeterministic backend, dropping a block on a fatal diagnostic; `tdl request` builds through it.
   `run.go` reuses a nondeterministic backend's output while its request hashes the same (`hash.go`, ADR-0002).
   `deps.go` adds to such a backend's request, before hashing, each extern's declaration and the files each dependency's own block for the target last wrote, so regenerating a dependency regenerates its dependents.
   `post.go` runs the commands a target block's `post` directive names, through `tdl.toml`'s `[post]` table, over each returned file before anything is compared or written.
