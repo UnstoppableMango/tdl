@@ -1,5 +1,5 @@
-// Package docs embeds the specification, for a backend that hands it to a
-// language model as the explanation of TDL.
+// Package docs embeds the specification and its grammar, which the skill
+// library copies into its references.
 package docs
 
 import _ "embed"

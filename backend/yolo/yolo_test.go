@@ -22,6 +22,7 @@ import (
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
 	"github.com/unstoppablemango/tdl/plugin"
+	"github.com/unstoppablemango/tdl/skills"
 )
 
 // record re-records every case against its provider's live API, which
@@ -591,7 +592,8 @@ func TestTurnsAreBounded(t *testing.T) {
 }
 
 // The prompt carries the language, the instructions, the model as TDL,
-// the directives chosen, every loss code, and the spec.
+// the directives chosen, every loss code, and the tdl-modeling skill's
+// references.
 func TestPrompt(t *testing.T) {
 	src := strings.Replace(order, `language("elixir")`,
 		`language("elixir")
@@ -620,8 +622,14 @@ func TestPrompt(t *testing.T) {
 			t.Errorf("the system prompt does not explain %s", code)
 		}
 	}
-	if !strings.Contains(c.System, "# TDL") && !strings.Contains(c.System, "TDL specification") {
-		t.Error("the system prompt lacks the spec")
+	for _, ref := range []string{"spec.md", "grammar.ebnf", "std.tdl"} {
+		want, err := fs.ReadFile(skills.FS, "tdl-modeling/references/"+ref)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(c.System, string(want)) {
+			t.Errorf("the system prompt lacks the reference %s", ref)
+		}
 	}
 	var names []string
 	for _, tool := range c.Tools {

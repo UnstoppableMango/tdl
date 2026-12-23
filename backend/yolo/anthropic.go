@@ -52,7 +52,7 @@ func (a *Anthropic) Send(ctx context.Context, c *Conversation) (Message, error) 
 		System:    []anthropic.TextBlockParam{{Text: c.System}},
 		Tools:     tools,
 		Messages:  msgs,
-		// Every turn resends the system prompt, the spec, and the model.
+		// Every turn resends the system prompt, the references, and the model.
 		CacheControl: anthropic.NewCacheControlEphemeralParam(),
 	}
 	if c.Effort != "" {
