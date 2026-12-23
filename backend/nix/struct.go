@@ -22,13 +22,26 @@ var prims = map[string]string{
 	"uint64":   "types.ints.unsigned",
 	"float32":  "types.number",
 	"float64":  "types.number",
-	"bytes":    matching(`([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?`),
-	"decimal":  matching(`-?[0-9]+(\.[0-9]+)?`),
-	"uuid":     matching(`[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff`),
-	"date":     matching(date),
-	"instant":  matching(date + `[Tt]` + hms + `(\.[0-9]+)?([Zz]|[+-]([01][0-9]|2[0-3]):[0-5][0-9])`),
+	"bytes":    matching(wireForms["bytes"]),
+	"decimal":  matching(wireForms["decimal"]),
+	"uuid":     matching(wireForms["uuid"]),
+	"date":     matching(wireForms["date"]),
+	"instant":  matching(wireForms["instant"]),
 	"duration": "duration",
 }
+
+// wireForms is the POSIX ERE each string-written primitive's wire form
+// matches, which RE2 reads alike. The duration helper checks more.
+var wireForms = map[string]string{
+	"bytes":    `([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?`,
+	"decimal":  `-?[0-9]+(\.[0-9]+)?`,
+	"uuid":     `[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff`,
+	"date":     date,
+	"instant":  date + `[Tt]` + hms + `(\.[0-9]+)?([Zz]|[+-]([01][0-9]|2[0-3]):[0-5][0-9])`,
+	"duration": durationForm,
+}
+
+const durationForm = `P([0-9]+W|([0-9]+Y)?([0-9]+M)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.,][0-9]+)?S)?)?)`
 
 // The wire forms of RFC 3339's full-date and time, as zod and JSON Schema
 // read them.
@@ -92,7 +105,7 @@ const opaqueHelper = `  opaque =
 // check refuses P, and a T ending it, which hold no component.
 const durationHelper = `  duration =
     types.addCheck
-      (types.strMatching "P([0-9]+W|([0-9]+Y)?([0-9]+M)?([0-9]+D)?(T([0-9]+H)?([0-9]+M)?([0-9]+([.,][0-9]+)?S)?)?)")
+      (types.strMatching "` + durationForm + `")
       (s: builtins.match "P|.*T" s == null);
 `
 
@@ -185,9 +198,6 @@ func (g *generator) field(b *strings.Builder, owner string, f *ir.Field, seen ma
 	if g.hasUnit(f.GetType(), map[int32]bool{}) {
 		g.Lossy(emit.LossUnit, pos, "%s.%s is measured in a unit, which Nix does not carry", owner, f.GetMeta().GetName())
 	}
-	if f.GetDefaultValue() != nil {
-		g.Lossy(emit.LossDefault, pos, "%s.%s's default is not generated yet", owner, f.GetMeta().GetName())
-	}
 
 	fn := "mkOption"
 	if optional {
@@ -195,6 +205,9 @@ func (g *generator) field(b *strings.Builder, owner string, f *ir.Field, seen ma
 		g.used[fn] = true
 	}
 	fmt.Fprintf(b, "    %s = %s {\n      type = %s;\n", key(attr), fn, t)
+	if v, ok := g.defaultValue(owner, f, r, optional); ok {
+		fmt.Fprintf(b, "      default = %s;\n", v)
+	}
 	if doc := description(f.GetMeta()); doc != "" {
 		fmt.Fprintf(b, "      description = %s;\n", str(doc))
 	}

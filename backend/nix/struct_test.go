@@ -63,14 +63,12 @@ func TestStructSkips(t *testing.T) {
 unit kg
 type Id: {[int] -> string}
 type Uses { id: Id }
-type Kept { x: int = 1 }
 type Parcel { weight: decimal<kg> where { min(0) } }
 `)
 	if strings.Contains(out, "Uses") {
 		t.Errorf("output has Uses:\n%s", out)
 	}
-	warns(t, resp, [2]string{"", "Uses names Id"}, [2]string{"lossy.default", "Kept.x"},
-		[2]string{"lossy.unit", "Parcel.weight"}, [2]string{"lossy.constraint", "Parcel.weight"})
+	warns(t, resp, [2]string{"", "Uses names Id"}, [2]string{"lossy.unit", "Parcel.weight"}, [2]string{"lossy.constraint", "Parcel.weight"})
 }
 
 // evaluate evaluates checks, a Nix list, against the file out holds as m,

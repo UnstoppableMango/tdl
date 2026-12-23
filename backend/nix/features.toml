@@ -46,7 +46,8 @@ planned = "phase 3"
 planned = "phase 3"
 
 [default]
-planned = "phase 2"
+spelling = "the option's `default`"
+notes = "One the field's type refuses, or on `T?`, warns and is left out."
 
 [key]
 notes = "The target has no methods."
