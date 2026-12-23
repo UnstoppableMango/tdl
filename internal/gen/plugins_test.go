@@ -11,6 +11,7 @@ import (
 
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/gen"
+	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/internal/tooltest"
 	"github.com/unstoppablemango/tdl/parser"
@@ -172,3 +173,25 @@ func checkCorpusFiles(t *testing.T, dir string, files []*plugin.File) {
 
 func TestMermaidCases(t *testing.T)  { checkPluginCases(t, "mermaid") }
 func TestMermaidCorpus(t *testing.T) { checkPluginCorpus(t, "mermaid") }
+
+// TestMermaidRefusesDirection holds the host to refusing a direction the
+// plugin's description does not list, before the plugin runs.
+func TestMermaidRefusesDirection(t *testing.T) {
+	backend, missing := gen.Resolve("mermaid")
+	tooltest.Need(t, missing)
+	src := "package shop\n\ntype Order {\n  id: string\n}\n\ntarget mermaid for shop {\n  direction(\"UP\")\n}\n"
+	file, err := parser.Parse("shop.tdl", strings.NewReader(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	model, diags := sema.Lower(file)
+	if len(diags) > 0 {
+		t.Fatal(diags.Error())
+	}
+	for _, p := range host.CheckDirectives("mermaid", model, backend.Describe()) {
+		if p.GetSeverity() == plugin.Severity_SEVERITY_ERROR && strings.Contains(p.GetMessage(), "UP") {
+			return
+		}
+	}
+	t.Error("direction(\"UP\") was not refused")
+}

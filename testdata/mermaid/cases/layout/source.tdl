@@ -1,0 +1,16 @@
+// direction sets the diagram's direction, and link makes a class a link.
+package shop
+
+type Order {
+  id: string
+  buyer: User
+}
+
+type User {
+  id: string
+}
+
+target mermaid for shop {
+  direction("LR")
+  Order => link("https://example.com/order?id=\"1\"")
+}

@@ -1,0 +1,42 @@
+// A hidden declaration draws no class, and each edge to it is lifted to the
+// drawn declarations it reaches.
+package widgets
+
+type Widget {
+  id: string
+}
+
+type GetWidgetRequest {
+  id: string
+  widget: Widget
+}
+
+type GetWidgetResponse {
+  widgets: [Widget]
+  next: GetWidgetRequest?
+}
+
+// Hidden declarations reaching each other end.
+type Ping {
+  pong: Pong?
+}
+
+type Pong {
+  ping: Ping
+  widget: Widget?
+}
+
+type WidgetService {
+  request: GetWidgetRequest owned
+  response: GetWidgetResponse
+  ping: Ping
+  secret: Widget
+}
+
+target mermaid for widgets {
+  GetWidgetRequest => hide
+  GetWidgetResponse => hide
+  Ping => hide
+  Pong => hide
+  WidgetService.secret => hide
+}
