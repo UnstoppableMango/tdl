@@ -59,22 +59,11 @@ runCommand "tdl-npm-check"
     npx --offline tdl gen --target mermaid -o out source.tdl
     diff ${../../testdata/mermaid/corpus/smoke/want/smoke.mmd} out/smoke.mmd
 
-    # tdl-gen-typescript, for the content mapper, resolves the same way.
-    node -e '
-      const { spawnSync } = require("node:child_process");
-      const { binaryPath } = require("@unmango/tdl/resolve");
-      const run = spawnSync(binaryPath("tdl-gen-typescript"), ["--help"], { encoding: "utf8" });
-      if (!run.stderr.includes("usage: tdl-gen-typescript")) {
-        console.error("tdl-gen-typescript did not run:", run.error ?? run.stderr);
-        process.exit(1);
-      }
-    '
-
-    # tsc runs the mapper, which runs tdl-gen-typescript from the platform
-    # package, since nothing puts it on PATH.
-    cp -r ${../../backend/typescript/testdata/mapper}/. .
-    chmod -R u+w .
-    tsc --noEmit --runExternalCode -p .
+    # No tdl-gen-typescript is on PATH: the mapper runs the platform package's.
+    cp -r ${../../backend/typescript/testdata/mapper}/. mapper
+    chmod -R u+w mapper
+    ln -s ../node_modules mapper/node_modules
+    tsc --noEmit --runExternalCode -p mapper
 
     # The remark plugin finds tdl through @unmango/tdl/resolve. Its
     # transformer runs on a hand-written tree, since remark is not here.

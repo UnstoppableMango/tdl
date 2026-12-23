@@ -383,8 +383,7 @@ func TestMapperUnderTsc(t *testing.T) {
 	tsc := tsc71(t)
 	tooltest.Require(t, "node")
 
-	// The packages as they ship: @unmango/tdl-typescript runs
-	// tdl-gen-typescript from @unmango/tdl's platform package.
+	// The packages as they ship.
 	project := t.TempDir()
 	if err := os.CopyFS(project, os.DirFS(filepath.Join("testdata", "mapper"))); err != nil {
 		t.Fatal(err)
