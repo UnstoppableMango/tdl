@@ -56,7 +56,7 @@ A host built before the target field sends none (ADR-0003).
 
 One plugin executable may serve several backends, such as `csharp` and `fsharp` from one Native AOT binary.
 Each target is still started as `tdl-gen-<target>`, typically a link to the shared executable, and one connection serves one target.
-The Go SDK takes every backend in the plugin's main, `plugin.Serve(csharp.Backend{}, fsharp.Backend{})`, and picks one at the handshake by its description's name:
+The Go SDK takes every backend in the plugin's main, `plugin.Serve(csharp.Backend{}, fsharp.Backend{})`, as the .NET SDK's `Server.Run(new CSharpBackend(), new FSharpBackend())` does, and each picks one at the handshake by its description's name:
 
 1. the handshake's target;
 1. with no target and one backend, that backend;
