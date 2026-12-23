@@ -85,16 +85,16 @@ A field from a mixin the diagram does not draw, one of another package's, stays 
 
 An extern a field names is a memberless class inside `namespace <package id> { }`, with no warning: `namespace acme_money { class Money }`.
 Its id is its name, with `_` appended while a declaration or a variant holds it, and then labelled with the name.
+A namespace's id is the package's, with `_` appended while Mermaid reserves it or a class holds it.
 
 ### Hidden declarations and fields
 
 A declaration under `hide` has no class, and its own fields draw nothing.
-Each field edge to it is lifted: replaced by one edge from the same class to each drawn declaration or extern the hidden declaration's fields reach, following hidden declarations transitively, each once, so a cycle of them ends.
-A lifted edge keeps its kind and label, and its far end's cardinality is the widest on the path it followed, `*` over `0..1` over `1`; two paths to one class draw one edge.
-With its request and response hidden, a service holding `request: GetWidgetRequest`, whose request holds a `Widget`, draws `WidgetService "1" --> "1" Widget : request`.
+Each field edge to it is lifted: replaced by one edge from the same class to each drawn declaration or extern the hidden declaration's fields reach, following hidden declarations transitively, each once per path, so a cycle of them ends.
+A lifted edge keeps its kind and label, and its far end's cardinality is the widest on the path it followed, `*` over `0..1` over `1`; two paths to one class draw one edge, with the wider cardinality.
+With its request and response hidden, a service owning `request: GetWidgetRequest`, whose request holds a `Widget`, draws `WidgetService "1" *-- "1" Widget : request`.
 A hidden mixin's fields stay members of each structure including it, as for a mixin the diagram does not draw, and a realization edge to a hidden class is dropped.
 A field under `hide` has no member and no edge, and lifting does not follow it.
-A namespace's id is the package's, with `_` appended while Mermaid reserves it or a class holds it.
 
 ## Directives
 

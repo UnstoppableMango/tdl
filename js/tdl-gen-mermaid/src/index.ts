@@ -347,8 +347,8 @@ class Diagram {
 
 	// Adds to `out` the class id of each drawn declaration and extern a type
 	// names, with its far end's cardinality. A hidden declaration is replaced
-	// by what its shown fields reach, once, so a cycle of them ends; a target
-	// reached more than once keeps the widest cardinality.
+	// by what its shown fields reach, once per path, so a cycle of them ends;
+	// a target reached more than once keeps the widest cardinality.
 	#targets(id: ir.ID, many: string, through: Set<ir.Decl>, out: Map<string, string>): void {
 		const add = (to: string, m: string) => out.set(to, wider(out.get(to) ?? m, m));
 		for (const d of this.#s.typeReferences([id])) {
@@ -360,6 +360,7 @@ class Diagram {
 				for (const t of this.#reach(d)) {
 					this.#targets(t, wider(many, this.#cardinality(t)), through, out);
 				}
+				through.delete(d);
 			}
 		}
 		for (const to of this.#externsNamed(id)) {
@@ -372,9 +373,9 @@ class Diagram {
 		switch (d.node.case) {
 			case "structure":
 			case "class":
-				return this.#shown(d.node.value.fields).flatMap((f) => (f.type ? [f.type] : []));
+				return this.#types(d.node.value.fields);
 			case "enumeration":
-				return variants(d).flatMap((v) => this.#shown(v.fields).flatMap((f) => (f.type ? [f.type] : [])));
+				return variants(d).flatMap((v) => this.#types(v.fields));
 			case "newtype":
 				return d.node.value.base ? [d.node.value.base] : [];
 			default:
@@ -461,6 +462,10 @@ class Diagram {
 			return;
 		}
 		this.lines.push(`  class ${id} {`, ...body.map((m) => `    ${m}`), "  }");
+	}
+
+	#types(fs: readonly ir.Field[]): ir.ID[] {
+		return this.#shown(fs).flatMap((f) => (f.type ? [f.type] : []));
 	}
 
 	#members(fs: readonly ir.Field[]): string[] {
@@ -572,10 +577,11 @@ const KEYWORDS = new Set([
 	"style",
 ]);
 
+const CARDINALITIES = ["1", "0..1", "*"];
+
 // The wider of two cardinalities: `*` over `0..1` over `1`.
 function wider(a: string, b: string): string {
-	const rank = ["1", "0..1", "*"];
-	return rank.indexOf(a) >= rank.indexOf(b) ? a : b;
+	return CARDINALITIES.indexOf(a) >= CARDINALITIES.indexOf(b) ? a : b;
 }
 
 // A declaration's type parameters, as `~T~`, or nothing.

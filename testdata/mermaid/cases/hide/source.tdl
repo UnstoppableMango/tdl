@@ -16,7 +16,7 @@ type GetWidgetResponse {
   next: GetWidgetRequest?
 }
 
-// Hidden declarations reaching each other end.
+// A cycle of hidden declarations ends.
 type Ping {
   pong: Pong?
 }
@@ -26,10 +26,21 @@ type Pong {
   widget: Widget?
 }
 
+// Two paths to one class draw one edge, the wider.
+type Holder {
+  widget: Widget
+}
+
+type Pair {
+  one: Holder
+  many: [Holder]
+}
+
 type WidgetService {
   request: GetWidgetRequest owned
   response: GetWidgetResponse
   ping: Ping
+  pair: Pair
   secret: Widget
 }
 
@@ -38,5 +49,7 @@ target mermaid for widgets {
   GetWidgetResponse => hide
   Ping => hide
   Pong => hide
+  Holder => hide
+  Pair => hide
   WidgetService.secret => hide
 }
