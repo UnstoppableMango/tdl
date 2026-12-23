@@ -24,6 +24,7 @@ type Ping {
 type Pong {
   ping: Ping
   widget: Widget?
+  many: [Widget]
 }
 
 // Two paths to one class draw one edge, the wider.
@@ -32,8 +33,14 @@ type Holder {
 }
 
 type Pair {
-  one: Holder
   many: [Holder]
+  one: Holder
+}
+
+// A hidden mixin's fields are members of what includes it, but for hidden ones.
+mixin Audited {
+  by: Widget
+  seen: [Widget]
 }
 
 type WidgetService {
@@ -42,6 +49,7 @@ type WidgetService {
   ping: Ping
   pair: Pair
   secret: Widget
+  include Audited
 }
 
 target mermaid for widgets {
@@ -49,7 +57,10 @@ target mermaid for widgets {
   GetWidgetResponse => hide
   Ping => hide
   Pong => hide
+  Pong.many => hide
   Holder => hide
   Pair => hide
   WidgetService.secret => hide
+  Audited => hide
+  Audited.seen => hide
 }

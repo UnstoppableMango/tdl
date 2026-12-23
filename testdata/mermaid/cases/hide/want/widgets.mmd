@@ -8,8 +8,10 @@ classDiagram
     +GetWidgetResponse response
     +Ping ping
     +Pair pair
+    +Widget by
   }
   WidgetService "1" *-- "1" Widget : request
   WidgetService "1" --> "*" Widget : response
   WidgetService "1" --> "0..1" Widget : ping
   WidgetService "1" --> "*" Widget : pair
+  WidgetService "1" --> "1" Widget : by

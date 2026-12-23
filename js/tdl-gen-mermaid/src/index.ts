@@ -275,8 +275,10 @@ class Diagram {
 		return own.flatMap((d) => {
 			const id = this.#ids.get(d);
 			const url = this.#s.text(d.directives, "link");
-			// Mermaid's strings end at the first quote.
-			return id !== undefined && url ? [`  click ${id} href "${url.replaceAll('"', "%22")}"`] : [];
+			// Mermaid's strings end at the first quote, and a line break would
+			// end the diagram.
+			const href = url?.replace(/["\p{Cc}]/gu, encodeURIComponent);
+			return id !== undefined && href ? [`  click ${id} href "${href}"`] : [];
 		});
 	}
 
@@ -312,8 +314,14 @@ class Diagram {
 		return this.#shown(fs).filter((f) => !this.#mixin(f));
 	}
 
+	// The fields not under hide. A field copied from a mixin carries no
+	// directives, so its hide is read from the mixin's own field.
 	#shown(fs: readonly ir.Field[]): ir.Field[] {
-		return fs.filter((f) => !this.#s.tagged(f.directives, "hide"));
+		return fs.filter((f) => {
+			const m = f.includedFrom && this.#s.declAt(f.includedFrom);
+			const src = m ? fields(m).find((x) => x.meta?.name === f.meta?.name) : undefined;
+			return !this.#s.tagged(f.directives, "hide") && !(src && this.#s.tagged(src.directives, "hide"));
+		});
 	}
 
 	#conforms(from: string, refs: readonly ir.ClassRef[]): void {
@@ -347,20 +355,20 @@ class Diagram {
 
 	// Adds to `out` the class id of each drawn declaration and extern a type
 	// names, with its far end's cardinality. A hidden declaration is replaced
-	// by what its shown fields reach, once per path, so a cycle of them ends;
+	// by what its shown fields reach, once per cardinality it is reached with,
+	// so a cycle of them ends and a shared one is walked at most three times;
 	// a target reached more than once keeps the widest cardinality.
-	#targets(id: ir.ID, many: string, through: Set<ir.Decl>, out: Map<string, string>): void {
+	#targets(id: ir.ID, many: string, through: Set<string>, out: Map<string, string>): void {
 		const add = (to: string, m: string) => out.set(to, wider(out.get(to) ?? m, m));
 		for (const d of this.#s.typeReferences([id])) {
 			const to = this.#ids.get(d);
 			if (to !== undefined) {
 				add(to, many);
-			} else if (this.#hidden.has(d) && !through.has(d)) {
-				through.add(d);
+			} else if (this.#hidden.has(d) && !through.has(`${d.meta?.name} ${many}`)) {
+				through.add(`${d.meta?.name} ${many}`);
 				for (const t of this.#reach(d)) {
 					this.#targets(t, wider(many, this.#cardinality(t)), through, out);
 				}
-				through.delete(d);
 			}
 		}
 		for (const to of this.#externsNamed(id)) {

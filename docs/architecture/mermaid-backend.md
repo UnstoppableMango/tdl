@@ -90,11 +90,12 @@ A namespace's id is the package's, with `_` appended while Mermaid reserves it o
 ### Hidden declarations and fields
 
 A declaration under `hide` has no class, and its own fields draw nothing.
-Each field edge to it is lifted: replaced by one edge from the same class to each drawn declaration or extern the hidden declaration's fields reach, following hidden declarations transitively, each once per path, so a cycle of them ends.
+Each field edge to it is lifted: replaced by one edge from the same class to each drawn declaration or extern the hidden declaration's fields reach, following hidden declarations transitively, each once per cardinality it is reached with, so a cycle of them ends.
 A lifted edge keeps its kind and label, and its far end's cardinality is the widest on the path it followed, `*` over `0..1` over `1`; two paths to one class draw one edge, with the wider cardinality.
 With its request and response hidden, a service owning `request: GetWidgetRequest`, whose request holds a `Widget`, draws `WidgetService "1" *-- "1" Widget : request`.
-A hidden mixin's fields stay members of each structure including it, as for a mixin the diagram does not draw, and a realization edge to a hidden class is dropped.
+A hidden mixin's fields stay members of each structure including it, as for a mixin the diagram does not draw, but for those under `hide`, and a realization edge to a hidden class is dropped.
 A field under `hide` has no member and no edge, and lifting does not follow it.
+A hidden generic declaration's fields are read as written, so `Box<Widget>` through a hidden `type Box<T> { items: [T] }` lifts to `Widget` with the cardinality of `Box<Widget>`, not of `[T]`.
 
 ## Directives
 
