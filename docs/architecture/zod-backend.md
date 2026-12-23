@@ -1,7 +1,7 @@
 # The Zod backend
 
 Design document.
-Phases 1, 2, and 3 are built; the rest is tracked in [#1230](https://github.com/UnstoppableMango/tdl/issues/1230).
+Phases 1 to 4 are built; the rest is tracked in [#1230](https://github.com/UnstoppableMango/tdl/issues/1230).
 
 The Zod backend turns a resolved model into a TypeScript module of [Zod](https://zod.dev) schemas.
 It is called `zod` in a target block, ships compiled into `tdl` and as `tdl-gen-zod`, and is implemented in `backend/zod`.
@@ -333,8 +333,12 @@ Without a directive, every schema parses JSON values into JSON values: an `insta
 `int64` stays a number, since `JSON.parse` has already rounded it, and `decimal`, `date`, and `duration` stay strings, since JavaScript has no standard type for them until `Temporal` ships everywhere.
 A `Date` holds whole milliseconds, so the `instant` codec refuses a finer fraction rather than decoding `.123456Z` into a value that encodes back as `.123Z`, and a default finer than that warns and is not written.
 Encoding writes what `toISOString` writes, in UTC with milliseconds, so a value written that way and a `bytes` value with its padding encode back to the same JSON.
-The module declares the `instant` and `bytes` codecs once, as it declares its other helpers, and a map keyed by either keeps the key's wire string, since a record's key is a string.
 A brand applies to the decoded value.
+
+The module declares each codec once, as it declares its other helpers: `instant` and `bytes` are codecs, and `set(array)` and `map(record)` wrap a set's array and a map's record, so a check on the wire value, such as a length, is written on the array or the record inside the codec.
+A codec has no checks of its own, so a check on a field naming a newtype of a set or a map warns and is not written.
+`set` refuses a duplicate among the decoded elements, comparing a `Date`, bytes, a `Set`, and a `Map` by what each encodes to, so two spellings of one instant are one element.
+A map keyed by a number decodes its keys back to numbers, and one keyed by an `instant` or `bytes` keeps the key's wire string, since a record's key is a string.
 Under `codec` the inferred types are no longer `typescript`'s, and the test holding the two together runs `z.input` against `typescript`'s types instead.
 
 ## Foreign types and externs
@@ -367,7 +371,7 @@ A directive the backend does not declare is a compiler warning and is passed thr
 ## Names
 
 Every name is the one `typescript` writes: a declaration and a variant schema in Pascal case, a property as the model spells it and quoted when it is not an identifier.
-A name TypeScript reserves, a name two declarations take, and a name the module declares for itself (`z`, `unique`, `codePoints`, `size`, `decimal`, `instant`, `bytes`) warn and skip the declaration, which `name` resolves.
+A name TypeScript reserves, a name two declarations take, and a name the module declares for itself (`z`, `unique`, `codePoints`, `size`, `decimal`, `instant`, `bytes`, `set`, `map`) warn and skip the declaration, which `name` resolves.
 A field's schema, `LineItemQuantity`, is held to the same rule as a declaration.
 
 ## Deprecation and documentation
