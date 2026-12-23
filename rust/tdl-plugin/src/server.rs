@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::ffi::OsStr;
 use std::io::{self, Read, Write};
 use std::path::Path;
@@ -9,7 +10,7 @@ use crate::{Backend, Conn, Error};
 
 /// Runs a backend over standard input and output, reading requests until
 /// the stream ends, and returns the process's exit status. A plugin's
-/// `main` is this and nothing else.
+/// `main` is this, or [`run_all`], and nothing else.
 pub fn run(backend: &impl Backend) -> ExitCode {
     run_all(&[backend])
 }
@@ -54,12 +55,12 @@ pub fn serve_all<R: Read, W: Write>(
 
     // argv[0], never current_exe(), which resolves the link naming the target.
     let executable = std::env::args_os().next().unwrap_or_default();
+    let import = hello.mode == Mode::MODE_IMPORT;
     let chosen = match incompatible(&hello) {
         Some(refusal) => Err(refusal),
         None => choose(backends, &hello.target, &executable),
-    };
-    let import = hello.mode == Mode::MODE_IMPORT;
-    let chosen = chosen.and_then(|b| {
+    }
+    .and_then(|b| {
         let desc = b.describe();
         if import && !desc.reverse {
             return Err(format!("{} does not import; it generates only", desc.name));
@@ -101,7 +102,7 @@ fn distinct(backends: &[&dyn Backend]) -> Result<(), Error> {
     if backends.is_empty() {
         return Err(Error::protocol("no backend to serve"));
     }
-    let mut seen = std::collections::HashSet::new();
+    let mut seen = HashSet::new();
     for b in backends {
         let name = b.describe().name;
         if !seen.insert(name.clone()) {
@@ -119,10 +120,11 @@ fn choose<'b>(
     target: &str,
     executable: &OsStr,
 ) -> Result<&'b dyn Backend, String> {
+    if let ([only], "") = (backends, target) {
+        return Ok(*only);
+    }
     let want = if !target.is_empty() {
         target.to_owned()
-    } else if let [only] = backends {
-        return Ok(*only);
     } else {
         let path = Path::new(executable);
         let base = if cfg!(windows) {
@@ -373,38 +375,34 @@ mod tests {
         }
     }
 
-    #[test]
-    fn serves_the_backend_the_handshake_names() {
+    // Serves a csharp and fsharp pair a handshake naming target.
+    fn serve_pair(target: &str) -> (Result<(), Error>, HandshakeReply) {
         let (fsharp, csharp) = (Named("fsharp"), Named("csharp"));
         let input = framed(|c| {
             c.send(&Handshake {
-                target: "csharp".into(),
+                target: target.into(),
                 ..hello()
             })
             .unwrap()
         });
-
         let mut out = Vec::new();
-        serve_all(&[&fsharp, &csharp], Conn::new(input.as_slice(), &mut out)).unwrap();
+        let result = serve_all(&[&fsharp, &csharp], Conn::new(input.as_slice(), &mut out));
+        (result, reply(&out))
+    }
 
-        assert_eq!(reply(&out), csharp.describe().reply());
+    #[test]
+    fn serves_the_backend_the_handshake_names() {
+        let (result, got) = serve_pair("csharp");
+
+        result.unwrap();
+        assert_eq!(got, Named("csharp").describe().reply());
     }
 
     #[test]
     fn refuses_an_unserved_target() {
-        let (fsharp, csharp) = (Named("fsharp"), Named("csharp"));
-        let input = framed(|c| {
-            c.send(&Handshake {
-                target: "vb".into(),
-                ..hello()
-            })
-            .unwrap()
-        });
+        let (result, got) = serve_pair("vb");
 
-        let mut out = Vec::new();
-        let result = serve_all(&[&fsharp, &csharp], Conn::new(input.as_slice(), &mut out));
-
-        assert_eq!(reply(&out).refusal, "serves csharp, fsharp; asked for vb");
+        assert_eq!(got.refusal, "serves csharp, fsharp; asked for vb");
         assert!(result.is_err());
     }
 
