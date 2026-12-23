@@ -25,7 +25,7 @@ Early, incomplete, and changing.
 
 - **Front end: done.** The lexer and parser read the whole [grammar](docs/grammar.ebnf).
 - **Resolved model: nearly done.** `tdl ir` resolves names, imports, mixins, class satisfaction, constraints, defaults, units, and target directives. Merging a dependency's target blocks is partial.
-- **Code generation:** Go, GraphQL, JSON Schema, OpenAPI, protobuf, Salesforce, Smithy, Thrift, TypeScript, and Zod. `tdl gen` also runs any `tdl-gen-<name>` plugin on `PATH`.
+- **Code generation:** the backends in [docs/backends/](docs/backends/README.md), and any `tdl-gen-<name>` plugin on `PATH`.
 - **Editors:** a language server, a tree-sitter grammar for Neovim, a VS Code extension, and highlighting in bat.
 
 ## Documents
@@ -34,15 +34,7 @@ Early, incomplete, and changing.
 | --- | --- |
 | [spec.md](docs/spec.md) | The language. Canonical. |
 | [grammar.ebnf](docs/grammar.ebnf) | The formal grammar. |
-| [architecture/identity.md](docs/architecture/identity.md) | Identity and the `Entity` class. |
-| [architecture/ir.md](docs/architecture/ir.md) | The resolved model backends consume. |
-| [architecture/plugins.md](docs/architecture/plugins.md) | The backend plugin protocol. |
-| [architecture/go-backend.md](docs/architecture/go-backend.md) | The Go backend. |
-| [architecture/schema-backends.md](docs/architecture/schema-backends.md) | The protobuf, Thrift, Smithy, GraphQL, TypeScript, JSON Schema, and OpenAPI backends. |
-| [architecture/salesforce-backend.md](docs/architecture/salesforce-backend.md) | The Salesforce backend. |
-| [architecture/lsp.md](docs/architecture/lsp.md) | The language server. |
-| [architecture/treesitter.md](docs/architecture/treesitter.md) | Deriving the tree-sitter grammar from the EBNF. |
-| [architecture/editors.md](docs/architecture/editors.md) | Highlighting in Neovim, VS Code, Zed, bat, and on GitHub. |
+| [architecture/](docs/architecture/) | What is built, area by area, and why. |
 | [backends/](docs/backends/README.md) | What each backend generates, feature by feature. |
 | [Issues](https://github.com/UnstoppableMango/tdl/issues) | Planned and wanted work: a spec issue per feature, with its phases as sub-issues. |
 
@@ -430,23 +422,8 @@ Inside a body, the formatter decides blank lines.
 
 ### Backends
 
-Each built-in backend also ships as a `tdl-gen-<name>` plugin.
+Each built-in backend also ships as a `tdl-gen-<name>` plugin, and `tdl gen` runs any other `tdl-gen-<name>` on `PATH` over the [plugin protocol](docs/architecture/plugins.md).
 [docs/backends/](docs/backends/README.md) has a page per backend saying what it does with each feature of the language.
-
-| Backend | Generates |
-| --- | --- |
-| [`go`](docs/backends/go.md) | Structs, entity keys, both enum shapes, newtypes, generics, classes as interfaces, `Validate` methods, foreign types |
-| [`graphql`](docs/backends/graphql.md) | Output types, both enum shapes, custom scalars, lists; no maps |
-| [`jsonschema`](docs/backends/jsonschema.md) | A JSON Schema document: definitions, both enum shapes, constraints as keywords |
-| [`openapi`](docs/backends/openapi.md) | An OpenAPI 3.1, 3.0, or 2.0 document of schemas in YAML or JSON: both enum shapes (no fielded enums in 2.0), constraints as keywords; no paths |
-| [`protobuf`](docs/backends/protobuf.md) | Messages, both enum shapes, newtypes, collections, `number` pins, services |
-| [`salesforce`](docs/backends/salesforce.md) | Salesforce DX source: a custom object per entity, Apex for values and enums |
-| [`smithy`](docs/backends/smithy.md) | Structures, both enum shapes, named collection shapes |
-| [`thrift`](docs/backends/thrift.md) | Structs, both enum shapes, newtypes as typedefs, collections, `number` pins |
-| [`typescript`](docs/backends/typescript.md) | JSON wire types: interfaces, both enum shapes, newtypes as aliases |
-| [`yolo`](docs/backends/yolo.md) | Whatever a language model writes for the `language` you name, reused until the request changes |
-| `debug` | A description of the model it was given |
-| Anything else | `tdl-gen-<name>` on `PATH`, over the [plugin protocol](docs/architecture/plugins.md) |
 
 What each backend generates from each feature of the language, measured by `make features`.
 Yes generates it, Warns loses part of it under a loss code that `tdl.toml` can allow, No skips it or refuses the model, and Planned names a phase that will generate it.
@@ -495,7 +472,7 @@ command make fmt     # nix fmt + buf format
 ```
 
 Without Nix, `go build ./...` and `go test ./...` work directly.
-[AGENTS.md](AGENTS.md) has the full command list and architecture.
+[AGENTS.md](AGENTS.md) has the full command list and a map of the architecture.
 [CONTRIBUTING.md](CONTRIBUTING.md) covers issues, pull requests, and the test policy, and [SECURITY.md](SECURITY.md) how to report a vulnerability.
 
 Releases come from [release-please](https://github.com/googleapis/release-please); never edit a version or `CHANGELOG.md` by hand.
