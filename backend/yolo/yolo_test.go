@@ -622,8 +622,12 @@ func TestPrompt(t *testing.T) {
 			t.Errorf("the system prompt does not explain %s", code)
 		}
 	}
-	for _, ref := range []string{"spec.md", "grammar.ebnf", "std.tdl"} {
-		want, err := fs.ReadFile(skills.FS, "tdl-modeling/references/"+ref)
+	refs, _ := fs.Glob(skills.FS, "tdl-modeling/references/*")
+	for _, ref := range refs {
+		if strings.HasSuffix(ref, "/version.md") {
+			continue
+		}
+		want, err := fs.ReadFile(skills.FS, ref)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -3,6 +3,7 @@ package yolo
 import (
 	"fmt"
 	"io/fs"
+	"path"
 	"strings"
 
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
@@ -11,16 +12,21 @@ import (
 	"github.com/unstoppablemango/tdl/skills"
 )
 
-// references is the tdl-modeling skill's references, each file in a tag
-// naming it, so the model reads the same explanation of TDL agents do.
+// references holds the tdl-modeling skill's references, so the model reads
+// the explanation of TDL that agents read. version.md is left out, since
+// the model cannot run tdl version to compare it.
 var references = func() string {
+	paths, _ := fs.Glob(skills.FS, "tdl-modeling/references/*")
 	var b strings.Builder
-	for _, name := range []string{"spec.md", "grammar.ebnf", "std.tdl"} {
-		data, err := fs.ReadFile(skills.FS, "tdl-modeling/references/"+name)
+	for _, p := range paths {
+		if path.Base(p) == "version.md" {
+			continue
+		}
+		data, err := fs.ReadFile(skills.FS, p)
 		if err != nil {
 			panic(err)
 		}
-		fmt.Fprintf(&b, "<file path=%q>\n%s</file>\n", "references/"+name, data)
+		fmt.Fprintf(&b, "<file path=%q>\n%s</file>\n", p, data)
 	}
 	return b.String()
 }()

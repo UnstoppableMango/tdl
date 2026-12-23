@@ -28,7 +28,7 @@ It does not import.
 ## How it works
 
 The backend holds one conversation per target block with the language model.
-The prompt holds your model as TDL, the block's `language` and `prompt`, what each loss code means, the JSON wire convention, and the references of the `tdl-modeling` skill: the [specification](../spec.md), its [grammar](../grammar.ebnf), and the standard prelude.
+The prompt holds your model as TDL, the block's `language` and `prompt`, what each loss code means, the JSON wire convention, and the references of the `tdl-modeling` skill: the [specification](../spec.md), its [grammar](../grammar.ebnf), and the [standard prelude](../../prelude/std.tdl).
 The model answers with two tools:
 
 - `write_file(path, content)` writes one file under `out`.
