@@ -10,7 +10,8 @@ spelling = "`types.enum` of the wire values"
 notes = "A `wire` directive on a variant renames its wire value."
 
 [fielded-enum]
-planned = "phase 2"
+spelling = "a `taggedUnion` of submodules, told apart by `kind`"
+notes = "A `discriminant` directive renames `kind`; each variant's holds only its wire value."
 
 [newtype]
 spelling = "its base, under its own `name` and `description`"

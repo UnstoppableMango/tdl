@@ -8,6 +8,8 @@ A struct is a submodule, which refuses an attribute it does not declare.
 An `open` directive on a struct, or on the target block for every struct, gives it a `freeformType` instead, so an undeclared attribute passes through to `toJSON`.
 It opens only the struct it is on, not one including it, and on an enum it warns.
 `T?` defaults to null and is left out of the value when unset, so `toJSON` does not write it; `T | null` must be set, and may be null.
+A fielded enum is a `taggedUnion`: the value's `kind`, or the attribute a `discriminant` directive names, picks the variant whose submodule checks the rest, so a field another variant declares is refused at its path.
+A newtype is its base, named for the newtype in option docs, and an alias is a binding the file uses but does not return.
 A target-block `file` directive names the file in place of the package's path.
 
 ## Features
@@ -24,7 +26,7 @@ No importer is planned, so every Import cell is No.
 | Entity, value, and mixin | Yes | No | a `submodule` | Entities, values, and mixins are all submodules, closed to undeclared attributes unless `open`. |
 | Mixin `include` | Yes | No | the mixin's options, copied in | |
 | Fieldless enum | Yes | No | `types.enum` of the wire values | A `wire` directive on a variant renames its wire value. |
-| Fielded enum | Planned (phase 2) | No | | |
+| Fielded enum | Yes | No | a `taggedUnion` of submodules, told apart by `kind` | A `discriminant` directive renames `kind`; each variant's holds only its wire value. |
 | Newtype | Warns (`lossy.newtype`) | No | its base, under its own `name` and `description` | |
 | Alias | Yes | No | a `let` binding, which the file does not export | |
 | Optional and nullable | Yes | No | `T?` left out of the value when unset, a nullable one a required `nullOr` | |

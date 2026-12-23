@@ -121,19 +121,10 @@ const optionalHelper = `  optional =
 // structure renders an entity, a value, or a mixin, which emit alike, as
 // a submodule. A mixin's fields are already copied into each includer.
 func (g *generator) structure(b *strings.Builder, d *ir.Decl, attr string) error {
-	g.used["struct"], g.used["after"] = true, true
 	g.current = d
-	owner := emit.LastSegment(d.GetMeta().GetName())
-	var fields strings.Builder
-	seen := map[string]bool{}
-	for _, f := range d.Fields() {
-		if err := g.field(&fields, owner, f, seen); err != nil {
-			return err
-		}
-	}
-	expr := "struct { }"
-	if fields.Len() > 0 {
-		expr = "struct {\n" + fields.String() + "  }"
+	expr, err := g.submodule(emit.LastSegment(d.GetMeta().GetName()), "", d.Fields(), map[string]bool{})
+	if err != nil {
+		return err
 	}
 	if g.Bare("open") || g.Tagged(d.GetDirectives(), "open") {
 		g.used["open"] = true
@@ -141,6 +132,23 @@ func (g *generator) structure(b *strings.Builder, d *ir.Decl, attr string) error
 	}
 	fmt.Fprintf(b, "  %s = %s;\n", attr, expr)
 	return nil
+}
+
+// submodule is a struct of options: first, then one per field. seen holds
+// the attributes already taken.
+func (g *generator) submodule(owner, first string, fields []*ir.Field, seen map[string]bool) (string, error) {
+	g.used["struct"], g.used["after"] = true, true
+	var b strings.Builder
+	b.WriteString(first)
+	for _, f := range fields {
+		if err := g.field(&b, owner, f, seen); err != nil {
+			return "", err
+		}
+	}
+	if b.Len() == 0 {
+		return "struct { }", nil
+	}
+	return "struct {\n" + b.String() + "  }", nil
 }
 
 // field renders one option of a struct.
@@ -181,21 +189,25 @@ func (g *generator) field(b *strings.Builder, owner string, f *ir.Field, seen ma
 		g.Lossy(emit.LossDefault, pos, "%s.%s's default is not generated yet", owner, f.GetMeta().GetName())
 	}
 
-	key := attr
-	if !ident.MatchString(key) || slices.Contains(keywords, key) {
-		key = str(key)
-	}
 	fn := "mkOption"
 	if optional {
 		fn = "optional"
 		g.used[fn] = true
 	}
-	fmt.Fprintf(b, "    %s = %s {\n      type = %s;\n", key, fn, t)
+	fmt.Fprintf(b, "    %s = %s {\n      type = %s;\n", key(attr), fn, t)
 	if doc := description(f.GetMeta()); doc != "" {
 		fmt.Fprintf(b, "      description = %s;\n", str(doc))
 	}
 	b.WriteString("    };\n")
 	return nil
+}
+
+// key is an attribute name, quoted unless it is an identifier.
+func key(attr string) string {
+	if !ident.MatchString(attr) || slices.Contains(keywords, attr) {
+		return str(attr)
+	}
+	return attr
 }
 
 // typ is the option type for a reference.
