@@ -1,4 +1,6 @@
+use std::ffi::OsStr;
 use std::io::{self, Read, Write};
+use std::path::Path;
 use std::process::ExitCode;
 
 use crate::conn::{FRAMING_VERSION, IR_VERSION};
@@ -9,8 +11,14 @@ use crate::{Backend, Conn, Error};
 /// the stream ends, and returns the process's exit status. A plugin's
 /// `main` is this and nothing else.
 pub fn run(backend: &impl Backend) -> ExitCode {
+    run_all(&[backend])
+}
+
+/// [`run`] for a plugin serving several backends. Each connection is
+/// served by the one its handshake names (see [`serve_all`]).
+pub fn run_all(backends: &[&dyn Backend]) -> ExitCode {
     let conn = Conn::new(io::stdin().lock(), io::stdout().lock());
-    match serve(backend, conn) {
+    match serve_all(backends, conn) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
             // A backend that fails cannot answer; tdl reports what it wrote.
@@ -22,7 +30,21 @@ pub fn run(backend: &impl Backend) -> ExitCode {
 
 /// Serves one connection: the handshake, then requests until the stream
 /// ends. A refused handshake is answered and then returned as an error.
-pub fn serve<R: Read, W: Write>(backend: &impl Backend, mut conn: Conn<R, W>) -> Result<(), Error> {
+pub fn serve<R: Read, W: Write>(backend: &impl Backend, conn: Conn<R, W>) -> Result<(), Error> {
+    serve_all(&[backend], conn)
+}
+
+/// [`serve`] for several backends, chosen once, at the handshake: the one
+/// whose [`Description::name`](crate::Description::name) is the
+/// handshake's target; with no target, from a host built before the field,
+/// the only backend, or the one named by the executable, `tdl-gen-<name>`.
+/// Any other target is refused, naming the targets served. The rest of the
+/// connection is that backend's alone.
+pub fn serve_all<R: Read, W: Write>(
+    backends: &[&dyn Backend],
+    mut conn: Conn<R, W>,
+) -> Result<(), Error> {
+    distinct(backends)?;
     let hello: Handshake = conn.recv()?.ok_or_else(|| {
         Error::Io(io::Error::new(
             io::ErrorKind::UnexpectedEof,
@@ -30,20 +52,31 @@ pub fn serve<R: Read, W: Write>(backend: &impl Backend, mut conn: Conn<R, W>) ->
         ))
     })?;
 
-    let desc = backend.describe();
+    // argv[0], never current_exe(), which resolves the link naming the target.
+    let executable = std::env::args_os().next().unwrap_or_default();
+    let chosen = match incompatible(&hello) {
+        Some(refusal) => Err(refusal),
+        None => choose(backends, &hello.target, &executable),
+    };
     let import = hello.mode == Mode::MODE_IMPORT;
-    let mut refusal = incompatible(&hello);
-    if refusal.is_none() && import && !desc.reverse {
-        refusal = Some(format!("{} does not import; it generates only", desc.name));
-    }
-    if let Some(refusal) = refusal {
-        conn.send(&HandshakeReply {
-            accepted: false,
-            refusal: refusal.clone(),
-            ..Default::default()
-        })?;
-        return Err(Error::Protocol(refusal));
-    }
+    let chosen = chosen.and_then(|b| {
+        let desc = b.describe();
+        if import && !desc.reverse {
+            return Err(format!("{} does not import; it generates only", desc.name));
+        }
+        Ok((b, desc))
+    });
+    let (backend, desc) = match chosen {
+        Ok(chosen) => chosen,
+        Err(refusal) => {
+            conn.send(&HandshakeReply {
+                accepted: false,
+                refusal: refusal.clone(),
+                ..Default::default()
+            })?;
+            return Err(Error::Protocol(refusal));
+        }
+    };
 
     conn.send(&desc.reply())?;
 
@@ -60,6 +93,57 @@ pub fn serve<R: Read, W: Write>(backend: &impl Backend, mut conn: Conn<R, W>) ->
         conn.send(&backend.generate(&req)?)?;
     }
     Ok(())
+}
+
+// Refuses a plugin serving no backend, or two under one name, since the
+// handshake could never choose between them.
+fn distinct(backends: &[&dyn Backend]) -> Result<(), Error> {
+    if backends.is_empty() {
+        return Err(Error::protocol("no backend to serve"));
+    }
+    let mut seen = std::collections::HashSet::new();
+    for b in backends {
+        let name = b.describe().name;
+        if !seen.insert(name.clone()) {
+            return Err(Error::protocol(format!("two backends are named {name}")));
+        }
+    }
+    Ok(())
+}
+
+// Picks the backend a connection serves: the one named target, or with no
+// target the only one, or the one the executable is named for. It says
+// which targets it serves when none fits.
+fn choose<'b>(
+    backends: &[&'b dyn Backend],
+    target: &str,
+    executable: &OsStr,
+) -> Result<&'b dyn Backend, String> {
+    let want = if !target.is_empty() {
+        target.to_owned()
+    } else if let [only] = backends {
+        return Ok(*only);
+    } else {
+        let path = Path::new(executable);
+        let base = if cfg!(windows) {
+            path.file_stem()
+        } else {
+            path.file_name()
+        };
+        let base = base.unwrap_or_default().to_string_lossy();
+        base.strip_prefix("tdl-gen-").unwrap_or(&base).to_owned()
+    };
+
+    let mut names = Vec::with_capacity(backends.len());
+    for b in backends {
+        let name = b.describe().name;
+        if name == want {
+            return Ok(*b);
+        }
+        names.push(name);
+    }
+    names.sort();
+    Err(format!("serves {}; asked for {want}", names.join(", ")))
 }
 
 // Says what a plugin needed when it cannot read what the host is about to
@@ -210,6 +294,128 @@ mod tests {
             "echo does not import; it generates only"
         );
         assert!(result.is_err());
+    }
+
+    struct Named(&'static str);
+
+    impl Backend for Named {
+        fn describe(&self) -> Description {
+            Description::new(self.0, "0.0.1")
+        }
+
+        fn generate(&self, _: &Request) -> Result<Response, Error> {
+            Ok(Response::default())
+        }
+    }
+
+    #[test]
+    fn chooses_the_backend_a_connection_serves() {
+        let (fsharp, csharp) = (Named("fsharp"), Named("csharp"));
+        let pair: [&dyn Backend; 2] = [&fsharp, &csharp];
+        type Case<'a> = (
+            &'a str,
+            &'a [&'a dyn Backend],
+            &'a str,
+            &'a str,
+            Result<&'a str, &'a str>,
+        );
+        let tests: [Case; 6] = [
+            (
+                "the handshake's target",
+                &pair,
+                "fsharp",
+                "/bin/tdl-gen-csharp",
+                Ok("fsharp"),
+            ),
+            (
+                "the executable's name, with no target",
+                &pair,
+                "",
+                "/bin/tdl-gen-csharp",
+                Ok("csharp"),
+            ),
+            (
+                "the shared executable's own name",
+                &pair,
+                "",
+                "/bin/tdl-gen-dotnet",
+                Err("serves csharp, fsharp; asked for dotnet"),
+            ),
+            (
+                "an unserved target",
+                &pair,
+                "vb",
+                "/bin/tdl-gen-csharp",
+                Err("serves csharp, fsharp; asked for vb"),
+            ),
+            (
+                "one backend, no target",
+                &pair[..1],
+                "",
+                "/bin/main",
+                Ok("fsharp"),
+            ),
+            (
+                "one backend, another target",
+                &pair[..1],
+                "csharp",
+                "/bin/tdl-gen-fsharp",
+                Err("serves fsharp; asked for csharp"),
+            ),
+        ];
+        for (name, backends, target, executable, want) in tests {
+            let got = choose(backends, target, OsStr::new(executable)).map(|b| b.describe().name);
+            assert_eq!(
+                got.as_deref(),
+                want.map_err(String::from).as_deref(),
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn serves_the_backend_the_handshake_names() {
+        let (fsharp, csharp) = (Named("fsharp"), Named("csharp"));
+        let input = framed(|c| {
+            c.send(&Handshake {
+                target: "csharp".into(),
+                ..hello()
+            })
+            .unwrap()
+        });
+
+        let mut out = Vec::new();
+        serve_all(&[&fsharp, &csharp], Conn::new(input.as_slice(), &mut out)).unwrap();
+
+        assert_eq!(reply(&out), csharp.describe().reply());
+    }
+
+    #[test]
+    fn refuses_an_unserved_target() {
+        let (fsharp, csharp) = (Named("fsharp"), Named("csharp"));
+        let input = framed(|c| {
+            c.send(&Handshake {
+                target: "vb".into(),
+                ..hello()
+            })
+            .unwrap()
+        });
+
+        let mut out = Vec::new();
+        let result = serve_all(&[&fsharp, &csharp], Conn::new(input.as_slice(), &mut out));
+
+        assert_eq!(reply(&out).refusal, "serves csharp, fsharp; asked for vb");
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn refuses_two_backends_under_one_name() {
+        let (a, b) = (Named("csharp"), Named("csharp"));
+        let mut out = Vec::new();
+        let result = serve_all(&[&a, &b], Conn::new(io::empty(), &mut out));
+
+        assert!(matches!(result, Err(Error::Protocol(m)) if m == "two backends are named csharp"));
+        assert!(out.is_empty());
     }
 
     #[test]

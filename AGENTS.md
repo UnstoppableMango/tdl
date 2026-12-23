@@ -496,7 +496,7 @@ CI's `dotnet-deps` job runs the same command when a change touches `dotnet/`, `t
 
 `rust/` is a Cargo workspace holding `tdl-plugin`, the SDK a backend written in Rust builds on, and `tdl-plugin-debug`, a port of `backend/debug` served as `tdl-gen-rust_debug`.
 The `rust` backend (#1273) will join it; the crates are not published.
-The SDK holds framing (`Conn`), the handshake answered from a `Description` (`serve`, `run`), a `Session` over the request and its analysis, diagnostics with loss codes, the cascade (`Skipped`), and case styles over name words.
+The SDK holds framing (`Conn`), the handshake answered from a `Description` (`serve`, `run`, and `serve_all` and `run_all` for a plugin serving several backends, chosen at the handshake as the Go SDK does), a `Session` over the request and its analysis, diagnostics with loss codes, the cascade (`Skipped`), and case styles over name words.
 Like the .NET SDK it computes no fact the analysis carries, and `Session::new` returns an error for a request without one.
 A session finds a node's view by the node's address in the request, as the .NET SDK compares references, so a node cloned out of the request has none.
 `lossy` reports output loss and `lose` read-back loss, which reports only under `readback` and never under `annotate`; annotation and import helpers wait for a Rust backend that imports.
