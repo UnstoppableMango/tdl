@@ -65,12 +65,15 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   A fielded enum is a `oneOf` of one component per variant with a `discriminator`; 2.0 has no `oneOf`, so there it warns and is skipped.
   `title` and `version` set `info`; `name`, `discriminant`, and `closed` mean what they mean in `jsonschema`.
   Tests validate every response against the OpenAPI Initiative's schema for its version, vendored in `backend/openapi/testdata/`; `checks.gen-openapi` runs `vacuum lint` on all three versions.
-- `backend/nix` (`nix`): one `<package path>.nix` per model, or the file a `file` directive in the target block names: `{ lib }:` returning a `rec` set of `lib.types` option types, whose values are the JSON wire convention.
+- `backend/nix` (`nix`): one `<package path>.nix` per model, or the file a `file` directive in the target block names: `{ lib }:` binding every declaration in one `let` and returning the set of all but the aliases, `lib.types` option types whose values are the JSON wire convention.
   A struct is `struct`, a submodule the file declares whose value leaves out an unset `T?`, which `optional` marks, and under `open` it takes undeclared attributes through a `freeformType`; `T | null` is `nullable`, a `nullOr` with no empty value, so it must be set.
   `after` wraps a type's merge, through `merge.v2` and `substSubModules`, for `struct` and `set`; a struct reached from itself is `opaque` where it is named, so option docs end.
   A fieldless enum is `types.enum` of its wire values, a set is `set`, a `listOf` whose merged value refuses duplicates, and a map `attrsOf`, or `keyed` when its key is a string's wire form or a fieldless enum; any other key warns under `lossy.collection`.
   A primitive JSON writes as a string is a `strMatching` its wire form, and `uint64` warns under `lossy.primitive`.
-  Phase 1 is built, and #1437 tracks the rest: fielded enums, newtypes, defaults, constraints, generics, and externs warn or are skipped.
+  A newtype is its base under its own `name` and `description` (`lossy.newtype`), and a reference written through an alias names the alias's binding, which `emit.Ref.Alias` carries.
+  A fielded enum is `taggedUnion`, which picks a variant's `struct` by the discriminant, renamed by `discriminant`, and delegates the merge to it; each variant's discriminant option is an `enum` of its one wire value.
+  A default is the option's `default`, checked in `default.go` against the field's type, so one the type refuses, or one on `T?`, warns under `lossy.default` and is left out.
+  Phases 1 and 2 are built, and #1437 tracks the rest: constraints, generics, and externs warn or are skipped.
   Tests run `nixfmt --check` when it is on `PATH`, and evaluate values through `lib.evalModules` when `nix-instantiate` and `<nixpkgs>` are found; `checks.gen-nix` always does both over the smoke model with `testdata/nix/smoke.nix`.
 - `backend/debug`: describes the model it was given, to exercise the protocol.
 - `backend/yolo` (`yolo`): the delegated backend (see `CONTEXT.md`, #1505), served only as `tdl-gen-yolo` and never compiled into `tdl`, so `tdl` links no model client; `nix/cmd.nix` ships it.

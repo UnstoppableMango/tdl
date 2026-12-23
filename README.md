@@ -438,8 +438,8 @@ Warns counts only what the output loses: what a later `tdl import` would not rea
 | Entity, value, and mixin | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Mixin `include` | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Fieldless enum | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
-| Fielded enum | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Planned | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
-| Newtype | Yes | Yes | Warns | Yes | Yes | Yes | Yes | Planned | Yes | Warns | Yes | Yes | Yes | Yes | Depends | Yes |
+| Fielded enum | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
+| Newtype | Yes | Yes | Warns | Yes | Yes | Yes | Yes | Warns | Yes | Warns | Yes | Yes | Yes | Yes | Depends | Yes |
 | Alias | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Optional and nullable | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | List, set, and map | Yes | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes | Warns | Yes | Yes | Yes | Warns | Depends | Yes |
@@ -450,7 +450,7 @@ Warns counts only what the output loses: what a later `tdl import` would not rea
 | `oneOf` | Planned | Yes | Warns | Planned | Yes | Yes | Yes | Planned | Yes | Warns | Warns | Warns | Warns | Yes | Depends | Yes |
 | `unique` | Planned | Yes | Warns | Planned | Yes | Yes | Yes | Planned | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
 | `owned` | Yes | Warns | Warns | Yes | Yes | Yes | Yes | Yes | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
-| Field default | Yes | Warns | Warns | Yes | Yes | Yes | Yes | Planned | Yes | Warns | Yes | Warns | Warns | Warns | Depends | Yes |
+| Field default | Yes | Warns | Warns | Yes | Yes | Yes | Yes | Yes | Yes | Warns | Yes | Warns | Warns | Warns | Depends | Yes |
 | `key` directive | Yes | Yes | No | Yes | No | No | No | No | No | No | Yes | No | No | No | Depends | No |
 | `name` directive | Yes | Yes | Yes | Yes | Yes | No | No | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | `number` directive | No | No | No | No | No | No | No | No | No | Yes | No | No | Yes | No | Depends | No |
