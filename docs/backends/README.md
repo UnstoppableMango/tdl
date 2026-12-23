@@ -18,6 +18,8 @@ The cells are measured by `make features`, so a page cannot claim more than the 
 | [`csharp`](csharp.md) | C# |
 | [`likec4`](likec4.md) | LikeC4 |
 | [`zod`](zod.md) | Zod |
+| [`nix`](nix.md) | Nix `lib.types` |
+| [`mermaid`](mermaid.md) | Mermaid class diagrams |
 | [`yolo`](yolo.md) | Any language, written by a language model |
 
 These are designed and not built yet, and each page names the phase that builds each feature:
@@ -32,8 +34,6 @@ These are designed and not built yet, and each page names the phase that builds 
 | [`sml`](sml.md) | Standard ML |
 | [`fsharp`](fsharp.md) | F# |
 | [`cml`](cml.md) | Context Mapper |
-| [`nix`](nix.md) | Nix `lib.types` |
-| [`mermaid`](mermaid.md) | Mermaid class diagrams |
 
 ## Import
 
