@@ -61,7 +61,7 @@ func TestStruct(t *testing.T) {
 func TestStructSkips(t *testing.T) {
 	resp, out := gen(t, `package shop
 unit kg
-type Id: string
+type Id: {[int] -> string}
 type Uses { id: Id }
 type Kept { x: int = 1 }
 type Parcel { weight: decimal<kg> where { min(0) } }

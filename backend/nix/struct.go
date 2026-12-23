@@ -200,6 +200,9 @@ func (g *generator) field(b *strings.Builder, owner string, f *ir.Field, seen ma
 
 // typ is the option type for a reference.
 func (g *generator) typ(r *emit.Ref) (string, error) {
+	if name, ok := g.aliased(r); ok {
+		return name, nil
+	}
 	switch r.Form {
 	case emit.Prim:
 		t, ok := prims[r.Name]

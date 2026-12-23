@@ -24,6 +24,13 @@ assert
       null
     ];
   } == ''{"values":[1,null]}'';
+assert
+  eval smoke.LineItem {
+    sku = "A";
+    quantity = 1;
+  } == ''{"quantity":1,"sku":"A"}'';
+assert smoke.WorkEmail.name == "WorkEmail";
+assert !(smoke ? Tags);
 assert refused smoke.Counts { byStatus.Nope = 1; };
 assert refused smoke.Sparse { values = [ "one" ]; };
 assert refused smoke.LegacyOrder { };

@@ -13,11 +13,10 @@ notes = "A `wire` directive on a variant renames its wire value."
 planned = "phase 2"
 
 [newtype]
-planned = "phase 2"
+spelling = "its base, under its own `name` and `description`"
 
 [alias]
-spelling = "expanded where used"
-notes = "Phase 2 makes it a `let` binding."
+spelling = "a `let` binding, which the file does not export"
 
 [optional]
 spelling = "`T?` left out of the value when unset, a nullable one a required `nullOr`"
