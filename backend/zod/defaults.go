@@ -29,7 +29,9 @@ var (
 	instantRegexp  = regexp.MustCompile(`^` + datePattern + `T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$`)
 	durationRegexp = regexp.MustCompile(`^P(?:\d+W|(?:\d+Y)?(?:\d+M)?(?:\d+D)?(?:T(?:\d+H)?(?:\d+M)?(?:\d+(?:[.,]\d+)?S)?)?)$`)
 	uuidRegexp     = regexp.MustCompile(`^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$`)
-	base64Regexp   = regexp.MustCompile(`^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$`)
+	// finerThanMillis matches an instant the codec refuses.
+	finerThanMillis = regexp.MustCompile(`\.\d{4}`)
+	base64Regexp    = regexp.MustCompile(`^$|^(?:[0-9a-zA-Z+/]{4})*(?:(?:[0-9a-zA-Z+/]{2}==)|(?:[0-9a-zA-Z+/]{3}=))?$`)
 )
 
 // duration reports whether s is an ISO 8601 duration as Zod reads one:
@@ -197,6 +199,9 @@ func (g *generator) literal(r *emit.Ref, l *ir.Literal) (string, string) {
 	}
 	if !str || !check(text) {
 		return "", "is not a " + r.Name + " string"
+	}
+	if g.codec && r.Name == "instant" && finerThanMillis.MatchString(text) {
+		return "", "is finer than a millisecond, which the Date it decodes to cannot hold"
 	}
 	return strconv.Quote(text), ""
 }
