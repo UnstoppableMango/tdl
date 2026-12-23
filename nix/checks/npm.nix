@@ -6,6 +6,7 @@
   patchelf,
   go,
   tdl-npm,
+  tsc,
 }:
 let
   # The platform package this system can run.
@@ -24,6 +25,7 @@ runCommand "tdl-npm-check"
     nativeBuildInputs = [
       nodejs
       patchelf
+      tsc
     ];
   }
   ''
@@ -68,14 +70,11 @@ runCommand "tdl-npm-check"
       }
     '
 
-    # @unmango/tdl-typescript names the command tsc runs for .tdl files.
-    node -e '
-      const { contentMapper } = require("@unmango/tdl-typescript/package.json").typescript;
-      if (contentMapper.exec.join(" ") !== "tdl-gen-typescript content-mapper") {
-        console.error("@unmango/tdl-typescript runs", contentMapper.exec);
-        process.exit(1);
-      }
-    '
+    # tsc runs the mapper, which runs tdl-gen-typescript from the platform
+    # package, since nothing puts it on PATH.
+    cp -r ${../../backend/typescript/testdata/mapper}/. .
+    chmod -R u+w .
+    tsc --noEmit --runExternalCode -p .
 
     # The remark plugin finds tdl through @unmango/tdl/resolve. Its
     # transformer runs on a hand-written tree, since remark is not here.

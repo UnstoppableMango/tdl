@@ -20,7 +20,7 @@ Name the package in `tsconfig.json`:
 and run `tsc --runExternalCode`, without which `tsc` runs no mapper.
 The module each `.tdl` file maps to is the one `tdl gen --target typescript` writes for it.
 
-The package carries no JavaScript and no binary.
-`tsc` runs `tdl-gen-typescript content-mapper` from the package's directory, so `tdl-gen-typescript` must be on `PATH`: from the Nix flake's `tdl` package, or from a [release tarball](https://github.com/UnstoppableMango/tdl/releases), which holds it beside `tdl`.
+The package carries no binary.
+It depends on [`@unmango/tdl`](https://www.npmjs.com/package/@unmango/tdl), whose platform package for your system holds `tdl-gen-typescript`, and `tsc` runs that through `node`, so nothing else need be on `PATH`.
 
 See [Importing TDL into TypeScript](https://github.com/UnstoppableMango/tdl/blob/main/docs/architecture/typescript-content-mapper.md) for how the mapper works.

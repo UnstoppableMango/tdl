@@ -70,6 +70,11 @@ stdenvNoCC.mkDerivation {
         echo "npm/$pkg/package.json is version $have, but the flake is $version" >&2
         exit 1
       }
+      have=$(jq -r '.dependencies["@unmango/tdl"] // $v' --arg v "$version" $pkg/package.json)
+      [ "$have" = "$version" ] || {
+        echo "npm/$pkg/package.json depends on @unmango/tdl $have, but the flake is $version" >&2
+        exit 1
+      }
       mkdir -p $NIX_BUILD_TOP/packages/$pkg
       cp -r $pkg/. $NIX_BUILD_TOP/packages/$pkg
       chmod -R u+w $NIX_BUILD_TOP/packages/$pkg

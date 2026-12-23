@@ -14,11 +14,17 @@
 		"typescript",
 		"content-mapper"
 	],
-	"files": [],
+	"files": [
+		"mapper.js"
+	],
+	"dependencies": {
+		"@unmango/tdl": "0.7.1"
+	},
 	"typescript": {
 		"contentMapper": {
 			"exec": [
-				"tdl-gen-typescript",
+				"node",
+				"./mapper.js",
 				"content-mapper"
 			],
 			"compilerOptions": []

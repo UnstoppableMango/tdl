@@ -1,6 +1,8 @@
 // Finds a binary in the platform package npm installed beside @unmango/tdl,
-// as esbuild finds its own. Exported for @unmango/tdl-typescript.
+// as esbuild finds its own, and runs it. Exported for
+// @unmango/tdl-typescript and @unmango/remark-tdl-mermaid.
 
+const { spawnSync } = require("node:child_process");
 const path = require("node:path");
 
 // process.platform and process.arch to the package carrying their binaries.
@@ -48,4 +50,27 @@ function binaryPath(name) {
 	return path.join(path.dirname(manifest), "bin", executable(name, process.platform));
 }
 
-module.exports = { binaryPath, executable, packageFor, packages };
+// run runs a binary with arguments and stdio passed through and exits with
+// its status. The platform package's binaries come first on PATH, since tdl
+// finds a plugin such as tdl-gen-mermaid there.
+function run(name, args) {
+	let bin;
+	try {
+		bin = binaryPath(name);
+	} catch (err) {
+		console.error(err.message);
+		process.exit(1);
+	}
+	const env = { ...process.env, PATH: [path.dirname(bin), process.env.PATH].filter(Boolean).join(path.delimiter) };
+	const result = spawnSync(bin, args, { stdio: "inherit", env });
+	if (result.error) {
+		console.error(`${bin}: ${result.error.message}`);
+		process.exit(1);
+	}
+	if (result.signal) {
+		process.kill(process.pid, result.signal);
+	}
+	process.exit(result.status ?? 1);
+}
+
+module.exports = { binaryPath, executable, packageFor, packages, run };
