@@ -18,15 +18,11 @@ type Job struct {
 	Read []string
 }
 
-// Requests builds a request per block of model for target: it checks the
-// directives once, then analyzes the model for each block, and, for a
-// nondeterministic backend given a loader, adds what Depend does, reading
-// dependency output through dirs. A non-empty out overrides each block's
-// own. A model with no block for the target gets one request with no
-// block.
-//
-// The diagnostics come back unsilenced. A fatal directive problem yields
-// no job; a fatal analysis problem, or a Depend failure, drops its block.
+// Requests builds a request per block of model for target, checking the
+// directives once and adding what Depend does for a nondeterministic
+// backend given a loader. A non-empty out overrides each block's, and a
+// model with no block for the target gets one request with no block.
+// The diagnostics come back unsilenced; a fatal one drops what it is in.
 func Requests(model *ir.Model, desc plugin.Description, target, out string, loader sema.Loader, dirs *output.Dirs) ([]Job, []*plugin.Diagnostic) {
 	diags := host.CheckDirectives(target, model, desc)
 	if host.Fatal(diags) {
