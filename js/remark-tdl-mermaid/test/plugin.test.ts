@@ -167,13 +167,13 @@ target mermaid for widgets {
 	});
 
 	test("a backend warning is a positioned message, and the diagram is still written", async () => {
-		const md = `\`\`\`tdl mermaid\npackage shop\n\ntype Order {\n  id: string\n}\n\ntarget mermaid for shop {\n  direction(LR)\n}\n\`\`\`\n`;
+		const md = `\`\`\`tdl mermaid\npackage shop\n\ntype Order {\n  id: string\n}\n\ntarget mermaid for shop {\n  theme(dark)\n}\n\`\`\`\n`;
 		const { tree, file } = await run(md);
 		assert.equal(codes(tree)[0]?.lang, "mermaid");
 		assert.equal(file.messages.length, 1);
 		const [warning] = file.messages;
 		assert.ok(warning);
-		assert.match(warning.reason, /does not declare the directive direction/);
+		assert.match(warning.reason, /does not declare the directive theme/);
 		assert.equal(warning.fatal, false);
 		assert.equal(warning.line, 9);
 		assert.equal(warning.column, 3);

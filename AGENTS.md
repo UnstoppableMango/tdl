@@ -388,7 +388,7 @@ Every backend reports what it cannot generate as a positioned warning rather tha
   Members use Mermaid's generic spelling (`List~T~`, `Map~K,V~`, `Option~T~`), and constraints, defaults, and docs are left out without a warning.
   Its tests cannot lower TDL, so `internal/gen/plugins_test.go` records its requests in `testdata/mermaid/`, as for `csharp`; the TypeScript tests compare each response with `want/` and run `mermaid.parse` through a `jsdom` window.
   Edges follow the classes: an inheritance edge per included mixin, a realization edge per conformance to a class of the model's, and per field one edge to each drawn declaration or extern its type names, `*--` when `owned`, with the far end's cardinality from its outermost type; an extern is a class in its package's `namespace` block.
-  Phases 1 and 2 are built, and #1482 tracks the rest: the `direction`, `hide`, and `link` directives.
+  `direction` sets the diagram's direction, `link` writes a class's `click` line, and `hide` leaves out a field, or a declaration, each edge to which is lifted to the drawn declarations its fields reach, following hidden ones transitively.
   See `docs/architecture/mermaid-backend.md`.
 - `backend/debug`: describes the model it was given, to exercise the protocol.
 - `backend/yolo` (`yolo`): the delegated backend (see `CONTEXT.md`, #1505), served only as `tdl-gen-yolo` and never compiled into `tdl`, so `tdl` links no model client; `nix/cmd.nix` ships it.
