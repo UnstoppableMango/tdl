@@ -33,7 +33,7 @@ target fickle for shop {
 // Each directive problem is reported once, however many blocks the
 // target has, and each block gets a request for its own out.
 func TestRequestsChecksDirectivesOnce(t *testing.T) {
-	model := lowerSource(t, "shop.tdl", twoBlocks)
+	model := lowerSource(t, "two.tdl", twoBlocks)
 	jobs, diags := gen.Requests(model, (&fickle{}).Describe(), "fickle", "", nil, dirs(t))
 	if len(diags) != 1 || !strings.Contains(diags[0].GetMessage(), "bogus") {
 		t.Errorf("diagnostics = %v, want one about bogus", diags)
@@ -49,7 +49,7 @@ func TestRequestsChecksDirectivesOnce(t *testing.T) {
 
 // A non-empty out overrides every block's.
 func TestRequestsOutOverrides(t *testing.T) {
-	model := lowerSource(t, "shop.tdl", twoBlocks)
+	model := lowerSource(t, "two.tdl", twoBlocks)
 	jobs, _ := gen.Requests(model, (&fickle{}).Describe(), "fickle", "o", nil, dirs(t))
 	if len(jobs) != 2 || jobs[0].Request.GetOut() != "o" || jobs[1].Request.GetOut() != "o" {
 		t.Errorf("jobs = %v", jobs)
@@ -58,7 +58,7 @@ func TestRequestsOutOverrides(t *testing.T) {
 
 // A model with no block for the target gets one request with no block.
 func TestRequestsWithoutABlock(t *testing.T) {
-	model := lowerSource(t, "shop.tdl", reuseSource)
+	model := lowerSource(t, "two.tdl", reuseSource)
 	jobs, diags := gen.Requests(model, (&fickle{}).Describe(), "fickle", "", nil, dirs(t))
 	if len(diags) != 0 || len(jobs) != 1 || jobs[0].Block != nil || jobs[0].Request.GetTarget() != "fickle" {
 		t.Errorf("jobs = %v, diagnostics = %v", jobs, diags)
@@ -67,7 +67,7 @@ func TestRequestsWithoutABlock(t *testing.T) {
 
 // A fatal directive problem yields no request.
 func TestRequestsFatalDirective(t *testing.T) {
-	model := lowerSource(t, "shop.tdl", strings.Replace(twoBlocks, "bogus", "post()", 1))
+	model := lowerSource(t, "two.tdl", strings.Replace(twoBlocks, "bogus", "post()", 1))
 	jobs, diags := gen.Requests(model, (&fickle{}).Describe(), "fickle", "", nil, dirs(t))
 	if len(jobs) != 0 || !host.Fatal(diags) {
 		t.Errorf("jobs = %v, diagnostics = %v", jobs, diags)
