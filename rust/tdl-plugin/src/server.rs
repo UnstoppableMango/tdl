@@ -306,7 +306,13 @@ mod tests {
         }
 
         fn generate(&self, _: &Request) -> Result<Response, Error> {
-            Ok(Response::default())
+            Ok(Response {
+                files: vec![File {
+                    path: self.0.into(),
+                    ..Default::default()
+                }],
+                ..Default::default()
+            })
         }
     }
 
@@ -375,32 +381,41 @@ mod tests {
         }
     }
 
-    // Serves a csharp and fsharp pair a handshake naming target.
-    fn serve_pair(target: &str) -> (Result<(), Error>, HandshakeReply) {
+    // Serves a csharp and fsharp pair a handshake naming target and one
+    // request, returning the reply and the path the response names.
+    fn serve_pair(target: &str) -> (Result<(), Error>, HandshakeReply, Option<String>) {
         let (fsharp, csharp) = (Named("fsharp"), Named("csharp"));
         let input = framed(|c| {
             c.send(&Handshake {
                 target: target.into(),
                 ..hello()
             })
-            .unwrap()
+            .unwrap();
+            c.send(&Request::default()).unwrap();
         });
         let mut out = Vec::new();
         let result = serve_all(&[&fsharp, &csharp], Conn::new(input.as_slice(), &mut out));
-        (result, reply(&out))
+        let mut conn = Conn::new(out.as_slice(), io::sink());
+        let got: HandshakeReply = conn.recv().unwrap().unwrap();
+        let path = conn
+            .recv::<Response>()
+            .unwrap()
+            .map(|r| r.files[0].path.clone());
+        (result, got, path)
     }
 
     #[test]
     fn serves_the_backend_the_handshake_names() {
-        let (result, got) = serve_pair("csharp");
+        let (result, got, path) = serve_pair("csharp");
 
         result.unwrap();
         assert_eq!(got, Named("csharp").describe().reply());
+        assert_eq!(path.as_deref(), Some("csharp"));
     }
 
     #[test]
     fn refuses_an_unserved_target() {
-        let (result, got) = serve_pair("vb");
+        let (result, got, _) = serve_pair("vb");
 
         assert_eq!(got.refusal, "serves csharp, fsharp; asked for vb");
         assert!(result.is_err());
