@@ -1,0 +1,66 @@
+// A hidden declaration draws no class, and each edge to it is lifted to the
+// drawn declarations it reaches.
+package widgets
+
+type Widget {
+  id: string
+}
+
+type GetWidgetRequest {
+  id: string
+  widget: Widget
+}
+
+type GetWidgetResponse {
+  widgets: [Widget]
+  next: GetWidgetRequest?
+}
+
+// A cycle of hidden declarations ends.
+type Ping {
+  pong: Pong?
+}
+
+type Pong {
+  ping: Ping
+  widget: Widget?
+  many: [Widget]
+}
+
+// Two paths to one class draw one edge, the wider.
+type Holder {
+  widget: Widget
+}
+
+type Pair {
+  many: [Holder]
+  one: Holder
+}
+
+// A hidden mixin's fields are members of what includes it, but for hidden ones.
+mixin Audited {
+  by: Widget
+  seen: [Widget]
+}
+
+type WidgetService {
+  request: GetWidgetRequest owned
+  response: GetWidgetResponse
+  ping: Ping
+  pair: Pair
+  secret: Widget
+  include Audited
+}
+
+target mermaid for widgets {
+  GetWidgetRequest => hide
+  GetWidgetResponse => hide
+  Ping => hide
+  Pong => hide
+  Pong.many => hide
+  Holder => hide
+  Pair => hide
+  WidgetService.secret => hide
+  Audited => hide
+  Audited.seen => hide
+}
