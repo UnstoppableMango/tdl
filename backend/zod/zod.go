@@ -59,8 +59,8 @@ func (Backend) Describe() plugin.Description {
 			// Checks matches constraints, which otherwise warn, since a
 			// backtracking engine runs the author's pattern on the input.
 			{Name: "patterns", Placements: plugin.On(plugin.OnBlock)},
-			// Makes each schema a codec decoding an instant to a Date and
-			// bytes to a Uint8Array.
+			// Makes each schema a codec decoding an instant to a Date, bytes
+			// to a Uint8Array, a set to a Set, and a map to a Map.
 			{Name: "codec", Placements: plugin.On(plugin.OnBlock)},
 		},
 	}
@@ -81,11 +81,13 @@ const (
 	helperCodePoints
 	helperSize
 	helperBytes
+	helperSet
+	helperMap
 	helpers
 )
 
 // helperNames is each helper's name, which no declaration may take.
-var helperNames = [helpers]string{"decimal", "instant", "unique", "codePoints", "size", "bytes"}
+var helperNames = [helpers]string{"decimal", "instant", "unique", "codePoints", "size", "bytes", "set", "map"}
 
 // helperText is each helper's declaration. An instant is RFC 3339 with an
 // offset, and Zod's pattern lets a time without seconds through, so the
@@ -133,17 +135,33 @@ var helperText = [helpers]string{
   return n >= min && n <= max;
 };
 `,
-	// Zod first encodes with no checks, so bytes' encode may see what
-	// z.instanceof refuses.
+	// The codecs. Zod first encodes with no checks, so bytes' encode may
+	// see what z.instanceof refuses, and a set's and a map's decoded side
+	// is z.any's, so no element is decoded twice.
 	`const bytes = z.codec(z.base64(), z.instanceof(Uint8Array), {
   decode: (s) => z.util.base64ToUint8Array(s),
   encode: (b) => z.util.uint8ArrayToBase64(b ?? new Uint8Array()),
 });
 `,
+	`const set = <T extends z.ZodType>(array: z.ZodArray<T>): z.ZodCodec<z.ZodArray<T>, z.ZodSet<T>> =>
+  z.codec(array.refine(unique, "a set holds each element once"), z.set(z.any()) as unknown as z.ZodSet<T>, {
+    decode: (a) => new Set(a) as Set<z.input<T>>,
+    encode: (s) => [...s] as z.output<T>[],
+  });
+`,
+	`const map = <K extends z.core.$ZodRecordKey, V extends z.ZodType>(
+  record: z.ZodRecord<K, V>,
+  key: (k: string) => unknown = (k) => k,
+): z.ZodCodec<z.ZodRecord<K, V>, z.ZodMap<K, V>> =>
+  z.codec(record, z.map(z.any(), z.any()) as unknown as z.ZodMap<K, V>, {
+    decode: (r) => new Map(Object.entries(r).map(([k, v]) => [key(k), v])) as Map<z.input<K>, z.input<V>>,
+    encode: (m) => Object.fromEntries(m) as z.output<z.ZodRecord<K, V>>,
+  });
+`,
 }
 
 // codecText replaces a helper's declaration under codec: an instant
-// refuses what a Date cannot hold.
+// refuses what a Date cannot hold, and unique compares decoded elements.
 var codecText = map[helper]string{
 	helperInstant: `const instant = z.codec(
   z.iso.datetime({ offset: true }).regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,3})?(?![.0-9])/),
@@ -153,6 +171,34 @@ var codecText = map[helper]string{
     encode: (d) => d.toISOString(),
   },
 );
+`,
+	helperUnique: `const unique = (values: readonly unknown[]): boolean => {
+  const canonical = (v: unknown): string => {
+    if (v instanceof Set || v instanceof Uint8Array) {
+      return canonical([...v]);
+    }
+    if (v instanceof Map) {
+      return canonical(Object.fromEntries(v));
+    }
+    if (Array.isArray(v)) {
+      return "[" + v.map(canonical).join(",") + "]";
+    }
+    if (v !== null && typeof v === "object" && !(v instanceof Date)) {
+      const o = v as Record<string, unknown>;
+      return "{" + Object.keys(o).sort().map((k) => JSON.stringify(k) + ":" + canonical(o[k])).join(",") + "}";
+    }
+    return JSON.stringify(v);
+  };
+  const seen = new Set<string>();
+  for (const v of values) {
+    const key = canonical(v);
+    if (seen.has(key)) {
+      return false;
+    }
+    seen.add(key);
+  }
+  return true;
+};
 `,
 }
 
@@ -182,6 +228,19 @@ type schema struct {
 	expr, typ string
 	// nullable is whether the schema already accepts null.
 	nullable bool
+	// codec wraps a set's or a map's wire schema, once its checks are
+	// written, in the codec decoding it.
+	codec func(schema) schema
+}
+
+// done is s wrapped in its codec, if it has one.
+func (s schema) done() schema {
+	if s.codec == nil {
+		return s
+	}
+	wrap := s.codec
+	s.codec = nil
+	return wrap(s)
 }
 
 // prims maps a TDL primitive to the schema checking its JSON value, which
@@ -557,26 +616,34 @@ func (g *generator) value(subject string, r *emit.Ref, own, inherited []*ir.Cons
 	}
 	rest := slices.DeleteFunc(slices.Clone(own), g.Enforced)
 	if len(rest) == 0 {
-		return s, n, false, nil
+		return s.done(), n, false, nil
 	}
 	x, err := g.Expand(r)
 	if err != nil {
 		return schema{}, nil, false, err
 	}
-	if n == nil && r.Form == emit.Named && (g.lazy[r.Decl] || g.order[r.Decl] >= g.current) {
+	if n == nil && r.Form == emit.Named {
 		// A z.lazy has no number, string, or array checks, and a newtype
-		// written later may be one.
-		for _, c := range rest {
-			g.Enforce(c)
-			g.Lossy(emit.LossConstraint, c.GetPosition(), "%s: %s is not checked: %s is written later or is lazy, and Zod checks only a schema it can see",
-				subject, emit.ConstraintText(c), r.Decl.GetMeta().GetName())
+		// written later may be one. A codec has none either.
+		why := ""
+		switch {
+		case g.lazy[r.Decl] || g.order[r.Decl] >= g.current:
+			why = r.Decl.GetMeta().GetName() + " is written later or is lazy, and Zod checks only a schema it can see"
+		case g.codec && (x.Form == emit.Set || x.Form == emit.Map):
+			why = r.Decl.GetMeta().GetName() + " decodes through a codec, which has no checks"
 		}
-		return s, n, false, nil
+		if why != "" {
+			for _, c := range rest {
+				g.Enforce(c)
+				g.Lossy(emit.LossConstraint, c.GetPosition(), "%s: %s is not checked: %s", subject, emit.ConstraintText(c), why)
+			}
+			return s, n, false, nil
+		}
 	}
 	g.onString = n == nil && g.isString(r)
 	checks := g.checks(subject, x, rest)
 	s.expr += checks
-	return s, n, checks != "", nil
+	return s.done(), n, checks != "", nil
 }
 
 // object renders an entity, a value, a mixin, or a variant as a
@@ -782,7 +849,7 @@ func (g *generator) spell(n *emit.Narrowed) (schema, error) {
 			typ:  "z.ZodLiteral<" + strings.Join(n.Values, " | ") + ">",
 		}, nil
 	case emit.NarrowVariants:
-		enum, err := g.typ(n.Elem)
+		enum, err := g.inner(n.Elem)
 		if err != nil {
 			return schema{}, err
 		}
@@ -790,7 +857,7 @@ func (g *generator) spell(n *emit.Narrowed) (schema, error) {
 		list, typ := members(n.Values)
 		return schema{expr: enum.expr + ".extract(" + list + ")", typ: typ}, nil
 	}
-	elem, err := g.typ(n.Elem)
+	elem, err := g.inner(n.Elem)
 	if err != nil {
 		return schema{}, err
 	}
@@ -812,8 +879,16 @@ func orNull(s schema) schema {
 	return schema{expr: s.expr + ".nullable()", typ: "z.ZodNullable<" + s.typ + ">", nullable: true}
 }
 
+// inner is the schema for a reference inside another, wrapped in its
+// codec, since no check of the outer schema is written on it.
+func (g *generator) inner(r *emit.Ref) (schema, error) {
+	s, err := g.typ(r)
+	return s.done(), err
+}
+
 // typ is the schema for a reference. An optional collection element may be
-// null, since JSON has no absent element.
+// null, since JSON has no absent element. A set's or a map's codec is
+// left to [schema.done].
 func (g *generator) typ(r *emit.Ref) (schema, error) {
 	switch r.Form {
 	case emit.Prim:
@@ -830,20 +905,27 @@ func (g *generator) typ(r *emit.Ref) (schema, error) {
 		}
 		return s, nil
 	case emit.List, emit.Set:
-		elem, err := g.typ(r.Elem)
+		elem, err := g.inner(r.Elem)
 		if err != nil {
 			return schema{}, err
 		}
 		s := schema{expr: "z.array(" + elem.expr + ")", typ: "z.ZodArray<" + elem.typ + ">"}
 		if r.Form == emit.Set {
 			g.helpers[helperUnique] = true
-			s.expr += `.refine(unique, "a set holds each element once")`
+			if !g.codec {
+				s.expr += `.refine(unique, "a set holds each element once")`
+				return s, nil
+			}
+			g.helpers[helperSet] = true
+			s.codec = func(a schema) schema {
+				return schema{expr: "set(" + a.expr + ")", typ: "z.ZodCodec<" + a.typ + ", z.ZodSet<" + elem.typ + ">>"}
+			}
 		}
 		return s, nil
 	case emit.Map:
 		return g.record(r)
 	case emit.Option, emit.Nullable:
-		inner, err := g.typ(r.Elem)
+		inner, err := g.inner(r.Elem)
 		if err != nil {
 			return schema{}, err
 		}
@@ -884,36 +966,51 @@ func (g *generator) typ(r *emit.Ref) (schema, error) {
 // Zod reads from a JSON key's digits, or a z.partialRecord keyed by a
 // fieldless enum, since a z.record keyed by one would demand every key.
 //
-// Under codec an instant or bytes key keeps its wire string, the input of
-// its codec, since a record's key is a string.
+// Under codec it decodes to a Map, its number keys read back as numbers,
+// and an instant or bytes key keeps its wire string, the input of its
+// codec, since a record's key is a string.
 func (g *generator) record(r *emit.Ref) (schema, error) {
 	kx, err := g.Expand(r.Key)
 	if err != nil {
 		return schema{}, err
 	}
-	key, err := g.typ(r.Key)
+	key, err := g.inner(r.Key)
 	if err != nil {
 		return schema{}, err
 	}
-	val, err := g.typ(r.Elem)
+	val, err := g.inner(r.Elem)
 	if err != nil {
 		return schema{}, err
 	}
 
+	var s schema
 	switch {
 	case kx.Form == emit.Prim && (ts.Scalars[kx.Name] == "string" || ts.Scalars[kx.Name] == "number"):
 		if g.codec && (kx.Name == "instant" || kx.Name == "bytes") {
 			key = schema{expr: key.expr + ".in", typ: key.typ + `["in"]`}
 		}
-		return schema{
+		s = schema{
 			expr: "z.record(" + key.expr + ", " + val.expr + ")",
 			typ:  "z.ZodRecord<" + key.typ + ", " + val.typ + ">",
-		}, nil
+		}
 	case kx.Form == emit.Named && kx.Decl.GetEnumeration() != nil && !emit.Fielded(kx.Decl.GetEnumeration()):
-		return schema{
+		key.typ += " & z.core.$partial"
+		s = schema{
 			expr: "z.partialRecord(" + key.expr + ", " + val.expr + ")",
-			typ:  "z.ZodRecord<" + key.typ + " & z.core.$partial, " + val.typ + ">",
-		}, nil
+			typ:  "z.ZodRecord<" + key.typ + ", " + val.typ + ">",
+		}
+	default:
+		return schema{}, emit.Unsupported(r.Pos, "a Zod record key is a string, a number, or a fieldless enum, and this one is %s", key.expr)
 	}
-	return schema{}, emit.Unsupported(r.Pos, "a Zod record key is a string, a number, or a fieldless enum, and this one is %s", key.expr)
+	if g.codec {
+		g.helpers[helperMap] = true
+		number := ""
+		if ts.Scalars[kx.Name] == "number" {
+			number = ", Number"
+		}
+		s.codec = func(a schema) schema {
+			return schema{expr: "map(" + a.expr + number + ")", typ: "z.ZodCodec<" + a.typ + ", z.ZodMap<" + key.typ + ", " + val.typ + ">>"}
+		}
+	}
+	return s, nil
 }
