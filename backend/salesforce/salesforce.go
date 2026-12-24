@@ -39,6 +39,9 @@ func (Backend) Describe() plugin.Description {
 			{Name: "label", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnDecl, plugin.OnField)},
 			// An object's plural label.
 			{Name: "plural", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnDecl)},
+			// On a required reference to an entity: MasterDetail in place
+			// of Lookup.
+			{Name: "master", Placements: plugin.On(plugin.OnField)},
 			// The field identifying an entity, made a unique external ID.
 			// It matches the go target's, so a composite key is accepted
 			// and warned about.

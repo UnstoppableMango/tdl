@@ -138,7 +138,7 @@ func TestDescribe(t *testing.T) {
 	for _, spec := range d.Directives {
 		declared[spec.GetName()] = true
 	}
-	for _, want := range []string{"name", "label", "plural", "key", "length", "scale", "precision", "fieldType", "standard", "invocable", "prefix", "apiVersion"} {
+	for _, want := range []string{"name", "label", "plural", "key", "length", "scale", "precision", "fieldType", "master", "standard", "invocable", "prefix", "apiVersion"} {
 		if !declared[want] {
 			t.Errorf("directive %q is acted on but not declared", want)
 		}
