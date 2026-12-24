@@ -75,7 +75,6 @@ func (Backend) Describe() plugin.Description {
 			// On the target block: the API version each Apex class declares.
 			{Name: "apiVersion", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnBlock)},
 			// On the target block: write what generating loses, for import.
-			// TODO: nothing is written yet.
 			{Name: "annotate", Placements: plugin.On(plugin.OnBlock)},
 			// On the target block: also report what import would not read
 			// back.
@@ -85,7 +84,7 @@ func (Backend) Describe() plugin.Description {
 		// Import reads objects, their fields, and Apex classes, and is
 		// handed every other component too, so a directory's unread folders
 		// warn as named files do.
-		ImportPatterns: []string{"*-meta.xml", "*.cls"},
+		ImportPatterns: []string{"*-meta.xml", "*.cls", "tdl.resource"},
 	}
 }
 
@@ -152,7 +151,12 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 	for _, d := range own {
 		if !skipped[d] {
 			files = append(files, out[d]...)
+		} else {
+			delete(out, d)
 		}
+	}
+	if g.Annotate {
+		files = g.annotate(own, out, files)
 	}
 	return g.Response(files), nil
 }
