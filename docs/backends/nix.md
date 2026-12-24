@@ -2,7 +2,7 @@
 
 The `nix` backend writes a model as nixpkgs `lib.types` option types: one `<package path>.nix` per model, a function `{ lib }:` returning an attribute set of types, whose values `builtins.toJSON` writes in the JSON wire convention.
 Type your own options with them, `lib.mkOption { type = (import ./shop/billing.nix { inherit lib; }).Order; }`, or check a value with `lib.evalModules`.
-[#1437](https://github.com/UnstoppableMango/tdl/issues/1437) is its spec, and its sub-issues are the phases; phases 1, 2, and 3 are built.
+[#1437](https://github.com/UnstoppableMango/tdl/issues/1437) is its spec, and its sub-issues are the phases; all four are built.
 
 A struct is a submodule, which refuses an attribute it does not declare.
 An `open` directive on a struct, or on the target block for every struct, gives it a `freeformType` instead, so an undeclared attribute passes through to `toJSON`.
@@ -12,6 +12,7 @@ A fielded enum is a `taggedUnion`: the value's `kind`, or the attribute a `discr
 A newtype is its base, named for the newtype in option docs, and an alias is a binding the file uses but does not return.
 A field's default is its option's `default`, so `toJSON` writes it when the field is unset; one the field's type refuses warns and is left out.
 A `where` constraint is a check on its field's or newtype's type, so a value breaking it is refused at its path; a pattern POSIX ERE cannot state, which `builtins.match` reads, warns and is not checked.
+A parameterized declaration is a function from a type per parameter, `Page = T: …`, and `Page<Cart>` is the call `Page Cart`.
 A target-block `file` directive names the file in place of the package's path.
 
 ## Features
@@ -45,7 +46,7 @@ No importer is planned, so every Import cell is No.
 | `name` directive | Yes | No | the declaration's attribute | On a field it warns, since `wire` renames a JSON key. |
 | `number` directive | No | No | | The target has no field numbers. |
 | Doc comment | Yes | No | `#` comments, and a field's `description` | |
-| Type parameters | Planned (phase 4) | No | | |
+| Type parameters | Yes | No | a function from a type per parameter, applied by a call | A `requires` clause, and a parameter applied to arguments, warn; a parameterized alias is not generated. |
 | Class | Warns (`lossy.class`) | No | | Conformance checks nothing at evaluation. |
 | Unit | Warns (`lossy.unit`) | No | | A unit-typed field is its base type. |
 | Import and extern | Planned (phase 4) | No | | |
