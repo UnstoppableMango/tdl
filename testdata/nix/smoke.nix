@@ -15,6 +15,16 @@ let
         ];
       }).config.x;
   refused = type: value: !(builtins.tryEval (eval type value)).success;
+  parcel = {
+    carrier = "ups";
+    priority = 3;
+    dims = [
+      1
+      2
+      3
+    ];
+    stage = "Placed";
+  };
 in
 assert eval smoke.Counts { byStatus.Draft = 1; } == ''{"byStatus":{"Draft":1}}'';
 assert
@@ -43,6 +53,25 @@ assert refused smoke.Payment {
 assert !(smoke ? Tags);
 assert refused smoke.Counts { byStatus.Nope = 1; };
 assert refused smoke.Sparse { values = [ "one" ]; };
+assert refused smoke.LineItem {
+  sku = "A";
+  quantity = 0;
+};
+assert
+  eval smoke.Parcel parcel == ''{"carrier":"ups","dims":[1,2,3],"priority":3,"stage":"Placed"}'';
+assert refused smoke.Parcel (parcel // { carrier = "dhl"; });
+assert refused smoke.Parcel (parcel // { priority = 0; });
+assert refused smoke.Parcel (parcel // { priority = 4; });
+assert refused smoke.Parcel (
+  parcel
+  // {
+    dims = [
+      1
+      2
+    ];
+  }
+);
+assert refused smoke.Parcel (parcel // { stage = "Provisional"; });
 assert refused smoke.LegacyOrder { };
 assert refused smoke.LegacyOrder {
   id = "a";

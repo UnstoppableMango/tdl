@@ -20,10 +20,15 @@ func (g *generator) newtype(b *strings.Builder, d *ir.Decl, attr string) error {
 	if err != nil {
 		return err
 	}
+	t = g.constrain(d.GetMeta().GetName(), r, t, d.GetNewtype().GetValueConstraints())
 	g.Lossy(emit.LossNewtype, d.GetMeta().GetPosition(), "%s is a newtype, and Nix has no nominal types, so it is its base", d.GetMeta().GetName())
 	desc := description(d.GetMeta())
 	if desc == "" {
 		desc = attr
+	}
+	if strings.Contains(t, "\n") {
+		fmt.Fprintf(b, "  %s =\n    %s\n    // {\n      name = %s;\n      description = %s;\n    };\n", attr, strings.ReplaceAll(t, "\n", "\n    "), str(attr), str(desc))
+		return nil
 	}
 	fmt.Fprintf(b, "  %s = %s // {\n    name = %s;\n    description = %s;\n  };\n", attr, t, str(attr), str(desc))
 	return nil
