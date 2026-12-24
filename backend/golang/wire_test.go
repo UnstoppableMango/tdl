@@ -270,6 +270,8 @@ target go for lease {
 func TestImportReadsOnlyTheHelper(t *testing.T) {
 	src, _ := importGo(t, map[string]string{"lease.go": `package lease
 
+import "time"
+
 // Duration is a time.Duration that the JSON wire convention writes as an ISO 8601 duration with no year or month part, such as PT1M30S.
 type Duration int32
 
@@ -287,8 +289,20 @@ type Day struct {
 	Month string
 	Day   string
 }
+
+// Moment is a calendar date that the JSON wire convention writes as YYYY-MM-DD.
+type Moment struct {
+	Year  int
+	Month time.Month
+	Day   int
+	Extra
+}
+
+type Extra struct {
+	Note string
+}
 `})
-	contains(t, src, "type Duration: int32", "calendar: string", "year: string")
+	contains(t, src, "type Duration: int32", "calendar: string", "year: string", "Moment")
 }
 
 // dateSource holds a date directly, in a list, as T?, as a map key, and
@@ -342,7 +356,7 @@ func TestRoundTrip(t *testing.T) {
 	leap := Date{2024, time.February, 29}
 	want := Lease{
 		On:     Date{2026, time.November, 13},
-		Dates:  []Date{{1, time.January, 1}, {9999, time.December, 31}},
+		Dates:  []Date{{}, {9999, time.December, 31}},
 		Until:  &leap,
 		ByDay:  map[Date]string{{2026, time.January, 2}: "x"},
 		Signed: Signed{2026, time.November, 26},
@@ -370,8 +384,13 @@ func TestRefuses(t *testing.T) {
 			t.Errorf("%q: error %v", in, err)
 		}
 	}
-	if out, err := json.Marshal(Date{}); err != nil || string(out) != `+"`"+`"0001-01-01"`+"`"+` {
-		t.Errorf("the zero Date writes %s, %v", out, err)
+	for _, d := range []Date{{}, {1, time.January, 1}} {
+		if out, err := json.Marshal(d); err != nil || string(out) != `+"`"+`"0001-01-01"`+"`"+` {
+			t.Errorf("%#v writes %s, %v", d, out, err)
+		}
+	}
+	if s, tm := (Date{}).String(), (Date{}).Time(); s != "0001-01-01" || !tm.IsZero() {
+		t.Errorf("the zero Date is %s, %v", s, tm)
 	}
 	if got := (Date{2026, time.November, 13}).Time(); !got.Equal(time.Date(2026, time.November, 13, 0, 0, 0, 0, time.UTC)) {
 		t.Errorf("Time() = %v", got)

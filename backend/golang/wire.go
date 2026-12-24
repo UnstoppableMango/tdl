@@ -46,6 +46,9 @@ func (w wireType) over(e goast.Expr, imports map[string]string) bool {
 		}
 		var fields [][2]string
 		for _, f := range st.Fields.List {
+			if len(f.Names) == 0 {
+				return false
+			}
 			for _, n := range f.Names {
 				fields = append(fields, [2]string{n.Name, typeSpelling(f.Type, imports)})
 			}
@@ -322,38 +325,49 @@ func dateBody(name string) string {
 	Day   int
 }
 
-// String writes $r as YYYY-MM-DD.
-func ($r $T) String() string {
-	return fmt.Sprintf("%04d-%02d-%02d", $r.Year, int($r.Month), $r.Day)
+// day is $r, but for the zero $T, which is 0001-01-01, as the zero
+// time.Time is.
+func ($r $T) day() $T {
+	if $r == ($T{}) {
+		return $T{Year: 1, Month: time.January, Day: 1}
+	}
+	return $r
 }
 
-// Time is $r at midnight UTC.
+// String writes $r as YYYY-MM-DD.
+func ($r $T) String() string {
+	day := $r.day()
+	return fmt.Sprintf("%04d-%02d-%02d", day.Year, int(day.Month), day.Day)
+}
+
+// Time is $r at midnight UTC, so the zero $T is the zero time.Time.
 func ($r $T) Time() time.Time {
-	return time.Date($r.Year, $r.Month, $r.Day, 0, 0, 0, 0, time.UTC)
+	day := $r.day()
+	return time.Date(day.Year, day.Month, day.Day, 0, 0, 0, 0, time.UTC)
 }
 
 // MarshalText writes $r as YYYY-MM-DD, which encoding/json writes as a
-// string, as a map key too. The zero $T is 0001-01-01, as the zero
-// time.Time is, and a date the calendar does not hold or a year outside 0
-// to 9999 is refused.
+// string, as a map key too, and refuses a date the calendar does not hold
+// or a year outside 0 to 9999.
 func ($r $T) MarshalText() ([]byte, error) {
-	if $r == ($T{}) {
-		return []byte("0001-01-01"), nil
-	}
-	t := $r.Time()
-	if $r.Year < 0 || $r.Year > 9999 || t.Year() != $r.Year || t.Month() != $r.Month || t.Day() != $r.Day {
+	day, t := $r.day(), $r.Time()
+	if day.Year < 0 || day.Year > 9999 || t.Year() != day.Year || t.Month() != day.Month || t.Day() != day.Day {
 		return nil, fmt.Errorf("%s is not a calendar date YYYY-MM-DD holds", $r)
 	}
 	return []byte($r.String()), nil
 }
 
-// UnmarshalText reads a date written YYYY-MM-DD.
+// UnmarshalText reads a date written YYYY-MM-DD, and 0001-01-01 as the
+// zero $T, so the zero $T reads back as itself.
 func ($r *$T) UnmarshalText(text []byte) error {
 	t, err := time.Parse(time.DateOnly, string(text))
 	if err != nil || len(text) != len(time.DateOnly) {
 		return fmt.Errorf("%q is not a date written YYYY-MM-DD", text)
 	}
-	*$r = $T{Year: t.Year(), Month: t.Month(), Day: t.Day()}
+	*$r = $T{}
+	if !t.IsZero() {
+		*$r = $T{Year: t.Year(), Month: t.Month(), Day: t.Day()}
+	}
 	return nil
 }
 `)
