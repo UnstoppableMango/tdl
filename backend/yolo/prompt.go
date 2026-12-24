@@ -2,13 +2,34 @@ package yolo
 
 import (
 	"fmt"
+	"io/fs"
+	"path"
 	"strings"
 
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
-	"github.com/unstoppablemango/tdl/docs"
 	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/plugin"
+	"github.com/unstoppablemango/tdl/skills"
 )
+
+// references holds the tdl-modeling skill's references, so the model reads
+// the explanation of TDL that agents read. version.md is left out, since
+// the model cannot run tdl version to compare it.
+var references = func() string {
+	paths, _ := fs.Glob(skills.FS, "tdl-modeling/references/*")
+	var b strings.Builder
+	for _, p := range paths {
+		if path.Base(p) == "version.md" {
+			continue
+		}
+		data, err := fs.ReadFile(skills.FS, p)
+		if err != nil {
+			panic(err)
+		}
+		fmt.Fprintf(&b, "<file path=%q>\n%s</file>\n", p, data)
+	}
+	return b.String()
+}()
 
 // lossMeanings says what each loss code names, so the model picks the code
 // for what it dropped. TestPrompt keeps it complete.
@@ -38,7 +59,7 @@ var lossMeanings = map[string]string{
 // can cache it.
 func system() string {
 	var b strings.Builder
-	b.WriteString(`You are a code generator for TDL, the Type Description Language. TDL describes domain models: entities, values, enums, newtypes, classes, and collections, with no expressions or runtime. Its specification is at the end of this prompt.
+	b.WriteString(`You are a code generator for TDL, the Type Description Language. TDL describes domain models: entities, values, enums, newtypes, classes, and collections, with no expressions or runtime. Its specification, formal grammar, and standard prelude are at the end of this prompt.
 
 The user gives you a model written in TDL and the language to write it in. Write the model's declarations as idiomatic, compiling source in that language, following any instructions the user adds. Write every declaration the model declares; the prelude's types (string, int, List, Option, and so on) are TDL's own and map to the language's. A declaration you leave out takes with it every declaration naming it, so the files still compile; report each one left out.
 
@@ -55,10 +76,10 @@ When the output reads or writes the model as JSON, follow the JSON wire conventi
 
 When every file is written and every loss reported, end your turn without calling a tool.
 
-The TDL specification:
+The TDL references:
 
 `)
-	b.WriteString(docs.Spec)
+	b.WriteString(references)
 	return b.String()
 }
 

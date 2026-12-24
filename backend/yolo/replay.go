@@ -9,16 +9,14 @@ import (
 	"path/filepath"
 	"reflect"
 	"strings"
-
-	"github.com/unstoppablemango/tdl/docs"
 )
 
 // RecordingFile is the file in a case directory holding its conversation.
 const RecordingFile = "conversation.json"
 
-// specMarker stands in for docs/spec.md in a recorded system prompt, so
-// editing the spec does not make every recording stale.
-const specMarker = "{{docs/spec.md}}"
+// referencesMarker stands in for the tdl-modeling references in a recorded
+// system prompt, so editing them does not make every recording stale.
+const referencesMarker = "{{skills/tdl-modeling/references}}"
 
 // Recording is one conversation: what was sent first, then each turn's new
 // messages and the model's reply.
@@ -148,7 +146,7 @@ func (r *Recorder) Save(dir string) error {
 }
 
 func recordedSystem(s string) string {
-	return strings.ReplaceAll(s, docs.Spec, specMarker)
+	return strings.ReplaceAll(s, references, referencesMarker)
 }
 
 // normalTools compares tools by their schema's meaning, not its spacing.

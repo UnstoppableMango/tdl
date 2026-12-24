@@ -28,7 +28,7 @@ It does not import.
 ## How it works
 
 The backend holds one conversation per target block with the language model.
-The prompt holds your model as TDL, the block's `language` and `prompt`, what each loss code means, the JSON wire convention, and the [specification](../spec.md).
+The prompt holds your model as TDL, the block's `language` and `prompt`, what each loss code means, the JSON wire convention, and the references of the `tdl-modeling` skill: the [specification](../spec.md), its [grammar](../grammar.ebnf), and the [standard prelude](../../prelude/std.tdl).
 The model answers with two tools:
 
 - `write_file(path, content)` writes one file under `out`.
@@ -81,7 +81,7 @@ Commit the output and `.tdl-output` together.
 ## Cost
 
 Each regeneration is a paid conversation with the language model, billed to the key in `ANTHROPIC_API_KEY`; without one, `tdl gen` fails before anything is sent.
-The prompt carries the whole specification, several thousand tokens, before the source of your own model.
+The prompt carries the whole specification, grammar, and prelude, several thousand tokens, before the source of your own model.
 `effort` trades cost for care: `high` and above spend noticeably more, and the 50-turn cap bounds a conversation that never ends.
 Reuse is what keeps the bill to the regenerations you ask for.
 
