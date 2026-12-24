@@ -1,5 +1,43 @@
 # Changelog
 
+## [0.7.2](https://github.com/UnstoppableMango/tdl/compare/v0.7.1...v0.7.2) (2026-12-24)
+
+
+### Features
+
+* **cli:** embed the skill library and add tdl skills list ([#1741](https://github.com/UnstoppableMango/tdl/issues/1741)) ([9d1f5ad](https://github.com/UnstoppableMango/tdl/commit/9d1f5ad8f12ff20b1e58afcf3f7d13f9096d3bf2)), closes [#1455](https://github.com/UnstoppableMango/tdl/issues/1455)
+* **cli:** tdl skills install ([#1742](https://github.com/UnstoppableMango/tdl/issues/1742)) ([5ed4332](https://github.com/UnstoppableMango/tdl/commit/5ed433218edf0cc1444524bc12815ba2168e1bc6))
+* **dotnet:** the .NET SDK serves several backends from one Program.cs ([#1753](https://github.com/UnstoppableMango/tdl/issues/1753)) ([8a9c9a5](https://github.com/UnstoppableMango/tdl/commit/8a9c9a5e47390454420442921c8df10314c62676)), closes [#1525](https://github.com/UnstoppableMango/tdl/issues/1525)
+* **mermaid:** direction, hide, and link directives ([#1754](https://github.com/UnstoppableMango/tdl/issues/1754)) ([3a88792](https://github.com/UnstoppableMango/tdl/commit/3a887922b2e398d315a659cae519c6fc649d505c))
+* **nix:** field defaults as option defaults ([#1757](https://github.com/UnstoppableMango/tdl/issues/1757)) ([821afb0](https://github.com/UnstoppableMango/tdl/commit/821afb00a5048e14d0955b02b2762de497845dd7))
+* **nix:** fielded enums as a tagged union ([#1756](https://github.com/UnstoppableMango/tdl/issues/1756)) ([48a19ad](https://github.com/UnstoppableMango/tdl/commit/48a19addaafb32fa37f23c261fa2eee0b1304273))
+* **nix:** newtypes as their base, aliases as let bindings ([#1755](https://github.com/UnstoppableMango/tdl/issues/1755)) ([d964f19](https://github.com/UnstoppableMango/tdl/commit/d964f19997edc9475b7be220eb0880eb8bb5a1c3))
+* **rust:** the Rust SDK serves several backends from one main ([#1750](https://github.com/UnstoppableMango/tdl/issues/1750)) ([f7d547d](https://github.com/UnstoppableMango/tdl/commit/f7d547ddd1d68fb7dd1073edd0d2ca4c5118e287))
+* **typescript:** @unmango/tdl-typescript runs tdl-gen-typescript from @unmango/tdl ([#1760](https://github.com/UnstoppableMango/tdl/issues/1760)) ([fff730a](https://github.com/UnstoppableMango/tdl/commit/fff730a68928f06c08cda82848dbe1053e1ea1af))
+* **yolo:** prompt with the tdl-modeling references in place of the spec ([#1752](https://github.com/UnstoppableMango/tdl/issues/1752)) ([0b6d724](https://github.com/UnstoppableMango/tdl/commit/0b6d724dea20e6fe3f7fdbac1582218913297f53))
+* **zod:** decode instants and bytes under codec ([#1761](https://github.com/UnstoppableMango/tdl/issues/1761)) ([e781a81](https://github.com/UnstoppableMango/tdl/commit/e781a817acd038a77fee9f47bf6239387d5f86f1))
+* **zod:** decode sets and maps under codec ([#1762](https://github.com/UnstoppableMango/tdl/issues/1762)) ([491f28c](https://github.com/UnstoppableMango/tdl/commit/491f28c384081ee5020a6df90d8e53af0001df8b)), closes [#1232](https://github.com/UnstoppableMango/tdl/issues/1232)
+
+
+### Bug Fixes
+
+* **deps:** hold jsdom below 31.1, where Bun's tests break ([#1765](https://github.com/UnstoppableMango/tdl/issues/1765)) ([c7a130d](https://github.com/UnstoppableMango/tdl/commit/c7a130d073677c7debda0f90e4328fce2b212925))
+
+
+### Documentation
+
+* one doc per area, so a feature edits one file ([#1759](https://github.com/UnstoppableMango/tdl/issues/1759)) ([5bf2bcf](https://github.com/UnstoppableMango/tdl/commit/5bf2bcf337abc75793a075608fd2822f64806429))
+
+
+### Code Refactoring
+
+* **gen:** gen.Requests, and tdl request builds through it ([#1751](https://github.com/UnstoppableMango/tdl/issues/1751)) ([320c71f](https://github.com/UnstoppableMango/tdl/commit/320c71f05f13c0c38e71c5478a0ba39434968fee))
+
+
+### Dependencies
+
+* update module go.yaml.in/yaml/v3 to v4 ([#1696](https://github.com/UnstoppableMango/tdl/issues/1696)) ([3bfcb58](https://github.com/UnstoppableMango/tdl/commit/3bfcb58ef50ca2141f0f59d04d3aff0e3d6cbd17))
+
 ## [0.7.1](https://github.com/UnstoppableMango/tdl/compare/v0.7.0...v0.7.1) (2026-12-21)
 
 
