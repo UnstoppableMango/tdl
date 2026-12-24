@@ -86,7 +86,7 @@ func (s *Session) DeclaresLossy(d *ir.Decl, aliased func(target *ir.ID)) (bool, 
 		// A primitive declares nothing.
 		return false, nil
 	}
-	if len(d.Params()) > 0 {
+	if len(d.Params()) > 0 && !s.Generics {
 		return false, Lost(LossGeneric, pos, "%s is parameterized, and generics are not generated yet", name)
 	}
 	return true, nil
