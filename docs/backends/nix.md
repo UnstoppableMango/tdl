@@ -14,6 +14,7 @@ A field's default is its option's `default`, so `toJSON` writes it when the fiel
 A `where` constraint is a check on its field's or newtype's type, so a value breaking it is refused at its path; a pattern POSIX ERE cannot state, which `builtins.match` reads, warns and is not checked.
 A parameterized declaration is a function from a type per parameter, `Page = T: …`, and `Page<Cart>` is the call `Page Cart`.
 An extern is its dependency's attribute, `(import ./catalog.nix { inherit lib; }).Sku`, by a path from this file to that one, each placed by its block's `out`; a dependency with no `nix` block placing it by `out` skips what names the extern.
+A `foreign` directive on a declaration, a primitive, or an extern in its own package's block names a Nix expression, with `lib` in scope, used in place of the generated type: `Port => foreign("lib.types.port")`.
 A target-block `file` directive names the file in place of the package's path.
 
 ## Features

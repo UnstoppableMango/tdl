@@ -231,6 +231,9 @@ func (g *generator) typ(r *emit.Ref) (string, error) {
 	}
 	switch r.Form {
 	case emit.Prim:
+		if expr, ok := g.Text(g.Model.Decl(g.Model.Type(r.ID).GetCtor()).GetDirectives(), "foreign"); ok {
+			return expr, nil
+		}
 		t, ok := prims[r.Name]
 		if !ok {
 			return "", emit.Unsupported(r.Pos, "primitive %s has no Nix type", r.Name)
