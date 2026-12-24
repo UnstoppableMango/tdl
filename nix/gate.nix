@@ -13,7 +13,7 @@
     }:
     let
       goSrc = import ./go-src.nix { inherit lib; };
-      goCheck = pkgs.callPackage ./checks/go.nix {
+      goCheck = pkgs.callPackage ./checks/lib/go.nix {
         go = pkgs.go_1_27;
         inherit version;
       };

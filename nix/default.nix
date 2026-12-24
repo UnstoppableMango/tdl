@@ -79,41 +79,12 @@ in
       # extension is what typechecks and bundles it.
       checks.vscode-tdl = pkgs.vscode-tdl;
 
-      checks.hm-module =
-        let
-          pkgs = import inputs.nixpkgs {
-            inherit system;
-            overlays = [ overlay ];
-            config.allowUnfree = true;
-          };
-        in
-        pkgs.callPackage ./checks/hm-module.nix {
-          inherit (inputs.home-manager.lib) homeManagerConfiguration;
-        };
-
-      # The release binaries: static, cross-compiled, and runnable here.
-      checks.tdl-portable = pkgs.callPackage ./checks/portable.nix { go = pkgs.go_1_27; };
-
-      # The npm packages install offline and run tdl through the shim.
-      checks.npm-tdl = pkgs.callPackage ./checks/npm.nix {
-        go = pkgs.go_1_27;
-        tsc = pkgs.callPackage ./tsc.nix { };
-      };
-      # Each tarball holds the same files, and the native one runs.
-      checks.tdl-release = pkgs.callPackage ./checks/release.nix { go = pkgs.go_1_27; };
-
       # Building the binding imports it and parses the prelude with it.
       checks.tree-sitter-tdl = pkgs.python3Packages.tree-sitter-tdl;
 
       # Building the .NET plugins runs their tests: the SDK's replay
       # testdata/plugin, and the C# backend's compile what it generates.
       checks.dotnet-sdk = pkgs.tdl-dotnet.override { withTests = true; };
-
-      # Installs the .NET tool offline and holds what it writes for the smoke
-      # model to what the AOT plugin writes.
-      checks.dotnet-tool = pkgs.callPackage ./checks/dotnet-tool.nix {
-        dotnet-sdk = pkgs.dotnetCorePackages.sdk_10_0;
-      };
 
       # Runs the .NET debug port from PATH through tdl gen, and holds it to
       # the file the Go debug backend writes for the same model.
@@ -215,10 +186,6 @@ in
             diff go.err js.err
             touch $out
           '';
-
-      # tdl-gen-mermaid: the executable pkgs.tdl ships, and the portable one
-      # for this system, each through tdl gen over the smoke model.
-      checks.tdl-gen-mermaid = pkgs.callPackage ./checks/mermaid.nix { go = pkgs.go_1_27; };
 
       # make generate leaves no diff: buf regenerates every language's
       # types from proto/ with the devShell's plugins, offline, and the

@@ -7,7 +7,7 @@ How the flake packages, checks, and exports TDL.
 - `cmd.nix`: the CLI. `meta.mainProgram` is what `lib.getExe` reads, since the package installs sixteen binaries and links `tdl-gen-csharp` and `tdl-gen-mermaid` beside them (`TestPackagedBackendsShip`).
   It also installs bat's syntax as `share/bat/syntaxes/tdl.sublime-syntax`.
 - `go-src.nix`: the sources the Go derivations read, so a change to a file no Go build or test reads, such as `CONTEXT.md`, `AGENTS.md`, or `.github/`, rebuilds none of them (#1690).
-  `build` holds `go.mod`, `go.sum`, every `.go` file but tests, `tools/`, and `testdata/`, and every `go:embed` target, so a new embed outside it fails the build; `lint`, for `checks.golangci-lint`, adds the tests, `tools/`, and `.golangci.yml`; `test`, for `checks/go.nix`, is the repository without the files it lists, so a test reading one of them fails `checks.go-test`.
+  `build` holds `go.mod`, `go.sum`, every `.go` file but tests, `tools/`, and `testdata/`, and every `go:embed` target, so a new embed outside it fails the build; `lint`, for `checks.golangci-lint`, adds the tests, `tools/`, and `.golangci.yml`; `test`, for `checks/lib/go.nix`, is the repository without the files it lists, so a test reading one of them fails `checks.go-test`.
 - `vscode-extension.nix`: the editor extension (see [editors.md](editors.md#the-vs-code-extension)).
 - `gmk.nix`: `tdl-gmk`, `cmd/tdl-gmk` built as the GNU make loadable object `lib/tdl.so`, with gnumake's header for cgo; `checks.gmk` loads it into make.
 - `portable.nix`: `tdl-portable`, `tdl` and `tdl-gen-typescript` for linux, darwin, and windows, amd64 and arm64, cross-compiled with `CGO_ENABLED=0` into `<goos>-<goarch>/`, `.exe` on windows, for release assets and npm (#1385, #1432).
@@ -46,7 +46,7 @@ How the flake packages, checks, and exports TDL.
 - `gate.nix`: the checks that make `nix flake check` the merge gate (#1187).
   Hercules reads a `ci.nix` or `nix/ci.nix` as its non-flake entry point in place of `herculesCI`, so neither name may exist.
   `checks.go-test` runs `go test -race ./...` with every tool the tests run on `PATH`, `packages.plugins` included, and the zod and TypeScript 5 packages on `NODE_PATH`; `checks.go-cover` writes the `-short` coverage profile to `$out/cover.profile`, a separate run, since `-race` with `-coverpkg` timed the protocompile tests out.
-  Both, `checks.golangci-lint`, and `checks.treesitter` (the grammar regenerated with the treesitter devShell's CLI must be what is committed, and `tree-sitter/corpus.sh` passes) run through `checks/go.nix`: the module with gomod2nix's vendored modules and no network.
+  Both, `checks.golangci-lint`, and `checks.treesitter` (the grammar regenerated with the treesitter devShell's CLI must be what is committed, and `tree-sitter/corpus.sh` passes) run through `checks/lib/go.nix`: the module with gomod2nix's vendored modules and no network.
   `checks.biome` runs nixpkgs' Biome over `editors/vscode` and `js` with each one's `biome.json`, since the lock's Biome is a binary linked for a loader the sandbox lacks; building `vscode-tdl` and `tdl-js` typechecks both.
   `checks.markdownlint` reads `.markdownlint-cli2.yaml`, and `checks.tdl-release-reproducible` builds `packages.release` twice and compares `SHA256SUMS`.
 - `tsc.nix`: tsc 7.1.0-beta from the registry's platform packages, for the content mapper's test; drop it once nixpkgs' `typescript` reaches 7.1.
@@ -61,6 +61,8 @@ How the flake packages, checks, and exports TDL.
 - `hm-module.nix`: the home-manager module.
 - `flake-module.nix`: the flake-parts module a consuming project imports.
 - `default.nix`: the flake-parts module `flake.nix` imports; exports the overlay, the modules, and the packages.
+- `checks.nix`: every file in `checks/` is the check of its name, found by reading the directory and called like a package with `checkArgs` beside `pkgs`, so a new check is one file; a check that is only a package build stays in `default.nix`.
+  `checks/lib/` holds what checks share: `go.nix` (above).
 
 `flake.nix` holds the inputs, the devShell, the treefmt configuration, and `version`.
 `perSystem` imports nixpkgs with the overlay and reads `packages.default` and `packages.vscode-tdl` back out of it, so `nix build .#` takes the same path a consumer does.

@@ -56,6 +56,7 @@
         treefmt-nix.flakeModule
         mangonix.flakeModules.ci
         ./nix
+        ./nix/checks.nix
         ./nix/gate.nix
         ./nix/hercules.nix
       ];
@@ -77,7 +78,7 @@
           ]);
         in
         {
-          checks.graphify = pkgs.callPackage ./nix/checks/graphify.nix { inherit graphify; };
+          _module.args.graphify = graphify;
 
           # The Renovate fixup's first step (nix/hercules.nix) and nothing else.
           devShells.fixup = pkgs.mkShell {

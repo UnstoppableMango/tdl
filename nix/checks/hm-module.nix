@@ -1,12 +1,22 @@
 {
-  pkgs,
-  lib,
-  homeManagerConfiguration,
-  runCommand,
-  tdl,
-  vscode-tdl,
+  inputs,
+  overlay,
+  system,
 }:
 let
+  pkgs = import inputs.nixpkgs {
+    inherit system;
+    overlays = [ overlay ];
+    config.allowUnfree = true;
+  };
+  inherit (pkgs)
+    lib
+    runCommand
+    tdl
+    vscode-tdl
+    ;
+  inherit (inputs.home-manager.lib) homeManagerConfiguration;
+
   configure =
     editor: disabledModules:
     homeManagerConfiguration {
