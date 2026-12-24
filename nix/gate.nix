@@ -29,6 +29,7 @@
         pkgs.ghc
         pkgs.buf
         pkgs.gnumake
+        pkgs.nix # builtins.match, for the ERE printer's agreement test
         inputs'.mangopkgs.packages.likec4
         (pkgs.callPackage ./cml-check.nix {
           inherit (inputs'.mangopkgs.packages) context-mapper-cli;
@@ -52,6 +53,7 @@
         nativeBuildInputs = tools;
         env = { inherit NODE_PATH; };
         script = ''
+          export NIX_STATE_DIR=$TMPDIR/state NIX_STORE_DIR=$TMPDIR/store NIX_LOG_DIR=$TMPDIR/log
           gotest -race ./...
           touch $out
         '';
