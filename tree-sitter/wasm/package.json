@@ -1,0 +1,8 @@
+{
+	"name": "tree-sitter-tdl-wasm-check",
+	"private": true,
+	"type": "module",
+	"devDependencies": {
+		"web-tree-sitter": "0.27.1"
+	}
+}

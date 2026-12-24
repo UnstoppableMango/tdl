@@ -65,6 +65,7 @@ in
         # The tarballs and SHA256SUMS the release uploads and attests.
         release = pkgs.tdl-release;
         tree-sitter-tdl = pkgs.python3Packages.tree-sitter-tdl;
+        inherit (pkgs) tree-sitter-tdl-wasm;
         # Every plugin the Go tests run from PATH, for CI's race run: a plugin
         # this repository serves outside `tdl` joins here, not the workflow.
         plugins = pkgs.symlinkJoin {
@@ -104,6 +105,32 @@ in
 
       # Building the binding imports it and parses the prelude with it.
       checks.tree-sitter-tdl = pkgs.python3Packages.tree-sitter-tdl;
+
+      # The WebAssembly parser under web-tree-sitter, over the same corpus
+      # and highlights query as tree-sitter/corpus.sh.
+      checks.tree-sitter-tdl-wasm =
+        let
+          modules = pkgs.importNpmLock.buildNodeModules {
+            npmRoot = ../tree-sitter/wasm;
+            inherit (pkgs) nodejs;
+          };
+          src = pkgs.lib.fileset.toSource {
+            root = ../.;
+            fileset = pkgs.lib.fileset.unions [
+              ../tree-sitter/wasm/corpus.mjs
+              ../tree-sitter/queries
+              ../testdata/conformance
+              ../testdata/invalid
+            ];
+          };
+        in
+        pkgs.runCommand "tdl-tree-sitter-wasm" { nativeBuildInputs = [ pkgs.nodejs ]; } ''
+          cp -r ${src} work
+          chmod -R u+w work
+          ln -s ${modules}/node_modules work/tree-sitter/wasm/node_modules
+          node work/tree-sitter/wasm/corpus.mjs ${pkgs.tree-sitter-tdl-wasm}/tree-sitter-tdl.wasm
+          touch $out
+        '';
 
       # Building the .NET plugins runs their tests: the SDK's replay
       # testdata/plugin, and the C# backend's compile what it generates.
