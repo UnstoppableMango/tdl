@@ -1,8 +1,8 @@
 [
 	{
 		"pname": "Google.Protobuf",
-		"version": "3.37.0",
-		"hash": "sha256-PdmYiOu1MTX38ZfHbG2fpInXAE/vRQ9rSo1NNRhk08U="
+		"version": "3.37.1",
+		"hash": "sha256-ZxdlolHA/Vm+1wgVE6mLxuSR5/IZn6Egr/2HF0KGoV4="
 	},
 	{
 		"pname": "Microsoft.ApplicationInsights",
@@ -21,13 +21,13 @@
 	},
 	{
 		"pname": "Microsoft.CodeAnalysis.Common",
-		"version": "5.12.0",
-		"hash": "sha256-D6W+G7XGmrOEyYIECYtRP+b8qP6DDJbBMYQqdhgJo98="
+		"version": "5.13.0",
+		"hash": "sha256-ghi/q90iGZD7H4O8heOJJ682FWErr0+7XVZxzdATkrQ="
 	},
 	{
 		"pname": "Microsoft.CodeAnalysis.CSharp",
-		"version": "5.12.0",
-		"hash": "sha256-H2hNtP2hcdo7RxvjQT29G7jOK/lSXPmCaqN6Ws0XGuA="
+		"version": "5.13.0",
+		"hash": "sha256-hbrZe0CJfHynmSFpN40tBGdsApht6xutT6DG3t6HQaA="
 	},
 	{
 		"pname": "Microsoft.Testing.Extensions.Telemetry",
