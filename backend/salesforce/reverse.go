@@ -271,6 +271,7 @@ func (r *reader) object(o *objectFiles) error {
 	unread := r.unread(o, &obj, base)
 	decl := entityDecl(head(name, obj.Description, pos))
 	r.decls = append(r.decls, decl)
+	r.nameField(decl, &obj, base, pos)
 	if err := r.fields(decl, o, base, unread); err != nil {
 		return err
 	}
@@ -329,10 +330,41 @@ func (r *reader) unread(o *objectFiles, obj *customObject, base string) map[stri
 	if obj.SharingModel != "ReadWrite" && obj.SharingModel != "ControlledByParent" {
 		unread["sharingModel"] = true
 	}
-	if obj.NameField != (nameField{DisplayFormat: base + "-{0000}", Label: obj.Label + " Number", Type: "AutoNumber"}) {
+	if !readsName(obj) {
 		unread["nameField"] = true
 	}
 	return unread
+}
+
+// readsName reports whether import reads an object's name field: a Text
+// one, or an auto number labelled as generating labels one.
+func readsName(obj *customObject) bool {
+	nf := obj.NameField
+	switch nf.Type {
+	case "Text":
+		return nf.DisplayFormat == ""
+	case "AutoNumber":
+		return nf.Description == "" && nf.Label == obj.Label+" Number" && autoFormat.MatchString(nf.DisplayFormat)
+	}
+	return false
+}
+
+// name reads an object's name field: a Text one into the field it stands
+// for, and an auto number's format into an autoNumber directive.
+func (r *reader) nameField(decl *ast.StructDecl, obj *customObject, base string, pos *ir.Position) {
+	nf := obj.NameField
+	switch {
+	case !readsName(obj):
+	case nf.Type == "Text":
+		n := nameFor(nf.Label)
+		r.Directive(decl.N, "nameField", &ast.Literal{Kind: ast.LitName, Text: n})
+		if label(emit.Pascal(n)) != nf.Label {
+			r.Directive(decl.N+"."+n, "label", reverse.StrLit(nf.Label))
+		}
+		decl.Members = append(decl.Members, &ast.Field{DeclHead: head(n, nf.Description, pos), Type: &ast.TypeRef{N: "string"}})
+	case nf.DisplayFormat != autoName(base, obj.Label).DisplayFormat:
+		r.Directive(decl.N, "autoNumber", reverse.StrLit(nf.DisplayFormat))
+	}
 }
 
 // unreadFolders warns about each validation rule file in an object folder,
@@ -353,6 +385,9 @@ func (r *reader) fields(decl *ast.StructDecl, o *objectFiles, base string, unrea
 	name := decl.N
 	var key string
 	seen := map[string]bool{}
+	for _, m := range decl.Members {
+		seen[strings.ToLower(m.(*ast.Field).N)] = true
+	}
 	r.details = 0
 	for _, f := range o.fields {
 		before := len(r.Entries)
@@ -715,7 +750,9 @@ func Normalize(files []*plugin.File) ([]*plugin.File, error) {
 			api, _, _ := objectPath(f.GetPath())
 			base := strings.TrimSuffix(api, "__c")
 			v.DeploymentStatus, v.SharingModel = "Deployed", "ReadWrite"
-			v.NameField = nameField{DisplayFormat: base + "-{0000}", Label: v.Label + " Number", Type: "AutoNumber"}
+			if !readsName(v) {
+				v.NameField = autoName(base, v.Label)
+			}
 		case *customField:
 			v.NS, v.Other = metadataNS, nil
 		case *classMeta:

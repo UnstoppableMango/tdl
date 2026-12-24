@@ -69,7 +69,9 @@ A required `Lookup` refuses the delete of what it points at, and an optional one
 Every other shape has no column: a `List`, a `Map`, a set of anything but a fieldless enum, a value, and a fielded enum.
 Such a field warns and the object is written without it, where a schema backend would skip the declaration, because an object missing a column still deploys.
 
-An object's name field is an auto number, `<Name>-{0000}`, since a model says nothing about what names a row.
+An object's name field is an auto number, `<Name>-{0000}`, since a model says nothing about what names a row, or the format an `autoNumber("X")` directive gives, which needs a `{0}` placeholder of zeros.
+A `nameField(field)` directive makes a required `string` field with no `fieldType` or `length` the object's `Text` name field, labelled as the field is and described by its doc comment, in place of a custom field; any other field warns and the object keeps its auto number.
+Import reads a `Text` name field back as a field named for its label, or `name` with a `label` when the label is not one a name gives, so under `readback` a field whose name its label does not give warns `lossy.name`.
 Its sharing model is `ReadWrite`, or `ControlledByParent` when it has a `MasterDetail` field, and its deployment status is deployed.
 
 ## Standard objects
@@ -86,7 +88,7 @@ target salesforce for shop {
 
 The org declares the object, so no object file is written: each field the entity can store is a custom field in `objects/Account/fields/`, written as on a custom object.
 A lookup to the entity names `Account`, and so does an Apex member holding it, since `Account` is its SObject type.
-`label` and `plural` belong to the object, which keeps its own, so on a standard entity they warn and do nothing.
+`label`, `plural`, `nameField`, and `autoNumber` belong to the object, which keeps its own, so on a standard entity they warn and do nothing.
 
 `standard("<FieldApiName>")` on a field of any entity marks a field the object already has, such as `Name` or `CreatedDate`: nothing is written for it.
 A `key` naming such a field warns, since only a custom field is made an external ID.
@@ -148,6 +150,8 @@ An Apex type is Pascal case, and a `prefix` directive on the target block prepen
 | `label("X")` | an entity, a field | the label the org shows |
 | `plural("X")` | an entity | the plural label, which is otherwise the label and an `s` |
 | `key(field)` | an entity | the field that becomes a unique external ID |
+| `nameField(field)` | an entity | the field that is its `Text` name field |
+| `autoNumber("X")` | an entity | its auto-number name field's display format |
 | `master` | a required reference to an entity | `MasterDetail` in place of `Lookup` |
 | `length(n)` | a `Text`, `LongTextArea`, `Html`, or `EncryptedText` field | its length: 1 to 255, 256 to 131072, or 1 to 175 for `EncryptedText` |
 | `precision(n)` | a `Number`, `Currency`, or `Percent` field | its digits, scale included, from 1 to 18; a default scale above it is lowered to it |
@@ -209,6 +213,7 @@ A custom object is an entity, and its fields read back as generating writes them
 
 A field that is not required is optional, but for a `Checkbox` and a `MultiselectPicklist`; a required one of those is read-back loss.
 An external ID is the entity's `key`; a second warns.
+A `Text` name field is a `string` field the entity's `nameField` names, and an auto number in another format is an `autoNumber`; a name field labelled otherwise is named in the object's `lossy.unsupported` warning.
 A description is a doc comment, and its last line a deprecation when it starts with `Deprecated.`.
 Names come back by the convention: `__c` stripped, a declaration in Pascal case and a field in camel case, with `name`, `label`, and `plural` written only where the convention would not regenerate them.
 

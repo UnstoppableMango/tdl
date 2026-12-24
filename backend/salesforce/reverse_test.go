@@ -297,14 +297,14 @@ func TestObjectsSkip(t *testing.T) {
 			t.Errorf("no warning containing %q in %v", text, diags)
 		}
 	}
-	// The fifth is Line_Item__c's name field, which object writes for Thing.
-	if len(diags) != 5 {
-		t.Errorf("%d warnings, want 5: %v", len(diags), diags)
+	if len(diags) != 4 {
+		t.Errorf("%d warnings, want 4: %v", len(diags), diags)
 	}
 	if !hasDiag(diags, "lossy.constraint", "R.validationRule-meta.xml, which is not read") {
 		t.Errorf("no validation rule warning in %v", diags)
 	}
-	if !strings.Contains(got, "type LineItem: Entity { }") || !strings.Contains(got, `LineItem => name("Line_Item")`) || !strings.Contains(got, `Account => standard("Account")`) {
+	if !strings.Contains(got, "type LineItem: Entity { }") || !strings.Contains(got, `LineItem => name("Line_Item")`) || !strings.Contains(got, `Account => standard("Account")`) ||
+		!strings.Contains(got, `LineItem => autoNumber("Thing-{0000}")`) {
 		t.Errorf("reads as\n%s", got)
 	}
 }
