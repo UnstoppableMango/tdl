@@ -173,13 +173,15 @@ func wirePath(name string, taken func(string) bool) string {
 	return path
 }
 
-// durationBody writes a Duration: String writes the convention's form, and
+// durationBody writes a Duration: String writes the convention's form,
+// MarshalText refuses a negative one, which ISO 8601 cannot write, and
 // UnmarshalText reads weeks, days, hours, minutes, and seconds with a
-// fraction, and refuses a year or month part.
+// fraction, and refuses a sign or a year or month part.
 func durationBody(name string) string {
 	return strings.NewReplacer("$T", name, "$r", strings.ToLower(name[:1])).Replace(`type $T time.Duration
 
-// String writes $r as an ISO 8601 duration, counting a day as 24 hours.
+// String writes $r as an ISO 8601 duration, counting a day as 24 hours,
+// and a negative one with a leading -, which MarshalText refuses.
 func ($r $T) String() string {
 	if $r == 0 {
 		return "PT0S"
@@ -218,21 +220,20 @@ func ($r $T) String() string {
 }
 
 // MarshalText writes $r as an ISO 8601 duration, which encoding/json
-// writes as a string, as a map key too.
+// writes as a string, as a map key too, and refuses a negative one.
 func ($r $T) MarshalText() ([]byte, error) {
+	if $r < 0 {
+		return nil, fmt.Errorf("%v is negative, which an ISO 8601 duration cannot be", time.Duration($r))
+	}
 	return []byte($r.String()), nil
 }
 
-// UnmarshalText reads an ISO 8601 duration with no year or month part, and
-// with weeks only alone.
+// UnmarshalText reads an ISO 8601 duration with no sign and no year or
+// month part, and with weeks only alone.
 func ($r *$T) UnmarshalText(text []byte) error {
 	s := string(text)
 	bad := fmt.Errorf("%q is not an ISO 8601 duration", s)
-	rest, neg := s, false
-	if rest != "" && (rest[0] == '-' || rest[0] == '+') {
-		rest, neg = rest[1:], rest[0] == '-'
-	}
-	rest, ok := strings.CutPrefix(rest, "P")
+	rest, ok := strings.CutPrefix(s, "P")
 	if !ok || rest == "" {
 		return bad
 	}
@@ -302,14 +303,10 @@ func ($r *$T) UnmarshalText(text []byte) error {
 		}
 		total += n
 	}
-	if total == limit && !neg {
+	if total == limit {
 		return fmt.Errorf("%q does not fit a time.Duration", s)
 	}
-	v := int64(total)
-	if neg {
-		v = -v
-	}
-	*$r = $T(v)
+	*$r = $T(total)
 	return nil
 }
 `)

@@ -243,7 +243,8 @@ type Duration time.Duration
 ```
 
 It is `WireDuration` when the package declares a `Duration`, refusing the field when it declares both, and is written to its own file, or to the one a `file` directive names.
-Decoding reads days, hours, minutes, and seconds with a fraction and a sign, or weeks alone, and refuses a year or month part, which has no fixed length.
+Decoding reads days, hours, minutes, and seconds with a fraction, or weeks alone, and refuses a year or month part, which has no fixed length.
+ISO 8601 has no negative duration, and Zod and JSON Schema refuse a leading `-`, so `MarshalText` refuses a negative `Duration` and decoding refuses a sign; `String` still writes one with a `-`, for printing.
 A `date` is a `time.Time`, which `encoding/json` writes as a full timestamp, and the convention writes as `YYYY-MM-DD`.
 So under `json` the package also declares a `Date`, a struct of `Year`, `Month`, and `Day`, with a `Time` method, whose `MarshalText` writes that form, the zero `Date` as `0001-01-01` as the zero `time.Time` is, and refuses a date the calendar does not hold, and whose `UnmarshalText` reads only that form; it is `WireDate` when the package declares a `Date`.
 A newtype over either, directly or through another newtype, gets a `MarshalText` and an `UnmarshalText` converting back to call its methods, since Go drops methods across a type definition.

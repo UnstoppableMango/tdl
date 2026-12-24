@@ -85,10 +85,7 @@ func TestReads(t *testing.T) {
 		"PT1.0000000019S":               time.Second + time.Nanosecond,
 		"P1W":                           7 * 24 * time.Hour,
 		"P1DT1H30M":                     25*time.Hour + 30*time.Minute,
-		"+PT1H":                         time.Hour,
-		"-PT1.5S":                       -1500 * time.Millisecond,
 		"PT36H":                         36 * time.Hour,
-		"-P106751DT23H47M16.854775808S": time.Duration(-1 << 63),
 	} {
 		var d Duration
 		if err := json.Unmarshal([]byte("\"" + in + "\""), &d); err != nil {
@@ -120,12 +117,17 @@ func TestRefuses(t *testing.T) {
 		"P1WT1H":                       "not an ISO 8601 duration",
 		"P106751DT23H47M16.854775808S": "does not fit",
 		"P99999999999999999999D":       "does not fit",
+		"-PT1.5S":                      "not an ISO 8601 duration",
+		"+PT1H":                        "not an ISO 8601 duration",
 	} {
 		var d Duration
 		err := json.Unmarshal([]byte("\"" + in + "\""), &d)
 		if err == nil || !strings.Contains(err.Error(), want) {
 			t.Errorf("%q: error %v, want one containing %q", in, err, want)
 		}
+	}
+	if _, err := json.Marshal(Duration(-time.Second)); err == nil || !strings.Contains(err.Error(), "-1s is negative") {
+		t.Errorf("a negative duration: error %v", err)
 	}
 	var d Duration
 	if err := json.Unmarshal([]byte("90"), &d); err == nil || !strings.Contains(err.Error(), "cannot unmarshal number") {
