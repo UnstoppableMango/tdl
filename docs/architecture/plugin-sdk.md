@@ -127,6 +127,8 @@ An SDK wraps the generated protobuf types with what remains:
 Built-in backends keep calling it in process, and `TestHostsAgree` still holds them to the same bytes over a pipe.
 
 The .NET SDK, `Tdl.Plugin`, is a library holding the C# types `protoc` generates for both protos, framing over stdio, and the list above.
+Its `Server.Run(params IBackend[])` serves several backends from one `Program.cs` with the Go SDK's dispatch rules ([plugins.md](plugins.md#serving-several-backends)), so `tdl-gen-csharp` and `tdl-gen-fsharp` can be links to one Native AOT binary.
+Under Native AOT it reads the executable's name from `Environment.GetCommandLineArgs()[0]`, the name the process was started under, since `Environment.ProcessPath` resolves the link; a framework-dependent build, such as the nuget.org tool, sees its `.dll` there, so it serves several backends only to a host that sends the target.
 The Rust SDK, `tdl-plugin` in `rust/` (#1364), holds the types buffa generates for both protos, the same framing, and the list above but the annotation helpers, which wait for a Rust backend that imports.
 The JS/TS SDK, `@unmango/tdl-plugin` in `js/` (#1480), holds the types protobuf-es generates for both protos, the same framing, and the same list but the annotation helpers, and runs on Node and Bun.
 A loss code table shared by every SDK is checked against `reverse.md`, as `emit.LossCodes` is today.

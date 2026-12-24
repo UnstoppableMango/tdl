@@ -9,13 +9,13 @@ public class ServerTests
 
 	// Serve runs a session over the messages and returns what the plugin
 	// wrote, read back, and what it threw.
-	static (List<HandshakeReply> Replies, Exception? Error) Serve(IBackend backend, params Google.Protobuf.IMessage[] messages)
+	static (List<HandshakeReply> Replies, Exception? Error) Serve(IReadOnlyList<IBackend> backends, params Google.Protobuf.IMessage[] messages)
 	{
 		var output = new MemoryStream();
 		Exception? error = null;
 		try
 		{
-			Server.Serve(backend, new Conn(new MemoryStream(Repo.Framed(messages)), output));
+			Server.Serve(backends, new Conn(new MemoryStream(Repo.Framed(messages)), output));
 		}
 		catch (Exception e)
 		{
@@ -35,7 +35,7 @@ public class ServerTests
 	[Fact]
 	public void RepliesWithTheDescription()
 	{
-		var (replies, error) = Serve(new DebugBackend(), Hello);
+		var (replies, error) = Serve([new DebugBackend()], Hello);
 
 		Assert.Null(error);
 		var reply = Assert.Single(replies);
@@ -49,7 +49,7 @@ public class ServerTests
 	[Fact]
 	public void RefusesAnotherFraming()
 	{
-		var (replies, error) = Serve(new DebugBackend(), new Handshake { FramingVersion = 2, IrVersion = Conn.IrVersion });
+		var (replies, error) = Serve([new DebugBackend()], new Handshake { FramingVersion = 2, IrVersion = Conn.IrVersion });
 
 		var reply = Assert.Single(replies);
 		Assert.False(reply.Accepted);
@@ -60,7 +60,7 @@ public class ServerTests
 	[Fact]
 	public void RefusesAnotherModelVersion()
 	{
-		var (replies, error) = Serve(new DebugBackend(), new Handshake { FramingVersion = 1, IrVersion = "tdl.ir.v2" });
+		var (replies, error) = Serve([new DebugBackend()], new Handshake { FramingVersion = 1, IrVersion = "tdl.ir.v2" });
 
 		var reply = Assert.Single(replies);
 		Assert.False(reply.Accepted);
@@ -71,7 +71,7 @@ public class ServerTests
 	[Fact]
 	public void RefusesImportWhenItGeneratesOnly()
 	{
-		var (replies, error) = Serve(new DebugBackend(), new Handshake(Hello) { Mode = Mode.Import });
+		var (replies, error) = Serve([new DebugBackend()], new Handshake(Hello) { Mode = Mode.Import });
 
 		var reply = Assert.Single(replies);
 		Assert.False(reply.Accepted);
@@ -85,7 +85,7 @@ public class ServerTests
 		var req = Repo.Request("shop");
 		var output = new MemoryStream();
 
-		Server.Serve(new DebugBackend(), new Conn(new MemoryStream(Repo.Framed(Hello, req, req)), output));
+		Server.Serve([new DebugBackend()], new Conn(new MemoryStream(Repo.Framed(Hello, req, req)), output));
 
 		output.Position = 0;
 		var conn = new Conn(output, Stream.Null);
@@ -102,7 +102,7 @@ public class ServerTests
 		var req = new ImportRequest();
 		req.Files.Add(new V1.File { Path = "a.txt" });
 
-		Server.Serve(new Echo(), new Conn(new MemoryStream(Repo.Framed(new Handshake(Hello) { Mode = Mode.Import }, req)), output));
+		Server.Serve([new Echo()], new Conn(new MemoryStream(Repo.Framed(new Handshake(Hello) { Mode = Mode.Import }, req)), output));
 
 		output.Position = 0;
 		var conn = new Conn(output, Stream.Null);
@@ -113,7 +113,52 @@ public class ServerTests
 	[Fact]
 	public void EndingBeforeTheHandshakeIsAnError()
 	{
-		Assert.Throws<EndOfStreamException>(() => Server.Serve(new DebugBackend(), new Conn(new MemoryStream(), Stream.Null)));
+		Assert.Throws<EndOfStreamException>(() => Server.Serve([new DebugBackend()], new Conn(new MemoryStream(), Stream.Null)));
+	}
+
+	public static TheoryData<string, string[], string, string, string?, string?> Choices => new()
+	{
+		{ "the handshake's target", ["fsharp", "csharp"], "fsharp", "/bin/tdl-gen-csharp", "fsharp", null },
+		{ "the executable's name, with no target", ["fsharp", "csharp"], "", "/bin/tdl-gen-csharp", "csharp", null },
+		{ "the shared executable's own name", ["fsharp", "csharp"], "", "/bin/tdl-gen-dotnet", null, "serves csharp, fsharp; asked for dotnet" },
+		{ "an unserved target", ["fsharp", "csharp"], "vb", "/bin/tdl-gen-csharp", null, "serves csharp, fsharp; asked for vb" },
+		{ "one backend, no target", ["fsharp"], "", "/bin/main", "fsharp", null },
+		{ "one backend, another target", ["fsharp"], "csharp", "/bin/tdl-gen-fsharp", null, "serves fsharp; asked for csharp" },
+	};
+
+	[Theory]
+	[MemberData(nameof(Choices))]
+	public void Chooses(string name, string[] backends, string target, string executable, string? want, string? refusal)
+	{
+		_ = name;
+		var (backend, got) = Server.Choose([.. backends.Select(b => new Named(b))], target, executable);
+
+		Assert.Equal(want, backend?.Describe().Name);
+		Assert.Equal(refusal, got);
+	}
+
+	[Fact]
+	public void ServesTheTargetTheHandshakeNames()
+	{
+		var (replies, error) = Serve([new Named("fsharp"), new Named("csharp")], new Handshake(Hello) { Target = "csharp" });
+
+		Assert.Null(error);
+		Assert.Equal("csharp", Assert.Single(replies).Name);
+	}
+
+	[Fact]
+	public void RefusesTwoBackendsOfOneName()
+	{
+		var e = Assert.Throws<PluginException>(() => Server.Serve([new Named("csharp"), new Named("csharp")], new Conn(new MemoryStream(), Stream.Null)));
+		Assert.Equal("two backends are named csharp", e.Message);
+	}
+
+	// Named is a backend that is only a name.
+	sealed class Named(string name) : IBackend
+	{
+		public Description Describe() => new(name, "0");
+
+		public Response Generate(Request request) => new();
 	}
 
 	// Echo imports a file as a package named for its path.

@@ -30,7 +30,7 @@ public class ExchangeTests
 		var input = new MemoryStream(Repo.Framed(hello, Repo.Request(exchange)));
 		var output = new MemoryStream();
 
-		Server.Serve(new DebugBackend(), new Conn(input, output));
+		Server.Serve([new DebugBackend()], new Conn(input, output));
 
 		var reply = new DebugBackend().Describe().Reply();
 		var want = Repo.Framed(reply).Concat(Repo.Framed(Response.Parser.ParseFrom(Repo.Response(exchange)))).ToArray();
