@@ -17,7 +17,7 @@ FEATURES    := $(shell git grep -l '<!-- tdl:features' -- '*.md')
 SKILL_REFS  := $(addprefix skills/tdl-modeling/references/,spec.md grammar.ebnf std.tdl version.md)
 
 .PHONY: build test cover play demo generate apex treesitter textmate features skills vscode-install \
-	vscode-check test-treesitter check-treesitter dotnet-test rust-test js-test js-check dotnet-deps mutate update lint check fmt tidy
+	vscode-check vscode-test test-treesitter check-treesitter dotnet-test rust-test js-test js-check dotnet-deps mutate update lint check fmt tidy
 
 build:
 	nix build .#
@@ -80,6 +80,9 @@ vscode-install: ${TMLANGUAGE}
 vscode-check:
 	${MAKE} -C ${VSCODE} check
 
+vscode-test: ${TMLANGUAGE}
+	${MAKE} -C ${VSCODE} test
+
 dotnet-test:
 	dotnet test --solution dotnet/Tdl.slnx
 
@@ -133,5 +136,5 @@ tidy: go.sum nix/gomod2nix.toml
 go.sum: go.mod ${GO_SRC}
 	go mod tidy
 
-nix/gomod2nix.toml: go.sum ${GO_SRC}
+nix/gomod2nix.toml: go.mod go.sum ${GO_SRC}
 	gomod2nix --dir ${CURDIR} --outdir ${@D}
