@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package shop;
+
+import "google/protobuf/any.proto";
+
+message Order {
+  google.protobuf.Any extra = 1;
+}

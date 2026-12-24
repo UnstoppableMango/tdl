@@ -1,0 +1,3 @@
+package invoice
+
+import "notes.txt" as notes

@@ -1,0 +1,43 @@
+package cli
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// Each case under testdata/foreign checks its source.tdl, which imports a
+// file in a target language: it passes, or fails with an error containing
+// its error.golden.
+func TestCheckForeignImports(t *testing.T) {
+	dirs, err := filepath.Glob(filepath.Join("..", "..", "testdata", "foreign", "*"))
+	if err != nil || len(dirs) == 0 {
+		t.Fatalf("no cases: %v", err)
+	}
+	for _, dir := range dirs {
+		t.Run(filepath.Base(dir), func(t *testing.T) {
+			_, errOut, err := run(t, newCheckCmd(), filepath.Join(dir, "source.tdl"))
+			want, rerr := os.ReadFile(filepath.Join(dir, "error.golden"))
+			if rerr != nil && !os.IsNotExist(rerr) {
+				t.Fatal(rerr)
+			}
+			switch {
+			case rerr != nil && err != nil:
+				t.Fatalf("check: %v\n%s", err, errOut)
+			case rerr == nil && err == nil:
+				t.Fatalf("check passed, want an error containing %q", want)
+			case rerr == nil && !strings.Contains(errOut, strings.TrimSpace(string(want))):
+				t.Errorf("check reported\n%s\nwant it to contain %q", errOut, want)
+			}
+		})
+	}
+}
+
+// --allow-lossy silences a reader warning as tdl.toml does.
+func TestCheckForeignAllowLossy(t *testing.T) {
+	path := filepath.Join("..", "..", "testdata", "foreign", "lossy", "source.tdl")
+	if _, errOut, err := run(t, newCheckCmd(), "--allow-lossy", "lossy.unsupported", path); err != nil {
+		t.Fatalf("check: %v\n%s", err, errOut)
+	}
+}

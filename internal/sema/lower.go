@@ -29,6 +29,7 @@ type config struct {
 	preludeName string
 	preludeSrc  string
 	loader      Loader
+	reader      Reader
 	refs        *References
 	checkDeps   bool                // check an instance for an imported type against its dependency
 	deps        map[string]*lowerer // shared by the lowerers of one lowering; see [lowerer.dependency]

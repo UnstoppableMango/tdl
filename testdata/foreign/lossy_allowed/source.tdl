@@ -1,0 +1,7 @@
+package invoice
+
+import "types.go" as shop
+
+type Invoice {
+  order: shop.Order
+}

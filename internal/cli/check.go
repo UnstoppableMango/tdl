@@ -1,13 +1,17 @@
 package cli
 
 import (
+	"path/filepath"
+
 	"github.com/spf13/cobra"
 
+	"github.com/unstoppablemango/tdl/internal/config"
 	"github.com/unstoppablemango/tdl/internal/sema"
 )
 
 func newCheckCmd() *cobra.Command {
-	return &cobra.Command{
+	var allowLossy []string
+	cmd := &cobra.Command{
 		Use:   "check <file>...",
 		Short: "Parse and lower a TDL file and report every problem found",
 		Args:  cobra.MinimumNArgs(1),
@@ -19,11 +23,19 @@ func newCheckCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				if _, diags := sema.Lower(file, sema.WithLoader(sema.FSLoader{})); len(diags) > 0 {
+				cfg, err := config.Find(filepath.Dir(path))
+				if err != nil {
+					return err
+				}
+				reader := foreignReader{cmd.Context(), cfg, allowLossy}
+				if _, diags := sema.Lower(file, sema.WithLoader(sema.FSLoader{}), sema.WithReader(reader)); len(diags) > 0 {
 					return diags
 				}
 				return nil
 			})
 		},
 	}
+	cmd.Flags().StringSliceVar(&allowLossy, "allow-lossy", nil, "silence foreign import warnings with these loss codes")
+	registerCompletion(cmd, "allow-lossy", completeLossCodes)
+	return cmd
 }
