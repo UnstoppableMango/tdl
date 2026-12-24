@@ -66,6 +66,9 @@ A field holding a fieldless enum is a restricted `Picklist`, and one holding a `
 A field that is not optional is required, except a `Checkbox`, which is never empty, and a `MultiselectPicklist`, where an empty set is a value.
 A required `Lookup` refuses the delete of what it points at, and an optional one clears itself; a `MasterDetail` is always required and deleted with its master.
 
+A field's default is its `defaultValue` on a `Checkbox`, a number field, and a `Text` field, where it is a formula string literal, and its value's `default` on a `Picklist`.
+A fractional number on an integer field, and any other default or field type, warns `lossy.default` and the field is written without it; a `Checkbox` with none defaults to false.
+
 Every other shape has no column: a `List`, a `Map`, a set of anything but a fieldless enum, a value, and a fielded enum.
 Such a field warns and the object is written without it, where a schema backend would skip the declaration, because an object missing a column still deploys.
 
@@ -110,6 +113,7 @@ An external ID is one `Text` or `Number` field, so a key of several fields or of
 
 A collection is `List<T>`, `Set<T>`, or `Map<K, V>`.
 Every Apex variable may be null, so an optional type is the type it wraps.
+A member has no initializer, so a field's default warns `lossy.default`.
 
 A member keeps its TDL name, and an enum value keeps its variant's name, so `JSON.serialize` writes the shape the other wire backends describe and an Apex enum value matches its picklist value.
 
@@ -212,6 +216,7 @@ A custom object is an entity, and its fields read back as generating writes them
 | restricted `MultiselectPicklist` | a set of that enum |
 
 A field that is not required is optional, but for a `Checkbox` and a `MultiselectPicklist`; a required one of those is read-back loss.
+A literal `defaultValue`, `true` on a `Checkbox`, a number, or a quoted string on a `Text` field, and a picklist value marked `default`, are the field's default.
 An external ID is the entity's `key`; a second warns.
 A `Text` name field is a `string` field the entity's `nameField` names, and an auto number in another format is an `autoNumber`; a name field labelled otherwise is named in the object's `lossy.unsupported` warning.
 A description is a doc comment, and its last line a deprecation when it starts with `Deprecated.`.
@@ -222,7 +227,7 @@ What has no TDL form warns and is not read:
 - a field type generating never writes, such as `Time`, `Formula`, or `Location`, and a `Lookup` to a custom object not imported or in a managed package's namespace, drop the field under `lossy.unsupported`
 - a standard object's own object file, `objects/Account/Account.object-meta.xml`, warns and its custom fields are still read, and a field or object in a managed package's namespace, `acme__Tier__c`, drops under `lossy.unsupported`
 - a validation rule, in the object file or under `validationRules/`, warns `lossy.constraint`, and a `unique` field that is not an external ID does too
-- a checkbox default other than false, and a picklist value marked default, warn `lossy.default`
+- a default that is a formula other than a literal, such as `TODAY()`, and a second picklist default or any multi-select picklist default, warn `lossy.default` and the field is read without it
 - every other element and folder generating does not write, or writes differently, such as a `sharingModel` other than `ReadWrite` or `ControlledByParent`, or a `listViews` folder, is named in one `lossy.unsupported` warning per object
 - a length outside its type's bounds, a precision outside 1 to 18, or a scale above the precision, is read without its `length`, `precision`, or `scale` and warns `lossy.unsupported`
 - an external ID on a field other than `Text` or `Number` is not read as the key and warns `lossy.unsupported`

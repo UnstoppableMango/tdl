@@ -467,7 +467,7 @@ func (r *reader) field(entity, api, object string, f *plugin.File, unread map[st
 	} else if key && !cf.Unique {
 		unread["unique"] = true
 	}
-	return &ast.Field{DeclHead: head(name, cf.Description, pos), Type: typ}, key, nil
+	return &ast.Field{DeclHead: head(name, cf.Description, pos), Type: typ, Default: r.defaultOf(&cf, f, typ, what)}, key, nil
 }
 
 // fieldType is the type a field reads as, or nil when it has none.
@@ -524,9 +524,6 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 	case cf.Type == "Checkbox":
 		if cf.Required {
 			r.Respell(emit.LossOptional, pos, "%s is required, and a checkbox, which is never empty, regenerates without saying so", what)
-		}
-		if cf.DefaultValue != "false" {
-			r.Warn(emit.LossDefault, pos, "%s defaults to %s, which is not read", what, cmp.Or(cf.DefaultValue, "nothing"))
 		}
 		return &ast.TypeRef{N: "bool"}
 	case cf.Type == "Date":
@@ -607,9 +604,6 @@ func (r *reader) picklist(cf *customField, entity, base, what string, pos *ir.Po
 		}
 		if v.Label != label(v.FullName) {
 			unread["valueSet"] = true
-		}
-		if v.Default {
-			r.Warn(emit.LossDefault, pos, "%s defaults to %s, which is not read", what, v.FullName)
 		}
 		values = append(values, v.FullName)
 	}

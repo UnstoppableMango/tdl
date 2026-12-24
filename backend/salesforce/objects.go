@@ -515,6 +515,7 @@ func (g *generator) field(object string, f *ir.Field) (*customField, error) {
 	default:
 		return nil, emit.Unsupported(pos, "%s has no Salesforce field type, and the object is written without it", what)
 	}
+	g.defaultValue(what, f, fld)
 	return fld, nil
 }
 

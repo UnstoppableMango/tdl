@@ -60,7 +60,7 @@ A backend that imports nothing has no column.
 | `oneOf` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | `unique` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | `owned` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
-| Field default | Yes | Yes | Yes | No | Yes | Yes | Yes |
+| Field default | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | `key` directive | Yes | No | No | No | No | No | No |
 | `name` directive | Warns | Warns | Warns | No | Warns | Warns | Warns |
 | `number` directive | No | No | Yes | No | No | Yes | No |
