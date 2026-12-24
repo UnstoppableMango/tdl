@@ -33,14 +33,14 @@
 			"enabled": false
 		},
 		{
-			"description": "jsdom 31.3 calls undici.interceptors.decompress, which Bun's built-in undici lacks, so the mermaid tests fail under bun test.",
+			"description": "jsdom 31.1 and later call undici.interceptors.decompress, which Bun's built-in undici lacks, so the mermaid tests fail under bun test.",
 			"matchManagers": [
 				"npm"
 			],
 			"matchPackageNames": [
 				"jsdom"
 			],
-			"allowedVersions": "<31.3.0"
+			"allowedVersions": "<31.1.0"
 		},
 		{
 			"groupName": "tdl",
