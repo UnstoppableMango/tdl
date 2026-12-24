@@ -437,8 +437,8 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 		scale = *cf.Scale
 	}
 	path := entity + "." + emit.Camel(base)
-	switch cf.Type {
-	case "Text", "Email", "Phone", "Url", "TextArea", "LongTextArea", "Html", "EncryptedText":
+	switch prim := fieldTypes[cf.Type].prim; {
+	case cf.Type == "Text" || prim == "string":
 		col := columns["string"]
 		if cf.Type != "Text" {
 			r.Directive(path, "fieldType", reverse.StrLit(cf.Type))
@@ -459,7 +459,7 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 			unread["maskType"] = true
 		}
 		return &ast.TypeRef{N: "string"}
-	case "Number", "Currency", "Percent":
+	case cf.Type == "Number" || prim == "decimal":
 		if cf.Type != "Number" {
 			r.Directive(path, "fieldType", reverse.StrLit(cf.Type))
 		}
@@ -481,7 +481,7 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 			r.Directive(path, "scale", reverse.IntLit(int64(scale)))
 		}
 		return &ast.TypeRef{N: "decimal"}
-	case "Checkbox":
+	case cf.Type == "Checkbox":
 		if cf.Required {
 			r.Respell(emit.LossOptional, pos, "%s is required, and a checkbox, which is never empty, regenerates without saying so", what)
 		}
@@ -489,11 +489,11 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 			r.Warn(emit.LossDefault, pos, "%s defaults to %s, which is not read", what, cmp.Or(cf.DefaultValue, "nothing"))
 		}
 		return &ast.TypeRef{N: "bool"}
-	case "Date":
+	case cf.Type == "Date":
 		return &ast.TypeRef{N: "date"}
-	case "DateTime":
+	case cf.Type == "DateTime":
 		return &ast.TypeRef{N: "instant"}
-	case "Lookup", "MasterDetail":
+	case cf.Type == "Lookup" || cf.Type == "MasterDetail":
 		target, ok := r.entities[strings.ToLower(cf.ReferenceTo)]
 		if !ok && isStandard(cf.ReferenceTo) {
 			target, ok = r.bareObject(cf.ReferenceTo, pos)
@@ -523,7 +523,7 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 			unread["relationshipName"] = true
 		}
 		return &ast.TypeRef{N: target}
-	case "Picklist", "MultiselectPicklist":
+	case cf.Type == "Picklist" || cf.Type == "MultiselectPicklist":
 		enum := r.picklist(cf, entity, base, what, pos, unread)
 		if enum == "" {
 			return nil

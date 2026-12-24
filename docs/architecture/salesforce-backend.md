@@ -148,7 +148,7 @@ An Apex type is Pascal case, and a `prefix` directive on the target block prepen
 | `plural("X")` | an entity | the plural label, which is otherwise the label and an `s` |
 | `key(field)` | an entity | the field that becomes a unique external ID |
 | `length(n)` | a `Text`, `LongTextArea`, `Html`, or `EncryptedText` field | its length: 1 to 255, 256 to 131072, or 1 to 175 for `EncryptedText` |
-| `precision(n)` | a `Number`, `Currency`, or `Percent` field | its digits, scale included, from 1 to 18 |
+| `precision(n)` | a `Number`, `Currency`, or `Percent` field | its digits, scale included, from 1 to 18; a default scale above it is lowered to it |
 | `scale(n)` | a `decimal` field | its decimal places, at most its precision |
 | `fieldType("X")` | a `string` or `decimal` field | the field type it is stored as (see [Objects](#objects)) |
 | `standard("X")` | an entity, an entity's field | the standard object or field it stands for (see [Standard objects](#standard-objects)) |

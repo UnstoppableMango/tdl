@@ -57,6 +57,7 @@ type Contact: Entity {
   units: int64
   rate: decimal
   text: string
+  small: decimal
 }
 
 target salesforce for shop {
@@ -66,7 +67,9 @@ target salesforce for shop {
   Contact.phone => length(40)
   Contact.units => precision(19)
   Contact.rate => precision(4)
+  Contact.rate => scale(6)
   Contact.text => precision(4)
+  Contact.small => precision(4)
 }
 `)
 	for _, want := range []string{
@@ -82,7 +85,9 @@ target salesforce for shop {
 	if n := len(resp.GetDiagnostics()); n != 6 {
 		t.Errorf("%d diagnostics, want 6: %v", n, resp.GetDiagnostics())
 	}
-	if len(resp.GetFiles()) != 1 {
-		t.Errorf("wrote %d files, want only the object", len(resp.GetFiles()))
+	// A precision below the default scale lowers it.
+	contains(t, file(t, files(t, resp), "objects/Contact__c/fields/Small__c.field-meta.xml"), "<precision>4</precision>", "<scale>4</scale>")
+	if len(resp.GetFiles()) != 2 {
+		t.Errorf("wrote %d files, want the object and Small__c", len(resp.GetFiles()))
 	}
 }

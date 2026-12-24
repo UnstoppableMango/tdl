@@ -123,18 +123,18 @@ var columns = map[string]column{
 }
 
 // fieldTypes maps each field type a fieldType directive names to the
-// primitive it holds and how it is stored.
+// primitive it holds and how it is stored, but for its name.
 var fieldTypes = map[string]struct {
 	prim string
 	col  column
 }{
-	"Email":         {"string", column{typ: "Email"}},
-	"Phone":         {"string", column{typ: "Phone"}},
-	"Url":           {"string", column{typ: "Url"}},
-	"TextArea":      {"string", column{typ: "TextArea"}},
-	"LongTextArea":  {"string", column{typ: "LongTextArea", length: 32768, lines: 3}},
-	"Html":          {"string", column{typ: "Html", length: 32768, lines: 25}},
-	"EncryptedText": {"string", column{typ: "EncryptedText", length: 175}},
+	"Email":         {"string", column{}},
+	"Phone":         {"string", column{}},
+	"Url":           {"string", column{}},
+	"TextArea":      {"string", column{}},
+	"LongTextArea":  {"string", column{length: 32768, lines: 3}},
+	"Html":          {"string", column{length: 32768, lines: 25}},
+	"EncryptedText": {"string", column{length: 175}},
 	"Currency":      {"decimal", columns["decimal"]},
 	"Percent":       {"decimal", columns["decimal"]},
 }
@@ -173,7 +173,7 @@ func (g *generator) storage(f *ir.Field, what, prim string) (column, error) {
 
 // article is the indefinite article before word.
 func article(word string) string {
-	if strings.ContainsRune("AEIOU", rune(word[0])) {
+	if word != "" && strings.ContainsRune("AEIOU", rune(word[0])) {
 		return "an"
 	}
 	return "a"
@@ -472,6 +472,9 @@ func (g *generator) sizes(f *ir.Field, fld *customField, what, prim string) erro
 			return emit.Unsupported(pos, "precision(%s) sets the digits of a number field, from 1 to %d", s, maxDigits)
 		}
 		fld.Precision = n
+		if fld.Scale != nil {
+			*fld.Scale = min(*fld.Scale, n)
+		}
 	}
 	if s, ok := g.Text(f.GetDirectives(), "scale"); ok {
 		n, err := strconv.Atoi(s)
