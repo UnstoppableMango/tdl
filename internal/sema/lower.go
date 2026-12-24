@@ -30,6 +30,7 @@ type config struct {
 	preludeSrc  string
 	loader      Loader
 	reader      Reader
+	foreign     map[string]*ast.File // a foreign file read, by name, nil when it could not be; shared like deps
 	refs        *References
 	checkDeps   bool                // check an instance for an imported type against its dependency
 	deps        map[string]*lowerer // shared by the lowerers of one lowering; see [lowerer.dependency]
@@ -55,7 +56,7 @@ func WithLoader(l Loader) Option {
 // The prelude is loaded into an outer scope, so a file's declaration
 // shadows a prelude name.
 func Lower(file *ast.File, opts ...Option) (*ir.Model, Diagnostics) {
-	cfg := config{preludeName: prelude.Name, preludeSrc: prelude.Source, checkDeps: true, deps: map[string]*lowerer{}}
+	cfg := config{preludeName: prelude.Name, preludeSrc: prelude.Source, checkDeps: true, deps: map[string]*lowerer{}, foreign: map[string]*ast.File{}}
 	for _, opt := range opts {
 		opt(&cfg)
 	}

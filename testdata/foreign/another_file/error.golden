@@ -1,1 +1,1 @@
-"types.proto" takes Any from another file
+"types.proto" takes Any from another file, which protobuf does not follow

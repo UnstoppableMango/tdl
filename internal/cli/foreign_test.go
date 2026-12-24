@@ -5,11 +5,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/unstoppablemango/tdl/internal/tooltest"
 )
 
 // Each case under testdata/foreign checks its source.tdl, which imports a
 // file in a target language: it passes, or fails with an error containing
-// its error.golden.
+// its error.golden. A case holding a go.mod needs go.
 func TestCheckForeignImports(t *testing.T) {
 	dirs, err := filepath.Glob(filepath.Join("..", "..", "testdata", "foreign", "*"))
 	if err != nil || len(dirs) == 0 {
@@ -17,6 +19,12 @@ func TestCheckForeignImports(t *testing.T) {
 	}
 	for _, dir := range dirs {
 		t.Run(filepath.Base(dir), func(t *testing.T) {
+			if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+				tooltest.Require(t, "go")
+				// A nix build sets -mod=vendor, which the case's module has no
+				// vendor directory for.
+				t.Setenv("GOFLAGS", "-mod=mod")
+			}
 			_, errOut, err := run(t, newCheckCmd(), filepath.Join(dir, "source.tdl"))
 			want, rerr := os.ReadFile(filepath.Join(dir, "error.golden"))
 			if rerr != nil && !os.IsNotExist(rerr) {

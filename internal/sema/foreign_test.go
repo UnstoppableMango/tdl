@@ -2,6 +2,7 @@ package sema
 
 import (
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -16,6 +17,18 @@ type tdlReader struct {
 	diags []*plugin.Diagnostic
 	err   error
 	seen  []string // the target of every read
+	// follow maps a foreign directive's arguments, joined by a space, to
+	// the import path and type name Follow returns.
+	follow map[string][2]string
+}
+
+func (r *tdlReader) Follow(_, _ string, d *ir.Directive) (string, string, error) {
+	var args []string
+	for _, a := range d.GetArgs() {
+		args = append(args, a.GetText())
+	}
+	got := r.follow[strings.Join(args, " ")]
+	return got[0], got[1], nil
 }
 
 func (r *tdlReader) Read(target string, f *plugin.File) (*ir.Model, []*plugin.Diagnostic, error) {
@@ -109,6 +122,41 @@ func TestForeignImportReportsAnotherFilesName(t *testing.T) {
 	_, diags := lowerForeign(t, &tdlReader{}, deps, importsGo)
 	if !strings.Contains(diags.Error(), `"types.go" takes Time from another file`) {
 		t.Errorf("diagnostics = %v, want one naming Time", diags)
+	}
+}
+
+// A name the foreign file takes from another file is read from the file
+// the reader follows it to, once, lowered as its own package and reached
+// through the first file's names.
+func TestForeignImportFollowsAnotherFile(t *testing.T) {
+	r := &tdlReader{follow: map[string][2]string{
+		"time Time":    {"time/time.go", "Time"},
+		"money Amount": {"money.go", "Amount"},
+	}}
+	deps := MapLoader{
+		"types.go":     "package shop\n\ntype Order {\n  at: Time\n  total: Amount\n  tax: Amount\n}\n\ntype Time {}\n\ntype Amount {}\n\ntarget go for shop {\n  Time => foreign(\"time\", \"Time\")\n  Amount => foreign(\"money\", \"Amount\")\n}\n",
+		"time/time.go": "package time\n\ntype Time {\n  wall: Amount\n}\n\ntype Amount {}\n\ntarget go for time {\n  Amount => foreign(\"money\", \"Amount\")\n}\n",
+		"money.go":     "package money\n\ntype Amount {\n  cents: int\n}\n",
+	}
+	src := "package a\n\nimport \"types.go\" as g\n\ntype V {\n  o: g.Order\n  t: g.Time\n}\n"
+	if _, diags := lowerForeign(t, r, deps, src); len(diags) > 0 {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	if want := []string{"go", "go", "go"}; !slices.Equal(r.seen, want) {
+		t.Errorf("read by %v, want each file once: %v", r.seen, want)
+	}
+}
+
+// A file the reader follows to that it cannot read is reported at the
+// first file's import.
+func TestForeignImportReportsAFollowedFile(t *testing.T) {
+	r := &tdlReader{follow: map[string][2]string{"time Time": {"time.go", "Time"}}}
+	deps := MapLoader{
+		"types.go": "package shop\n\ntype Order {\n  at: Time\n}\n\ntype Time {}\n\ntarget go for shop {\n  Time => foreign(\"time\", \"Time\")\n}\n",
+	}
+	_, diags := lowerForeign(t, r, deps, importsGo)
+	if len(diags) == 0 || diags[0].Pos.Line != 3 || !strings.Contains(diags[0].Msg, `"time.go"`) {
+		t.Errorf("diagnostics = %v, want one on line 3 naming time.go", diags)
 	}
 }
 
