@@ -13,6 +13,7 @@ A newtype is its base, named for the newtype in option docs, and an alias is a b
 A field's default is its option's `default`, so `toJSON` writes it when the field is unset; one the field's type refuses warns and is left out.
 A `where` constraint is a check on its field's or newtype's type, so a value breaking it is refused at its path; a pattern POSIX ERE cannot state, which `builtins.match` reads, warns and is not checked.
 A parameterized declaration is a function from a type per parameter, `Page = T: …`, and `Page<Cart>` is the call `Page Cart`.
+An extern is its dependency's attribute, `(import ./catalog.nix { inherit lib; }).Sku`, by a path from this file to that one, each placed by its block's `out`; a dependency with no `nix` block placing it by `out` skips what names the extern.
 A target-block `file` directive names the file in place of the package's path.
 
 ## Features
@@ -49,6 +50,6 @@ No importer is planned, so every Import cell is No.
 | Type parameters | Yes | No | a function from a type per parameter, applied by a call | A `requires` clause, and a parameter applied to arguments, warn; a parameterized alias is not generated. |
 | Class | Warns (`lossy.class`) | No | | Conformance checks nothing at evaluation. |
 | Unit | Warns (`lossy.unit`) | No | | A unit-typed field is its base type. |
-| Import and extern | Planned (phase 4) | No | | |
+| Import and extern | Yes | No | the dependency's file, imported by a path relative to this one | Both files are placed by their blocks' `out` directives. |
 
 <!-- /tdl:features -->

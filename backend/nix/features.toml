@@ -74,4 +74,5 @@ notes = "Conformance checks nothing at evaluation."
 notes = "A unit-typed field is its base type."
 
 [import]
-planned = "phase 4"
+spelling = "the dependency's file, imported by a path relative to this one"
+notes = "Both files are placed by their blocks' `out` directives."
