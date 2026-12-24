@@ -268,7 +268,7 @@ func (r *reader) object(o *objectFiles) error {
 	}
 
 	pos := filePos(o.object)
-	unread := r.unread(o, &obj, base)
+	unread := r.unread(o, &obj)
 	decl := entityDecl(head(name, obj.Description, pos))
 	r.decls = append(r.decls, decl)
 	r.nameField(decl, &obj, base, pos)
@@ -312,7 +312,7 @@ func entityDecl(h ast.DeclHead) *ast.StructDecl {
 // unread returns the names of what an object holds that means something to
 // an org and nothing to the model, to warn about once for the object, and
 // warns about each validation rule.
-func (r *reader) unread(o *objectFiles, obj *customObject, base string) map[string]bool {
+func (r *reader) unread(o *objectFiles, obj *customObject) map[string]bool {
 	unread := map[string]bool{}
 	for _, e := range obj.Other {
 		if e.XMLName.Local == "validationRules" {
