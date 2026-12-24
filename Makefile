@@ -136,5 +136,5 @@ tidy: go.sum nix/gomod2nix.toml
 go.sum: go.mod ${GO_SRC}
 	go mod tidy
 
-nix/gomod2nix.toml: go.sum ${GO_SRC}
+nix/gomod2nix.toml: go.mod go.sum ${GO_SRC}
 	gomod2nix --dir ${CURDIR} --outdir ${@D}
