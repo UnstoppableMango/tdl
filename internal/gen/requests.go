@@ -1,6 +1,8 @@
 package gen
 
 import (
+	"google.golang.org/protobuf/proto"
+
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/internal/output"
@@ -39,20 +41,19 @@ func Requests(model *ir.Model, desc plugin.Description, target, out string, load
 		blocks = []*ir.TargetBlock{nil}
 	}
 
+	// The analysis reads the model, not the block, so it runs once and
+	// each block's request differs only in its out.
+	base, problems := analysis.Request(model, desc, target, "")
+	diags = append(diags, problems...)
+	if host.Fatal(problems) {
+		return nil, diags
+	}
+
 	var jobs []Job
-	for i, block := range blocks {
-		dir := out
-		if dir == "" {
-			dir = Out(block)
-		}
-		// The analysis reads the model, not the block, so every block
-		// finds the same problems.
-		req, problems := analysis.Request(model, desc, target, dir)
-		if i == 0 {
-			diags = append(diags, problems...)
-		}
-		if host.Fatal(problems) {
-			return nil, diags
+	for _, block := range blocks {
+		req := proto.CloneOf(base)
+		if req.Out = out; out == "" {
+			req.Out = Out(block)
 		}
 		job := Job{Block: block, Request: req}
 		if desc.Nondeterministic && loader != nil {
