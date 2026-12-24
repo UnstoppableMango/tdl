@@ -45,13 +45,13 @@ A backend that imports nothing has no column.
 
 | Feature | `go` | `graphql` | `protobuf` | `salesforce` | `smithy` | `thrift` | `typescript` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Entity, value, and mixin | Warns | Warns | Warns | No | Warns | Warns | Warns |
-| Mixin `include` | Warns | Warns | Warns | No | Warns | Warns | Warns |
+| Entity, value, and mixin | Warns | Warns | Warns | Warns | Warns | Warns | Warns |
+| Mixin `include` | Warns | Warns | Warns | Warns | Warns | Warns | Warns |
 | Fieldless enum | Yes | Yes | Yes | No | Yes | Yes | Yes |
 | Fielded enum | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| Newtype | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| Alias | Warns | Warns | Warns | No | Warns | Warns | Warns |
-| Optional and nullable | Warns | Warns | Warns | No | Warns | Warns | Yes |
+| Newtype | Yes | Yes | Yes | Warns | Yes | Yes | Yes |
+| Alias | Warns | Warns | Warns | Warns | Warns | Warns | Warns |
+| Optional and nullable | Warns | Warns | Warns | Warns | Warns | Warns | Yes |
 | List, set, and map | Yes | No | Yes | No | Yes | Yes | Yes |
 | `min` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | `max` | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
@@ -66,8 +66,8 @@ A backend that imports nothing has no column.
 | `number` directive | No | No | Yes | No | No | Yes | No |
 | Doc comment | Yes | Yes | Yes | No | Yes | Yes | Yes |
 | Type parameters | Yes | No | No | No | No | No | No |
-| Class | Yes | Yes | Yes | No | Yes | Yes | Yes |
-| Unit | No | Yes | Yes | No | Yes | Yes | Yes |
+| Class | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Unit | No | Yes | Yes | Yes | Yes | Yes | Yes |
 | Import and extern | No | No | No | No | No | No | Yes |
 
 <!-- /tdl:features -->

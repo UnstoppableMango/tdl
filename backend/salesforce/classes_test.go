@@ -296,3 +296,50 @@ func TestInvocableVariantAndUnannotated(t *testing.T) {
 		t.Errorf("import warns %v, want Ask.b's missing annotation", diags)
 	}
 }
+
+// Under readback, generating warns about each fact import would not read
+// back, and without it about none of them.
+func TestReadBackLoss(t *testing.T) {
+	const src = `package shop
+
+type Cents: int64
+
+alias Note = string
+
+mixin Stamped {
+  at: instant
+}
+
+type Node {
+  label: Note?
+  count: int
+  next: Node?
+}
+
+type Item: Entity {
+  missing: date | null
+  price: decimal
+}
+`
+	if diags := generateSource(t, src).GetDiagnostics(); len(diags) > 0 {
+		t.Errorf("without readback: %v", diags)
+	}
+	// A Currency field holds a decimal, and reads back as one.
+	diags := generateSource(t, src+"\ntarget salesforce for shop {\n  readback\n  Item.price => fieldType(\"Currency\")\n}\n").GetDiagnostics()
+	for _, want := range []struct{ code, text string }{
+		{"lossy.newtype", "newtype Cents"},
+		{"lossy.alias", "alias Note"},
+		{"lossy.struct-kind", "Stamped is a mixin"},
+		{"lossy.optional", "Option<Note> reads back as T"},
+		{"lossy.primitive", "int is an Apex Long"},
+		{"lossy.optional", "Item.missing is null or absent"},
+	} {
+		if !hasDiag(diags, want.code, want.text) {
+			t.Errorf("no %s warning mentioning %q: %v", want.code, want.text, diags)
+		}
+	}
+	// next closes a cycle, which import reads as T?.
+	if len(diags) != 6 {
+		t.Errorf("%d diagnostics, want 6: %v", len(diags), diags)
+	}
+}

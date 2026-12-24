@@ -13,13 +13,13 @@ Import generates the feature and reads it back, and counts only what reading bac
 
 | Feature | Generate | Import | Target spelling | Notes |
 | --- | --- | --- | --- | --- |
-| Entity, value, and mixin | Yes | No | a `CustomObject`, or an Apex class | An entity is a custom object; a value and a mixin are Apex classes. |
-| Mixin `include` | Yes | No | the mixin's fields, copied in | |
+| Entity, value, and mixin | Yes | Warns (`lossy.struct-kind`) | a `CustomObject`, or an Apex class | An entity is a custom object; a value and a mixin are Apex classes. |
+| Mixin `include` | Yes | Warns (`lossy.include`) | the mixin's fields, copied in | |
 | Fieldless enum | Yes | No | an Apex `enum`, and a restricted `Picklist` on an object | |
 | Fielded enum | Yes | No | an Apex class with a `Kind` enum and an inner class per variant | |
-| Newtype | Yes | No | expanded to its base | |
-| Alias | Yes | No | expanded to its base | |
-| Optional and nullable | Yes | No | a field that is not required | Every Apex variable may be null, so in Apex an optional type is the type it wraps; an `invocable` class's member is `required` unless optional. |
+| Newtype | Yes | Warns (`lossy.newtype`) | expanded to its base | |
+| Alias | Yes | Warns (`lossy.alias`) | expanded to its base | |
+| Optional and nullable | Yes | Warns (`lossy.optional`) | a field that is not required | Every Apex variable may be null, so in Apex an optional type is the type it wraps; an `invocable` class's member is `required` unless optional. |
 | List, set, and map | Yes | No | Apex `List<T>`, `Set<T>`, and `Map<K, V>` | On an object only a set of a fieldless enum has a column, a `MultiselectPicklist`. |
 | `min` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet. |
 | `max` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet. |
@@ -34,8 +34,8 @@ Import generates the feature and reads it back, and counts only what reading bac
 | `number` directive | No | No | | The backend declares no `number` directive, since an org has no field numbers. |
 | Doc comment | Yes | No | `description`, or ApexDoc | |
 | Type parameters | No | No | | Type parameters are not generated yet, so a parameterized declaration and every one applying it are skipped. |
-| Class | No | No | | A class is not generated yet, so it is skipped with a warning and a conforming type is written without it. |
-| Unit | No | No | | A unit is not generated yet, so it is skipped with a warning and a quantity is written as its primitive. |
+| Class | Warns (`lossy.class`) | Yes | | A class is not generated yet, so it is skipped with a warning and a conforming type is written without it. |
+| Unit | Warns (`lossy.unit`) | Yes | | A unit is not generated yet, so it is skipped with a warning and a quantity is written as its primitive. |
 | Import and extern | No | No | | An extern is not generated yet, so a declaration naming one is skipped. |
 
 <!-- /tdl:features -->
