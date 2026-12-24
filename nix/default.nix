@@ -95,7 +95,10 @@ in
       checks.tdl-portable = pkgs.callPackage ./checks/portable.nix { go = pkgs.go_1_27; };
 
       # The npm packages install offline and run tdl through the shim.
-      checks.npm-tdl = pkgs.callPackage ./checks/npm.nix { go = pkgs.go_1_27; };
+      checks.npm-tdl = pkgs.callPackage ./checks/npm.nix {
+        go = pkgs.go_1_27;
+        tsc = pkgs.callPackage ./tsc.nix { };
+      };
       # Each tarball holds the same files, and the native one runs.
       checks.tdl-release = pkgs.callPackage ./checks/release.nix { go = pkgs.go_1_27; };
 

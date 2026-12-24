@@ -1,7 +1,7 @@
 # Importing TDL into TypeScript
 
 Design document.
-Phases 1 and 2 are built, as is the npm package ([#1228](https://github.com/UnstoppableMango/tdl/issues/1228)); the rest is tracked in [#1226](https://github.com/UnstoppableMango/tdl/issues/1226).
+Phases 1 and 2 are built, as is the npm package ([#1228](https://github.com/UnstoppableMango/tdl/issues/1228), [#1390](https://github.com/UnstoppableMango/tdl/issues/1390)); the rest is tracked in [#1226](https://github.com/UnstoppableMango/tdl/issues/1226).
 
 `tdl gen` writes a `.ts` file, and a TypeScript project imports what was written.
 The types are stale from the moment a `.tdl` file changes until someone runs `tdl gen` again.
@@ -37,8 +37,10 @@ A project names a mapper package and the extensions it owns in `tsconfig.json`, 
 The package's `package.json` names the command `tsc` spawns, with the package's directory as its working directory:
 
 ```json
-{ "typescript": { "contentMapper": { "exec": ["tdl-gen-typescript", "content-mapper"], "compilerOptions": [] } } }
+{ "typescript": { "contentMapper": { "exec": ["node", "./mapper.js", "content-mapper"], "compilerOptions": [] } } }
 ```
+
+`mapper.js` runs `tdl-gen-typescript content-mapper` (see [The npm package](#the-npm-package)).
 
 The command speaks JSON-RPC 2.0 on standard input and output, framed as the Language Server Protocol frames it, with a `Content-Length` header.
 Four requests reach it:
@@ -152,9 +154,9 @@ Runtime values, schemas a program validates JSON against, belong to the [zod bac
 ## The npm package
 
 `tsc` finds a mapper by package name, so the command needs a package to name it.
-`@unmango/tdl-typescript` is a `package.json` and a README, with no JavaScript, in `npm/tdl-typescript/`.
-It does not carry the binary: `tdl-gen-typescript` comes from `PATH`, as the C# source generator takes `tdl` from it.
-Running it from `@unmango/tdl`'s platform packages, which carry it, is [#1390](https://github.com/UnstoppableMango/tdl/issues/1390).
+`@unmango/tdl-typescript`, in `npm/tdl-typescript/`, carries no binary: it depends on `@unmango/tdl` at its own exact version, whose platform packages carry `tdl-gen-typescript` beside `tdl`.
+Its one script, `mapper.js`, finds the binary through `@unmango/tdl/resolve`, the code `@unmango/tdl`'s own shim runs, and runs it with arguments, stdio, and the exit status passed through, so nothing need be on `PATH` but `node`.
+`tsc` runs the script relative to the package's directory, so the exec names `node` and a relative path.
 
 `release-please-config.json` versions it with the release, and `packages.npm` packs it beside `@unmango/tdl`, so the `npm` job in `release-please.yml` publishes it last with npm trusted publishing.
 The npm trusted publisher names `release-please.yml`; the scope's owner configures it before the first release.
@@ -164,12 +166,12 @@ The npm trusted publisher names `release-please.yml`; the scope's owner configur
 - Go tests in `backend/typescript` drive the mapper over a pipe: initialize, open a project, transform the smoke model, conformance cases, and a file importing another, and close.
   The text of each module equals what the backend writes for `tdl gen`, and each diagnostic kind is asserted at its range.
 - A second test runs `tsc --noEmit --runExternalCode` over `backend/typescript/testdata/mapper/`, a TypeScript project importing `.tdl` files, unless `-short`, which skips it; otherwise a missing `tsc`, or one before 7.1, fails it. `checks.go-test` runs it with the 7.1 beta from `nix/tsc.nix`.
-  It installs `npm/tdl-typescript/` as the project's mapper package, puts `tdl-gen-typescript` built by the test on `PATH`, and asserts a TDL error is reported in the `.tdl` file.
+  It installs `npm/tdl-typescript/` and `npm/tdl/` as the project's packages, with the platform package holding `tdl-gen-typescript` built by the test, and asserts a TDL error is reported in the `.tdl` file.
+- `checks.npm-tdl` runs `tsc` over the same project with the packed `@unmango/tdl-typescript`, `@unmango/tdl`, and platform package installed, and no `tdl-gen-typescript` on `PATH`.
 - `checks.typescript-content-mapper` runs the same project once nixpkgs carries TypeScript 7.1.
 
 ## Not designed here
 
 - Runtime values through the zod backend.
-- Platform npm packages carrying `tdl-gen-typescript`.
 - Unsaved dependency buffers: the protocol sends one file's content.
 - A mapper for any other backend; the protocol is TypeScript's.

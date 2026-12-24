@@ -40,6 +40,11 @@
 				},
 				{
 					"type": "json",
+					"path": "npm/tdl-typescript/package.json",
+					"jsonpath": "$.dependencies['@unmango/tdl']"
+				},
+				{
+					"type": "json",
 					"path": "js/remark-tdl-mermaid/package.json",
 					"jsonpath": "$.version"
 				},

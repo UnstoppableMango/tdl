@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -380,28 +381,41 @@ func TestMapperWritesConstructors(t *testing.T) {
 // the mapper, and reports a TDL error in the .tdl file.
 func TestMapperUnderTsc(t *testing.T) {
 	tsc := tsc71(t)
+	tooltest.Require(t, "node")
 
-	bin := filepath.Join(t.TempDir(), "tdl-gen-typescript")
-	build := exec.Command("go", "build", "-o", bin, "github.com/unstoppablemango/tdl/cmd/tdl-gen-typescript")
-	if out, err := build.CombinedOutput(); err != nil {
-		t.Fatalf("go build: %v\n%s", err, out)
-	}
-
+	// The packages as they ship.
 	project := t.TempDir()
 	if err := os.CopyFS(project, os.DirFS(filepath.Join("testdata", "mapper"))); err != nil {
 		t.Fatal(err)
 	}
-	// The package as it ships, which runs tdl-gen-typescript from PATH.
-	pkg := filepath.Join(project, "node_modules", "@unmango", "tdl-typescript")
-	if err := os.CopyFS(pkg, os.DirFS(filepath.Join("..", "..", "npm", "tdl-typescript"))); err != nil {
+	modules := filepath.Join(project, "node_modules", "@unmango")
+	for _, pkg := range []string{"tdl", "tdl-typescript"} {
+		if err := os.CopyFS(filepath.Join(modules, pkg), os.DirFS(filepath.Join("..", "..", "npm", pkg))); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// npm's os and cpu, which name the platform package.
+	npmOS, cpu := runtime.GOOS, runtime.GOARCH
+	if npmOS == "windows" {
+		npmOS = "win32"
+	}
+	if cpu == "amd64" {
+		cpu = "x64"
+	}
+	platform := filepath.Join(modules, "tdl-"+npmOS+"-"+cpu)
+	if err := os.MkdirAll(platform, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	path := filepath.Dir(bin) + string(os.PathListSeparator) + os.Getenv("PATH")
+	if err := os.WriteFile(filepath.Join(platform, "package.json"), []byte("{}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	build := exec.Command("go", "build", "-o", filepath.Join(platform, "bin")+string(filepath.Separator), "github.com/unstoppablemango/tdl/cmd/tdl-gen-typescript")
+	if out, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("go build: %v\n%s", err, out)
+	}
 
 	run := func() (string, error) {
-		cmd := exec.Command(tsc, "--noEmit", "--runExternalCode", "-p", project)
-		cmd.Env = append(os.Environ(), "PATH="+path)
-		out, err := cmd.CombinedOutput()
+		out, err := exec.Command(tsc, "--noEmit", "--runExternalCode", "-p", project).CombinedOutput()
 		return string(out), err
 	}
 	if out, err := run(); err != nil {

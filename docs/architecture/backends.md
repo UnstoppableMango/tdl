@@ -50,7 +50,7 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   It imports one file: `reverse.go` runs the embedded `outline.js` under `node` with TypeScript 5's compiler API, `lib/typescript.js`, from `tsc`'s package on `PATH` or a `typescript` package on `NODE_PATH`, since TypeScript 7's native `tsc` has none, and reads the JSON outline it writes; without both, import fails, and its tests skip only under `-short`.
   `annotate.go` writes the loss warnings and, under `annotate`, JSDoc `@tdl` tags, carrying a declaration whole where it loses anything.
   `Normalize` is its normal form for the round-trip corpus.
-  `mapper.go` is a TypeScript 7.1 content mapper, served by `tdl-gen-typescript content-mapper`: tsc sends it a `.tdl` file and it lowers the file and returns the module this backend writes, importing an extern from its `.tdl` file; `TestMapperUnderTsc` runs a tsc of 7.1 or later, through `npm/tdl-typescript/` as it ships.
+  `mapper.go` is a TypeScript 7.1 content mapper, served by `tdl-gen-typescript content-mapper`: tsc sends it a `.tdl` file and it lowers the file and returns the module this backend writes, importing an extern from its `.tdl` file; `TestMapperUnderTsc` runs a tsc of 7.1 or later, through `npm/tdl-typescript/` and `npm/tdl/` as they ship.
   See `docs/architecture/typescript-content-mapper.md`.
 - `backend/jsonschema`: one `.schema.json` document per model, every declaration under `$defs`.
   A fielded enum is a `oneOf` discriminated on `kind`, as in TypeScript; a newtype is a definition with its own constraints, and a base newtype is a `$ref`.

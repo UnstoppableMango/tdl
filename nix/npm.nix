@@ -37,7 +37,7 @@ let
 in
 # The nine npm packages, packed: @unmango/tdl, the shim, one package per
 # platform carrying tdl-portable's binaries and tdl-gen-mermaid,
-# @unmango/tdl-typescript, the content mapper's manifest, and
+# @unmango/tdl-typescript, the content mapper, and
 # @unmango/remark-tdl-mermaid, the remark plugin tdl-js builds, depending on
 # @unmango/tdl at this version. The release publishes these tarballs, and
 # checks.npm-tdl installs them, so what is tested is what ships.
@@ -99,6 +99,12 @@ stdenvNoCC.mkDerivation {
         $NIX_BUILD_TOP/packages/tdl/package.json > package.json.tmp
       mv package.json.tmp $NIX_BUILD_TOP/packages/tdl/package.json
     '') platforms}
+
+    have=$(jq -r '.dependencies["@unmango/tdl"]' tdl-typescript/package.json)
+    [ "$have" = "$version" ] || {
+      echo "npm/tdl-typescript/package.json depends on @unmango/tdl $have, but the flake is $version" >&2
+      exit 1
+    }
 
     remark=$NIX_BUILD_TOP/packages/remark-tdl-mermaid
     built=${tdl-js}/lib/tdl-js/remark-tdl-mermaid
