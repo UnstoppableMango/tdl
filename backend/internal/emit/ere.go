@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp/syntax"
+	"slices"
 	"strings"
 	"unicode"
 )
@@ -17,9 +18,11 @@ const maxEnumerated = 32
 // each valid string RE2 finds the pattern in, or reports why it cannot.
 //
 // ERE has no line anchor or word boundary. A character past ASCII is its
-// bytes, so a class reaching past ASCII is written out when it is small.
-// Laziness changes where a match ends, not whether there is one, so a lazy
-// quantifier is greedy.
+// bytes, so a class reaching past ASCII is written out when it is small;
+// one reaching every character past ASCII, as `.` and `[^@]` do, is a byte
+// class, which only `*` and `+` may repeat, since there the count of
+// bytes and of characters agree. Laziness changes where a match ends, not
+// whether there is one, so a lazy quantifier is greedy.
 func ERE(re *syntax.Regexp) (string, error) {
 	if Surrogates(re) {
 		return "", errors.New("it names a surrogate, which no string holds")
@@ -27,7 +30,7 @@ func ERE(re *syntax.Regexp) (string, error) {
 	p := &erePrinter{}
 	if re.Op != syntax.OpConcat {
 		p.b.WriteString(".*(")
-		p.print(re)
+		p.print(re, false)
 		p.b.WriteString(").*")
 		return p.b.String(), p.err
 	}
@@ -42,7 +45,7 @@ func ERE(re *syntax.Regexp) (string, error) {
 	}
 	p.b.WriteString(head)
 	if len(subs) > 0 {
-		p.print(&syntax.Regexp{Op: syntax.OpConcat, Sub: subs})
+		p.print(&syntax.Regexp{Op: syntax.OpConcat, Sub: subs}, false)
 	}
 	p.b.WriteString(tail)
 	return p.b.String(), p.err
@@ -59,7 +62,8 @@ func (p *erePrinter) fail(format string, a ...any) {
 	}
 }
 
-func (p *erePrinter) print(re *syntax.Regexp) {
+// print prints re. repeated is whether `*` or `+` repeats it.
+func (p *erePrinter) print(re *syntax.Regexp, repeated bool) {
 	b := &p.b
 	switch re.Op {
 	case syntax.OpNoMatch:
@@ -74,14 +78,14 @@ func (p *erePrinter) print(re *syntax.Regexp) {
 					set = union(set, []rune{f, f})
 				}
 			}
-			p.set(set)
+			p.set(set, false)
 		}
 	case syntax.OpCharClass:
-		p.set(re.Rune)
+		p.set(re.Rune, repeated)
 	case syntax.OpAnyCharNotNL:
-		p.set([]rune{0, '\n' - 1, '\n' + 1, unicode.MaxRune})
+		p.set([]rune{0, '\n' - 1, '\n' + 1, unicode.MaxRune}, repeated)
 	case syntax.OpAnyChar:
-		p.set([]rune{0, unicode.MaxRune})
+		p.set([]rune{0, unicode.MaxRune}, repeated)
 	case syntax.OpBeginText:
 		b.WriteString("^")
 	case syntax.OpEndText:
@@ -92,10 +96,13 @@ func (p *erePrinter) print(re *syntax.Regexp) {
 		p.fail("ERE has no word boundary")
 	case syntax.OpCapture:
 		b.WriteString("(")
-		p.print(re.Sub[0])
+		p.print(re.Sub[0], repeated)
 		b.WriteString(")")
 	case syntax.OpStar, syntax.OpPlus, syntax.OpQuest, syntax.OpRepeat:
-		p.operand(re.Sub[0])
+		if re.Op == syntax.OpRepeat && re.Min > 1 && slices.ContainsFunc(re.Sub, loose) {
+			p.fail("a repetition of a class reaching past ASCII counts bytes in ERE")
+		}
+		p.operand(re.Sub[0], re.Op == syntax.OpStar || re.Op == syntax.OpPlus || re.Op == syntax.OpRepeat && re.Min <= 1 && re.Max == -1)
 		switch {
 		case re.Op == syntax.OpStar:
 			b.WriteString("*")
@@ -114,13 +121,24 @@ func (p *erePrinter) print(re *syntax.Regexp) {
 		if len(re.Sub) == 0 {
 			b.WriteString("()")
 		}
+		// after is whether a loose item came before, with only items that
+		// can match nothing since.
+		after := false
 		for _, s := range re.Sub {
+			if loose(s) {
+				if after {
+					p.fail("two classes reaching past ASCII may meet, and ERE may split a character between them")
+				}
+				after = true
+			} else if _, empty := firstOf(s); !empty {
+				after = false
+			}
 			if s.Op == syntax.OpAlternate {
 				b.WriteString("(")
-				p.print(s)
+				p.print(s, false)
 				b.WriteString(")")
 			} else {
-				p.print(s)
+				p.print(s, false)
 			}
 		}
 	case syntax.OpAlternate:
@@ -128,15 +146,15 @@ func (p *erePrinter) print(re *syntax.Regexp) {
 			if i > 0 {
 				b.WriteString("|")
 			}
-			p.print(s)
+			p.print(s, false)
 		}
 	}
 }
 
 // operand prints a repetition's operand, grouped unless it is one atom.
-func (p *erePrinter) operand(re *syntax.Regexp) {
+func (p *erePrinter) operand(re *syntax.Regexp, repeated bool) {
 	sub := &erePrinter{}
-	sub.print(re)
+	sub.print(re, repeated)
 	if p.err == nil {
 		p.err = sub.err
 	}
@@ -152,9 +170,51 @@ func (p *erePrinter) operand(re *syntax.Regexp) {
 	p.b.WriteString(s)
 }
 
-// set prints a set of characters: ASCII as a bracket, and a few more each
-// as its bytes.
-func (p *erePrinter) set(ranges []rune) {
+// loose reports whether re is `*` or `+` repeating a class reaching every
+// character past ASCII, which ERE matches byte by byte.
+func loose(re *syntax.Regexp) bool {
+	switch re.Op {
+	case syntax.OpCapture:
+		return loose(re.Sub[0])
+	case syntax.OpStar, syntax.OpPlus:
+		return wide(re.Sub[0])
+	case syntax.OpRepeat, syntax.OpConcat, syntax.OpAlternate, syntax.OpQuest:
+		return slices.ContainsFunc(re.Sub, loose)
+	}
+	return false
+}
+
+// wide reports whether re is a class reaching every character past ASCII.
+func wide(re *syntax.Regexp) bool {
+	switch re.Op {
+	case syntax.OpCapture:
+		return wide(re.Sub[0])
+	case syntax.OpAnyChar, syntax.OpAnyCharNotNL:
+		return true
+	case syntax.OpCharClass:
+		return pastASCII(re.Rune)
+	}
+	return false
+}
+
+// pastASCII reports whether ranges holds every character past ASCII but
+// the surrogates, which no string holds.
+func pastASCII(ranges []rune) bool {
+	cover := func(lo, hi rune) bool {
+		for i := 0; i+1 < len(ranges); i += 2 {
+			if ranges[i] <= lo && ranges[i+1] >= hi {
+				return true
+			}
+		}
+		return false
+	}
+	return cover(0x80, 0xD7FF) && cover(0xE000, unicode.MaxRune)
+}
+
+// set prints a set of characters: ASCII as a bracket, a few more each as
+// its bytes, and every character past ASCII, where repeated, as a byte
+// class refusing only the ASCII the set leaves out.
+func (p *erePrinter) set(ranges []rune, repeated bool) {
 	var ascii [128]bool
 	var more []string
 	for i := 0; i+1 < len(ranges); i += 2 {
@@ -168,6 +228,22 @@ func (p *erePrinter) set(ranges []rune) {
 	// A string holds no NUL, so no set needs it.
 	ascii[0] = false
 	switch {
+	case pastASCII(ranges):
+		if !repeated {
+			p.fail("a class reaching past ASCII is one character in RE2 and one byte in ERE, unless `*` or `+` repeats it")
+			return
+		}
+		var out [128]bool
+		every := true
+		for r := 1; r < 128; r++ {
+			out[r] = !ascii[r]
+			every = every && ascii[r]
+		}
+		if every {
+			p.b.WriteString(".")
+			return
+		}
+		p.b.WriteString(bracket(out, true))
 	case len(more) > maxEnumerated:
 		p.fail("a class names more than %d characters past ASCII", maxEnumerated)
 	case len(more) == 0:
