@@ -52,6 +52,8 @@ type customField struct {
 	ExternalID        bool      `xml:"externalId,omitempty"`
 	Label             string    `xml:"label"`
 	Length            int       `xml:"length,omitempty"`
+	MaskChar          string    `xml:"maskChar,omitempty"`
+	MaskType          string    `xml:"maskType,omitempty"`
 	Precision         int       `xml:"precision,omitempty"`
 	ReferenceTo       string    `xml:"referenceTo,omitempty"`
 	RelationshipLabel string    `xml:"relationshipLabel,omitempty"`
@@ -93,11 +95,12 @@ type customValue struct {
 }
 
 // column is how a TDL primitive is stored: a field type and any length,
-// precision, and scale.
+// precision, scale, and visible lines.
 type column struct {
 	typ              string
 	length           int
 	precision, scale int
+	lines            int
 }
 
 // columns maps a TDL primitive to its field type. A duration is ISO 8601
@@ -117,6 +120,63 @@ var columns = map[string]column{
 	"instant":  {typ: "DateTime"},
 	"date":     {typ: "Date"},
 	"duration": {typ: "Text", length: 64},
+}
+
+// fieldTypes maps each field type a fieldType directive names to the
+// primitive it holds and how it is stored.
+var fieldTypes = map[string]struct {
+	prim string
+	col  column
+}{
+	"Email":         {"string", column{typ: "Email"}},
+	"Phone":         {"string", column{typ: "Phone"}},
+	"Url":           {"string", column{typ: "Url"}},
+	"TextArea":      {"string", column{typ: "TextArea"}},
+	"LongTextArea":  {"string", column{typ: "LongTextArea", length: 32768, lines: 3}},
+	"Html":          {"string", column{typ: "Html", length: 32768, lines: 25}},
+	"EncryptedText": {"string", column{typ: "EncryptedText", length: 175}},
+	"Currency":      {"decimal", columns["decimal"]},
+	"Percent":       {"decimal", columns["decimal"]},
+}
+
+// lengths bounds the length of each field type that has one.
+var lengths = map[string][2]int{
+	"Text":          {1, 255},
+	"LongTextArea":  {256, 131072},
+	"Html":          {256, 131072},
+	"EncryptedText": {1, 175},
+}
+
+// numeric reports whether a field type has a precision and a scale.
+func numeric(typ string) bool {
+	return typ == "Number" || typ == "Currency" || typ == "Percent"
+}
+
+// storage is how a field holding primitive prim is stored: its column, or
+// the one its fieldType directive names.
+func (g *generator) storage(f *ir.Field, what, prim string) (column, error) {
+	col, ok := columns[prim]
+	if !ok {
+		return column{}, emit.Unsupported(f.GetMeta().GetPosition(), "%s is %s, which no Salesforce field type holds", what, prim)
+	}
+	s, ok := g.Text(f.GetDirectives(), "fieldType")
+	if !ok {
+		return col, nil
+	}
+	ft, ok := fieldTypes[s]
+	if !ok || ft.prim != prim {
+		return column{}, emit.Unsupported(f.GetMeta().GetPosition(), "%s is %s, which %s %s field does not hold", what, prim, article(s), s)
+	}
+	ft.col.typ = s
+	return ft.col, nil
+}
+
+// article is the indefinite article before word.
+func article(word string) string {
+	if strings.ContainsRune("AEIOU", rune(word[0])) {
+		return "an"
+	}
+	return "a"
 }
 
 // objectName is an entity's API name: the standard object a `standard`
@@ -315,21 +375,24 @@ func (g *generator) field(object string, f *ir.Field) (*customField, error) {
 
 	switch {
 	case ref.Form == emit.Prim:
-		col, ok := columns[ref.Name]
-		if !ok {
-			return nil, emit.Unsupported(pos, "%s is %s, which no Salesforce field type holds", what, ref.Name)
+		col, err := g.storage(f, what, ref.Name)
+		if err != nil {
+			return nil, err
 		}
-		fld.Type, fld.Length, fld.Precision = col.typ, col.length, col.precision
-		if col.typ == "Number" {
+		fld.Type, fld.Length, fld.Precision, fld.VisibleLines = col.typ, col.length, col.precision, col.lines
+		if numeric(col.typ) {
 			scale := col.scale
 			fld.Scale = &scale
+		}
+		if col.typ == "EncryptedText" {
+			fld.MaskChar, fld.MaskType = "asterisk", "all"
 		}
 		if col.typ == "Checkbox" {
 			// A checkbox is never empty, so it cannot be required and needs
 			// a default.
 			fld.Required, fld.DefaultValue = false, "false"
 		}
-		if err := g.sizes(f, fld, ref.Name); err != nil {
+		if err := g.sizes(f, fld, what, ref.Name); err != nil {
 			return nil, err
 		}
 
@@ -391,22 +454,34 @@ func isEntity(d *ir.Decl) bool {
 	return d.GetStructure().GetKind() == ir.StructKind_STRUCT_KIND_ENTITY
 }
 
-// sizes applies a field's `length` and `scale` directives.
-func (g *generator) sizes(f *ir.Field, fld *customField, prim string) error {
+// sizes applies a field's `length`, `precision`, and `scale` directives.
+func (g *generator) sizes(f *ir.Field, fld *customField, what, prim string) error {
 	pos := f.GetMeta().GetPosition()
 	if s, ok := g.Text(f.GetDirectives(), "length"); ok {
 		n, err := strconv.Atoi(s)
-		if err != nil || fld.Type != "Text" || n < 1 || n > 255 {
-			return emit.Unsupported(pos, "length(%s) sets the length of a Text field, from 1 to 255", s)
+		bounds, ok := lengths[fld.Type]
+		if err != nil || !ok || n < bounds[0] || n > bounds[1] {
+			return emit.Unsupported(pos, "length(%s) sets the length of a Text field, from 1 to 255, a LongTextArea or Html field, from 256 to 131072, or an EncryptedText field, from 1 to 175", s)
 		}
 		fld.Length = n
 	}
+	maxDigits := columns["decimal"].precision
+	if s, ok := g.Text(f.GetDirectives(), "precision"); ok {
+		n, err := strconv.Atoi(s)
+		if err != nil || !numeric(fld.Type) || n < 1 || n > maxDigits {
+			return emit.Unsupported(pos, "precision(%s) sets the digits of a number field, from 1 to %d", s, maxDigits)
+		}
+		fld.Precision = n
+	}
 	if s, ok := g.Text(f.GetDirectives(), "scale"); ok {
 		n, err := strconv.Atoi(s)
-		if err != nil || prim != "decimal" || n < 0 || n > fld.Precision {
-			return emit.Unsupported(pos, "scale(%s) sets the decimal places of a decimal field, from 0 to %d", s, columns["decimal"].precision)
+		if err != nil || prim != "decimal" || n < 0 || n > maxDigits {
+			return emit.Unsupported(pos, "scale(%s) sets the decimal places of a decimal field, from 0 to %d", s, maxDigits)
 		}
 		fld.Scale = &n
+	}
+	if fld.Scale != nil && *fld.Scale > fld.Precision {
+		return emit.Unsupported(pos, "%s has %d decimal places, more than its precision of %d", what, *fld.Scale, fld.Precision)
 	}
 	return nil
 }

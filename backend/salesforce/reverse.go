@@ -438,23 +438,44 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 	}
 	path := entity + "." + emit.Camel(base)
 	switch cf.Type {
-	case "Text":
-		switch {
-		case cf.Length < 1 || cf.Length > columns["string"].length:
-			r.Warn(emit.LossUnsupported, pos, "%s holds %d characters, which regenerates as %d", what, cf.Length, columns["string"].length)
-		case cf.Length != columns["string"].length:
-			r.Directive(path, "length", reverse.IntLit(int64(cf.Length)))
+	case "Text", "Email", "Phone", "Url", "TextArea", "LongTextArea", "Html", "EncryptedText":
+		col := columns["string"]
+		if cf.Type != "Text" {
+			r.Directive(path, "fieldType", reverse.StrLit(cf.Type))
+			col = fieldTypes[cf.Type].col
+		}
+		if bounds, ok := lengths[cf.Type]; ok {
+			switch {
+			case cf.Length < bounds[0] || cf.Length > bounds[1]:
+				r.Warn(emit.LossUnsupported, pos, "%s holds %d characters, which regenerates as %d", what, cf.Length, col.length)
+			case cf.Length != col.length:
+				r.Directive(path, "length", reverse.IntLit(int64(cf.Length)))
+			}
+		}
+		if cf.VisibleLines != col.lines {
+			unread["visibleLines"] = true
+		}
+		if cf.Type == "EncryptedText" && (cf.MaskChar != "asterisk" || cf.MaskType != "all") {
+			unread["maskType"] = true
 		}
 		return &ast.TypeRef{N: "string"}
-	case "Number":
-		if cf.Precision != columns["decimal"].precision {
-			r.Warn(emit.LossUnsupported, pos, "%s holds %d digits, which regenerates as %d", what, cf.Precision, columns["decimal"].precision)
+	case "Number", "Currency", "Percent":
+		if cf.Type != "Number" {
+			r.Directive(path, "fieldType", reverse.StrLit(cf.Type))
 		}
-		if scale == 0 {
+		digits := columns["decimal"].precision
+		switch {
+		case cf.Precision < 1 || cf.Precision > digits:
+			r.Warn(emit.LossUnsupported, pos, "%s holds %d digits, which regenerates as %d", what, cf.Precision, digits)
+		case cf.Precision != digits:
+			digits = cf.Precision
+			r.Directive(path, "precision", reverse.IntLit(int64(digits)))
+		}
+		if scale == 0 && cf.Type == "Number" {
 			return &ast.TypeRef{N: "int64"}
 		}
 		switch {
-		case scale < 0 || scale > columns["decimal"].precision:
+		case scale < 0 || scale > digits:
 			r.Warn(emit.LossUnsupported, pos, "%s has %d decimal places, which regenerates as %d", what, scale, columns["decimal"].scale)
 		case scale != columns["decimal"].scale:
 			r.Directive(path, "scale", reverse.IntLit(int64(scale)))

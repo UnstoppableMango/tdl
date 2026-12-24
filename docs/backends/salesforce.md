@@ -40,6 +40,23 @@ Import generates the feature and reads it back, and counts only what reading bac
 
 <!-- /tdl:features -->
 
+## Field types
+
+A `string` field is `Text` and a number field is a `Number` with 18 digits, unless a directive says otherwise:
+
+```tdl
+target salesforce for shop {
+  Customer.email => fieldType("Email")
+  Order.total => fieldType("Currency")
+  Order.total => precision(10)
+  Order.total => scale(2)
+}
+```
+
+`fieldType` takes `Email`, `Phone`, `Url`, `TextArea`, `LongTextArea`, `Html`, or `EncryptedText` on a `string`, and `Currency` or `Percent` on a `decimal`.
+Import reads each of these back with the directives that regenerate it.
+[Objects](../architecture/salesforce-backend.md#objects) has the details.
+
 ## Standard objects
 
 A `standard` directive maps an entity to an object the org already declares, so its fields become custom fields on that object and no object file is written:

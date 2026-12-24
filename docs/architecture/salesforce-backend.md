@@ -45,7 +45,17 @@ A variant's class is an inner class, such as `Payment.Card`, since an org has on
 | `date` | `Date` | `Date` |
 | `duration` | `Text`, length 64 | `String` |
 
-A `Number` holds 18 digits, the most an org stores; a duration is ISO 8601 text; an org has no binary field, so `bytes` has no column.
+A `Number` holds 18 digits, the most an org stores, unless a `precision` directive says fewer; a duration is ISO 8601 text; an org has no binary field, so `bytes` has no column.
+
+A `fieldType("X")` directive stores a field as another field type that holds the same primitive, and any other pairing warns and drops the field:
+
+| Field type | Holds | Written with |
+| --- | --- | --- |
+| `Email`, `Phone`, `Url`, `TextArea` | `string` | nothing more |
+| `LongTextArea` | `string` | length 32768, 3 visible lines |
+| `Html` | `string` | length 32768, 25 visible lines |
+| `EncryptedText` | `string` | length 175, masked with asterisks |
+| `Currency`, `Percent` | `decimal` | precision 18, scale 6 |
 
 A field naming another entity is a `Lookup` to its object, or a `MasterDetail` when that entity owns this one (#1464).
 An entity holding a list or set of another `owned` makes the child's one required field naming it a `MasterDetail`, at most two per child in its field order, as an org allows.
@@ -137,8 +147,10 @@ An Apex type is Pascal case, and a `prefix` directive on the target block prepen
 | `label("X")` | an entity, a field | the label the org shows |
 | `plural("X")` | an entity | the plural label, which is otherwise the label and an `s` |
 | `key(field)` | an entity | the field that becomes a unique external ID |
-| `length(n)` | a `Text` field | its length, from 1 to 255 |
-| `scale(n)` | a `decimal` field | its decimal places |
+| `length(n)` | a `Text`, `LongTextArea`, `Html`, or `EncryptedText` field | its length: 1 to 255, 256 to 131072, or 1 to 175 for `EncryptedText` |
+| `precision(n)` | a `Number`, `Currency`, or `Percent` field | its digits, scale included, from 1 to 18 |
+| `scale(n)` | a `decimal` field | its decimal places, at most its precision |
+| `fieldType("X")` | a `string` or `decimal` field | the field type it is stored as (see [Objects](#objects)) |
 | `standard("X")` | an entity, an entity's field | the standard object or field it stands for (see [Standard objects](#standard-objects)) |
 | `invocable` | a value, a mixin | its class is an invocable action's input or output (see [Invocable actions](#invocable-actions)) |
 | `prefix("X")` | the target block | prepended to every Apex type's name |
@@ -182,8 +194,10 @@ A custom object is an entity, and its fields read back as generating writes them
 | Field type | TDL |
 | --- | --- |
 | `Text` | `string`, with `length` when it is not 255 |
-| `Number`, scale 0 | `int64` |
-| `Number`, scale above 0 | `decimal`, with `scale` when it is not 6 |
+| `Email`, `Phone`, `Url`, `TextArea`, `LongTextArea`, `Html`, `EncryptedText` | `string` with `fieldType`, and `length` when it is not the type's |
+| `Number`, scale 0 | `int64`, with `precision` when it is not 18 |
+| `Number`, scale above 0 | `decimal`, with `precision` when it is not 18 and `scale` when it is not 6 |
+| `Currency`, `Percent` | `decimal` with `fieldType`, `precision`, and `scale` as for a `Number` |
 | `Checkbox` | `bool` |
 | `Date`, `DateTime` | `date`, `instant` |
 | `Lookup` | the entity its object reads as, marked `standard` for a standard object (see [Standard objects](#standard-objects)) |
@@ -198,13 +212,12 @@ Names come back by the convention: `__c` stripped, a declaration in Pascal case 
 
 What has no TDL form warns and is not read:
 
-- a field type generating never writes, such as `Time`, `Formula`, or `Email`, and a `Lookup` to a custom object not imported or in a managed package's namespace, drop the field under `lossy.unsupported`
+- a field type generating never writes, such as `Time`, `Formula`, or `Location`, and a `Lookup` to a custom object not imported or in a managed package's namespace, drop the field under `lossy.unsupported`
 - a standard object's own object file, `objects/Account/Account.object-meta.xml`, warns and its custom fields are still read, and a field or object in a managed package's namespace, `acme__Tier__c`, drops under `lossy.unsupported`
 - a validation rule, in the object file or under `validationRules/`, warns `lossy.constraint`, and a `unique` field that is not an external ID does too
 - a checkbox default other than false, and a picklist value marked default, warn `lossy.default`
 - every other element and folder generating does not write, or writes differently, such as a `sharingModel` other than `ReadWrite` or `ControlledByParent`, or a `listViews` folder, is named in one `lossy.unsupported` warning per object
-- a `Number` whose precision is not 18 is read and warns `lossy.unsupported`, until a `precision` directive exists (#1458)
-- a `Text` length outside 1 to 255, or a scale above 18, is read without its `length` or `scale` and warns `lossy.unsupported`
+- a length outside its type's bounds, a precision outside 1 to 18, or a scale above the precision, is read without its `length`, `precision`, or `scale` and warns `lossy.unsupported`
 - an external ID on a field other than `Text` or `Number` is not read as the key and warns `lossy.unsupported`
 - an object or field whose name is another's, by case or by the convention, `Line_Item__c` beside `LineItem__c`, or a prelude declaration's, drops under `lossy.unsupported`, and a picklist's enum takes its entity's name first
 
