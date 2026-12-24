@@ -9,6 +9,7 @@ import (
 	"github.com/unstoppablemango/tdl/ast"
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
 	"github.com/unstoppablemango/tdl/ir"
+	"github.com/unstoppablemango/tdl/lex"
 	"github.com/unstoppablemango/tdl/plugin"
 )
 
@@ -49,8 +50,8 @@ func (g *generator) defaultValue(what string, f *ir.Field, fld *customField) {
 }
 
 var (
-	intDefault     = regexp.MustCompile(`^-?[0-9]+$`)
-	decimalDefault = regexp.MustCompile(`^-?[0-9]+\.[0-9]+$`)
+	intDefault     = regexp.MustCompile(`^` + lex.IntPattern + `$`)
+	decimalDefault = regexp.MustCompile(`^` + lex.FloatPattern + `$`)
 )
 
 // defaultOf reads a field's default back, warning about one that is a
