@@ -10,7 +10,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/config"
 	"github.com/unstoppablemango/tdl/internal/gen"
 	"github.com/unstoppablemango/tdl/internal/host"
@@ -163,10 +162,7 @@ func (r *requestRun) request(path string) {
 		return
 	}
 
-	blocks := slices.DeleteFunc(slices.Clone(model.GetTargets()), func(b *ir.TargetBlock) bool {
-		return b.GetMeta().GetName() != r.target
-	})
-	if len(blocks) == 0 {
+	if !slices.ContainsFunc(model.GetTargets(), func(b *ir.TargetBlock) bool { return b.GetMeta().GetName() == r.target }) {
 		return
 	}
 
@@ -175,29 +171,12 @@ func (r *requestRun) request(path string) {
 		r.fail(&ir.Position{Filename: name}, err.Error())
 		return
 	}
-	allowed := slices.Concat(cfg.Allowed(r.target), r.allowLossy)
-
-	// Checked once per model, as gen checks before running each block.
-	problems := host.CheckDirectives(r.target, model, r.desc)
-	r.set.Diagnostics = append(r.set.Diagnostics, host.Silence(problems, allowed)...)
-	if host.Fatal(problems) {
-		return
-	}
 	dirs := &output.Dirs{}
 	defer dirs.Close()
-	for _, block := range blocks {
-		req, problems := analysis.Request(model, r.desc, r.target, gen.Out(block))
-		r.set.Diagnostics = append(r.set.Diagnostics, host.Silence(problems, allowed)...)
-		if r.desc.Nondeterministic && !host.Fatal(problems) {
-			// As gen sends it, so a host running the backend sees the same.
-			if _, err := gen.Depend(req, loader, dirs); err != nil {
-				r.fail(block.GetMeta().GetPosition(), err.Error())
-				continue
-			}
-		}
-		if !host.Fatal(problems) {
-			r.set.Requests = append(r.set.Requests, req)
-		}
+	jobs, problems := gen.Requests(model, r.desc, r.target, "", loader, dirs)
+	r.set.Diagnostics = append(r.set.Diagnostics, host.Silence(problems, slices.Concat(cfg.Allowed(r.target), r.allowLossy))...)
+	for _, job := range jobs {
+		r.set.Requests = append(r.set.Requests, job.Request)
 	}
 }
 

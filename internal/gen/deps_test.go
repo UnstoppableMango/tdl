@@ -12,6 +12,7 @@ import (
 	"github.com/unstoppablemango/tdl/internal/gen"
 	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/sema"
+	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
 	"github.com/unstoppablemango/tdl/plugin"
 )
@@ -86,6 +87,16 @@ func runFile(t *testing.T, b plugin.Backend, path string, mode gen.Mode) gen.Res
 // with what [gen.Depend] adds.
 func dependRequest(t *testing.T, dir string) *plugin.Request {
 	t.Helper()
+	req, _ := analysis.Request(dependentModel(t, dir), (&fickle{}).Describe(), "fickle", filepath.Join(dir, "gen/shop"))
+	if _, err := gen.Depend(req, sema.FSLoader{}, dirs(t)); err != nil {
+		t.Fatal(err)
+	}
+	return req
+}
+
+// dependentModel is shop.tdl lowered, reading imports from disk.
+func dependentModel(t *testing.T, dir string) *ir.Model {
+	t.Helper()
 	path := filepath.Join(dir, "shop.tdl")
 	src, err := os.ReadFile(path)
 	if err != nil {
@@ -99,11 +110,7 @@ func dependRequest(t *testing.T, dir string) *plugin.Request {
 	if len(diags) > 0 {
 		t.Fatal(diags)
 	}
-	req, _ := analysis.Request(model, (&fickle{}).Describe(), "fickle", filepath.Join(dir, "gen/shop"))
-	if _, err := gen.Depend(req, sema.FSLoader{}, dirs(t)); err != nil {
-		t.Fatal(err)
-	}
-	return req
+	return model
 }
 
 const invoiceSource = "/// An invoice.\ntype Invoice {\n  id: string\n}"
