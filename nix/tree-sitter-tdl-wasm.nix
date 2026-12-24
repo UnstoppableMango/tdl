@@ -33,7 +33,7 @@ stdenvNoCC.mkDerivation {
 
   nativeBuildInputs = [
     tree-sitter
-    llvmPackages.lld
+    llvmPackages.lld # wasm-ld, which the wasi clang links with
   ];
 
   TREE_SITTER_WASI_SDK_PATH = wasiSdk;

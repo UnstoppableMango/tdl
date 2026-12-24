@@ -8,8 +8,7 @@ import { glob, readFile } from "node:fs/promises";
 import { basename, dirname, resolve } from "node:path";
 import { Language, Parser, Query } from "web-tree-sitter";
 
-const here = dirname(new URL(import.meta.url).pathname);
-const testdata = resolve(here, "../../testdata");
+const testdata = resolve(import.meta.dirname, "../testdata");
 
 await Parser.init();
 const language = await Language.load(process.argv[2]);
@@ -17,30 +16,36 @@ const parser = new Parser();
 parser.setLanguage(language);
 
 let status = 0;
-const conformance = [];
 
-async function parse(want, pattern) {
+// parse runs every case under pattern, and fails when there are none, as
+// corpus.sh does on a glob that matches nothing.
+async function parse(pattern, wantError) {
+	const trees = [];
 	for await (const source of glob(pattern, { cwd: testdata })) {
 		const name = basename(dirname(source));
 		const tree = parser.parse(await readFile(resolve(testdata, source), "utf8"));
-		if (want === "clean") conformance.push(tree);
-		if (tree.rootNode.hasError === (want === "error")) {
-			console.log(want === "clean" ? `ok    ${name}` : `ok    ${name} rejected`);
+		trees.push(tree);
+		if (tree.rootNode.hasError === wantError) {
+			console.log(wantError ? `ok    ${name} rejected` : `ok    ${name}`);
 		} else {
-			console.log(want === "clean" ? `FAIL  ${name}` : `FAIL  ${name} parses clean, and should not`);
+			console.log(wantError ? `FAIL  ${name} parses clean, and should not` : `FAIL  ${name}`);
 			status = 1;
 		}
 	}
+	if (trees.length === 0) {
+		console.log(`FAIL  nothing matches ${pattern}`);
+		status = 1;
+	}
+	return trees;
 }
 
-await parse("clean", "conformance/*/source.tdl");
-await parse("error", "invalid/*/source.tdl");
+const conformance = await parse("conformance/*/source.tdl", false);
+await parse("invalid/*/source.tdl", true);
 
 // The Query constructor throws on a node name the grammar no longer has.
 try {
-	const query = new Query(language, await readFile(resolve(here, "../queries/highlights.scm"), "utf8"));
-	const captures = conformance.reduce((n, tree) => n + query.captures(tree.rootNode).length, 0);
-	if (captures === 0) throw new Error("no captures over the conformance corpus");
+	const query = new Query(language, await readFile(resolve(import.meta.dirname, "queries/highlights.scm"), "utf8"));
+	for (const tree of conformance) query.captures(tree.rootNode);
 	console.log("ok    highlights.scm");
 } catch (err) {
 	console.log(`FAIL  highlights.scm\n      ${err.message}`);

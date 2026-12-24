@@ -24,7 +24,7 @@ buildPythonPackage {
         ../tree-sitter/Makefile
         ../tree-sitter/corpus.sh
         ../tree-sitter/grammar.js
-        ../tree-sitter/wasm
+        ../tree-sitter/corpus.mjs
       ]
     );
   };

@@ -43,7 +43,7 @@ lib.composeExtensions gomod2nix.overlays.default (
 
     protoc-gen-buffa = final.callPackage ./protoc-gen-buffa.nix { };
 
-    tree-sitter-tdl-wasm = final.callPackage ./tree-sitter-wasm.nix { };
+    tree-sitter-tdl-wasm = final.callPackage ./tree-sitter-tdl-wasm.nix { };
 
     pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
       (pyFinal: _: {

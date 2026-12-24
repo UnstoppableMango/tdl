@@ -40,8 +40,8 @@ How the flake packages, checks, and exports TDL.
 - `protoc-gen-buffa.nix`: buffa's protoc plugin, which nixpkgs lacks, fetched from crates.io by hash, for `make generate` and `checks.generate`.
 - `tree-sitter-tdl.nix`: the grammar's Python binding in `tree-sitter/bindings/python/`, for graphify (see `docs/architecture/graphify.md`); the overlay adds it to every Python package set, and `checks.tree-sitter-tdl` runs its tests, which parse the prelude.
   The binding, `pyproject.toml`, and `setup.py` are `tree-sitter init` output with the highlights query exposed, the tests extended, and `scanner.c` listed with the sources so a source distribution carries it.
-- `tree-sitter-wasm.nix`: `tree-sitter-tdl-wasm`, the grammar as `tree-sitter-tdl.wasm` for web-tree-sitter, built by `tree-sitter build --wasm` with nixpkgs' wasi32 clang as the wasi-sdk and nixpkgs' binaryen, so it never downloads either.
-  `checks.tree-sitter-tdl-wasm` loads it under node with the web-tree-sitter `tree-sitter/wasm/package-lock.json` pins and runs `tree-sitter/wasm/corpus.mjs`, the corpus and highlights query `corpus.sh` runs natively.
+- `tree-sitter-tdl-wasm.nix`: `tree-sitter-tdl-wasm`, the grammar as `tree-sitter-tdl.wasm` for web-tree-sitter, built by `tree-sitter build --wasm` with nixpkgs' wasi32 clang as the wasi-sdk and nixpkgs' binaryen, so it never downloads either.
+  `checks.tree-sitter-tdl-wasm` loads it under node with web-tree-sitter, fetched by hash, and runs `tree-sitter/corpus.mjs`, the corpus and highlights query `corpus.sh` runs natively; a web-tree-sitter bump changes its version and hash together.
 - `zod.nix`: the `zod` npm package, fetched by hash, for `checks.gen-zod` and the devShell's `NODE_PATH`.
 - `demo.nix`: renders `docs/demo/demo.tape`, the README's GIF, with VHS. It is a package and not a check, since it runs a browser.
   The tape's `cat`, from `docs/demo/demo.bash`, highlights everything with bat, TDL through the syntax the `tdl` package installs.
