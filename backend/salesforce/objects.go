@@ -409,27 +409,27 @@ func (g *generator) nameField(d *ir.Decl, base, lbl string, std bool) (nameField
 		}
 		why := "which is not one of its fields"
 		if f != nil {
-			why = "which is not a required string with no fieldType or length"
+			why = "which is not a required string with no fieldType, length, or default"
 		}
 		g.Warn(emit.Unsupported(dir.GetPosition(), "%s's name field is %s, %s, so it is an auto number", name, n, why))
 	}
-	if s, ok := g.Text(d.GetDirectives(), "autoNumber"); ok {
-		if autoFormat.MatchString(s) {
+	if dir, ok := g.Find(d.GetDirectives(), "autoNumber"); ok {
+		if s := dir.GetArgs()[0].GetText(); autoFormat.MatchString(s) {
 			nf.DisplayFormat = s
 		} else {
-			g.Warn(emit.Unsupported(d.GetMeta().GetPosition(), "autoNumber(%q) needs a {0} placeholder, such as {0000}, so %s numbers as %s", s, name, nf.DisplayFormat))
+			g.Warn(emit.Unsupported(dir.GetPosition(), "autoNumber(%q) needs a {0} placeholder, such as {0000}, so %s numbers as %s", s, name, nf.DisplayFormat))
 		}
 	}
 	return nf, nil
 }
 
 // textName reports whether f can be a Text name field: a required string
-// stored as Text.
+// stored as Text, with no default, which a name field does not take.
 func (g *generator) textName(f *ir.Field) bool {
 	ref, required, err := g.unwrap(f)
 	_, typed := g.Find(f.GetDirectives(), "fieldType")
 	_, sized := g.Find(f.GetDirectives(), "length")
-	return err == nil && required && ref.Form == emit.Prim && ref.Name == "string" && !typed && !sized
+	return err == nil && required && ref.Form == emit.Prim && ref.Name == "string" && !typed && !sized && f.GetDefaultValue() == nil
 }
 
 // field renders one field of an object, or says why it has no column.

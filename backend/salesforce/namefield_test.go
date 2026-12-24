@@ -70,6 +70,10 @@ type D: Entity { }
 
 type E: Entity { }
 
+type F: Entity {
+  title: string = "x"
+}
+
 target salesforce for shop {
   A => nameField(note)
   B => nameField(count)
@@ -77,6 +81,7 @@ target salesforce for shop {
   D => autoNumber("D-1")
   E => standard("Account")
   E => autoNumber("E-{0}")
+  F => nameField(title)
 }
 `)
 	for _, want := range []string{
@@ -85,10 +90,11 @@ target salesforce for shop {
 		"C's name field is missing, which is not one of its fields",
 		`autoNumber("D-1") needs a {0} placeholder`,
 		"Account is a standard object, which keeps its own autoNumber",
+		"F's name field is title, which is not a required string with no fieldType, length, or default",
 	} {
 		warned(t, resp, want)
 	}
-	if n := len(resp.GetDiagnostics()); n != 5 {
+	if n := len(resp.GetDiagnostics()); n != 6 {
 		t.Errorf("%d diagnostics: %v", n, resp.GetDiagnostics())
 	}
 	contains(t, file(t, files(t, resp), "objects/A__c/A__c.object-meta.xml"), "<displayFormat>A-{0000}</displayFormat>")

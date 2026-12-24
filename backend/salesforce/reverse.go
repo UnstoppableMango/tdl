@@ -337,7 +337,7 @@ func (r *reader) unread(o *objectFiles, obj *customObject, base string) map[stri
 }
 
 // readsName reports whether import reads an object's name field: a Text
-// one, or an auto number labelled as generating labels one.
+// one, or an auto number with the label generating writes.
 func readsName(obj *customObject) bool {
 	nf := obj.NameField
 	switch nf.Type {
@@ -349,7 +349,7 @@ func readsName(obj *customObject) bool {
 	return false
 }
 
-// name reads an object's name field: a Text one into the field it stands
+// nameField reads an object's name field: a Text one into the field it stands
 // for, and an auto number's format into an autoNumber directive.
 func (r *reader) nameField(decl *ast.StructDecl, obj *customObject, base string, pos *ir.Position) {
 	nf := obj.NameField

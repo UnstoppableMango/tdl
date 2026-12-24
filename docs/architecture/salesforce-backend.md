@@ -70,7 +70,7 @@ Every other shape has no column: a `List`, a `Map`, a set of anything but a fiel
 Such a field warns and the object is written without it, where a schema backend would skip the declaration, because an object missing a column still deploys.
 
 An object's name field is an auto number, `<Name>-{0000}`, since a model says nothing about what names a row, or the format an `autoNumber("X")` directive gives, which needs a `{0}` placeholder of zeros.
-A `nameField(field)` directive makes a required `string` field with no `fieldType` or `length` the object's `Text` name field, labelled as the field is and described by its doc comment, in place of a custom field; any other field warns and the object keeps its auto number.
+A `nameField(field)` directive makes a required `string` field with no `fieldType`, `length`, or default the object's `Text` name field, which an org caps at 80 characters, labelled as the field is and described by its doc comment, in place of a custom field; any other field warns and the object keeps its auto number.
 Import reads a `Text` name field back as a field named for its label, or `name` with a `label` when the label is not one a name gives, so under `readback` a field whose name its label does not give warns `lossy.name`.
 Its sharing model is `ReadWrite`, or `ControlledByParent` when it has a `MasterDetail` field, and its deployment status is deployed.
 
