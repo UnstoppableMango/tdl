@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package shop;
+
+import "money/money.proto";
+
+message Order {
+  string id = 1;
+  money.Amount total = 2;
+}

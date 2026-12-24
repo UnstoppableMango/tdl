@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package mid;
+
+// A commented import is not read:
+// import "missing.proto";
+import 'c/pub.proto';
+
+message Holder {
+  pub.Value value = 1;
+}

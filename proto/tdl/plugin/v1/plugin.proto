@@ -489,6 +489,11 @@ message ImportRequest {
   // file layout. Without it a backend reports only what the TDL cannot
   // hold. tdl import --readback sets it.
   bool readback = 4;
+
+  // imports are the files the source files import, each by the path an
+  // import names it by, for resolving the names the files take from them.
+  // None is read into the model.
+  repeated File imports = 5;
 }
 
 // ImportResponse is what a reverse backend returns: a model, or TDL

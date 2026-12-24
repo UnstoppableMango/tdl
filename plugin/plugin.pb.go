@@ -1889,7 +1889,11 @@ type ImportRequest struct {
 	// keeps but generating from it writes differently, such as a name or a
 	// file layout. Without it a backend reports only what the TDL cannot
 	// hold. tdl import --readback sets it.
-	Readback      bool `protobuf:"varint,4,opt,name=readback" json:"readback,omitempty"`
+	Readback bool `protobuf:"varint,4,opt,name=readback" json:"readback,omitempty"`
+	// imports are the files the source files import, each by the path an
+	// import names it by, for resolving the names the files take from them.
+	// None is read into the model.
+	Imports       []*File `protobuf:"bytes,5,rep,name=imports" json:"imports,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1950,6 +1954,13 @@ func (x *ImportRequest) GetReadback() bool {
 		return x.Readback
 	}
 	return false
+}
+
+func (x *ImportRequest) GetImports() []*File {
+	if x != nil {
+		return x.Imports
+	}
+	return nil
 }
 
 // ImportResponse is what a reverse backend returns: a model, or TDL
@@ -2388,13 +2399,14 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\vdiagnostics\x18\x03 \x03(\v2\x19.tdl.plugin.v1.DiagnosticR\vdiagnostics\"4\n" +
 	"\x04File\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x18\n" +
-	"\acontent\x18\x02 \x01(\fR\acontent\"\x8f\x01\n" +
+	"\acontent\x18\x02 \x01(\fR\acontent\"\xbe\x01\n" +
 	"\rImportRequest\x12\x16\n" +
 	"\x06target\x18\x01 \x01(\tR\x06target\x12)\n" +
 	"\x05files\x18\x02 \x03(\v2\x13.tdl.plugin.v1.FileR\x05files\x12\x1f\n" +
 	"\vallow_lossy\x18\x03 \x03(\tR\n" +
 	"allowLossy\x12\x1a\n" +
-	"\breadback\x18\x04 \x01(\bR\breadback\"\x8d\x01\n" +
+	"\breadback\x18\x04 \x01(\bR\breadback\x12-\n" +
+	"\aimports\x18\x05 \x03(\v2\x13.tdl.plugin.v1.FileR\aimports\"\x8d\x01\n" +
 	"\x0eImportResponse\x12&\n" +
 	"\x05model\x18\x01 \x01(\v2\x10.tdl.ir.v1.ModelR\x05model\x12;\n" +
 	"\vdiagnostics\x18\x02 \x03(\v2\x19.tdl.plugin.v1.DiagnosticR\vdiagnostics\x12\x16\n" +
@@ -2535,18 +2547,19 @@ var file_tdl_plugin_v1_plugin_proto_depIdxs = []int32{
 	22, // 36: tdl.plugin.v1.Response.files:type_name -> tdl.plugin.v1.File
 	25, // 37: tdl.plugin.v1.Response.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
 	22, // 38: tdl.plugin.v1.ImportRequest.files:type_name -> tdl.plugin.v1.File
-	31, // 39: tdl.plugin.v1.ImportResponse.model:type_name -> tdl.ir.v1.Model
-	25, // 40: tdl.plugin.v1.ImportResponse.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
-	3,  // 41: tdl.plugin.v1.Diagnostic.severity:type_name -> tdl.plugin.v1.Severity
-	33, // 42: tdl.plugin.v1.Diagnostic.position:type_name -> tdl.ir.v1.Position
-	11, // 43: tdl.plugin.v1.RequestSet.requests:type_name -> tdl.plugin.v1.Request
-	25, // 44: tdl.plugin.v1.RequestSet.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
-	28, // 45: tdl.plugin.v1.Overlay.files:type_name -> tdl.plugin.v1.OverlayFile
-	46, // [46:46] is the sub-list for method output_type
-	46, // [46:46] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	22, // 39: tdl.plugin.v1.ImportRequest.imports:type_name -> tdl.plugin.v1.File
+	31, // 40: tdl.plugin.v1.ImportResponse.model:type_name -> tdl.ir.v1.Model
+	25, // 41: tdl.plugin.v1.ImportResponse.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
+	3,  // 42: tdl.plugin.v1.Diagnostic.severity:type_name -> tdl.plugin.v1.Severity
+	33, // 43: tdl.plugin.v1.Diagnostic.position:type_name -> tdl.ir.v1.Position
+	11, // 44: tdl.plugin.v1.RequestSet.requests:type_name -> tdl.plugin.v1.Request
+	25, // 45: tdl.plugin.v1.RequestSet.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
+	28, // 46: tdl.plugin.v1.Overlay.files:type_name -> tdl.plugin.v1.OverlayFile
+	47, // [47:47] is the sub-list for method output_type
+	47, // [47:47] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_tdl_plugin_v1_plugin_proto_init() }

@@ -35,7 +35,7 @@ func (Backend) Import(ctx context.Context, req *plugin.ImportRequest) (*plugin.I
 		uses:    map[string]map[string]bool{},
 	}
 	r.Readback = req.GetReadback()
-	return r.Response(r.read(ctx, req.GetFiles()))
+	return r.Response(r.read(ctx, req.GetFiles(), req.GetImports()))
 }
 
 type reader struct {
@@ -115,7 +115,7 @@ const (
 	enumValue   = 2
 )
 
-func (r *reader) read(ctx context.Context, files []*plugin.File) (*ir.Model, error) {
+func (r *reader) read(ctx context.Context, files, imports []*plugin.File) (*ir.Model, error) {
 	sources := map[string]string{}
 	var paths []string
 	for _, f := range files {
@@ -127,6 +127,9 @@ func (r *reader) read(ctx context.Context, files []*plugin.File) (*ir.Model, err
 	}
 	if len(paths) == 0 {
 		return nil, reverse.Failf(nil, "no .proto files to import")
+	}
+	for _, f := range imports {
+		sources[f.GetPath()] = string(f.GetContent())
 	}
 	slices.Sort(paths)
 

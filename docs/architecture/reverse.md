@@ -36,7 +36,7 @@ It writes only the declarations `emit.IsOwn` reports, so the prelude is never pr
 - `Handshake.mode` is `MODE_UNSPECIFIED`, the zero value, which generates, or `MODE_IMPORT`.
 - `Features.reverse` declares that a plugin answers `IMPORT`.
   The host refuses import mode when the reply lacks it, so a plugin that ignores `mode` is never sent an `ImportRequest`.
-- `ImportRequest` carries the target name, the source files, and the loss codes the user allowed.
+- `ImportRequest` carries the target name, the source files, the loss codes the user allowed, and the files the source files import.
 - `HandshakeReply.import_patterns` name the files an importer reads, for a directory argument.
 - `ImportResponse` carries the model and diagnostics.
 - `Diagnostic.code` is a stable string, set on every loss warning.
