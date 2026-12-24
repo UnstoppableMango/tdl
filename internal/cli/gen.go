@@ -252,77 +252,82 @@ func (r *genRun) generate(path string) error {
 		}
 	}
 
-	targets, err := gen.Targets(model, r.out)
-	if err != nil {
-		return err
-	}
-	if len(targets) == 0 {
+	if len(model.GetTargets()) == 0 {
 		return fmt.Errorf("%s declares no target blocks", path)
 	}
-
-	ran, stale := 0, 0
-	for _, t := range targets {
-		if r.target != "" && t.Name != r.target {
-			continue
+	var names []string
+	for _, block := range model.GetTargets() {
+		name := block.GetMeta().GetName()
+		if r.out == "" && gen.Out(block) == "" {
+			return fmt.Errorf("target %s has no out directive and no -o was given", name)
 		}
-
-		mode := gen.ModeWrite
-		switch {
-		case r.verify:
-			mode = gen.ModeVerify
-		case r.clean:
-			mode = gen.ModeClean
+		if (r.target == "" || name == r.target) && !slices.Contains(names, name) {
+			names = append(names, name)
 		}
-
-		backend, err := r.backend(cmd.Context(), t.Name)
-		if err != nil {
-			return err
-		}
-
-		// Checked before running so a mistyped directive fails with a
-		// position instead of after some files are written.
-		problems := host.CheckDirectives(t.Name, model, backend.Describe())
-		report(problems)
-		if host.Fatal(problems) {
-			return fmt.Errorf("target %s uses a directive incorrectly", t.Name)
-		}
-
-		if t.Post, err = gen.ResolvePost(t.Block, cfg); err != nil {
-			return err
-		}
-		if t.Checks, err = host.ResolveChecks(t.Block, cfg); err != nil {
-			return err
-		}
-		t.Loader = loader
-
-		result, err := gen.Run(cmd.Context(), backend, t, model, mode, r.dirs)
-		report(host.Silence(result.Diagnostics, slices.Concat(cfg.Allowed(t.Name), r.allowLossy)))
-		if err != nil {
-			return err
-		}
-		for _, removed := range result.Removed {
-			fmt.Fprintln(cmd.OutOrStdout(), "removed "+removed)
-		}
-		for _, w := range result.Written {
-			fmt.Fprintln(cmd.OutOrStdout(), w)
-		}
-		if r.makeTarget != "" {
-			for _, p := range slices.Concat(result.Written, result.Expected, result.Reused) {
-				r.outputs[p] = true
-			}
-			for _, p := range result.Read {
-				r.read[p] = true
-			}
-		}
-		for _, s := range result.Stale {
-			fmt.Fprintf(cmd.ErrOrStderr(), "%s: %s\n", s.Path, s.Reason)
-		}
-		stale += len(result.Stale)
-		ran++
+	}
+	if len(names) == 0 {
+		return fmt.Errorf("no target named %s in %s", r.target, path)
 	}
 
-	if ran == 0 {
-		return fmt.Errorf("no target named %s in %s", r.target, path)
+	mode := gen.ModeWrite
+	switch {
+	case r.verify:
+		mode = gen.ModeVerify
+	case r.clean:
+		mode = gen.ModeClean
+	}
+
+	stale := 0
+	for _, name := range names {
+		backend, err := r.backend(cmd.Context(), name)
+		if err != nil {
+			return err
+		}
+		allowed := slices.Concat(cfg.Allowed(name), r.allowLossy)
+
+		// Every block is built before any runs, so a problem in one stops
+		// the target before another has written.
+		jobs, problems := gen.Requests(model, backend.Describe(), name, r.out, loader, r.dirs)
+		report(host.Silence(problems, allowed))
+		if host.Fatal(problems) {
+			return fmt.Errorf("target %s cannot be generated from this model", name)
+		}
+		targets := make([]gen.Target, len(jobs))
+		for i, job := range jobs {
+			targets[i].Job = job
+			if targets[i].Post, err = gen.ResolvePost(job.Block, cfg); err != nil {
+				return err
+			}
+			if targets[i].Checks, err = host.ResolveChecks(job.Block, cfg); err != nil {
+				return err
+			}
+		}
+
+		for _, t := range targets {
+			result, err := gen.Run(cmd.Context(), backend, t, mode, r.dirs)
+			report(host.Silence(result.Diagnostics, allowed))
+			if err != nil {
+				return err
+			}
+			for _, removed := range result.Removed {
+				fmt.Fprintln(cmd.OutOrStdout(), "removed "+removed)
+			}
+			for _, w := range result.Written {
+				fmt.Fprintln(cmd.OutOrStdout(), w)
+			}
+			if r.makeTarget != "" {
+				for _, p := range slices.Concat(result.Written, result.Expected, result.Reused) {
+					r.outputs[p] = true
+				}
+				for _, p := range t.Read {
+					r.read[p] = true
+				}
+			}
+			for _, s := range result.Stale {
+				fmt.Fprintf(cmd.ErrOrStderr(), "%s: %s\n", s.Path, s.Reason)
+			}
+			stale += len(result.Stale)
+		}
 	}
 	if stale > 0 {
 		return fmt.Errorf("%d file(s) would change; run without --verify to update them", stale)

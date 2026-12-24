@@ -170,7 +170,7 @@ func TestGenRefusesAMisusedPost(t *testing.T) {
 			dir := t.TempDir()
 			path := writePostProject(t, dir, block, "[post]\nup = \"tr a-z A-Z\"\n")
 			_, errOut, err := run(t, newGenCmd(), path)
-			if err == nil || !strings.Contains(errOut, "target debug uses a directive incorrectly") {
+			if err == nil || !strings.Contains(errOut, "target debug cannot be generated from this model") {
 				t.Fatalf("err = %v\n%s", err, errOut)
 			}
 			if !strings.Contains(errOut, "error: post ") {

@@ -68,10 +68,19 @@ type Money {
 }
 `
 
+// fickleJob is src's blockless request for b, writing into out.
+func fickleJob(t *testing.T, b *fickle, out, src string) gen.Job {
+	t.Helper()
+	jobs, diags := gen.Requests(lowerSource(t, "shop.tdl", src), b.Describe(), "fickle", out, nil, dirs(t))
+	if len(jobs) != 1 {
+		t.Fatalf("requests: %v", diags)
+	}
+	return jobs[0]
+}
+
 func runFickle(t *testing.T, b *fickle, out, src string, mode gen.Mode) gen.Result {
 	t.Helper()
-	target := gen.Target{Name: "fickle", Out: out}
-	result, err := gen.Run(context.Background(), b, target, lowerSource(t, "shop.tdl", src), mode, dirs(t))
+	result, err := gen.Run(context.Background(), b, gen.Target{Job: fickleJob(t, b, out, src)}, mode, dirs(t))
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}
@@ -233,8 +242,8 @@ func TestReusedOutputRunsNoCheck(t *testing.T) {
 
 	ran := filepath.ToSlash(filepath.Join(t.TempDir(), "ran"))
 	checks := &host.Checks{Commands: []host.Command{{Name: "fail", Args: []string{"sh", "-c", "touch " + ran + "; exit 1"}}}}
-	target := gen.Target{Name: "fickle", Out: out, Checks: checks}
-	result, err := gen.Run(context.Background(), b, target, lowerSource(t, "shop.tdl", reuseSource), gen.ModeWrite, dirs(t))
+	target := gen.Target{Job: fickleJob(t, b, out, reuseSource), Checks: checks}
+	result, err := gen.Run(context.Background(), b, target, gen.ModeWrite, dirs(t))
 	if err != nil {
 		t.Fatalf("run: %v", err)
 	}

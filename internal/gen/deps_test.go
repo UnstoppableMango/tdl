@@ -10,6 +10,7 @@ import (
 
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/gen"
+	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/ir"
@@ -71,12 +72,12 @@ func runFile(t *testing.T, b plugin.Backend, path string, mode gen.Mode) gen.Res
 	if len(diags) > 0 {
 		t.Fatal(diags)
 	}
-	targets, err := gen.Targets(model, "")
-	if err != nil {
-		t.Fatal(err)
+	d := dirs(t)
+	jobs, problems := gen.Requests(model, b.Describe(), b.Describe().Name, "", sema.FSLoader{}, d)
+	if host.Fatal(problems) {
+		t.Fatal(problems)
 	}
-	targets[0].Loader = sema.FSLoader{}
-	result, err := gen.Run(context.Background(), b, targets[0], model, mode, dirs(t))
+	result, err := gen.Run(context.Background(), b, gen.Target{Job: jobs[0]}, mode, d)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,10 +198,10 @@ func TestDependReadsEveryFileOfAPackage(t *testing.T) {
 		}
 	}
 	runFile(t, &fickle{}, filepath.Join(dir, "billing.tdl"), gen.ModeWrite)
-	r := runFile(t, &fickle{}, filepath.Join(dir, "shop.tdl"), gen.ModeWrite)
+	jobs, _ := gen.Requests(dependentModel(t, dir), (&fickle{}).Describe(), "fickle", "", sema.FSLoader{}, dirs(t))
 	want := []string{filepath.Join(dir, "gen/billing", output.MarkerName), filepath.Join(dir, "gen/billing/out.txt")}
-	if !slices.Equal(r.Read, want) {
-		t.Errorf("read %v, want %v", r.Read, want)
+	if len(jobs) != 1 || !slices.Equal(jobs[0].Read, want) {
+		t.Errorf("jobs = %v, want one reading %v", jobs, want)
 	}
 
 	externs := dependRequest(t, dir).GetAnalysis().GetSource().GetExterns()

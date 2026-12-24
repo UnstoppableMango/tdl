@@ -22,7 +22,8 @@ type Job struct {
 // directives once and adding what Depend does for a nondeterministic
 // backend given a loader. A non-empty out overrides each block's, and a
 // model with no block for the target gets one request with no block.
-// The diagnostics come back unsilenced; a fatal one drops what it is in.
+// The diagnostics come back unsilenced. A fatal directive or analysis
+// problem yields no requests, and a failed Depend drops its block.
 func Requests(model *ir.Model, desc plugin.Description, target, out string, loader sema.Loader, dirs *output.Dirs) ([]Job, []*plugin.Diagnostic) {
 	diags := host.CheckDirectives(target, model, desc)
 	if host.Fatal(diags) {
@@ -39,15 +40,19 @@ func Requests(model *ir.Model, desc plugin.Description, target, out string, load
 	}
 
 	var jobs []Job
-	for _, block := range blocks {
+	for i, block := range blocks {
 		dir := out
 		if dir == "" {
 			dir = Out(block)
 		}
+		// The analysis reads the model, not the block, so every block
+		// finds the same problems.
 		req, problems := analysis.Request(model, desc, target, dir)
-		diags = append(diags, problems...)
+		if i == 0 {
+			diags = append(diags, problems...)
+		}
 		if host.Fatal(problems) {
-			continue
+			return nil, diags
 		}
 		job := Job{Block: block, Request: req}
 		if desc.Nondeterministic && loader != nil {

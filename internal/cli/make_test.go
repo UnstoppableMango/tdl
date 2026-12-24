@@ -13,6 +13,7 @@ import (
 
 	"github.com/unstoppablemango/tdl/internal/gen"
 	"github.com/unstoppablemango/tdl/internal/gen/echo"
+	"github.com/unstoppablemango/tdl/internal/output"
 	"github.com/unstoppablemango/tdl/internal/tooltest"
 	"github.com/unstoppablemango/tdl/plugin"
 )
@@ -310,5 +311,40 @@ func TestGenMakeDrivesMake(t *testing.T) {
 	}
 	if out := runMake(); !ran(out) {
 		t.Errorf("removing an import did not regenerate:\n%s", out)
+	}
+}
+
+// nondeterministic is echo declaring that it answers differently each time.
+type nondeterministic struct{ echo.Backend }
+
+func (nondeterministic) Describe() plugin.Description {
+	return plugin.Description{Name: "fickle", Nondeterministic: true}
+}
+
+// A nondeterministic backend's dependency output is named in the
+// dependency file beside the files lowering read.
+func TestGenMakeNamesDependencyOutput(t *testing.T) {
+	dir := t.TempDir()
+	writeFiles(t, dir, map[string]string{
+		"billing.tdl": "package shop.billing\n\nprimitive string\n\ntype Invoice {\n  id: string\n}\n\ntarget fickle for shop.billing {\n  out(\"gen/billing\")\n}\n",
+		"shop.tdl":    "package shop\n\nimport \"billing.tdl\" as billing\n\ntype Order {\n  invoice: billing.Invoice\n}\n\ntarget fickle for shop {\n  out(\"gen/shop\")\n}\n",
+	})
+	resolve := func(string) (plugin.Backend, error) { return nondeterministic{}, nil }
+	if _, errOut, err := run(t, genCmd(resolve), filepath.Join(dir, "billing.tdl")); err != nil {
+		t.Fatalf("gen billing: %v\n%s", err, errOut)
+	}
+
+	stamp := filepath.Join(dir, ".stamp")
+	if _, errOut, err := run(t, genCmd(resolve), filepath.Join(dir, "shop.tdl"), "--make", stamp); err != nil {
+		t.Fatalf("gen --make: %v\n%s", err, errOut)
+	}
+	got, err := os.ReadFile(stamp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{output.MarkerName, "model.json"} {
+		if want := filepath.ToSlash(filepath.Join(dir, "gen/billing", name)); !strings.Contains(string(got), want) {
+			t.Errorf("dependency file does not name %s:\n%s", want, got)
+		}
 	}
 }
