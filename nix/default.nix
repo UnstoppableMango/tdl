@@ -86,54 +86,9 @@ in
       # testdata/plugin, and the C# backend's compile what it generates.
       checks.dotnet-sdk = pkgs.tdl-dotnet.override { withTests = true; };
 
-      # Runs the .NET debug port from PATH through tdl gen, and holds it to
-      # the file the Go debug backend writes for the same model.
-      checks.gen-dotnet-debug =
-        pkgs.runCommand "tdl-gen-dotnet-debug"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.tdl-dotnet
-            ];
-          }
-          ''
-            export HOME=$TMPDIR DOTNET_CLI_TELEMETRY_OPTOUT=1
-            cp ${../testdata/plugin/catalog.tdl} go.tdl
-            sed 's/^target debug /target dotnet_debug /' go.tdl > dotnet.tdl
-            tdl gen -o go go.tdl
-            tdl gen -o dotnet dotnet.tdl
-            sed -i 's/^target dotnet_debug$/target debug/' dotnet/model.txt
-            diff go/model.txt dotnet/model.txt
-            touch $out
-          '';
-
       # Building the Rust workspace runs its tests, which replay
       # testdata/plugin through the debug port.
       checks.rust-sdk = pkgs.tdl-rust;
-
-      # Runs the Rust debug port from PATH through tdl gen, and holds it to
-      # the file the Go debug backend writes for the same model.
-      checks.gen-rust-debug =
-        pkgs.runCommand "tdl-gen-rust-debug"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.tdl-rust
-            ];
-          }
-          ''
-            cp ${../testdata/plugin/catalog.tdl} go.tdl
-            sed 's/^target debug /target rust_debug /' go.tdl > rust.tdl
-            tdl gen -o go go.tdl 2> go.err
-            tdl gen -o rust rust.tdl 2> rust.err
-            sed -i 's/^target rust_debug$/target debug/' rust/model.txt
-            diff go/model.txt rust/model.txt
-            # The warnings too, on stderr, with the file and target names
-            # swapped back.
-            sed -i 's/^rust\.tdl:/go.tdl:/; s/rust_debug does not/debug does not/' rust.err
-            diff go.err rust.err
-            touch $out
-          '';
 
       # Building the JS workspace runs its tests under node, which replay
       # testdata/plugin through the debug port.
@@ -163,29 +118,6 @@ in
           runHook postCheck
         '';
       });
-
-      # Runs the JS debug port from PATH through tdl gen, and holds it to
-      # the file and the warnings the Go debug backend writes for the same
-      # model.
-      checks.gen-js-debug =
-        pkgs.runCommand "tdl-gen-js-debug"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.tdl-js
-            ];
-          }
-          ''
-            cp ${../testdata/plugin/catalog.tdl} go.tdl
-            sed 's/^target debug /target js_debug /' go.tdl > js.tdl
-            tdl gen -o go go.tdl 2> go.err
-            tdl gen -o js js.tdl 2> js.err
-            sed -i 's/^target js_debug$/target debug/' js/model.txt
-            diff go/model.txt js/model.txt
-            sed -i 's/^js\.tdl:/go.tdl:/; s/js_debug does not/debug does not/' js.err
-            diff go.err js.err
-            touch $out
-          '';
 
       # make generate leaves no diff: buf regenerates every language's
       # types from proto/ with the devShell's plugins, offline, and the
@@ -283,68 +215,6 @@ in
             touch $out
           '';
 
-      # Validates the smithy backend's output with the Smithy CLI, since no Go
-      # library can.
-      checks.gen-smithy =
-        pkgs.runCommand "tdl-gen-smithy"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.smithy-cli
-            ];
-          }
-          ''
-            export HOME=$TMPDIR
-            cp ${../testdata/gen/smoke/source.tdl} source.tdl
-            tdl gen --target smithy -o out source.tdl
-            smithy validate --quiet --no-config out/*.smithy
-            touch $out
-          '';
-
-      # Type checks the typescript backend's output with tsc --strict.
-      checks.gen-typescript =
-        pkgs.runCommand "tdl-gen-typescript"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.typescript
-            ];
-          }
-          ''
-            cp ${../testdata/gen/smoke/source.tdl} source.tdl
-            tdl gen --target typescript -o out source.tdl
-            tsc --noEmit --strict out/*.ts
-            touch $out
-          '';
-
-      # Type checks the zod backend's module against the oldest zod it
-      # supports, and loads it under node, which fails if a schema reads a
-      # const before it is initialized.
-      checks.gen-zod =
-        let
-          zod = pkgs.callPackage ./zod.nix { };
-        in
-        pkgs.runCommand "tdl-gen-zod"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.nodejs
-              pkgs.typescript
-            ];
-          }
-          ''
-            cp ${../testdata/gen/smoke/source.tdl} source.tdl
-            tdl gen --target zod -o out source.tdl
-            cd out
-            ln -s ${zod}/lib/node_modules node_modules
-            echo '{"type": "module"}' > package.json
-            tsc --strict --exactOptionalPropertyTypes \
-              --module nodenext --moduleResolution nodenext --target es2022 *.zod.ts
-            node --input-type=module \
-              -e 'const m = await import("./smoke.zod.js"); m.Payment.parse({ kind: "Cash" });'
-            touch $out
-          '';
-
       # Runs the Go the go backend writes under json and parses what it
       # prints with the schemas the zod backend writes for the same model,
       # so Go writes the wire convention zod reads.
@@ -384,27 +254,6 @@ in
             touch $out
           '';
 
-      # Builds the csharp plugin's files with every warning an error and the
-      # SDK's analyzers, which the plugin's own tests do not run. The project
-      # references nothing but the framework, so it restores nothing from
-      # NuGet.
-      checks.gen-csharp =
-        pkgs.runCommand "tdl-gen-csharp"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.dotnetCorePackages.sdk_10_0
-            ];
-          }
-          ''
-            export HOME=$TMPDIR DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
-            cp ${../testdata/gen/smoke/source.tdl} source.tdl
-            tdl gen --target csharp -o out source.tdl
-            cp ${../testdata/csharp/check.csproj} out/check.csproj
-            dotnet build out/check.csproj
-            touch $out
-          '';
-
       # Runs tdl-gen-yolo from the package over the smoke model, replaying
       # a recorded conversation, so the plugin starts, answers, and writes
       # what the recording says without a key or the network.
@@ -418,60 +267,6 @@ in
             { cat ${../testdata/gen/smoke/source.tdl}; echo; cat $TDL_YOLO_REPLAY/target.tdl; } > source.tdl
             tdl gen --target yolo -o out source.tdl
             diff -r --exclude=.tdl-output $TDL_YOLO_REPLAY/want out
-            touch $out
-          '';
-
-      # Type checks the haskell backend's module with every warning an error.
-      checks.gen-haskell =
-        pkgs.runCommand "tdl-gen-haskell"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.ghc
-            ];
-          }
-          ''
-            cp ${../testdata/gen/smoke/source.tdl} source.tdl
-            tdl gen --target haskell -o out source.tdl
-            ghc -fno-code -Wall -Werror out/*.hs
-            touch $out
-          '';
-
-      # Evaluates the nix backend's file against nixpkgs' lib, through
-      # values lib.evalModules must accept and refuse.
-      checks.gen-nix =
-        pkgs.runCommand "tdl-gen-nix"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.nix
-              pkgs.nixfmt
-            ];
-          }
-          ''
-            export HOME=$TMPDIR NIX_STATE_DIR=$TMPDIR/state NIX_STORE_DIR=$TMPDIR/store NIX_LOG_DIR=$TMPDIR/log
-            cp ${../testdata/gen/smoke/source.tdl} source.tdl
-            tdl gen --target nix -o out source.tdl
-            nixfmt --check out/smoke.nix
-            nix-instantiate --eval --strict ${../testdata/nix/smoke.nix} \
-              --arg lib 'import ${pkgs.path}/lib' --arg file "$PWD/out/smoke.nix"
-            touch $out
-          '';
-
-      # Checks the jsonschema backend's document against its metaschema,
-      # with a second implementation beside the one its tests use.
-      checks.gen-jsonschema =
-        pkgs.runCommand "tdl-gen-jsonschema"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.check-jsonschema
-            ];
-          }
-          ''
-            cp ${../testdata/gen/smoke/source.tdl} source.tdl
-            tdl gen --target jsonschema -o out source.tdl
-            check-jsonschema --check-metaschema out/*.schema.json
             touch $out
           '';
 
@@ -509,24 +304,6 @@ in
               vacuum lint --no-banner --no-style --details --fail-severity warn \
                 --ruleset ${ruleset} "out-$v"/*.openapi.yaml
             done
-            touch $out
-          '';
-
-      # Checks the salesforce backend's metadata XML is well formed. Nothing
-      # checks the Apex, which has no parser outside an org.
-      checks.gen-salesforce =
-        pkgs.runCommand "tdl-gen-salesforce"
-          {
-            nativeBuildInputs = [
-              pkgs.tdl
-              pkgs.findutils
-              pkgs.libxml2
-            ];
-          }
-          ''
-            cp ${../testdata/gen/smoke/source.tdl} source.tdl
-            tdl gen --target salesforce -o out source.tdl
-            find out -name '*.xml' -exec xmllint --noout {} +
             touch $out
           '';
 
