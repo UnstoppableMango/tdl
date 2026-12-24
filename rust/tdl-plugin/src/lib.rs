@@ -5,7 +5,8 @@
 //! codes, the cascade, and case styles. Like the .NET SDK, it computes no
 //! fact the analysis carries, and refuses a request without one.
 //!
-//! A plugin's `main` is [`run`] over its [`Backend`]:
+//! A plugin's `main` is [`run`] over its [`Backend`], or [`run_all`] over
+//! several, each connection served by the one its handshake names:
 //!
 //! ```no_run
 //! # struct MyBackend;
@@ -33,7 +34,7 @@ pub use case::{Style, camel, from_screaming, last_segment, pascal, screaming_sna
 pub use conn::{Conn, FRAMING_VERSION, IR_VERSION, MAX_MESSAGE_SIZE};
 pub use error::Error;
 pub use problem::{Problem, loss};
-pub use server::{run, serve};
+pub use server::{run, run_all, serve, serve_all};
 pub use session::{Session, declares, deprecated, doc, fields, params, variants};
 
 /// The protobuf types, generated from `proto/` by buffa (`make generate`).
