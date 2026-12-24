@@ -25,10 +25,17 @@ func (g *generator) file(pkg string, block []*ir.Directive) string {
 	return strings.ReplaceAll(pkg, ".", "/") + ".nix"
 }
 
-// extern is an extern's option type: the attribute its dependency's file
-// binds, imported by a path relative to this file.
+// extern is an extern's option type: the expression its foreign
+// directive names, or else the attribute its dependency's file binds,
+// imported by a path relative to this file.
 func (g *generator) extern(r *emit.Ref) (string, error) {
 	x := r.Extern
+	if expr, ok := g.Text(x.GetDirectives(), "foreign"); ok {
+		if len(r.Args) == 0 {
+			return expr, nil
+		}
+		return g.apply(arg(expr), r.Args)
+	}
 	for _, dep := range g.Model.GetImports() {
 		if dep.GetPackage() != x.GetPackage() {
 			continue
