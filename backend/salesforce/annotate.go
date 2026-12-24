@@ -75,6 +75,9 @@ func (g *generator) annotate(own []*ir.Decl, out map[*ir.Decl][]*plugin.File, fi
 			continue
 		}
 		name := d.GetMeta().GetName()
+		if g.Index(name) < 0 {
+			continue
+		}
 		emitted[name] = true
 		if header < 0 && strings.HasSuffix(fs[0].GetPath(), ".cls") {
 			header = len(cs)
@@ -90,8 +93,7 @@ func (g *generator) annotate(own []*ir.Decl, out map[*ir.Decl][]*plugin.File, fi
 		h.Item = append(h.Item, fmt.Sprintf("%d %s", it.At, it.Source))
 	}
 	if header < 0 {
-		data, _ := json.Marshal(h)
-		files = append(files, &plugin.File{Path: resource, Content: append(data, '\n')},
+		files = append(files, &plugin.File{Path: resource, Content: append(h.marshal(), '\n')},
 			xmlFile(resource+"-meta.xml", &staticResource{NS: metadataNS, CacheControl: "Private", ContentType: "application/json"}))
 	}
 	for _, c := range cs {
@@ -122,12 +124,25 @@ func (g *generator) annotate(own []*ir.Decl, out map[*ir.Decl][]*plugin.File, fi
 	return files
 }
 
-// write writes the note into the file, reporting whether it fits.
-func (c *carrier) write() bool {
-	data, err := json.Marshal(c.note)
+// items is the items a note carries, or none for a nil note.
+func (n *note) items() []string {
+	if n == nil {
+		return nil
+	}
+	return n.Item
+}
+
+func (n *note) marshal() []byte {
+	data, err := json.Marshal(n)
 	if err != nil {
 		panic(err) // a note is strings and ints
 	}
+	return data
+}
+
+// write writes the note into the file, reporting whether it fits.
+func (c *carrier) write() bool {
+	data := c.note.marshal()
 	if strings.HasSuffix(c.file.GetPath(), ".cls") {
 		tag := " * " + tagPrefix + strings.ReplaceAll(string(data), "*/", `*\/`) + "\n"
 		body := strings.TrimPrefix(string(c.orig), generated)
@@ -150,8 +165,8 @@ func (c *carrier) write() bool {
 	return len([]rune(obj.Description)) <= maxDescription
 }
 
-// note records the note text carries for the declaration name reads as,
-// warning when it is not one generating writes.
+// note parses text as the note of the declaration read as name, warning
+// when it is not a note generating writes.
 func (r *reader) note(name, text string) {
 	var n note
 	if err := json.Unmarshal([]byte(text), &n); err != nil {

@@ -59,3 +59,14 @@ func TestAnnotateEscapesCommentEnd(t *testing.T) {
 		t.Errorf("reads back as\n%s", got)
 	}
 }
+
+// A hand-written class imported beside annotated files is kept, after the
+// declarations the notes place.
+func TestAnnotatedKeepsHandWritten(t *testing.T) {
+	files := generateSource(t, "package shop\n\ntype Line {\n  note: string\n}\n"+annotated).GetFiles()
+	files = append(files, class("Extra", "public class Extra {\n    public String label;\n}\n"))
+	got, _ := readBack(t, files)
+	if want := "package shop\n\ntype Line {\n  note: string\n}\n\ntype Extra {\n  label: string\n}\n"; got != want {
+		t.Errorf("reads back as\n%s\nwant\n%s", got, want)
+	}
+}

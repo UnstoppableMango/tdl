@@ -149,13 +149,23 @@ func (r *reader) scan(files []*plugin.File) error {
 
 // annotated replaces file's declarations with those the notes place: each
 // declaration a note annotates, or the TDL the note carries, and each item
-// the first note carries. A declaration no note annotates is one of those
-// items, or nothing of the model's.
+// the model's note carries. A declaration no note annotates is kept after
+// them, unless an item has its name, such as a standard object's entity.
 func (r *reader) annotated(file *ast.File) error {
 	var emitted, items []reverse.Item
+	carried := map[string]bool{}
+	for _, v := range r.header.items() {
+		_, src, _ := strings.Cut(v, " ")
+		if d, err := reverse.ParseItem(src); err == nil {
+			carried[declName(d)] = true
+		}
+	}
 	for _, d := range r.decls {
 		n := r.notes[declName(d)]
 		if n == nil {
+			if !carried[declName(d)] {
+				emitted = append(emitted, reverse.Item{Decl: d, At: -1})
+			}
 			continue
 		}
 		if n.Source != "" {
@@ -193,8 +203,8 @@ func (r *reader) annotated(file *ast.File) error {
 	return nil
 }
 
-// isResource reports whether f is the static resource annotating a model
-// no class can.
+// isResource reports whether f is the static resource holding the
+// model's note, which generating writes when the model has no class.
 func isResource(f *plugin.File) bool {
 	return f.GetPath() == resource || strings.HasSuffix(f.GetPath(), "/"+resource)
 }
