@@ -37,8 +37,8 @@ spelling = "`minLength` and `maxLength` in a `checked` type"
 notes = "A string counts code points, as TDL does, not bytes."
 
 [matches]
-planned = "phase 3"
-notes = "A pattern POSIX ERE cannot state will warn."
+spelling = "`matches` in a `checked` type, a POSIX ERE for `builtins.match`"
+notes = "A pattern ERE cannot state, such as one with a word boundary, a line anchor, or a lone class reaching past ASCII, warns."
 
 [oneOf]
 spelling = "`types.enum`, or `oneOf` in a `checked` type"
@@ -48,7 +48,7 @@ spelling = "`unique` in a `checked` type"
 
 [default]
 spelling = "the option's `default`"
-notes = "One the field's type refuses, or on `T?`, warns and is left out."
+notes = "One the field's type or a checked constraint refuses, or on `T?`, warns and is left out."
 
 [key]
 notes = "The target has no methods."

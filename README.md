@@ -446,7 +446,7 @@ Warns counts only what the output loses: what a later `tdl import` would not rea
 | `min` | Planned | Yes | Warns | Planned | Yes | Yes | Yes | Yes | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
 | `max` | Planned | Yes | Warns | Planned | Yes | Yes | Yes | Yes | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
 | `length` | Planned | Yes | Warns | Planned | Yes | Yes | Yes | Yes | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
-| `matches` | Planned | Yes | Warns | Warns | Yes | Yes | Yes | Planned | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
+| `matches` | Planned | Yes | Warns | Warns | Yes | Yes | Yes | Yes | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
 | `oneOf` | Planned | Yes | Warns | Planned | Yes | Yes | Yes | Yes | Yes | Warns | Warns | Warns | Warns | Yes | Depends | Yes |
 | `unique` | Planned | Yes | Warns | Planned | Yes | Yes | Yes | Yes | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |
 | `owned` | Yes | Warns | Warns | Yes | Yes | Yes | Yes | Yes | Yes | Warns | Warns | Warns | Warns | Warns | Depends | Yes |

@@ -28,6 +28,9 @@ func (g *generator) defaultValue(owner string, f *ir.Field, r *emit.Ref, optiona
 		return "", false
 	}
 	v, why := g.value(r, def, "      ")
+	if why == "" {
+		why = g.refused(r, f.GetConstraints(), def)
+	}
 	if optional {
 		why = "the field may be left out, and a default would make its value always hold it"
 	}
@@ -83,6 +86,9 @@ func (g *generator) value(r *emit.Ref, l *ir.Literal, indent string) (string, st
 			base, err := g.Resolve(d.GetNewtype().GetBase())
 			if err != nil {
 				return "", err.Error()
+			}
+			if why := g.refused(base, d.GetNewtype().GetValueConstraints(), l); why != "" {
+				return "", why
 			}
 			return g.value(base, l, indent)
 		case e != nil && !emit.Fielded(e) && kind == ir.LiteralKind_LITERAL_KIND_NAME:

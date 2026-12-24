@@ -73,9 +73,10 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   A newtype is its base under its own `name` and `description` (`lossy.newtype`), and a reference written through an alias names the alias's binding, which `emit.Ref.Alias` carries.
   A fielded enum is `taggedUnion`, which picks a variant's `struct` by the discriminant, renamed by `discriminant`, and delegates the merge to it; each variant's discriminant option is an `enum` of its one wire value.
   A default is the option's `default`, checked in `default.go` against the field's type, so one the type refuses, or one on `T?`, warns under `lossy.default` and is left out.
-  A constraint, in `constraints.go`, is a field's or a newtype's type passed to `checked`, which adds one `addCheck` per key it names (`min`, `maxLength`, `oneOf`, `unique`, ...); `min` and `max` alone on `types.int` or `types.number` are `between`, and `oneOf` alone on a primitive is `types.enum`.
-  A length counts code points, and a constraint on a type with no check for it warns under `lossy.constraint`.
-  Phases 1 and 2 are built, and every constraint but `matches`; #1437 tracks the rest: patterns, generics, and externs warn or are skipped.
+  A constraint, in `constraints.go`, is a field's or a newtype's type passed to `checked`, which adds one `addCheck` per key it names (`min`, `maxLength`, `matches`, `oneOf`, `unique`, ...); `min` and `max` alone on `types.int` or `types.number` are `between`, and `oneOf` alone on a primitive is `types.enum`.
+  A length counts code points; a pattern is `emit.ERE`'s, and one it cannot print warns under `lossy.constraint`, as does a constraint on a type with no check for it.
+  A default a checked constraint refuses warns under `lossy.default`.
+  Phases 1 to 3 are built, and #1437 tracks the rest: generics and externs warn or are skipped.
   Tests run `nixfmt --check` when it is on `PATH`, and evaluate values through `lib.evalModules` when `nix-instantiate` and `<nixpkgs>` are found; `checks.gen-nix` always does both over the smoke model with `testdata/nix/smoke.nix`.
 - `backend/debug`: describes the model it was given, to exercise the protocol.
 - `backend/yolo` (`yolo`): the delegated backend (see `CONTEXT.md`, #1505), served only as `tdl-gen-yolo` and never compiled into `tdl`, so `tdl` links no model client; `nix/cmd.nix` ships it.
