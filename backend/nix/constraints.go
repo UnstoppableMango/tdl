@@ -106,7 +106,8 @@ func (g *generator) check(x *emit.Ref, c *ir.Constraint, set func(*ir.Constraint
 		if err != nil {
 			return err.Error()
 		}
-		if !(x.Form == emit.Prim && x.Name == "string" || x.Form == emit.List || x.Form == emit.Set || x.Form == emit.Map) {
+		sized := x.Form == emit.Prim && x.Name == "string" || x.Form == emit.List || x.Form == emit.Set || x.Form == emit.Map
+		if !sized {
 			return "Nix checks a length only on a string, a list, a set, or a map"
 		}
 		if low != nil {
