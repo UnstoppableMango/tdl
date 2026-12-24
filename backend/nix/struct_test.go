@@ -96,6 +96,16 @@ func failure(t *testing.T, out, expr string) string {
 
 func run(t *testing.T, out, checks string) (string, error) {
 	t.Helper()
+	path := filepath.Join(t.TempDir(), "model.nix")
+	if err := os.WriteFile(path, []byte(out), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return runFile(t, path, checks)
+}
+
+// runFile is run over the file at path.
+func runFile(t *testing.T, path, checks string) (string, error) {
+	t.Helper()
 	if testing.Short() {
 		t.Skip("short")
 	}
@@ -104,10 +114,6 @@ func run(t *testing.T, out, checks string) (string, error) {
 	}
 	if err := exec.Command("nix-instantiate", "--eval", "-E", "<nixpkgs/lib>").Run(); err != nil {
 		t.Skip("<nixpkgs> is not on NIX_PATH")
-	}
-	path := filepath.Join(t.TempDir(), "model.nix")
-	if err := os.WriteFile(path, []byte(out), 0o644); err != nil {
-		t.Fatal(err)
 	}
 	expr := `let
   lib = import <nixpkgs/lib>;
