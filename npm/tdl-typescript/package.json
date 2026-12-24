@@ -1,6 +1,6 @@
 {
 	"name": "@unmango/tdl-typescript",
-	"version": "0.7.1",
+	"version": "0.7.2",
 	"description": "A TypeScript content mapper for the Type Description Language: import .tdl files from TypeScript and tsc checks them",
 	"license": "MIT",
 	"repository": {
@@ -18,7 +18,7 @@
 		"mapper.js"
 	],
 	"dependencies": {
-		"@unmango/tdl": "0.7.1"
+		"@unmango/tdl": "0.7.2"
 	},
 	"typescript": {
 		"contentMapper": {
