@@ -432,9 +432,13 @@ func (r *reader) field(entity, api, object string, f *plugin.File, unread map[st
 	}
 	name := emit.Camel(base)
 	what := api + "." + cf.FullName
+	if slices.ContainsFunc(cf.Other, func(e element) bool { return e.XMLName.Local == "formula" }) {
+		r.Warn(emit.LossUnsupported, at(f, "formula"), "%s is a formula field, which is not read", what)
+		return nil, false, nil
+	}
 	// The field's own directives go before those its type writes.
 	before := len(r.Entries)
-	typ := r.fieldType(&cf, entity, object, base, what, pos, unread)
+	typ := r.fieldType(&cf, entity, object, base, what, at(f, "type"), unread)
 	if typ == nil {
 		r.Entries = r.Entries[:before]
 		return nil, false, nil
@@ -580,7 +584,8 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 		}
 		return &ast.TypeRef{Set: &ast.TypeRef{N: enum}}
 	}
-	r.Warn(emit.LossUnsupported, pos, "%s is a %s field, which is not read", what, cmp.Or(cf.Type, "typeless"))
+	typ := cmp.Or(cf.Type, "typeless")
+	r.Warn(emit.LossUnsupported, pos, "%s is %s %s field, which is not read", what, article(typ), typ)
 	return nil
 }
 

@@ -442,3 +442,41 @@ func TestStandardFieldIsReadBackLoss(t *testing.T) {
 		t.Error("no read-back loss for the entity's name")
 	}
 }
+
+// Each field type import does not read warns at its type, or its formula,
+// and the object is still read without it.
+func TestUnsupportedFieldTypesWarn(t *testing.T) {
+	got, diags := readBack(t, []*plugin.File{
+		object("Thing__c", ""),
+		field("Thing__c", "At__c", "\n<label>At</label>\n<type>Time</type>"),
+		field("Thing__c", "Seq__c", "\n<displayFormat>{0}</displayFormat>\n<label>Seq</label>\n<type>AutoNumber</type>"),
+		field("Thing__c", "Total__c", "\n<formula>1 + 2</formula>\n<label>Total</label>\n<precision>18</precision>\n<scale>0</scale>\n<type>Number</type>"),
+		field("Thing__c", "Lines__c", "\n<label>Lines</label>\n<summaryOperation>count</summaryOperation>\n<type>Summary</type>"),
+		field("Thing__c", "Site__c", "\n<label>Site</label>\n<scale>4</scale>\n<type>Location</type>"),
+		field("Thing__c", "Code__c", "\n<label>Code</label>\n<length>255</length>\n<type>Text</type>"),
+	})
+	for _, want := range []struct {
+		text string
+		line int32
+	}{
+		{"At__c is a Time field", 3},
+		{"Seq__c is an AutoNumber field", 4},
+		{"Total__c is a formula field", 2},
+		{"Lines__c is a Summary field", 4},
+		{"Site__c is a Location field", 4},
+	} {
+		found := false
+		for _, d := range diags {
+			found = found || d.GetCode() == "lossy.unsupported" && strings.Contains(d.GetMessage(), want.text) && d.GetPosition().GetLine() == want.line
+		}
+		if !found {
+			t.Errorf("no lossy.unsupported warning %q on line %d: %v", want.text, want.line, diags)
+		}
+	}
+	if len(diags) != 5 {
+		t.Errorf("%d warnings: %v", len(diags), diags)
+	}
+	if want := "package salesforce\n\ntype Thing: Entity {\n  code: string?\n}\n"; got != want {
+		t.Errorf("reads as\n%s\nwant\n%s", got, want)
+	}
+}
