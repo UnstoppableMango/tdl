@@ -32,5 +32,5 @@ A new check is a flake check, which Hercules runs; a new CI job goes in `require
 
 Pull requests are stacked, and GitHub rebases the rest of the stack on merge; reset local branches from the remote afterwards.
 `gh pr merge` and `PUT /pulls/{n}/merge` refuse a stacked pull request.
-Use `PUT /pulls/{n}/merge-async`, which returns `{"status":"pending"}` and merges a few seconds later.
+Use `PUT /pulls/{n}/merge-async`, which returns `{"status":"pending"}` and merges in the background; a branch rule can still fail it, so read the pull request back and see it merged before saying so.
 It merges every open pull request below `{n}` in the stack too, so name the highest one you mean to merge.
