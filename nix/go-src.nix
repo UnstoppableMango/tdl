@@ -61,6 +61,7 @@ in
         ../.out-of-scope
         ../.vscode
         ../AGENTS.md
+        ../docs/agents
         ../CHANGELOG.md
         ../CLAUDE.md
         ../CONTEXT.md

@@ -34,4 +34,4 @@ go test ./...   # all tests
 make lint       # nix flake check + golangci-lint + buf + markdownlint
 ```
 
-[AGENTS.md](AGENTS.md) has every other command and the architecture.
+[AGENTS.md](AGENTS.md) links every other command ([docs/agents/commands.md](docs/agents/commands.md)) and a map of the architecture.

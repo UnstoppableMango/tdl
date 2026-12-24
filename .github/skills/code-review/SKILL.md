@@ -17,7 +17,7 @@ This skill says what to check.
    - `docs/spec.md`, `docs/grammar.ebnf`, `docs/notation.ebnf`, `tree-sitter/`: [grammar.md](grammar.md)
    - `testdata/`, `prelude/`, `examples/`: [corpora.md](corpora.md)
    - Go code: [go.md](go.md)
-4. Check what the change left behind: a proto edit without the regenerated `.pb.go`, a lowering change without regenerated goldens, a grammar change without the spec, a deleted file with links still pointing at it, a feature described in `AGENTS.md` or `README.md` instead of its area's doc.
+4. Check what the change left behind: a proto edit without the regenerated `.pb.go`, a lowering change without regenerated goldens, a grammar change without the spec, a deleted file with links still pointing at it, a feature described in `AGENTS.md`, `docs/agents/`, or `README.md` instead of its area's doc.
    Nothing checks that a link resolves, so grep for references to a deleted or renamed file.
 
 ## Writing comments
