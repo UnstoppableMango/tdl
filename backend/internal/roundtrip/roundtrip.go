@@ -28,6 +28,7 @@ import (
 
 	"github.com/unstoppablemango/tdl/ast"
 	"github.com/unstoppablemango/tdl/internal/analysis"
+	"github.com/unstoppablemango/tdl/internal/gen"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/internal/tooltest"
 	"github.com/unstoppablemango/tdl/internal/unlower"
@@ -285,24 +286,42 @@ func normal(t *testing.T, target Target, files []*plugin.File) []*plugin.File {
 // attempt generates model, returning an error when generating fails or
 // reports one.
 func attempt(target Target, model *ir.Model) (*plugin.Response, error) {
-	name := target.Backend.Describe().Name
-	req, problems := analysis.Request(model, target.Backend.Describe(), name, "out")
+	req, problems := request(target, model)
+	if req == nil {
+		return nil, firstError(problems)
+	}
 	resp, err := target.Backend.Generate(context.Background(), req)
 	if err != nil {
 		return nil, err
 	}
-	for _, d := range append(problems, resp.GetDiagnostics()...) {
+	return resp, firstError(append(problems, resp.GetDiagnostics()...))
+}
+
+// firstError is the first error in diags as an error, or nil.
+func firstError(diags []*plugin.Diagnostic) error {
+	for _, d := range diags {
 		if d.GetSeverity() == plugin.Severity_SEVERITY_ERROR {
-			return nil, errors.New(d.GetMessage())
+			return errors.New(d.GetMessage())
 		}
 	}
-	return resp, nil
+	return nil
+}
+
+// request builds model's one request for target as `tdl gen` does,
+// directive check included, or nil when a diagnostic is fatal.
+func request(target Target, model *ir.Model) (*plugin.Request, []*plugin.Diagnostic) {
+	desc := target.Backend.Describe()
+	jobs, diags := gen.Requests(model, desc, desc.Name, "out", nil, nil)
+	if len(jobs) == 0 {
+		return nil, diags
+	}
+	return jobs[0].Request, diags
 }
 
 func generate(t *testing.T, target Target, model *ir.Model) *plugin.Response {
 	t.Helper()
 	name := target.Backend.Describe().Name
-	req, problems := analysis.Request(model, target.Backend.Describe(), name, "out")
+	req, problems := request(target, model)
 	fatal(t, "analyzing", problems)
 	resp, err := target.Backend.Generate(context.Background(), req)
 	if err != nil {

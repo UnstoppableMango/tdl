@@ -24,6 +24,7 @@ import (
 
 	"github.com/unstoppablemango/tdl/ast"
 	"github.com/unstoppablemango/tdl/internal/analysis"
+	"github.com/unstoppablemango/tdl/internal/gen"
 	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/internal/unlower"
@@ -188,13 +189,11 @@ func measure(path string, row Row, target Target) (Measured, error) {
 // included, and grades what it reports.
 func generate(model *ir.Model, row Row, target Target) (*plugin.Response, Cell) {
 	desc := target.Backend.Describe()
-	problems := host.CheckDirectives(target.Name, model, desc)
-	req, more := analysis.Request(model, desc, target.Name, "out")
-	problems = append(problems, more...)
-	if host.Fatal(problems) {
+	jobs, problems := gen.Requests(model, desc, target.Name, "out", nil, nil)
+	if len(jobs) == 0 {
 		return nil, no(problems)
 	}
-	resp, err := target.Backend.Generate(context.Background(), req)
+	resp, err := target.Backend.Generate(context.Background(), jobs[0].Request)
 	if err != nil {
 		return nil, Cell{Support: No, Why: err.Error()}
 	}
