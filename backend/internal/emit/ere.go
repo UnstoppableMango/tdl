@@ -1,0 +1,251 @@
+package emit
+
+import (
+	"errors"
+	"fmt"
+	"regexp/syntax"
+	"strings"
+	"unicode"
+)
+
+// maxEnumerated is the most characters past ASCII a class is written out
+// as, one alternative each.
+const maxEnumerated = 32
+
+// ERE prints a pattern as a POSIX extended regular expression run over a
+// string's UTF-8 bytes, as builtins.match runs one, matching the whole of
+// each valid string RE2 finds the pattern in, or reports why it cannot.
+//
+// ERE has no line anchor or word boundary. A character past ASCII is its
+// bytes, so a class reaching past ASCII is written out when it is small.
+// Laziness changes where a match ends, not whether there is one, so a lazy
+// quantifier is greedy.
+func ERE(re *syntax.Regexp) (string, error) {
+	if Surrogates(re) {
+		return "", errors.New("it names a surrogate, which no string holds")
+	}
+	p := &erePrinter{}
+	if re.Op != syntax.OpConcat {
+		p.b.WriteString(".*(")
+		p.print(re)
+		p.b.WriteString(").*")
+		return p.b.String(), p.err
+	}
+	// The pattern's own anchors stand in for the .* around it.
+	subs := re.Sub
+	head, tail := ".*", ".*"
+	if len(subs) > 0 && subs[0].Op == syntax.OpBeginText {
+		head, subs = "", subs[1:]
+	}
+	if len(subs) > 0 && subs[len(subs)-1].Op == syntax.OpEndText {
+		tail, subs = "", subs[:len(subs)-1]
+	}
+	p.b.WriteString(head)
+	if len(subs) > 0 {
+		p.print(&syntax.Regexp{Op: syntax.OpConcat, Sub: subs})
+	}
+	p.b.WriteString(tail)
+	return p.b.String(), p.err
+}
+
+type erePrinter struct {
+	b   strings.Builder
+	err error
+}
+
+func (p *erePrinter) fail(format string, a ...any) {
+	if p.err == nil {
+		p.err = fmt.Errorf(format, a...)
+	}
+}
+
+func (p *erePrinter) print(re *syntax.Regexp) {
+	b := &p.b
+	switch re.Op {
+	case syntax.OpNoMatch:
+		p.fail("it matches nothing")
+	case syntax.OpEmptyMatch:
+		b.WriteString("()")
+	case syntax.OpLiteral:
+		for _, r := range re.Rune {
+			set := []rune{r, r}
+			if re.Flags&syntax.FoldCase != 0 {
+				for _, f := range orbit(r) {
+					set = union(set, []rune{f, f})
+				}
+			}
+			p.set(set)
+		}
+	case syntax.OpCharClass:
+		p.set(re.Rune)
+	case syntax.OpAnyCharNotNL:
+		p.set([]rune{0, '\n' - 1, '\n' + 1, unicode.MaxRune})
+	case syntax.OpAnyChar:
+		p.set([]rune{0, unicode.MaxRune})
+	case syntax.OpBeginText:
+		b.WriteString("^")
+	case syntax.OpEndText:
+		b.WriteString("$")
+	case syntax.OpBeginLine, syntax.OpEndLine:
+		p.fail("ERE has no line anchor")
+	case syntax.OpWordBoundary, syntax.OpNoWordBoundary:
+		p.fail("ERE has no word boundary")
+	case syntax.OpCapture:
+		b.WriteString("(")
+		p.print(re.Sub[0])
+		b.WriteString(")")
+	case syntax.OpStar, syntax.OpPlus, syntax.OpQuest, syntax.OpRepeat:
+		p.operand(re.Sub[0])
+		switch {
+		case re.Op == syntax.OpStar:
+			b.WriteString("*")
+		case re.Op == syntax.OpPlus:
+			b.WriteString("+")
+		case re.Op == syntax.OpQuest:
+			b.WriteString("?")
+		case re.Max == -1:
+			fmt.Fprintf(b, "{%d,}", re.Min)
+		case re.Min == re.Max:
+			fmt.Fprintf(b, "{%d}", re.Min)
+		default:
+			fmt.Fprintf(b, "{%d,%d}", re.Min, re.Max)
+		}
+	case syntax.OpConcat:
+		if len(re.Sub) == 0 {
+			b.WriteString("()")
+		}
+		for _, s := range re.Sub {
+			if s.Op == syntax.OpAlternate {
+				b.WriteString("(")
+				p.print(s)
+				b.WriteString(")")
+			} else {
+				p.print(s)
+			}
+		}
+	case syntax.OpAlternate:
+		for i, s := range re.Sub {
+			if i > 0 {
+				b.WriteString("|")
+			}
+			p.print(s)
+		}
+	}
+}
+
+// operand prints a repetition's operand, grouped unless it is one atom.
+func (p *erePrinter) operand(re *syntax.Regexp) {
+	sub := &erePrinter{}
+	sub.print(re)
+	if p.err == nil {
+		p.err = sub.err
+	}
+	s := sub.b.String()
+	one := re.Op == syntax.OpCharClass || re.Op == syntax.OpAnyChar || re.Op == syntax.OpAnyCharNotNL ||
+		re.Op == syntax.OpLiteral && len(re.Rune) == 1
+	// A set is a bracket, a group, or one character, which is an atom
+	// unless its bytes are several.
+	atom := re.Op == syntax.OpCapture || one && (len(s) == 1 || len(s) == 2 && s[0] == '\\' || strings.HasPrefix(s, "[") || strings.HasPrefix(s, "("))
+	if !atom {
+		s = "(" + s + ")"
+	}
+	p.b.WriteString(s)
+}
+
+// set prints a set of characters: ASCII as a bracket, and a few more each
+// as its bytes.
+func (p *erePrinter) set(ranges []rune) {
+	var ascii [128]bool
+	var more []string
+	for i := 0; i+1 < len(ranges); i += 2 {
+		for r := ranges[i]; r <= ranges[i+1] && r < 128; r++ {
+			ascii[r] = true
+		}
+		for r := max(ranges[i], 128); r <= ranges[i+1] && len(more) <= maxEnumerated; r++ {
+			more = append(more, string(r))
+		}
+	}
+	// A string holds no NUL, so no set needs it.
+	ascii[0] = false
+	switch {
+	case len(more) > maxEnumerated:
+		p.fail("a class names more than %d characters past ASCII", maxEnumerated)
+	case len(more) == 0:
+		if ascii == [128]bool{} {
+			p.fail("it matches only NUL, which no string holds")
+			return
+		}
+		p.b.WriteString(bracket(ascii, false))
+	default:
+		if ascii != [128]bool{} {
+			more = append([]string{bracket(ascii, false)}, more...)
+		}
+		if len(more) == 1 {
+			p.b.WriteString(more[0])
+			return
+		}
+		p.b.WriteString("(" + strings.Join(more, "|") + ")")
+	}
+}
+
+// bracket is a bracket expression of ASCII characters, or a lone one
+// escaped. In POSIX a backslash is itself inside brackets, `]` comes
+// first, `-` last, `^` anywhere but first, and `[` before neither `.`,
+// `=`, nor `:`.
+func bracket(in [128]bool, negate bool) string {
+	var members []byte
+	for c := range 128 {
+		if in[c] {
+			members = append(members, byte(c))
+		}
+	}
+	if len(members) == 1 && !negate {
+		c := members[0]
+		// `]` and `}` are themselves, and refuse a backslash.
+		if strings.IndexByte(`^$\.*+?()[{|`, c) >= 0 {
+			return `\` + string(c)
+		}
+		return string(c)
+	}
+	special := func(c int) bool { return strings.IndexByte("]^-[", byte(c)) >= 0 }
+	var b strings.Builder
+	b.WriteString("[")
+	if negate {
+		b.WriteString("^")
+	}
+	if in[']'] {
+		b.WriteString("]")
+	}
+	for c := 0; c < 128; c++ {
+		if !in[c] || special(c) {
+			continue
+		}
+		hi := c
+		for hi+1 < 128 && in[hi+1] && !special(hi+1) {
+			hi++
+		}
+		b.WriteByte(byte(c))
+		if hi > c+1 {
+			b.WriteString("-")
+		}
+		if hi > c {
+			b.WriteByte(byte(hi))
+		}
+		c = hi
+	}
+	if in['['] {
+		b.WriteString("[")
+	}
+	if in['^'] {
+		if b.Len() == 1 {
+			// Only `-` follows, so it goes first.
+			return "[-^]"
+		}
+		b.WriteString("^")
+	}
+	if in['-'] {
+		b.WriteString("-")
+	}
+	b.WriteString("]")
+	return b.String()
+}
