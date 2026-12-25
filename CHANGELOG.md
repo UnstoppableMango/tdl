@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.7.3](https://github.com/UnstoppableMango/tdl/compare/v0.7.2...v0.7.3) (2026-12-25)
+
+
+### Features
+
+* **go:** read ISO 8601 durations back under json ([#1619](https://github.com/UnstoppableMango/tdl/issues/1619)) ([18918ee](https://github.com/UnstoppableMango/tdl/commit/18918ee65ccd1de285a74470bccddf4f504dec3b))
+* **salesforce:** fieldType and precision directives ([#1779](https://github.com/UnstoppableMango/tdl/issues/1779)) ([4d29251](https://github.com/UnstoppableMango/tdl/commit/4d29251496442f342ceb00be3bb294b52afb37c7))
+* **salesforce:** hand-written objects round trip, unsupported fields warn ([#1783](https://github.com/UnstoppableMango/tdl/issues/1783)) ([982f96a](https://github.com/UnstoppableMango/tdl/commit/982f96a4d28b8b3a6b951fd7575e539a4ba635fc))
+* **salesforce:** master directive for master-detail references ([#1780](https://github.com/UnstoppableMango/tdl/issues/1780)) ([2dbb34b](https://github.com/UnstoppableMango/tdl/commit/2dbb34b0d1a5c11859635476fe2b6188ec3c2e2d))
+* **salesforce:** nameField and autoNumber directives ([#1781](https://github.com/UnstoppableMango/tdl/issues/1781)) ([c6410ef](https://github.com/UnstoppableMango/tdl/commit/c6410ef55ef33c8cea961f61fef9c28288dfb706))
+* **salesforce:** write and read field defaults ([#1782](https://github.com/UnstoppableMango/tdl/issues/1782)) ([b5dc4ea](https://github.com/UnstoppableMango/tdl/commit/b5dc4eacd518c9fd23d620f7397e4db1db7ac939))
+
+
+### Documentation
+
+* 📝 restructure AGENTS.md to link separate agent guides ([#1589](https://github.com/UnstoppableMango/tdl/issues/1589)) ([d40592c](https://github.com/UnstoppableMango/tdl/commit/d40592cb7e20d57658baea2cf4fc43bdaf2b65bf))
+
+
+### Continuous Integration
+
+* push Renovate fixups from main ([#1812](https://github.com/UnstoppableMango/tdl/issues/1812)) ([6585b47](https://github.com/UnstoppableMango/tdl/commit/6585b474f2a5b87461a83ce3f5fcd99fbe394bc4))
+
 ## [0.7.2](https://github.com/UnstoppableMango/tdl/compare/v0.7.1...v0.7.2) (2026-12-24)
 
 
