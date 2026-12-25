@@ -45,6 +45,7 @@ A `TypeView` is what `emit.Resolve` answers today, for every entry in the type t
 - the form: primitive, list, set, map, option, nullable, named, extern, parameter, or unit;
 - the element and key, as type IDs, with aliases already expanded;
 - the primitive's name, the declaration, or the extern;
+- a unit's base dimensions, spelled once by the host (`kg*m*s^-2`), so every backend's brand or type for a quantity agrees;
 - a refusal, when the type is one no schema backend can write: a reason, the name it is about, and the position.
   Each SDK words the message, since some name the target language.
 

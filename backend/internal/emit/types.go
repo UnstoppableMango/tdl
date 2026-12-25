@@ -33,6 +33,9 @@ type Ref struct {
 
 	// Name is the primitive's name when Form is [Prim].
 	Name string
+	// Unit is a primitive's unit, spelled as the analysis spells its
+	// dimensions, or "" when it has none.
+	Unit string
 
 	// Elem is the element of a List or a Set, the value of a Map, and what
 	// an Option or a Nullable wraps.
@@ -96,6 +99,9 @@ func (s *Session) Resolve(id *ir.ID) (*Ref, error) {
 		ref.Form, ref.Name, ref.Extern = Extern, ext.GetName(), x
 	case plugin.Form_FORM_PRIMITIVE:
 		ref.Form, ref.Name = Prim, v.GetName()
+		if args := t.GetArgs(); len(args) == 1 {
+			ref.Unit = s.analysis().GetTypes()[args[0].GetIndex()].GetDimensions()
+		}
 	case plugin.Form_FORM_LIST, plugin.Form_FORM_SET:
 		ref.Form = List
 		if v.GetForm() == plugin.Form_FORM_SET {

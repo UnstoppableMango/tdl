@@ -410,7 +410,8 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 
 // declares reports whether a declaration has a schema, or why it cannot
 // have one yet. An alias is expanded where it is used and a primitive is a
-// schema of its own, so neither declares anything.
+// schema of its own, and a unit brands the primitive it measures, so none
+// of them declares anything.
 func declares(d *ir.Decl) (bool, error) {
 	pos := d.GetMeta().GetPosition()
 	name := d.GetMeta().GetName()
@@ -418,8 +419,6 @@ func declares(d *ir.Decl) (bool, error) {
 	switch {
 	case d.GetClass() != nil:
 		return false, emit.Lost(emit.LossClass, pos, "%s is a class, and classes are not generated yet", name)
-	case d.GetUnit() != nil:
-		return false, emit.Lost(emit.LossUnit, pos, "%s is a unit, and units are not generated yet", name)
 	case d.GetStructure() == nil && d.GetEnumeration() == nil && d.GetNewtype() == nil:
 		return false, nil
 	}
@@ -486,50 +485,7 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 
 	g.WarnConstraints(d)
 	g.LoseConforms(d, "Zod")
-	g.unitLosses(d)
 	return b.String(), nil
-}
-
-// allFields is a declaration's fields, its variants' included.
-func (g *generator) allFields(d *ir.Decl) []*ir.Field {
-	fields := slices.Clone(d.Fields())
-	for _, v := range d.GetEnumeration().GetVariants() {
-		fields = append(fields, v.GetFields()...)
-	}
-	return fields
-}
-
-// unitLosses warns about each field, and a newtype's base, measured in a
-// unit, which is written as its base type until units are generated.
-func (g *generator) unitLosses(d *ir.Decl) {
-	name := emit.LastSegment(d.GetMeta().GetName())
-	if nt := d.GetNewtype(); nt != nil && g.hasUnit(nt.GetBase(), map[int32]bool{}) {
-		g.Lossy(emit.LossUnit, d.GetMeta().GetPosition(),
-			"%s is measured in a unit, and Zod writes it as its base type until units are generated", name)
-	}
-	for _, f := range g.allFields(d) {
-		if f.GetIncludedFrom() == nil && g.hasUnit(f.GetType(), map[int32]bool{}) {
-			g.Lossy(emit.LossUnit, f.GetMeta().GetPosition(),
-				"%s.%s is measured in a unit, and Zod writes it as its base type until units are generated", name, f.GetMeta().GetName())
-		}
-	}
-}
-
-// hasUnit reports whether a type applies a unit anywhere in it, through
-// the aliases it names.
-func (g *generator) hasUnit(id *ir.ID, seen map[int32]bool) bool {
-	t := g.Model.Type(id)
-	if t == nil || seen[id.GetIndex()] {
-		return false
-	}
-	seen[id.GetIndex()] = true
-	if t.GetUnit() != nil {
-		return true
-	}
-	if a := g.Model.Decl(t.GetCtor()).GetAlias(); a != nil && g.hasUnit(a.GetTarget(), seen) {
-		return true
-	}
-	return slices.ContainsFunc(t.GetArgs(), func(arg *ir.ID) bool { return g.hasUnit(arg, seen) })
 }
 
 // pair writes a schema and the type inferred from it, each under the
@@ -607,7 +563,9 @@ func (g *generator) value(subject string, r *emit.Ref, own, inherited []*ir.Cons
 	var s schema
 	var err error
 	if n != nil {
-		s, err = g.spell(n)
+		if s, err = g.spell(n); r.Unit != "" {
+			s = g.brand(s, r.Unit)
+		}
 	} else {
 		s, err = g.typ(r)
 	}
@@ -902,6 +860,9 @@ func (g *generator) typ(r *emit.Ref) (schema, error) {
 		}
 		if h, ok := primHelpers[r.Name]; ok {
 			g.helpers[h] = true
+		}
+		if r.Unit != "" {
+			s = g.brand(s, r.Unit)
 		}
 		return s, nil
 	case emit.List, emit.Set:

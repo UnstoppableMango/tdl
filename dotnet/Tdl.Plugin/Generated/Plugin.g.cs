@@ -65,7 +65,7 @@ namespace Tdl.Plugin.V1 {
             "EhgKB2ltcG9ydHMYAiADKAlSB2ltcG9ydHMSLQoHZXh0ZXJucxgDIAMoCzIT",
             "LnRkbC5wbHVnaW4udjEuSXRlbVIHZXh0ZXJucyJOCgRJdGVtEhYKBnNvdXJj",
             "ZRgBIAEoCVIGc291cmNlEhIKBG5hbWUYAiABKAlSBG5hbWUSGgoIY29uZm9y",
-            "bXMYAyABKAlSCGNvbmZvcm1zItUCCghUeXBlVmlldxInCgRmb3JtGAEgASgO",
+            "bXMYAyABKAlSCGNvbmZvcm1zIvUCCghUeXBlVmlldxInCgRmb3JtGAEgASgO",
             "MhMudGRsLnBsdWdpbi52MS5Gb3JtUgRmb3JtEh0KAmlkGAIgASgLMg0udGRs",
             "LmlyLnYxLklEUgJpZBISCgRuYW1lGAMgASgJUgRuYW1lEiEKBGVsZW0YBCAB",
             "KAsyDS50ZGwuaXIudjEuSURSBGVsZW0SHwoDa2V5GAUgASgLMg0udGRsLmly",
@@ -73,67 +73,68 @@ namespace Tdl.Plugin.V1 {
             "bBIlCgZleHRlcm4YByABKAsyDS50ZGwuaXIudjEuSURSBmV4dGVybhIwCgdy",
             "ZWZ1c2FsGAggASgLMhYudGRsLnBsdWdpbi52MS5SZWZ1c2FsUgdyZWZ1c2Fs",
             "Ei0KCnJlZmVyZW5jZXMYCSADKAsyDS50ZGwuaXIudjEuSURSCnJlZmVyZW5j",
-            "ZXMivgIKB1JlZnVzYWwSNQoGcmVhc29uGAEgASgOMh0udGRsLnBsdWdpbi52",
-            "MS5SZWZ1c2FsLlJlYXNvblIGcmVhc29uEhgKB3N1YmplY3QYAiABKAlSB3N1",
-            "YmplY3QSLwoIcG9zaXRpb24YAyABKAsyEy50ZGwuaXIudjEuUG9zaXRpb25S",
-            "CHBvc2l0aW9uIrABCgZSZWFzb24SFgoSUkVBU09OX1VOU1BFQ0lGSUVEEAAS",
-            "FQoRUkVBU09OX1VOUkVTT0xWRUQQARIQCgxSRUFTT05fUEFSQU0QAhIPCgtS",
-            "RUFTT05fVU5JVBADEhAKDFJFQVNPTl9DTEFTUxAEEhQKEFJFQVNPTl9VTklU",
-            "X0RFQ0wQBRIUChBSRUFTT05fVFlQRV9BUkdTEAYSFgoSUkVBU09OX01JU1NJ",
-            "TkdfQVJHEAci+QIKCERlY2xWaWV3EhAKA293bhgBIAEoCFIDb3duEi0KCnJl",
-            "ZmVyZW5jZXMYAiADKAsyDS50ZGwuaXIudjEuSURSCnJlZmVyZW5jZXMSGAoH",
-            "ZmllbGRlZBgDIAEoCFIHZmllbGRlZBIiCgxkaXNjcmltaW5hbnQYBCABKAlS",
-            "DGRpc2NyaW1pbmFudBItCgp1bmRlcmx5aW5nGAUgASgLMg0udGRsLmlyLnYx",
-            "LklEUgp1bmRlcmx5aW5nEhQKBXdvcmRzGAYgAygJUgV3b3JkcxIxCgZmaWVs",
-            "ZHMYByADKAsyGS50ZGwucGx1Z2luLnYxLk1lbWJlclZpZXdSBmZpZWxkcxI1",
-            "Cgh2YXJpYW50cxgIIAMoCzIZLnRkbC5wbHVnaW4udjEuTWVtYmVyVmlld1II",
-            "dmFyaWFudHMSPwoLY29uc3RyYWludHMYCSADKAsyHS50ZGwucGx1Z2luLnYx",
-            "LkNvbnN0cmFpbnRWaWV3Ugtjb25zdHJhaW50cyKxAgoKTWVtYmVyVmlldxIU",
-            "CgV3b3JkcxgBIAMoCVIFd29yZHMSMQoGZmllbGRzGAIgAygLMhkudGRsLnBs",
-            "dWdpbi52MS5NZW1iZXJWaWV3UgZmaWVsZHMSFgoGbnVtYmVyGAMgASgDUgZu",
-            "dW1iZXISGAoHaW5saW5lZBgEIAMoA1IHaW5saW5lZBI/Cgtjb25zdHJhaW50",
-            "cxgFIAMoCzIdLnRkbC5wbHVnaW4udjEuQ29uc3RyYWludFZpZXdSC2NvbnN0",
-            "cmFpbnRzEhYKBnNvdXJjZRgGIAEoCVIGc291cmNlEiAKC2RlcHJlY2F0aW9u",
-            "GAcgASgJUgtkZXByZWNhdGlvbhItCgpyZWZlcmVuY2VzGAggAygLMg0udGRs",
-            "LmlyLnYxLklEUgpyZWZlcmVuY2VzIn4KDkNvbnN0cmFpbnRWaWV3EhYKBnNv",
-            "dXJjZRgBIAEoCVIGc291cmNlEigKBmxlbmd0aBgCIAEoCzIQLnRkbC5pci52",
-            "MS5SYW5nZVIGbGVuZ3RoEhAKA3JlMhgDIAEoCFIDcmUyEhgKB3Byb2JsZW0Y",
-            "BCABKAlSB3Byb2JsZW0ihgEKCFJlc3BvbnNlEikKBWZpbGVzGAEgAygLMhMu",
-            "dGRsLnBsdWdpbi52MS5GaWxlUgVmaWxlcxISCgRwb3N0GAIgAygJUgRwb3N0",
-            "EjsKC2RpYWdub3N0aWNzGAMgAygLMhkudGRsLnBsdWdpbi52MS5EaWFnbm9z",
-            "dGljUgtkaWFnbm9zdGljcyI0CgRGaWxlEhIKBHBhdGgYASABKAlSBHBhdGgS",
-            "GAoHY29udGVudBgCIAEoDFIHY29udGVudCK+AQoNSW1wb3J0UmVxdWVzdBIW",
-            "CgZ0YXJnZXQYASABKAlSBnRhcmdldBIpCgVmaWxlcxgCIAMoCzITLnRkbC5w",
-            "bHVnaW4udjEuRmlsZVIFZmlsZXMSHwoLYWxsb3dfbG9zc3kYAyADKAlSCmFs",
-            "bG93TG9zc3kSGgoIcmVhZGJhY2sYBCABKAhSCHJlYWRiYWNrEi0KB2ltcG9y",
-            "dHMYBSADKAsyEy50ZGwucGx1Z2luLnYxLkZpbGVSB2ltcG9ydHMijQEKDklt",
-            "cG9ydFJlc3BvbnNlEiYKBW1vZGVsGAEgASgLMhAudGRsLmlyLnYxLk1vZGVs",
-            "UgVtb2RlbBI7CgtkaWFnbm9zdGljcxgCIAMoCzIZLnRkbC5wbHVnaW4udjEu",
-            "RGlhZ25vc3RpY1ILZGlhZ25vc3RpY3MSFgoGc291cmNlGAMgASgJUgZzb3Vy",
-            "Y2UioAEKCkRpYWdub3N0aWMSMwoIc2V2ZXJpdHkYASABKA4yFy50ZGwucGx1",
-            "Z2luLnYxLlNldmVyaXR5UghzZXZlcml0eRIYCgdtZXNzYWdlGAIgASgJUgdt",
-            "ZXNzYWdlEi8KCHBvc2l0aW9uGAMgASgLMhMudGRsLmlyLnYxLlBvc2l0aW9u",
-            "Ughwb3NpdGlvbhISCgRjb2RlGAQgASgJUgRjb2RlIn0KClJlcXVlc3RTZXQS",
-            "MgoIcmVxdWVzdHMYASADKAsyFi50ZGwucGx1Z2luLnYxLlJlcXVlc3RSCHJl",
-            "cXVlc3RzEjsKC2RpYWdub3N0aWNzGAIgAygLMhkudGRsLnBsdWdpbi52MS5E",
-            "aWFnbm9zdGljUgtkaWFnbm9zdGljcyI7CgdPdmVybGF5EjAKBWZpbGVzGAEg",
-            "AygLMhoudGRsLnBsdWdpbi52MS5PdmVybGF5RmlsZVIFZmlsZXMiNQoLT3Zl",
-            "cmxheUZpbGUSEgoEcGF0aBgBIAEoCVIEcGF0aBISCgR0ZXh0GAIgASgJUgR0",
-            "ZXh0Ki0KBE1vZGUSFAoQTU9ERV9VTlNQRUNJRklFRBAAEg8KC01PREVfSU1Q",
-            "T1JUEAEqkQEKCVBsYWNlbWVudBIZChVQTEFDRU1FTlRfVU5TUEVDSUZJRUQQ",
-            "ABITCg9QTEFDRU1FTlRfQkxPQ0sQARISCg5QTEFDRU1FTlRfREVDTBACEhMK",
-            "D1BMQUNFTUVOVF9GSUVMRBADEhUKEVBMQUNFTUVOVF9WQVJJQU5UEAQSFAoQ",
-            "UExBQ0VNRU5UX0VYVEVSThAFKr8BCgRGb3JtEhQKEEZPUk1fVU5TUEVDSUZJ",
-            "RUQQABISCg5GT1JNX1BSSU1JVElWRRABEg0KCUZPUk1fTElTVBACEgwKCEZP",
-            "Uk1fU0VUEAMSDAoIRk9STV9NQVAQBBIPCgtGT1JNX09QVElPThAFEhEKDUZP",
-            "Uk1fTlVMTEFCTEUQBhIOCgpGT1JNX05BTUVEEAcSDwoLRk9STV9FWFRFUk4Q",
-            "CBIOCgpGT1JNX1BBUkFNEAkSDQoJRk9STV9VTklUEAoqTgoIU2V2ZXJpdHkS",
-            "GAoUU0VWRVJJVFlfVU5TUEVDSUZJRUQQABISCg5TRVZFUklUWV9FUlJPUhAB",
-            "EhQKEFNFVkVSSVRZX1dBUk5JTkcQAkKmAQoRY29tLnRkbC5wbHVnaW4udjFC",
-            "C1BsdWdpblByb3RvWiZnaXRodWIuY29tL3Vuc3RvcHBhYmxlbWFuZ28vdGRs",
-            "L3BsdWdpbqICA1RQWKoCDVRkbC5QbHVnaW4uVjHKAg1UZGxcUGx1Z2luXFYx",
-            "4gIZVGRsXFBsdWdpblxWMVxHUEJNZXRhZGF0YeoCD1RkbDo6UGx1Z2luOjpW",
-            "MZIDBwgC0j4CEAFiCGVkaXRpb25zcOkH"));
+            "ZXMSHgoKZGltZW5zaW9ucxgKIAEoCVIKZGltZW5zaW9ucyK+AgoHUmVmdXNh",
+            "bBI1CgZyZWFzb24YASABKA4yHS50ZGwucGx1Z2luLnYxLlJlZnVzYWwuUmVh",
+            "c29uUgZyZWFzb24SGAoHc3ViamVjdBgCIAEoCVIHc3ViamVjdBIvCghwb3Np",
+            "dGlvbhgDIAEoCzITLnRkbC5pci52MS5Qb3NpdGlvblIIcG9zaXRpb24isAEK",
+            "BlJlYXNvbhIWChJSRUFTT05fVU5TUEVDSUZJRUQQABIVChFSRUFTT05fVU5S",
+            "RVNPTFZFRBABEhAKDFJFQVNPTl9QQVJBTRACEg8KC1JFQVNPTl9VTklUEAMS",
+            "EAoMUkVBU09OX0NMQVNTEAQSFAoQUkVBU09OX1VOSVRfREVDTBAFEhQKEFJF",
+            "QVNPTl9UWVBFX0FSR1MQBhIWChJSRUFTT05fTUlTU0lOR19BUkcQByL5AgoI",
+            "RGVjbFZpZXcSEAoDb3duGAEgASgIUgNvd24SLQoKcmVmZXJlbmNlcxgCIAMo",
+            "CzINLnRkbC5pci52MS5JRFIKcmVmZXJlbmNlcxIYCgdmaWVsZGVkGAMgASgI",
+            "UgdmaWVsZGVkEiIKDGRpc2NyaW1pbmFudBgEIAEoCVIMZGlzY3JpbWluYW50",
+            "Ei0KCnVuZGVybHlpbmcYBSABKAsyDS50ZGwuaXIudjEuSURSCnVuZGVybHlp",
+            "bmcSFAoFd29yZHMYBiADKAlSBXdvcmRzEjEKBmZpZWxkcxgHIAMoCzIZLnRk",
+            "bC5wbHVnaW4udjEuTWVtYmVyVmlld1IGZmllbGRzEjUKCHZhcmlhbnRzGAgg",
+            "AygLMhkudGRsLnBsdWdpbi52MS5NZW1iZXJWaWV3Ugh2YXJpYW50cxI/Cgtj",
+            "b25zdHJhaW50cxgJIAMoCzIdLnRkbC5wbHVnaW4udjEuQ29uc3RyYWludFZp",
+            "ZXdSC2NvbnN0cmFpbnRzIrECCgpNZW1iZXJWaWV3EhQKBXdvcmRzGAEgAygJ",
+            "UgV3b3JkcxIxCgZmaWVsZHMYAiADKAsyGS50ZGwucGx1Z2luLnYxLk1lbWJl",
+            "clZpZXdSBmZpZWxkcxIWCgZudW1iZXIYAyABKANSBm51bWJlchIYCgdpbmxp",
+            "bmVkGAQgAygDUgdpbmxpbmVkEj8KC2NvbnN0cmFpbnRzGAUgAygLMh0udGRs",
+            "LnBsdWdpbi52MS5Db25zdHJhaW50Vmlld1ILY29uc3RyYWludHMSFgoGc291",
+            "cmNlGAYgASgJUgZzb3VyY2USIAoLZGVwcmVjYXRpb24YByABKAlSC2RlcHJl",
+            "Y2F0aW9uEi0KCnJlZmVyZW5jZXMYCCADKAsyDS50ZGwuaXIudjEuSURSCnJl",
+            "ZmVyZW5jZXMifgoOQ29uc3RyYWludFZpZXcSFgoGc291cmNlGAEgASgJUgZz",
+            "b3VyY2USKAoGbGVuZ3RoGAIgASgLMhAudGRsLmlyLnYxLlJhbmdlUgZsZW5n",
+            "dGgSEAoDcmUyGAMgASgIUgNyZTISGAoHcHJvYmxlbRgEIAEoCVIHcHJvYmxl",
+            "bSKGAQoIUmVzcG9uc2USKQoFZmlsZXMYASADKAsyEy50ZGwucGx1Z2luLnYx",
+            "LkZpbGVSBWZpbGVzEhIKBHBvc3QYAiADKAlSBHBvc3QSOwoLZGlhZ25vc3Rp",
+            "Y3MYAyADKAsyGS50ZGwucGx1Z2luLnYxLkRpYWdub3N0aWNSC2RpYWdub3N0",
+            "aWNzIjQKBEZpbGUSEgoEcGF0aBgBIAEoCVIEcGF0aBIYCgdjb250ZW50GAIg",
+            "ASgMUgdjb250ZW50Ir4BCg1JbXBvcnRSZXF1ZXN0EhYKBnRhcmdldBgBIAEo",
+            "CVIGdGFyZ2V0EikKBWZpbGVzGAIgAygLMhMudGRsLnBsdWdpbi52MS5GaWxl",
+            "UgVmaWxlcxIfCgthbGxvd19sb3NzeRgDIAMoCVIKYWxsb3dMb3NzeRIaCghy",
+            "ZWFkYmFjaxgEIAEoCFIIcmVhZGJhY2sSLQoHaW1wb3J0cxgFIAMoCzITLnRk",
+            "bC5wbHVnaW4udjEuRmlsZVIHaW1wb3J0cyKNAQoOSW1wb3J0UmVzcG9uc2US",
+            "JgoFbW9kZWwYASABKAsyEC50ZGwuaXIudjEuTW9kZWxSBW1vZGVsEjsKC2Rp",
+            "YWdub3N0aWNzGAIgAygLMhkudGRsLnBsdWdpbi52MS5EaWFnbm9zdGljUgtk",
+            "aWFnbm9zdGljcxIWCgZzb3VyY2UYAyABKAlSBnNvdXJjZSKgAQoKRGlhZ25v",
+            "c3RpYxIzCghzZXZlcml0eRgBIAEoDjIXLnRkbC5wbHVnaW4udjEuU2V2ZXJp",
+            "dHlSCHNldmVyaXR5EhgKB21lc3NhZ2UYAiABKAlSB21lc3NhZ2USLwoIcG9z",
+            "aXRpb24YAyABKAsyEy50ZGwuaXIudjEuUG9zaXRpb25SCHBvc2l0aW9uEhIK",
+            "BGNvZGUYBCABKAlSBGNvZGUifQoKUmVxdWVzdFNldBIyCghyZXF1ZXN0cxgB",
+            "IAMoCzIWLnRkbC5wbHVnaW4udjEuUmVxdWVzdFIIcmVxdWVzdHMSOwoLZGlh",
+            "Z25vc3RpY3MYAiADKAsyGS50ZGwucGx1Z2luLnYxLkRpYWdub3N0aWNSC2Rp",
+            "YWdub3N0aWNzIjsKB092ZXJsYXkSMAoFZmlsZXMYASADKAsyGi50ZGwucGx1",
+            "Z2luLnYxLk92ZXJsYXlGaWxlUgVmaWxlcyI1CgtPdmVybGF5RmlsZRISCgRw",
+            "YXRoGAEgASgJUgRwYXRoEhIKBHRleHQYAiABKAlSBHRleHQqLQoETW9kZRIU",
+            "ChBNT0RFX1VOU1BFQ0lGSUVEEAASDwoLTU9ERV9JTVBPUlQQASqRAQoJUGxh",
+            "Y2VtZW50EhkKFVBMQUNFTUVOVF9VTlNQRUNJRklFRBAAEhMKD1BMQUNFTUVO",
+            "VF9CTE9DSxABEhIKDlBMQUNFTUVOVF9ERUNMEAISEwoPUExBQ0VNRU5UX0ZJ",
+            "RUxEEAMSFQoRUExBQ0VNRU5UX1ZBUklBTlQQBBIUChBQTEFDRU1FTlRfRVhU",
+            "RVJOEAUqvwEKBEZvcm0SFAoQRk9STV9VTlNQRUNJRklFRBAAEhIKDkZPUk1f",
+            "UFJJTUlUSVZFEAESDQoJRk9STV9MSVNUEAISDAoIRk9STV9TRVQQAxIMCghG",
+            "T1JNX01BUBAEEg8KC0ZPUk1fT1BUSU9OEAUSEQoNRk9STV9OVUxMQUJMRRAG",
+            "Eg4KCkZPUk1fTkFNRUQQBxIPCgtGT1JNX0VYVEVSThAIEg4KCkZPUk1fUEFS",
+            "QU0QCRINCglGT1JNX1VOSVQQCipOCghTZXZlcml0eRIYChRTRVZFUklUWV9V",
+            "TlNQRUNJRklFRBAAEhIKDlNFVkVSSVRZX0VSUk9SEAESFAoQU0VWRVJJVFlf",
+            "V0FSTklORxACQqYBChFjb20udGRsLnBsdWdpbi52MUILUGx1Z2luUHJvdG9a",
+            "JmdpdGh1Yi5jb20vdW5zdG9wcGFibGVtYW5nby90ZGwvcGx1Z2luogIDVFBY",
+            "qgINVGRsLlBsdWdpbi5WMcoCDVRkbFxQbHVnaW5cVjHiAhlUZGxcUGx1Z2lu",
+            "XFYxXEdQQk1ldGFkYXRh6gIPVGRsOjpQbHVnaW46OlYxkgMHCALSPgIQAWII",
+            "ZWRpdGlvbnNw6Qc="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Tdl.Ir.V1.IrReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Tdl.Plugin.V1.Mode), typeof(global::Tdl.Plugin.V1.Placement), typeof(global::Tdl.Plugin.V1.Form), typeof(global::Tdl.Plugin.V1.Severity), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -148,7 +149,7 @@ namespace Tdl.Plugin.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Analysis), global::Tdl.Plugin.V1.Analysis.Parser, new[]{ "Types_", "Decls", "Source" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Source), global::Tdl.Plugin.V1.Source.Parser, new[]{ "Items", "Imports", "Externs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Item), global::Tdl.Plugin.V1.Item.Parser, new[]{ "Source", "Name", "Conforms" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.TypeView), global::Tdl.Plugin.V1.TypeView.Parser, new[]{ "Form", "Id", "Name", "Elem", "Key", "Decl", "Extern", "Refusal", "References" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.TypeView), global::Tdl.Plugin.V1.TypeView.Parser, new[]{ "Form", "Id", "Name", "Elem", "Key", "Decl", "Extern", "Refusal", "References", "Dimensions" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Refusal), global::Tdl.Plugin.V1.Refusal.Parser, new[]{ "Reason", "Subject", "Position" }, null, new[]{ typeof(global::Tdl.Plugin.V1.Refusal.Types.Reason) }, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.DeclView), global::Tdl.Plugin.V1.DeclView.Parser, new[]{ "Own", "References", "Fielded", "Discriminant", "Underlying", "Words", "Fields", "Variants", "Constraints" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.MemberView), global::Tdl.Plugin.V1.MemberView.Parser, new[]{ "Words", "Fields", "Number", "Inlined", "Constraints", "Source", "Deprecation", "References" }, null, null, null, null),
@@ -3979,6 +3980,7 @@ namespace Tdl.Plugin.V1 {
       extern_ = other.extern_ != null ? other.extern_.Clone() : null;
       refusal_ = other.refusal_ != null ? other.refusal_.Clone() : null;
       references_ = other.references_.Clone();
+      dimensions_ = other.dimensions_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -4124,6 +4126,24 @@ namespace Tdl.Plugin.V1 {
       get { return references_; }
     }
 
+    /// <summary>Field number for the "dimensions" field.</summary>
+    public const int DimensionsFieldNumber = 10;
+    private string dimensions_ = "";
+    /// <summary>
+    /// dimensions spells a unit's base dimensions, for FORM_UNIT: each base
+    /// unit's name, sorted by name and joined by `*`, with an exponent other
+    /// than 1 written after `^`, so N and kg*m/s^2 are both `kg*m*s^-2`. A
+    /// dimensionless unit is `1`.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Dimensions {
+      get { return dimensions_; }
+      set {
+        dimensions_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -4148,6 +4168,7 @@ namespace Tdl.Plugin.V1 {
       if (!object.Equals(Extern, other.Extern)) return false;
       if (!object.Equals(Refusal, other.Refusal)) return false;
       if(!references_.Equals(other.references_)) return false;
+      if (Dimensions != other.Dimensions) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4164,6 +4185,7 @@ namespace Tdl.Plugin.V1 {
       if (extern_ != null) hash ^= Extern.GetHashCode();
       if (refusal_ != null) hash ^= Refusal.GetHashCode();
       hash ^= references_.GetHashCode();
+      if (Dimensions.Length != 0) hash ^= Dimensions.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4215,6 +4237,10 @@ namespace Tdl.Plugin.V1 {
         output.WriteMessage(Refusal);
       }
       references_.WriteTo(output, _repeated_references_codec);
+      if (Dimensions.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(Dimensions);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -4258,6 +4284,10 @@ namespace Tdl.Plugin.V1 {
         output.WriteMessage(Refusal);
       }
       references_.WriteTo(ref output, _repeated_references_codec);
+      if (Dimensions.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(Dimensions);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4293,6 +4323,9 @@ namespace Tdl.Plugin.V1 {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Refusal);
       }
       size += references_.CalculateSize(_repeated_references_codec);
+      if (Dimensions.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Dimensions);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -4348,6 +4381,9 @@ namespace Tdl.Plugin.V1 {
         Refusal.MergeFrom(other.Refusal);
       }
       references_.Add(other.references_);
+      if (other.Dimensions.Length != 0) {
+        Dimensions = other.Dimensions;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -4421,6 +4457,10 @@ namespace Tdl.Plugin.V1 {
             references_.AddEntriesFrom(input, _repeated_references_codec);
             break;
           }
+          case 82: {
+            Dimensions = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -4492,6 +4532,10 @@ namespace Tdl.Plugin.V1 {
           }
           case 74: {
             references_.AddEntriesFrom(ref input, _repeated_references_codec);
+            break;
+          }
+          case 82: {
+            Dimensions = input.ReadString();
             break;
           }
         }
