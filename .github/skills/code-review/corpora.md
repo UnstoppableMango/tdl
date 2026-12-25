@@ -11,6 +11,8 @@ Adding a directory adds a case.
 A lowering error does not belong here, since the file parses; it belongs in a Go test in the package that raises it.
 The tree-sitter grammar must also produce an ERROR node for each case.
 
+`testdata/foreign/*/source.tdl` imports a file in a target language and passes `tdl check`, or fails with an error containing the sibling `error.golden`; a `tdl.toml` beside it applies.
+
 A case holding a `pending` file is skipped, with the file's text as the reason.
 A case ahead of the implementation is correct.
 

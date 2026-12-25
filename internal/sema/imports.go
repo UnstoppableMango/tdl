@@ -6,7 +6,6 @@ import (
 
 	"github.com/unstoppablemango/tdl/ast"
 	"github.com/unstoppablemango/tdl/ir"
-	"github.com/unstoppablemango/tdl/parser"
 )
 
 // loadImports walks the import graph from file, recording each import in
@@ -45,9 +44,8 @@ func (l *lowerer) walkImports(file *ast.File, from string, onPath map[string]boo
 			continue
 		}
 
-		dep, perr := parser.Parse(name, strings.NewReader(src))
-		if perr != nil {
-			l.diags.add(imp, "import %q does not parse: %v", imp.Path, perr)
+		dep, ok := l.parseImport(imp, name, src)
+		if !ok {
 			l.bindUnresolved(imp, root)
 			continue
 		}

@@ -154,6 +154,12 @@ A dependency that cannot be read or does not parse is reported at its import, an
 
 This allows separate compilation, and generated code usually wants an import rather than a copy.
 
+A foreign import names a file in a target language, `import "types.go" as shop`, and its extension picks the reverse backend that reads it: `.go` the go backend and `.proto` protobuf, while `.tdl` or no extension is TDL and any other extension is an error naming it.
+Lowering sends the file through the `sema.Reader` it is given, which `tdl check` builds from the backend registry, the `[lossy]` table of the nearest `tdl.toml`, and `--allow-lossy`, so lowering runs no backend itself.
+The model read is unlowered and bound as the dependency's parse tree, under the package the file declares.
+Each diagnostic the reader keeps, and its failure, is an error at the import naming the reader's position in the foreign file.
+A declaration the reader stands in for another file's, one carrying a `foreign` directive for the reader's target, is an error at the import, since the imports of a foreign file are not followed ([#1320](https://github.com/UnstoppableMango/tdl/issues/1320)).
+
 ## Targets
 
 Resolved directives attach to the nodes they apply to.
