@@ -5,6 +5,7 @@ package salesforce
 
 import (
 	"context"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -46,6 +47,11 @@ func (Backend) Describe() plugin.Description {
 			{Name: "length", MinArgs: 1, MaxArgs: 1, ArgKinds: num, Placements: plugin.On(plugin.OnField)},
 			// The decimal places of a Number field holding a decimal.
 			{Name: "scale", MinArgs: 1, MaxArgs: 1, ArgKinds: num, Placements: plugin.On(plugin.OnField)},
+			// The digits a Number field holds, scale included.
+			{Name: "precision", MinArgs: 1, MaxArgs: 1, ArgKinds: num, Placements: plugin.On(plugin.OnField)},
+			// The field type a string or a decimal field is stored as, in
+			// place of Text or Number.
+			{Name: "fieldType", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnField), Values: slices.Sorted(maps.Keys(fieldTypes))},
 			// On an entity: the standard object it stands for, which gets
 			// the entity's fields as custom fields and no object file. On
 			// an entity's field: the standard field it stands for, which is

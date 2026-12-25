@@ -437,30 +437,51 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 		scale = *cf.Scale
 	}
 	path := entity + "." + emit.Camel(base)
-	switch cf.Type {
-	case "Text":
-		switch {
-		case cf.Length < 1 || cf.Length > columns["string"].length:
-			r.Warn(emit.LossUnsupported, pos, "%s holds %d characters, which regenerates as %d", what, cf.Length, columns["string"].length)
-		case cf.Length != columns["string"].length:
-			r.Directive(path, "length", reverse.IntLit(int64(cf.Length)))
+	switch prim := fieldTypes[cf.Type].prim; {
+	case cf.Type == "Text" || prim == "string":
+		col := columns["string"]
+		if cf.Type != "Text" {
+			r.Directive(path, "fieldType", reverse.StrLit(cf.Type))
+			col = fieldTypes[cf.Type].col
+		}
+		if bounds, ok := lengths[cf.Type]; ok {
+			switch {
+			case cf.Length < bounds[0] || cf.Length > bounds[1]:
+				r.Warn(emit.LossUnsupported, pos, "%s holds %d characters, which regenerates as %d", what, cf.Length, col.length)
+			case cf.Length != col.length:
+				r.Directive(path, "length", reverse.IntLit(int64(cf.Length)))
+			}
+		}
+		if cf.VisibleLines != col.lines {
+			unread["visibleLines"] = true
+		}
+		if cf.Type == "EncryptedText" && (cf.MaskChar != "asterisk" || cf.MaskType != "all") {
+			unread["maskType"] = true
 		}
 		return &ast.TypeRef{N: "string"}
-	case "Number":
-		if cf.Precision != columns["decimal"].precision {
-			r.Warn(emit.LossUnsupported, pos, "%s holds %d digits, which regenerates as %d", what, cf.Precision, columns["decimal"].precision)
+	case cf.Type == "Number" || prim == "decimal":
+		if cf.Type != "Number" {
+			r.Directive(path, "fieldType", reverse.StrLit(cf.Type))
 		}
-		if scale == 0 {
+		digits := columns["decimal"].precision
+		switch {
+		case cf.Precision < 1 || cf.Precision > digits:
+			r.Warn(emit.LossUnsupported, pos, "%s holds %d digits, which regenerates as %d", what, cf.Precision, digits)
+		case cf.Precision != digits:
+			digits = cf.Precision
+			r.Directive(path, "precision", reverse.IntLit(int64(digits)))
+		}
+		if scale == 0 && cf.Type == "Number" {
 			return &ast.TypeRef{N: "int64"}
 		}
 		switch {
-		case scale < 0 || scale > columns["decimal"].precision:
+		case scale < 0 || scale > digits:
 			r.Warn(emit.LossUnsupported, pos, "%s has %d decimal places, which regenerates as %d", what, scale, columns["decimal"].scale)
 		case scale != columns["decimal"].scale:
 			r.Directive(path, "scale", reverse.IntLit(int64(scale)))
 		}
 		return &ast.TypeRef{N: "decimal"}
-	case "Checkbox":
+	case cf.Type == "Checkbox":
 		if cf.Required {
 			r.Respell(emit.LossOptional, pos, "%s is required, and a checkbox, which is never empty, regenerates without saying so", what)
 		}
@@ -468,11 +489,11 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 			r.Warn(emit.LossDefault, pos, "%s defaults to %s, which is not read", what, cmp.Or(cf.DefaultValue, "nothing"))
 		}
 		return &ast.TypeRef{N: "bool"}
-	case "Date":
+	case cf.Type == "Date":
 		return &ast.TypeRef{N: "date"}
-	case "DateTime":
+	case cf.Type == "DateTime":
 		return &ast.TypeRef{N: "instant"}
-	case "Lookup", "MasterDetail":
+	case cf.Type == "Lookup" || cf.Type == "MasterDetail":
 		target, ok := r.entities[strings.ToLower(cf.ReferenceTo)]
 		if !ok && isStandard(cf.ReferenceTo) {
 			target, ok = r.bareObject(cf.ReferenceTo, pos)
@@ -502,7 +523,7 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 			unread["relationshipName"] = true
 		}
 		return &ast.TypeRef{N: target}
-	case "Picklist", "MultiselectPicklist":
+	case cf.Type == "Picklist" || cf.Type == "MultiselectPicklist":
 		enum := r.picklist(cf, entity, base, what, pos, unread)
 		if enum == "" {
 			return nil
