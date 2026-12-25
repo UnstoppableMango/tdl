@@ -1,12 +1,15 @@
 package nix_test
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 const constrained = `package shop
-type Email: string where { length(3..254) }
-type WorkEmail: Email where { length(..10) }
+type Email: string where { length(3..254) matches(/^[^@]+@[^@]+$/) }
+type WorkEmail: Email where { matches(/@work\.com$/) }
 enum Status { Draft Placed Gone }
-enum Payment { Card { last4: string where { length(4) } } Cash }
+enum Payment { Card { last4: string where { matches(/^\d{4}$/) } } Cash }
 type Cart {
   quantity: int64 where { min(1) }
   priority: int where { min(1) max(3) }
@@ -21,6 +24,7 @@ type Cart {
   note: string? where { length(..1) }
   contact: WorkEmail where { oneOf("a@work.com", "b@b.com") }
   payment: Payment
+  word: string where { matches(/\bcat\b/) }
   bad: bool where { min(1) }
 }
 `
@@ -32,10 +36,12 @@ func TestConstraints(t *testing.T) {
 		"ratio = mkOption { type = types.numbers.between (-0.5) 2.5; };",
 		"never = optional { type = checked { type = types.int; min = 3; max = 1; }; };",
 		`region = mkOption { type = types.enum [ "us-east" "eu-west" ]; };`,
-		`Email = checked { type = types.str; minLength = 3; maxLength = 254; } // {`,
-		"WorkEmail = checked { type = Email; maxLength = 10; } // {",
+		`Email = checked { type = types.str; minLength = 3; maxLength = 254; matches = "[^@]+@[^@]+"; } // {`,
+		`matches = ".*@work\\.com";`,
+		"word = mkOption { type = types.str; };",
 	)
 	warns(t, resp,
+		[2]string{"lossy.constraint", "ERE has no word boundary"},
 		[2]string{"lossy.constraint", "only on a number"},
 	)
 	if warned(resp, "lossy.constraint", "validation is not generated yet") {
@@ -59,6 +65,7 @@ func TestConstraintsEvaluate(t *testing.T) {
     note = "λ";
     contact = "a@work.com";
     payment = { kind = "Card"; last4 = "1234"; };
+    word = "dog";
     bad = true;
   };
   refused = v: !(ok m.Cart (valid // v));
@@ -76,14 +83,32 @@ in [
   (refused { skus = [ "a" "b" "c" ]; })
   (refused { byName = { }; })
   (refused { note = "ab"; })
-  (refused { contact = "ab"; })
+  (refused { contact = "b@b.com"; })
   (refused { contact = "a@b.com"; })
   (refused { payment = { kind = "Card"; last4 = "12345"; }; })
-  (ok m.WorkEmail "λλλ")
-  (ok m.WorkEmail "abcdefghijk")
-  (ok m.Email "ab")
+  (ok m.WorkEmail "λ@work.com")
+  (ok m.WorkEmail "@work.com")
+  (ok m.Email "a@b")
 ]`)
-	if want := `[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false,false]`; got != want {
+	if want := `[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false,true]`; got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
+}
+
+// A default a checked constraint refuses would fail every evaluation
+// leaving its field unset, so it warns and is left out.
+func TestDefaultRefusedByConstraint(t *testing.T) {
+	resp, out := gen(t, `package shop
+type Code: string where { matches(/^[A-Z]+$/) }
+type Opts {
+  low: int where { min(1) } = 0
+  code: Code = "abc"
+  kept: int where { max(3) } = 3
+}
+`)
+	contains(t, out, "default = 3;")
+	if c := strings.Count(out, "default ="); c != 1 {
+		t.Errorf("%d defaults written:\n%s", c, out)
+	}
+	warns(t, resp, [2]string{"lossy.default", "fails min(1)"}, [2]string{"lossy.default", "fails matches"})
 }

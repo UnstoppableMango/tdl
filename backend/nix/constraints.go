@@ -2,6 +2,8 @@ package nix
 
 import (
 	"fmt"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -34,6 +36,7 @@ const checkedHelper = `  checked =
       ++ lib.optional (c ? max) (x: x <= c.max)
       ++ lib.optional (c ? minLength) (x: size x >= c.minLength)
       ++ lib.optional (c ? maxLength) (x: size x <= c.maxLength)
+      ++ lib.optional (c ? matches) (x: builtins.match c.matches x != null)
       ++ lib.optional (c ? oneOf) (x: builtins.elem x c.oneOf)
       ++ lib.optional (c.unique or false) lib.allUnique
     );
@@ -58,7 +61,7 @@ func (g *generator) constrain(subject string, r *emit.Ref, t string, cs []*ir.Co
 		vals[key] = val
 	}
 	for _, c := range cs {
-		if g.Enforced(c) || c.GetName() == "matches" {
+		if g.Enforced(c) {
 			continue
 		}
 		g.Enforce(c)
@@ -116,6 +119,19 @@ func (g *generator) check(x *emit.Ref, c *ir.Constraint, set func(*ir.Constraint
 		if high != nil {
 			set(c, "maxLength", strconv.FormatInt(*high, 10))
 		}
+	case "matches":
+		if x.Form != emit.Prim || x.Name != "string" {
+			return "Nix checks a pattern only on a string"
+		}
+		re, err := emit.Pattern(args[0])
+		if err != nil {
+			return err.Error()
+		}
+		ere, err := emit.ERE(re)
+		if err != nil {
+			return "POSIX ERE cannot state it: " + err.Error()
+		}
+		set(c, "matches", str(ere))
 	case "unique":
 		switch x.Form {
 		case emit.Set:
@@ -173,4 +189,49 @@ func num(v string) string {
 		return "(" + v + ")"
 	}
 	return v
+}
+
+// refused is why a constraint among cs that a type of x checks refuses a
+// literal, or "". A default refused would fail every evaluation leaving
+// its field unset.
+func (g *generator) refused(r *emit.Ref, cs []*ir.Constraint, l *ir.Literal) string {
+	x, err := g.Expand(r)
+	if err != nil {
+		return ""
+	}
+	n := int64(len([]rune(l.GetText())))
+	if l.GetKind() == ir.LiteralKind_LITERAL_KIND_LIST {
+		n = int64(len(l.GetItems()))
+	}
+	for _, c := range cs {
+		if c.GetFrom() != nil || g.check(x, c, func(*ir.Constraint, string, string) {}) != "" {
+			continue
+		}
+		args := c.GetArgs()
+		bad := false
+		switch c.GetName() {
+		case "min", "max":
+			v, err1 := strconv.ParseFloat(l.GetText(), 64)
+			b, err2 := strconv.ParseFloat(args[0].GetText(), 64)
+			bad = err1 == nil && err2 == nil && (c.GetName() == "min" && v < b || c.GetName() == "max" && v > b)
+		case "length":
+			low, high, _ := emit.Length(args[0])
+			bad = low != nil && n < *low || high != nil && n > *high
+		case "matches":
+			re, err := regexp.Compile(args[0].GetText())
+			bad = err == nil && !re.MatchString(l.GetText())
+		case "oneOf":
+			bad = !slices.ContainsFunc(args, func(a *ir.Literal) bool { return a.Source() == l.Source() })
+		case "unique":
+			seen := map[string]bool{}
+			for _, item := range l.GetItems() {
+				bad = bad || seen[item.Source()]
+				seen[item.Source()] = true
+			}
+		}
+		if bad {
+			return "it fails " + emit.ConstraintText(c)
+		}
+	}
+	return ""
 }
