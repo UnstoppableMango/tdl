@@ -64,6 +64,7 @@ var helpers = []helper{
 	{"duration", durationHelper},
 	{"set", setHelper},
 	{"taggedUnion", taggedUnionHelper},
+	{"checked", checkedHelper},
 	{"keyed", "  keyed = key: value: types.addCheck (types.attrsOf value) (m: lib.all key.check (lib.attrNames m));\n"},
 }
 

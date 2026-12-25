@@ -191,6 +191,7 @@ func (g *generator) field(b *strings.Builder, owner string, f *ir.Field, seen ma
 	if err != nil {
 		return err
 	}
+	t = g.constrain(owner+"."+f.GetMeta().GetName(), r, t, f.GetConstraints())
 	if nullable && !optional {
 		g.used["nullable"] = true
 		t = "nullable " + arg(t)
@@ -204,7 +205,7 @@ func (g *generator) field(b *strings.Builder, owner string, f *ir.Field, seen ma
 		fn = "optional"
 		g.used[fn] = true
 	}
-	fmt.Fprintf(b, "    %s = %s {\n      type = %s;\n", key(attr), fn, t)
+	fmt.Fprintf(b, "    %s = %s {\n      type = %s;\n", key(attr), fn, strings.ReplaceAll(t, "\n", "\n      "))
 	if v, ok := g.defaultValue(owner, f, r, optional); ok {
 		fmt.Fprintf(b, "      default = %s;\n", v)
 	}

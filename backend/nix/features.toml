@@ -27,23 +27,24 @@ spelling = "`listOf`, `listOf` refusing duplicates, and `attrsOf`"
 notes = "A map's key is a string, a string's wire form, or a fieldless enum."
 
 [min]
-planned = "phase 3"
+spelling = "`min` in a `checked` type, or `types.ints.between` and `types.numbers.between` with `max`"
 
 [max]
-planned = "phase 3"
+spelling = "`max` in a `checked` type, or `types.ints.between` and `types.numbers.between` with `min`"
 
 [length]
-planned = "phase 3"
+spelling = "`minLength` and `maxLength` in a `checked` type"
+notes = "A string counts code points, as TDL does, not bytes."
 
 [matches]
 planned = "phase 3"
 notes = "A pattern POSIX ERE cannot state will warn."
 
 [oneOf]
-planned = "phase 3"
+spelling = "`types.enum`, or `oneOf` in a `checked` type"
 
 [unique]
-planned = "phase 3"
+spelling = "`unique` in a `checked` type"
 
 [default]
 spelling = "the option's `default`"
