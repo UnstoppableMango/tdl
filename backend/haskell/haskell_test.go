@@ -234,6 +234,25 @@ func TestEnums(t *testing.T) {
 	)
 }
 
+// A union's constructors carry its name, since two unions may share an
+// alternative, and hold the alternative with no label.
+func TestUnions(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(value("Card", irtest.Field("last4", b.Named("string"))))
+	b.Own(value("Order",
+		irtest.Field("funds", b.Union(b.Named("Card"), b.Named("string"))),
+		irtest.Field("refs", b.Union(b.Named("Card"), b.Named("List", b.Named("int")))),
+	))
+
+	resp := generate(t, b.Model)
+	quiet(t, resp)
+	contains(t, check(t, resp),
+		"data CardOrString\n  = CardOrStringCard Card\n  | CardOrStringString Text\n  deriving stock (Eq, Ord, Show, Generic)\n",
+		"  | CardOrListList [Int64]\n",
+		"funds :: CardOrString",
+	)
+}
+
 // A field two variants share must have one type, since the enum has one
 // field of that label.
 func TestASharedVariantFieldNeedsOneType(t *testing.T) {

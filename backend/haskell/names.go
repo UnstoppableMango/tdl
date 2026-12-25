@@ -94,11 +94,11 @@ func (g *generator) fieldName(owner string, f *ir.Field) (string, error) {
 }
 
 // variantName is a variant's Haskell constructor: its name with the first
-// letter upper-cased, behind the enum's name under `prefix`, or a `name`
-// directive's argument.
+// letter upper-cased, behind the enum's name under `prefix` and in a union,
+// or a `name` directive's argument.
 func (g *generator) variantName(d *ir.Decl, enum string, v *ir.Variant) (string, error) {
 	prefix := ""
-	if g.prefix || g.Tagged(d.GetDirectives(), "prefix") {
+	if g.prefix || g.Tagged(d.GetDirectives(), "prefix") || d.GetEnumeration().GetUnion() {
 		prefix = enum
 	}
 	n := g.VariantName(v, func(s string) string { return prefix + upperFirst(s) })

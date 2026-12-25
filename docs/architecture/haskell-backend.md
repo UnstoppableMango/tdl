@@ -157,6 +157,7 @@ Constructors share one namespace across a module, and so do a record's construct
 A variant named like another variant or another record warns at the later declaration, which is skipped.
 `name` renames the variant, and `prefix`, on an enum or the target block, writes every variant as the enum's name followed by its own, as in `StatusDraft`.
 Prefixing is not the default because the unprefixed spelling is the one a Haskell programmer writes.
+A union is a sum type whose constructors always carry its name and hold the alternative with no label, as in `IntOrStringInt Int64`, since two unions may share an alternative.
 
 ## Newtypes and aliases
 
