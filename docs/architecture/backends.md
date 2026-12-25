@@ -87,7 +87,8 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   A length counts code points; a pattern is `emit.ERE`'s, and one it cannot print warns under `lossy.constraint`, as does a constraint on a type with no check for it.
   A default a checked constraint refuses warns under `lossy.default`.
   A parameterized declaration is a function from a type per parameter, which `generic.go` writes before the body, and an application is a call; a parameter its declaration does not own, reached through a parameterized alias, skips what uses it under `lossy.generic`.
-  Phases 1 to 3 and generics are built, and #1441 tracks the rest: externs warn or are skipped.
+  An extern is `(import <path> { inherit lib; }).<attr>`, by a path from this file to its dependency's, each placed by its block's `out` through `ts.Placed`; a dependency with no `nix` block placing it by `out` skips what names the extern.
+  Phases 1 to 3, generics, and externs are built, and #1441 tracks the rest: `foreign`.
   Tests run `nixfmt --check` when it is on `PATH`, and evaluate values through `lib.evalModules` when `nix-instantiate` and `<nixpkgs>` are found; `checks.gen-nix` always does both over the smoke model with `testdata/nix/smoke.nix`.
 - `backend/debug`: describes the model it was given, to exercise the protocol.
 - `backend/yolo` (`yolo`): the delegated backend (see `CONTEXT.md`, #1505), served only as `tdl-gen-yolo` and never compiled into `tdl`, so `tdl` links no model client; `nix/cmd.nix` ships it.
