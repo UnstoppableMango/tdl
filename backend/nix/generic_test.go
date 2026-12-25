@@ -65,9 +65,14 @@ func TestGenericAliasSkipped(t *testing.T) {
 	resp, out := gen(t, `package shop
 type Page<T> { items: [T] }
 alias Pages<T> = [Page<T>]
+alias Identity<T> = T
+alias Concrete = Identity<int>
+alias Maybe<T> = T?
 type Uses { p: Pages<int> }
+type Chained { c: Concrete }
+type Wrapped { w: Maybe<int> }
 type Kept { k: int }
 `)
 	contains(t, out, "inherit Page Kept ;")
-	warns(t, resp, [2]string{"lossy.generic", "Pages"})
+	warns(t, resp, [2]string{"lossy.generic", "Pages"}, [2]string{"lossy.generic", "Identity"}, [2]string{"lossy.generic", "Maybe"})
 }

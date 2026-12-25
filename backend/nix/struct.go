@@ -226,9 +226,6 @@ func key(attr string) string {
 
 // typ is the option type for a reference.
 func (g *generator) typ(r *emit.Ref) (string, error) {
-	if len(r.Alias.Params()) > 0 {
-		return "", emit.Lost(emit.LossGeneric, r.Pos, "%s is a parameterized alias, which is not generated yet", r.Alias.GetMeta().GetName())
-	}
 	if name, ok := g.aliased(r); ok {
 		return name, nil
 	}
