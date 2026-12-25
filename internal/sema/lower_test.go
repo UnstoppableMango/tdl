@@ -2,6 +2,7 @@ package sema
 
 import (
 	"fmt"
+	"maps"
 	"strings"
 	"testing"
 
@@ -1078,6 +1079,29 @@ type B { y: common.Address }
 	}))
 	if got := len(model.GetExterns()); got != 1 {
 		t.Errorf("got %d externs, want 1", got)
+	}
+}
+
+// An extern says whether it names an enum with a variant carrying fields.
+func TestExternFielded(t *testing.T) {
+	file, err := parser.Parse("main.tdl", strings.NewReader(`
+import "geo.tdl" as geo
+
+type A { s: geo.Shape m: geo.Mode p: geo.Point }
+`))
+	if err != nil {
+		t.Fatalf("unexpected parse error: %v", err)
+	}
+
+	model, _ := Lower(file, WithLoader(MapLoader{
+		"geo.tdl": "package geo\ntype Point { x: int32 }\nenum Mode { Walk Drive }\nenum Shape { Circle { r: float64 } Nowhere }\n",
+	}))
+	got := map[string]bool{}
+	for _, x := range model.GetExterns() {
+		got[x.GetName()] = x.GetFielded()
+	}
+	if want := map[string]bool{"Shape": true, "Mode": false, "Point": false}; !maps.Equal(got, want) {
+		t.Errorf("fielded = %v, want %v", got, want)
 	}
 }
 

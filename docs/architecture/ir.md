@@ -143,7 +143,7 @@ The compiler checks their arity and literal kinds and passes every other name th
 A backend receives one package.
 
 Declarations from imported packages are not inlined.
-A reference into a dependency is an `ID` into an `externs` table, one entry per foreign declaration the model mentions, carrying the declaring package and the name.
+A reference into a dependency is an `ID` into an `externs` table, one entry per foreign declaration the model mentions, carrying the declaring package and the name, and whether it is an enum with a variant carrying fields, which a backend may decode unlike a struct.
 A backend resolves it through the model's import table or maps it with a `foreign` directive.
 A target path naming a declaration a `_` import merged in resolves to its `Extern` entry, whose `directives` field holds the winning directives; the path reaches nothing beneath it.
 

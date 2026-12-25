@@ -1171,11 +1171,14 @@ func (x *Import) GetDirectives() []*Directive {
 // A backend either resolves an extern through the import table and
 // generates a reference, or maps it with a target directive.
 type Extern struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Package       string                 `protobuf:"bytes,1,opt,name=package" json:"package,omitempty"`       // the declaring package
-	Name          string                 `protobuf:"bytes,2,opt,name=name" json:"name,omitempty"`             // the declaration's name within it
-	Position      *Position              `protobuf:"bytes,3,opt,name=position" json:"position,omitempty"`     // where this model first referred to it
-	Directives    []*Directive           `protobuf:"bytes,4,rep,name=directives" json:"directives,omitempty"` // resolved target directives whose path names this extern
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Package    string                 `protobuf:"bytes,1,opt,name=package" json:"package,omitempty"`       // the declaring package
+	Name       string                 `protobuf:"bytes,2,opt,name=name" json:"name,omitempty"`             // the declaration's name within it
+	Position   *Position              `protobuf:"bytes,3,opt,name=position" json:"position,omitempty"`     // where this model first referred to it
+	Directives []*Directive           `protobuf:"bytes,4,rep,name=directives" json:"directives,omitempty"` // resolved target directives whose path names this extern
+	// fielded is whether the declaration is an enum with a variant carrying
+	// fields, which a backend may decode unlike the struct it otherwise is.
+	Fielded       bool `protobuf:"varint,5,opt,name=fielded" json:"fielded,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1236,6 +1239,13 @@ func (x *Extern) GetDirectives() []*Directive {
 		return x.Directives
 	}
 	return nil
+}
+
+func (x *Extern) GetFielded() bool {
+	if x != nil {
+		return x.Fielded
+	}
+	return false
 }
 
 // Decl is one declaration. Entities, values, and mixins share Struct; each
@@ -2848,14 +2858,15 @@ const file_tdl_ir_v1_ir_proto_rawDesc = "" +
 	"\bposition\x18\x04 \x01(\v2\x13.tdl.ir.v1.PositionR\bposition\x124\n" +
 	"\n" +
 	"directives\x18\x05 \x03(\v2\x14.tdl.ir.v1.DirectiveR\n" +
-	"directives\"\x9d\x01\n" +
+	"directives\"\xb7\x01\n" +
 	"\x06Extern\x12\x18\n" +
 	"\apackage\x18\x01 \x01(\tR\apackage\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12/\n" +
 	"\bposition\x18\x03 \x01(\v2\x13.tdl.ir.v1.PositionR\bposition\x124\n" +
 	"\n" +
 	"directives\x18\x04 \x03(\v2\x14.tdl.ir.v1.DirectiveR\n" +
-	"directives\"\xb5\x03\n" +
+	"directives\x12\x18\n" +
+	"\afielded\x18\x05 \x01(\bR\afielded\"\xb5\x03\n" +
 	"\x04Decl\x12#\n" +
 	"\x04meta\x18\x01 \x01(\v2\x0f.tdl.ir.v1.MetaR\x04meta\x124\n" +
 	"\n" +

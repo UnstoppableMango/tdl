@@ -2815,6 +2815,11 @@ pub struct Extern {
     ///
     /// Field 4: `directives`
     pub directives: ::buffa::alloc::vec::Vec<Directive>,
+    /// fielded is whether the declaration is an enum with a variant carrying
+    /// fields, which a backend may decode unlike the struct it otherwise is.
+    ///
+    /// Field 5: `fielded`
+    pub fielded: bool,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -2825,6 +2830,7 @@ impl ::core::fmt::Debug for Extern {
             .field("name", &self.name)
             .field("position", &self.position)
             .field("directives", &self.directives)
+            .field("fielded", &self.fielded)
             .finish()
     }
 }
@@ -2877,6 +2883,9 @@ impl ::buffa::Message for Extern {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.fielded {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2908,6 +2917,9 @@ impl ::buffa::Message for Extern {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if self.fielded {
+            ::buffa::types::put_bool_field(5u32, self.fielded, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2959,6 +2971,13 @@ impl ::buffa::Message for Extern {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.directives.push(elem);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.fielded = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -2971,6 +2990,7 @@ impl ::buffa::Message for Extern {
         self.name.clear();
         self.position = ::buffa::MessageField::none();
         self.directives.clear();
+        self.fielded = false;
         self.__buffa_unknown_fields.clear();
     }
 }
