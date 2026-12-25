@@ -131,7 +131,7 @@ func (g *generator) enum(d *ir.Decl) ([]*plugin.File, error) {
 
 // sum renders an enum whose variants carry fields as a class holding a
 // `kind` and a member per fielded variant, each an inner class, null unless
-// chosen.
+// chosen. A union's member is its alternative, with no inner class.
 func (g *generator) sum(d *ir.Decl) ([]*plugin.File, error) {
 	n, err := g.declare(d)
 	if err != nil {
@@ -168,6 +168,20 @@ func (g *generator) sum(d *ir.Decl) ([]*plugin.File, error) {
 		}
 		taken[strings.ToLower(cls)] = vn
 
+		// An inner class named for a union's alternative would hide the
+		// alternative, so the member holds it directly.
+		if d.GetEnumeration().GetUnion() {
+			ref, err := g.Resolve(v.GetFields()[0].GetType())
+			if err != nil {
+				return nil, err
+			}
+			typ, err := g.apexType(ref)
+			if err != nil {
+				return nil, err
+			}
+			fmt.Fprintf(&b, "    public %s %s;\n", typ, member)
+			continue
+		}
 		emit.DocComment(&b, "    ", v.GetMeta())
 		fmt.Fprintf(&b, "    public %s %s;\n", cls, member)
 		fmt.Fprintf(&inner, "\n    public class %s {\n", cls)

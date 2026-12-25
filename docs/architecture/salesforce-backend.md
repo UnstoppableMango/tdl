@@ -18,6 +18,7 @@ Apex names an entity by its SObject type, `Order__c`, so an entity gets no Apex 
 | value, mixin | an Apex `public class` with a public member per field |
 | fieldless enum | an Apex `public enum`, and a restricted picklist wherever an object field holds it |
 | fielded enum | an Apex class holding a `Kind` enum, a `kind` member, and an inner class and member per variant with fields |
+| union | the same class with a member per alternative and no inner class, which would hide the alternative it is named for; no column holds one |
 | newtype, alias | expanded to its base in both halves |
 
 Generics, classes, units, and externs warn and skip the declaration reaching them; constraints warn and the declaration is still emitted.
