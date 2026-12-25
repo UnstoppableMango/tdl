@@ -96,6 +96,9 @@ func (l *lowerer) union(t *ast.TypeRef) *ir.ID {
 		id = l.synthesize(name, alts, t)
 		l.unions[set], l.unionNames[name] = id, t.P
 	}
+	if l.cfg.unions != nil {
+		*l.cfg.unions = append(*l.cfg.unions, UnionReference{Pos: t.P, End: t.E, Decl: id})
+	}
 	return l.intern(&ir.Type{Ctor: id, Wrote: ir.SyntacticForm_SYNTACTIC_FORM_UNION, Position: position(t)})
 }
 

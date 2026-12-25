@@ -207,7 +207,7 @@ func (l *lowerer) dependency(pkg string) *lowerer {
 	}
 	l.deps[pkg] = nil
 	cfg := l.cfg
-	cfg.checkDeps, cfg.refs = false, nil
+	cfg.checkDeps, cfg.refs, cfg.unions = false, nil, nil
 	dep := lowerFile(file, cfg)
 	l.deps[pkg] = dep
 	return dep
