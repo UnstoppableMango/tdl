@@ -51,8 +51,11 @@ func (g *generator) extern(r *emit.Ref) (string, error) {
 			return "", emit.Unsupported(r.Pos, "%s is generated in %s, which no Nix path literal relative to %s names", x.GetName(), ts.Placed(depOut), ts.Placed(rootOut))
 		}
 		name := emit.LastSegment(x.GetName())
-		if n, ok := g.Text(x.GetDirectives(), "name"); ok {
-			name = n
+		if n, ok := g.Find(x.GetDirectives(), "name"); ok {
+			if n.GetPosition().GetFilename() != depOut.GetPosition().GetFilename() {
+				return "", emit.Unsupported(r.Pos, "%s is renamed outside its own file, which binds it under its own name", x.GetName())
+			}
+			name = n.GetArgs()[0].GetText()
 		}
 		return g.apply("(import "+spec+" { inherit lib; })."+key(name), r.Args)
 	}

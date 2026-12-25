@@ -120,3 +120,19 @@ target nix for shop.order { out("gen/order") }
 		})
 	}
 }
+
+func TestExternRenamedByImporter(t *testing.T) {
+	resp := generate(t, "order.tdl", `package shop.order
+import "catalog.tdl" as _
+type Order { sku: Sku }
+type Kept { k: int }
+target nix for shop.order {
+  out("gen/order")
+  Sku => name("OtherSku")
+}
+`, deps{"catalog.tdl": catalog})
+	if out := string(resp.GetFiles()[0].GetContent()); strings.Contains(out, "OtherSku") {
+		t.Errorf("output names OtherSku:\n%s", out)
+	}
+	warns(t, resp, [2]string{"", "Sku is renamed outside its own file"})
+}
