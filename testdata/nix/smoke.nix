@@ -50,7 +50,7 @@ assert refused smoke.Payment {
   kind = "Cash";
   last4 = "1234";
 };
-assert !(smoke ? Tags);
+assert smoke ? Tags;
 assert refused smoke.Counts { byStatus.Nope = 1; };
 assert refused smoke.Sparse { values = [ "one" ]; };
 assert refused smoke.LineItem {
