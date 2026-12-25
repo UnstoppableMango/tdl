@@ -215,7 +215,7 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 	}
 	var b strings.Builder
 	comment(&b, "  ", d.GetMeta())
-	head := b.Len() + len("  "+attr+" = ")
+	head := b.Len() + len("  "+attr+" =")
 	switch {
 	case d.GetAlias() != nil:
 		err = g.alias(&b, d, attr)
@@ -234,13 +234,19 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 	}
 	g.WarnConstraints(d)
 	text, body := b.String()[:head], b.String()[head:]
-	if lambda == "" || !strings.Contains(strings.TrimSuffix(body, "\n"), "\n") {
-		return text + lambda + body, nil
+	switch {
+	case lambda == "":
+		return b.String(), nil
+	case strings.HasPrefix(body, "\n"):
+		// The body is already on lines of its own, below the binding.
+		return text + "\n    " + strings.TrimSuffix(lambda, " ") + body, nil
+	case !strings.Contains(strings.TrimSuffix(body, "\n"), "\n"):
+		return text + " " + lambda + strings.TrimPrefix(body, " "), nil
 	}
 	// nixfmt puts a function's arguments, and then its body, on lines of
 	// their own when the body spans lines.
-	body = strings.ReplaceAll(strings.TrimSuffix(body, "\n"), "\n", "\n  ")
-	return strings.TrimSuffix(text, " ") + "\n    " + strings.TrimSuffix(lambda, " ") + "\n    " + body + "\n", nil
+	body = strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(body, " "), "\n"), "\n", "\n  ")
+	return text + "\n    " + strings.TrimSuffix(lambda, " ") + "\n    " + body + "\n", nil
 }
 
 // boolInt is 1 for true.
