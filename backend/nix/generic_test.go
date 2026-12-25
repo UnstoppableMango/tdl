@@ -76,3 +76,18 @@ type Kept { k: int }
 	contains(t, out, "inherit Page Kept ;")
 	warns(t, resp, [2]string{"lossy.generic", "Pages"}, [2]string{"lossy.generic", "Identity"}, [2]string{"lossy.generic", "Maybe"})
 }
+
+func TestGenericConstrained(t *testing.T) {
+	_, out := gen(t, `package shop
+type NonEmpty<T>: [T] where { length(1..) }
+type Uses { names: NonEmpty<string> }
+`)
+	got := evaluate(t, out, `[
+  (eval m.Uses { names = [ "a" ]; })
+  (ok m.Uses { names = [ ]; })
+  (ok m.Uses { names = [ 1 ]; })
+]`)
+	if want := `["{\"names\":[\"a\"]}",false,false]`; got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}
