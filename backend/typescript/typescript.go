@@ -214,6 +214,10 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 	pos := d.GetMeta().GetPosition()
 	name := d.GetMeta().GetName()
 
+	// A union is written where it is used.
+	if d.GetEnumeration().GetUnion() {
+		return "", g.CheckUnion(d)
+	}
 	if ok, err := g.DeclaresLossy(d, func(id *ir.ID) { g.typeLosses(id, nil, modeProperty) }); !ok {
 		return "", err
 	}
@@ -608,7 +612,40 @@ func (g *generator) typ(r *emit.Ref) (string, error) {
 	case emit.Extern:
 		return g.externType(r)
 	}
+	if alts := g.Union(r.Decl); alts != nil {
+		return g.alternatives(r, alts)
+	}
 	return g.DeclName(r.Decl, emit.Pascal), nil
+}
+
+// alternatives is a union: a struct alternative intersected with its
+// discriminant, a fielded enum alternative under `value` beside it, and
+// any other alternative as its type.
+func (g *generator) alternatives(r *emit.Ref, alts []emit.Alternative) (string, error) {
+	disc := ts.Property(g.Discriminant(r.Decl))
+	members := make([]string, len(alts))
+	for i, a := range alts {
+		ref, err := g.Resolve(a.Type)
+		if err != nil {
+			return "", err
+		}
+		if ref.Form == emit.Extern {
+			return "", emit.Unsupported(r.Pos, "%s is declared in another package, and whether it carries a discriminant in a union is unknown", ref.Name)
+		}
+		typ, err := g.typ(ref)
+		if err != nil {
+			return "", err
+		}
+		tag := strconv.Quote(g.Tag(a.Variant))
+		switch {
+		case a.Struct != nil:
+			typ = fmt.Sprintf("(%s & { %s: %s })", typ, disc, tag)
+		case a.Tagged():
+			typ = fmt.Sprintf("{ %s: %s; value: %s }", disc, tag, typ)
+		}
+		members[i] = typ
+	}
+	return strings.Join(members, " | "), nil
 }
 
 // record renders a map as a Record keyed by a string, a number, or a

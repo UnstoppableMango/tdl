@@ -308,6 +308,10 @@ func (g *generator) typeLosses(id *ir.ID, at *ir.Position, m mode) {
 	}
 
 	decl := g.Model.Decl(t.GetCtor())
+	if decl.GetEnumeration().GetUnion() {
+		g.lose(emit.LossUnsupported, pos, "a union does not read back")
+		return
+	}
 	if decl == nil || decl.GetAlias() != nil || decl.GetNewtype() != nil || decl.GetPrimitive() == nil {
 		return
 	}
