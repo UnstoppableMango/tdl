@@ -1,0 +1,15 @@
+package salesforce
+
+type Address {
+  /// The first line.
+  street: string
+  city: string
+}
+
+/// A customer, as a REST callout returns it.
+type Customer {
+  name: string
+  visits: int32
+  addresses: [Address]
+  billing: Address
+}

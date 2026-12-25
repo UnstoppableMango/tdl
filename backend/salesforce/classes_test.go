@@ -124,7 +124,6 @@ func TestClassesWarn(t *testing.T) {
 }`),
 		class("Shape", "public interface Shape { }"),
 		class("Child", "public class Child extends Dto { }"),
-		class("Nested", "public class Nested { public class Inner { } }"),
 	}
 	got, diags := readBack(t, files)
 	for _, want := range []struct{ code, text string }{
@@ -132,19 +131,18 @@ func TestClassesWarn(t *testing.T) {
 		{"lossy.unsupported", "type Time is a standard type"},
 		{"lossy.unsupported", "type Other is a standard type or one not imported"},
 		{"lossy.unsupported", "type String[] is not one generating writes"},
-		{"lossy.unsupported", `"publicstaticStringshared;"`},
-		{"lossy.unsupported", `"publicDto(){}"`},
+		{"lossy.unsupported", "Dto has a static field shared"},
+		{"lossy.unsupported", "Dto has a constructor"},
 		{"lossy.default", "Dto.name has an initializer"},
 		{"lossy.unsupported", "Shape.cls is an interface"},
 		{"lossy.unsupported", "Child.cls extends or implements"},
-		{"lossy.unsupported", "Nested.cls holds inner types"},
 	} {
 		if !hasDiag(diags, want.code, want.text) {
 			t.Errorf("no %q warning containing %q in %v", want.code, want.text, diags)
 		}
 	}
-	if len(diags) != 10 {
-		t.Errorf("%d warnings, want 10: %v", len(diags), diags)
+	if len(diags) != 9 {
+		t.Errorf("%d warnings, want 9: %v", len(diags), diags)
 	}
 	if want := "package salesforce\n\ntype Dto {\n  name: string\n  label: string\n}\n"; got != want {
 		t.Errorf("reads as\n%s\nwant\n%s", got, want)
@@ -341,5 +339,62 @@ type Item: Entity {
 	// next closes a cycle, which import reads as T?, so it adds no warning.
 	if len(diags) != 6 {
 		t.Errorf("%d diagnostics, want 6: %v", len(diags), diags)
+	}
+}
+
+// A hand-written DTO imports its fields and auto properties, and warns once
+// for each member it skips; a class generating never writes is skipped,
+// with every member naming it.
+func TestHandWrittenClass(t *testing.T) {
+	files := []*plugin.File{
+		class("Nested", "public class Nested { public class Inner { } }"),
+		class("Dto", `public with sharing class Dto {
+    public String name { get; set; }
+    public Integer count { get; private set; }
+    public Decimal total;
+    public Base base;
+    public Shape shape;
+    {
+        total = 0;
+    }
+    static {
+        System.debug('loaded');
+    }
+    public Dto(String name) { this.name = name; }
+    public String label() { return name; }
+    public static Dto make() { return new Dto('x'); }
+    public String upper { get { return name.toUpperCase(); } }
+    ;
+}`),
+		class("Base", "public abstract class Base { public String id; }"),
+		class("Shape", "public virtual class Shape { public String id; }"),
+		{Path: "triggers/OnOrder.trigger", Content: []byte("trigger OnOrder on Order (before insert) { }")},
+		{Path: "triggers/OnOrder.trigger-meta.xml", Content: []byte("<ApexTrigger/>")},
+	}
+	got, diags := readBack(t, files)
+	for _, want := range []string{
+		"Dto.count's accessors are not read",
+		"Dto has an initializer",
+		"Dto has a static initializer",
+		"Dto has a constructor",
+		"Dto has a method label",
+		"Dto has a static method make",
+		"Dto has a property upper",
+		"classes/Base.cls is abstract or virtual",
+		"classes/Shape.cls is abstract or virtual",
+		"type Base is a standard type or one not imported",
+		"type Shape is a standard type or one not imported",
+		"triggers/OnOrder.trigger is a trigger",
+		"classes/Nested.cls holds inner types",
+	} {
+		if !hasDiag(diags, "lossy.unsupported", want) {
+			t.Errorf("no warning containing %q in %v", want, diags)
+		}
+	}
+	if len(diags) != 13 {
+		t.Errorf("%d warnings, want 13: %v", len(diags), diags)
+	}
+	if want := "package salesforce\n\ntype Dto {\n  name: string\n  count: int32\n  total: decimal\n}\n"; got != want {
+		t.Errorf("reads as\n%s\nwant\n%s", got, want)
 	}
 }

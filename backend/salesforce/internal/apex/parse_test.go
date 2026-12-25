@@ -59,3 +59,17 @@ func TestParse(t *testing.T) {
 		}
 	}
 }
+
+// A plain auto property normalizes to a field, in either accessor order,
+// and one with an accessor modifier does not.
+func TestNormalAutoProperty(t *testing.T) {
+	field, _ := apex.Normal("public class A { public String a; }")
+	for _, src := range []string{"public class A { public String a { get; set; } }", "public class A { public String a { SET; get; } }"} {
+		if got, err := apex.Normal(src); err != nil || got != field {
+			t.Errorf("Normal(%q) = %q, %v, want %q", src, got, err, field)
+		}
+	}
+	if got, _ := apex.Normal("public class A { public String a { get; private set; } }"); got == field {
+		t.Error("a property with a private setter normalizes to a field")
+	}
+}

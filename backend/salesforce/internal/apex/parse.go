@@ -4,6 +4,7 @@ package apex
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"github.com/antlr4-go/antlr/v4"
@@ -62,7 +63,7 @@ func (f *File) Doc(ctx antlr.ParserRuleContext) string {
 
 // Normal is a class file's tokens one per line, with each doc comment and
 // without the other comments, so two files differing only in layout are
-// equal.
+// equal, and a plain auto property is a field.
 func Normal(src string) (string, error) {
 	f, err := Parse(src)
 	if err != nil {
@@ -79,8 +80,12 @@ func Normal(src string) (string, error) {
 			b.WriteString("/**\n" + strings.Join(DocLines(text), "\n") + "\n*/\n")
 		}
 	}
-	return b.String(), nil
+	return autoProperty.ReplaceAllString(b.String(), ";\n"), nil
 }
+
+// autoProperty is a plain auto property's accessors, which normalize to
+// the semicolon ending a field, since generating writes a field.
+var autoProperty = regexp.MustCompile(`(?im)^\{\n(get\n;\nset|set\n;\nget)\n;\n\}\n`)
 
 // DocLines is the text of a /** */ comment's lines, without the leading
 // stars or the blank lines at either end.

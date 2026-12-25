@@ -84,7 +84,7 @@ func (Backend) Describe() plugin.Description {
 		// Import reads objects, their fields, and Apex classes, and is
 		// handed every other component too, so a directory's unread folders
 		// warn as named files do.
-		ImportPatterns: []string{"*-meta.xml", "*.cls", "tdl.resource"},
+		ImportPatterns: []string{"*-meta.xml", "*.cls", "*.trigger", "tdl.resource"},
 	}
 }
 

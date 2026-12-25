@@ -237,6 +237,11 @@ func (r *reader) group(files []*plugin.File) []*objectFiles {
 		case strings.HasSuffix(p, ".cls-meta.xml"):
 			r.classMeta = append(r.classMeta, f)
 			continue
+		case path.Ext(p) == ".trigger":
+			r.Warn(emit.LossUnsupported, filePos(f), "%s is a trigger, which is not read", p)
+			continue
+		case strings.HasSuffix(p, ".trigger-meta.xml"):
+			continue
 		case !ok:
 			r.Warn(emit.LossUnsupported, filePos(f), "%s is not an object, a field, or a class, and is not read", p)
 			continue

@@ -195,7 +195,7 @@ A deprecation is appended to the description, and is an `@deprecated` ApexDoc ta
 
 ## Import
 
-`tdl import --from salesforce` reads the object and field metadata among its files, `objects/<Object>/<Object>.object-meta.xml` and `objects/<Object>/fields/*.field-meta.xml`, and the Apex classes, `*.cls` and `*.cls-meta.xml`, into package `salesforce`, since the source names none.
+`tdl import --from salesforce` reads the object and field metadata among its files, `objects/<Object>/<Object>.object-meta.xml` and `objects/<Object>/fields/*.field-meta.xml`, and the Apex classes, `*.cls` and `*.cls-meta.xml`, and triggers, `*.trigger`, into package `salesforce`, since the source names none.
 A field's object is the `objects/<Object>/` segment of its path, and a field with no object file beside it warns and is not read.
 Under `annotate`, each custom object carries a note in a `tdl:` line ending its `description`, and each Apex class in an `@tdl` ApexDoc tag: the declaration's index among the model's items, and the declaration whole as TDL when its files do not read back as it, which generating checks by reading them.
 The first class's note, or `staticresources/tdl.resource` when the model has no class, also carries the package, its doc comment, its imports, and every item no object or class carries: newtypes, aliases, classes, units, generics, standard objects' entities, skipped declarations, and the target block.
@@ -249,28 +249,30 @@ Import reads the shapes generating writes:
 
 | Apex | TDL |
 | --- | --- |
-| a class of fields | a value |
+| a class of fields and auto properties | a value |
 | an enum | a fieldless enum, or the picklist's enum of the same name and values |
 | a class holding a `Kind` enum, a `kind` member, and an inner class and member per fielded variant | a fielded enum |
 
 Each member reads as `T`, without a warning, since every Apex variable may be null; generating reports the loss under `readback`.
 A member closing a cycle of classes reads as `T?`, since a value holding itself has no finite value.
 A mixin reads as a value.
+An auto property, `{ get; set; }`, reads as the field generating writes; one whose accessors are not a plain `get` and `set` still reads, with a `lossy.unsupported` warning, since it regenerates as a public field.
 `String`, `Integer`, `Long`, `Double`, `Decimal`, `Boolean`, `Blob`, `Datetime`, and `Date` read as `string`, `int32`, `int64`, `float64`, `decimal`, `bool`, `bytes`, `instant`, and `date`; `List<T>`, `Set<T>`, and `Map<K, V>` as `[T]`, `{T}`, and `{K -> V}`; `X__c` as the entity object `X__c` reads as; and a class's name as that class.
 An ApexDoc comment is a doc comment, and its `@deprecated` tag a deprecation.
 A class whose name an object's entity has reads as `<Name>Class` with `name("<Name>")`.
 The classes' `apiVersion` is the target block's `apiVersion` when it is not `66.0`; when they disagree, the highest, with one `lossy.unsupported` warning.
 A class file that does not parse fails the import at the syntax error.
 
-A shape generating never writes warns under `lossy.unsupported` and is not read; #1460 reads hand-written Apex:
+A shape generating never writes warns under `lossy.unsupported` and is not read, one warning for each:
 
-- a member of a standard type, such as `Id`, `Time`, `Object`, or `SObject`, an array, a qualified type, or a type not imported
-- a method, constructor, initializer, property, or `static` member, and an initializer on a field, which warns `lossy.default` and keeps the field
-- an interface, a class that extends or implements a type, a class holding inner types in another shape, and a class or Apex enum named like a picklist's enum with other values, with every member naming it
+- a member of a standard type, such as `Id`, `Time`, `Object`, or `SObject`, an array, or a type not imported
+- a method, constructor, initializer, property with an accessor body, or `static` member, while the class keeps its fields; an initializer on a field warns `lossy.default` and keeps the field
+- an interface, an `abstract` or `virtual` class, a class that extends or implements a type, a class holding inner types in another shape, and a class or Apex enum named like a picklist's enum with other values or like another declaration, with every member naming it
+- a trigger
 - a class metadata file naming no API version
 
 Each object and field file's normal form for the round-trip corpus is the file parsed and written again without those elements.
-A class's normal form is its tokens and ApexDoc text, one per line, so layout and line comments do not count, and its metadata's is its API version.
+A class's normal form is its tokens and ApexDoc text, one per line, so layout and line comments do not count, with a plain auto property as a field, and its metadata's is its API version.
 
 ## Checking the output
 
