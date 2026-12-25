@@ -764,3 +764,58 @@ func TestZeroValue(t *testing.T) {
 }
 `)
 }
+
+const newtypeEnumSource = `package fleet
+
+enum Position { Parked { lot: string } Unknown }
+type Route: [Position]
+type Stops: {string -> Position}
+type Legs: Route
+type Trip { route: Route legs: [Legs] }
+
+target go for fleet { json }
+`
+
+// A newtype over a collection of a fielded enum decodes itself, so it
+// reads as a document's root as well as in a field.
+func TestJSONNewtypeDecodesItself(t *testing.T) {
+	resp := generateTDL(t, newtypeEnumSource)
+	if w := uncodedWarnings(resp); len(w) != 0 {
+		t.Fatalf("diagnostics = %+v", w)
+	}
+	goTest(t, resp, `package fleet
+
+import (
+	"encoding/json"
+	"reflect"
+	"testing"
+)
+
+func TestDecode(t *testing.T) {
+	for _, tt := range []struct {
+		doc  string
+		into any
+		want any
+	}{
+		{`+"`"+`[{"kind":"Unknown"}]`+"`"+`, new(Route), &Route{PositionUnknown{}}},
+		{`+"`"+`{"a":{"kind":"Parked","lot":"b"}}`+"`"+`, new(Stops), &Stops{"a": PositionParked{Lot: "b"}}},
+		{`+"`"+`[{"kind":"Unknown"}]`+"`"+`, new(Legs), &Legs{PositionUnknown{}}},
+		{`+"`"+`{"route":[{"kind":"Unknown"}],"legs":[[{"kind":"Unknown"}]]}`+"`"+`, new(Trip), &Trip{Route: Route{PositionUnknown{}}, Legs: []Legs{{PositionUnknown{}}}}},
+	} {
+		if err := json.Unmarshal([]byte(tt.doc), tt.into); err != nil {
+			t.Fatalf("%s: %v", tt.doc, err)
+		}
+		if !reflect.DeepEqual(tt.into, tt.want) {
+			t.Errorf("decoded %s as %#v, want %#v", tt.doc, tt.into, tt.want)
+		}
+	}
+}
+`)
+
+	_, diags := importGo(t, files(t, resp))
+	for _, d := range diags {
+		if strings.Contains(d.GetMessage(), "UnmarshalJSON") {
+			t.Errorf("import warns about UnmarshalJSON: %s", d.GetMessage())
+		}
+	}
+}

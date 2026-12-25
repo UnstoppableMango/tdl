@@ -832,6 +832,8 @@ func (r *reader) checkMethods(t *typeInfo, sealedBy string) {
 		case name == "MarshalJSON" && m.Doc != nil && strings.HasSuffix(strings.TrimSpace(m.Doc.Text()), fillDoc):
 			// Written under json to fill empty collections, which the
 			// convention, not the model, asks for.
+		case name == "UnmarshalJSON" && m.Doc != nil && strings.HasSuffix(strings.TrimSpace(m.Doc.Text()), decodeDoc):
+			// Written under json to decode the enums a type holds.
 		case (name == "MarshalText" || name == "UnmarshalText") && m.Doc != nil && strings.HasSuffix(strings.TrimSpace(m.Doc.Text()), overDoc):
 			// Written under json for a newtype over a helper type.
 		case strings.HasPrefix(name, "is") && r.types[name[2:]] != nil && r.types[name[2:]].role == roleClass:
