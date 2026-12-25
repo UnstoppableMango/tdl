@@ -158,7 +158,9 @@ A foreign import names a file in a target language, `import "types.go" as shop`,
 Lowering sends the file through the `sema.Reader` it is given, which `tdl check` builds from the backend registry, the `[lossy]` table of the nearest `tdl.toml`, and `--allow-lossy`, so lowering runs no backend itself.
 The model read is unlowered and bound as the dependency's parse tree, under the package the file declares.
 Each diagnostic the reader keeps, and its failure, is an error at the import naming the reader's position in the foreign file.
-A declaration the reader stands in for another file's, one carrying a `foreign` directive for the reader's target, is an error at the import, since the imports of a foreign file are not followed ([#1320](https://github.com/UnstoppableMango/tdl/issues/1320)).
+A declaration the reader stands in for another file's carries a `foreign` directive for the reader's target, and the `sema.Reader` follows it through the target's tooling: for go, `go list` from the foreign file's module finds the package, and the file in it declaring the type.
+The stand-in becomes an alias to the type in that file, which is imported as its own package, read once per lowering however many files reach it, and followed in turn; what reading it reports lands on the first file's import.
+A directive the reader does not follow, such as any protobuf one, is an error at the import.
 
 ## Targets
 
