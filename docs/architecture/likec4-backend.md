@@ -88,7 +88,9 @@ The walk goes through lists, sets, maps, options, nullables, and type arguments,
 - An `owned` field is `composes`.
 - Fields copied from a mixin, those with `included_from` set, are one `includes` relationship to the mixin rather than one per field.
 - A variant's field relates from its enum, titled with the variant and field, `Card.last4`.
-- A newtype whose base names a declaration relates to it with `references`.
+- A newtype whose base names a declaration relates to it with `references`, untitled.
+- A declaration naming itself, such as `parent: Order?` on `Order`, draws no relationship, since LikeC4 refuses one from an element to itself.
+- A declaration with no element, such as a primitive or a prelude declaration, draws no relationship.
 - Each class a structure or enum conforms to is a `conforms` relationship, except the prelude's.
 
 ### Services

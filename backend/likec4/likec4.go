@@ -94,7 +94,7 @@ type generator struct {
 }
 
 // Generate returns tdl.c4 and one <package id>.c4 holding the package
-// element and an element per declaration.
+// element, an element per declaration, and their relationships.
 func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Response, error) {
 	g := &generator{Session: emit.NewSession(req, "LikeC4")}
 
@@ -120,7 +120,13 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 		first = false
 		g.element(&b, d, kind)
 	}
-	b.WriteString("  }\n}\n")
+	b.WriteString("  }\n")
+	for _, d := range g.Own() {
+		if _, ok := elementKind(d); ok {
+			g.relationships(&b, id, d)
+		}
+	}
+	b.WriteString("}\n")
 
 	return g.Response([]*plugin.File{
 		{Path: SpecFile, Content: []byte(specification)},
@@ -169,6 +175,62 @@ func (g *generator) element(b *strings.Builder, d *ir.Decl, kind string) {
 		fmt.Fprintf(b, "      technology %s\n", quote(tech))
 	}
 	b.WriteString("    }\n")
+}
+
+// relationships writes one relationship from d for each other declaration
+// with an element that its fields, its variants' fields, or its newtype base
+// name, and one includes per mixin its fields came from.
+func (g *generator) relationships(b *strings.Builder, pkg string, d *ir.Decl) {
+	name := emit.LastSegment(d.GetMeta().GetName())
+	rel := func(kind, target, title, tech string) {
+		fmt.Fprintf(b, "\n  %s.%s -[%s]-> %s.%s", pkg, name, kind, pkg, target)
+		if title != "" {
+			b.WriteString(" " + quote(title))
+		}
+		if tech == "" {
+			b.WriteString("\n")
+			return
+		}
+		fmt.Fprintf(b, " {\n    technology %s\n  }\n", quote(tech))
+	}
+	refs := func(title string, owned bool, t *ir.ID) {
+		kind := "references"
+		if owned {
+			kind = "composes"
+		}
+		for _, ref := range g.TypeReferences(t) {
+			// LikeC4 refuses a relationship from an element to itself.
+			if ref != d && drawn(ref) {
+				rel(kind, emit.LastSegment(ref.GetMeta().GetName()), title, g.spell(t))
+			}
+		}
+	}
+
+	included := map[string]bool{}
+	for _, f := range d.Fields() {
+		if from := f.GetIncludedFrom(); from != nil {
+			if !included[from.GetName()] && drawn(g.Model.Decl(from)) {
+				included[from.GetName()] = true
+				rel("includes", emit.LastSegment(from.GetName()), "", "")
+			}
+			continue
+		}
+		refs(f.GetMeta().GetName(), f.GetOwned(), f.GetType())
+	}
+	for _, v := range d.GetEnumeration().GetVariants() {
+		for _, f := range v.GetFields() {
+			refs(v.GetMeta().GetName()+"."+f.GetMeta().GetName(), f.GetOwned(), f.GetType())
+		}
+	}
+	if nt := d.GetNewtype(); nt != nil {
+		refs("", false, nt.GetBase())
+	}
+}
+
+// drawn reports whether d has an element in this model's output.
+func drawn(d *ir.Decl) bool {
+	_, ok := elementKind(d)
+	return ok && emit.IsOwn(d)
 }
 
 // technology is a newtype's base, or a generic declaration's signature.
