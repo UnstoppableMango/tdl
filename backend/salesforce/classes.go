@@ -34,21 +34,24 @@ var primitives = map[string]string{
 }
 
 // class is a class or enum of a parsed class file and the declaration it
-// reads as.
+// reads as. An inner type's scope is its outer class's, so a type it
+// names resolves among the outer class's inner types first.
 type class struct {
-	file *plugin.File
-	src  *apex.File
-	name string
-	at   antlr.ParserRuleContext
-	enum apex.IEnumDeclarationContext
-	body *classBody // nil for an enum
-	sum  bool
+	file  *plugin.File
+	src   *apex.File
+	name  string
+	scope string
+	at    antlr.ParserRuleContext
+	enum  apex.IEnumDeclarationContext
+	body  *classBody // nil for an enum
+	sum   bool
 }
 
 // classBody is what a class body declares.
 type classBody struct {
 	fields  []field
 	other   []apex.IClassBodyDeclarationContext
+	inner   []apex.IClassBodyDeclarationContext
 	classes map[string]apex.IClassDeclarationContext
 	enums   map[string]apex.IEnumDeclarationContext
 }
@@ -80,7 +83,27 @@ func (r *reader) parseClasses() error {
 			return err
 		}
 		decl := src.Unit.TypeDeclaration()
-		r.parseType(names, &class{file: f, src: src, at: decl}, f.GetPath(), decl.AllModifier(), decl.ClassDeclaration(), decl.EnumDeclaration())
+		c := r.parseType(names, &class{file: f, src: src, at: decl}, f.GetPath(), decl.AllModifier(), decl.ClassDeclaration(), decl.EnumDeclaration())
+		if c == nil || c.body == nil || c.sum {
+			continue
+		}
+		for _, d := range c.body.inner {
+			m := d.MemberDeclaration()
+			var id string
+			if m.ClassDeclaration() != nil {
+				id = m.ClassDeclaration().Id().GetText()
+			} else {
+				id = m.EnumDeclaration().Id().GetText()
+			}
+			inner := &class{file: f, src: src, at: d, scope: c.scope}
+			if inner = r.parseType(names, inner, c.name+"."+id, d.AllModifier(), m.ClassDeclaration(), m.EnumDeclaration()); inner != nil {
+				r.Respell(emit.LossName, ctxPos(f, d), "%s.%s regenerates as a class of its own, %s", c.name, id, inner.name)
+			} else if key := c.scope + strings.ToLower(id); r.classes[key] == nil {
+				// A bare name in the outer class still names the inner
+				// type skipped, not a top-level one.
+				r.classes[key] = nil
+			}
+		}
 	}
 	return nil
 }
@@ -108,13 +131,13 @@ func (r *reader) parseType(names map[string]bool, c *class, what string, mods []
 		return nil
 	default:
 		id, c.body = cls.Id(), body(cls.ClassBody())
-		if c.sum = c.body.sum(); !c.sum && len(c.body.classes)+len(c.body.enums) > 0 {
-			r.Warn(emit.LossUnsupported, pos, "%s holds inner types in a shape generating does not write, so it is not read", what)
-			return nil
-		}
+		c.sum = c.scope == "" && c.body.sum()
 	}
 	api := id.GetText()
-	key := strings.ToLower(api)
+	key := c.scope + strings.ToLower(api)
+	if c.scope == "" {
+		c.scope = key + "."
+	}
 	c.name = emit.Pascal(api)
 	if r.taken(c.name) {
 		r.Directive(c.name+"Class", "name", reverse.StrLit(api))
@@ -156,8 +179,10 @@ func body(b apex.IClassBodyContext) *classBody {
 				out.other = append(out.other, d)
 			}
 		case m.ClassDeclaration() != nil:
+			out.inner = append(out.inner, d)
 			out.classes[strings.ToLower(m.ClassDeclaration().Id().GetText())] = m.ClassDeclaration()
 		case m.EnumDeclaration() != nil:
+			out.inner = append(out.inner, d)
 			out.enums[strings.ToLower(m.EnumDeclaration().Id().GetText())] = m.EnumDeclaration()
 		default:
 			out.other = append(out.other, d)
@@ -339,7 +364,7 @@ func (r *reader) members(c *class, owner string, b *classBody) []*ast.Field {
 		if typ == nil {
 			continue
 		}
-		if to := r.valueClass(f.typ); to != nil && r.reaches(to, c, map[*class]bool{}) {
+		if to := r.valueClass(c, f.typ); to != nil && r.reaches(to, c, map[*class]bool{}) {
 			typ.Optional = true
 		}
 		head := r.head(c, name, f.decl)
@@ -423,18 +448,31 @@ func isKeyword(name string) bool {
 	return keyword
 }
 
-// lookup is the class or enum t names, or nil when t names none read.
-func (r *reader) lookup(t apex.ITypeRefContext) *class {
-	if names := t.AllTypeName(); len(names) == 1 && t.ArraySubscripts().GetText() == "" && names[0].Id() != nil && names[0].TypeArguments() == nil {
-		return r.classes[strings.ToLower(names[0].Id().GetText())]
+// lookup is the class or enum t names from within c, or nil when t names
+// none read: Outer.Inner, or a bare name, which names one of the outer
+// class's inner types first.
+func (r *reader) lookup(c *class, t apex.ITypeRefContext) *class {
+	if t.ArraySubscripts().GetText() != "" {
+		return nil
 	}
-	return nil
+	var parts []string
+	for _, n := range t.AllTypeName() {
+		if n.Id() == nil || n.TypeArguments() != nil {
+			return nil
+		}
+		parts = append(parts, strings.ToLower(n.Id().GetText()))
+	}
+	key := strings.Join(parts, ".")
+	if inner, ok := r.classes[c.scope+key]; len(parts) == 1 && ok {
+		return inner
+	}
+	return r.classes[key]
 }
 
 // valueClass is the class t names when t is that class alone, not held
 // in a collection.
-func (r *reader) valueClass(t apex.ITypeRefContext) *class {
-	if to := r.lookup(t); to != nil && to.body != nil {
+func (r *reader) valueClass(c *class, t apex.ITypeRefContext) *class {
+	if to := r.lookup(c, t); to != nil && to.body != nil {
 		return to
 	}
 	return nil
@@ -452,7 +490,7 @@ func (r *reader) reaches(from, to *class, seen map[*class]bool) bool {
 	}
 	seen[from] = true
 	for _, f := range from.body.fields {
-		if next := r.valueClass(f.typ); next != nil && !isKeyword(f.id.GetText()) && r.reaches(next, to, seen) {
+		if next := r.valueClass(from, f.typ); next != nil && !isKeyword(f.id.GetText()) && r.reaches(next, to, seen) {
 			return true
 		}
 	}
@@ -462,7 +500,7 @@ func (r *reader) reaches(from, to *class, seen map[*class]bool) bool {
 // apexType is the type an Apex type reads as, or nil, having warned, when
 // it has none.
 func (r *reader) apexType(c *class, t apex.ITypeRefContext, pos *ir.Position) *ast.TypeRef {
-	if to := r.lookup(t); to != nil {
+	if to := r.lookup(c, t); to != nil {
 		return &ast.TypeRef{N: to.name}
 	}
 	names := t.AllTypeName()

@@ -252,11 +252,14 @@ Import reads the shapes generating writes:
 | a class of fields and auto properties | a value |
 | an enum | a fieldless enum, or the picklist's enum of the same name and values |
 | a class holding a `Kind` enum, a `kind` member, and an inner class and member per fielded variant | a fielded enum |
+| any other inner class or enum | a declaration of its own |
 
 Each member reads as `T`, without a warning, since every Apex variable may be null; generating reports the loss under `readback`.
 A member closing a cycle of classes reads as `T?`, since a value holding itself has no finite value.
 A mixin reads as a value.
 An auto property, `{ get; set; }`, reads as the field generating writes; one whose accessors are not a plain `get` and `set` still reads, with a `lossy.unsupported` warning, since it regenerates as a public field.
+An inner type is named for itself, and a bare name within its outer class names it before a top-level type; elsewhere `Outer.Inner` names it.
+Under `readback` it reports `lossy.name`, since it regenerates as a class of its own.
 `String`, `Integer`, `Long`, `Double`, `Decimal`, `Boolean`, `Blob`, `Datetime`, and `Date` read as `string`, `int32`, `int64`, `float64`, `decimal`, `bool`, `bytes`, `instant`, and `date`; `List<T>`, `Set<T>`, and `Map<K, V>` as `[T]`, `{T}`, and `{K -> V}`; `X__c` as the entity object `X__c` reads as; and a class's name as that class.
 An ApexDoc comment is a doc comment, and its `@deprecated` tag a deprecation.
 A class whose name an object's entity has reads as `<Name>Class` with `name("<Name>")`.
@@ -267,7 +270,7 @@ A shape generating never writes warns under `lossy.unsupported` and is not read,
 
 - a member of a standard type, such as `Id`, `Time`, `Object`, or `SObject`, an array, or a type not imported
 - a method, constructor, initializer, property with an accessor body, or `static` member, while the class keeps its fields; an initializer on a field warns `lossy.default` and keeps the field
-- an interface, an `abstract` or `virtual` class, a class that extends or implements a type, a class holding inner types in another shape, and a class or Apex enum named like a picklist's enum with other values or like another declaration, with every member naming it
+- an interface, an `abstract` or `virtual` class, a class that extends or implements a type, and a class or Apex enum named like a picklist's enum with other values or like another declaration, with every member naming it
 - a trigger
 - a class metadata file naming no API version
 
