@@ -124,54 +124,55 @@ namespace Tdl.Ir.V1 {
             "CzIQLnRkbC5pci52MS5QYXJhbVIGcGFyYW1zEigKBmZpZWxkcxgDIAMoCzIQ",
             "LnRkbC5pci52MS5GaWVsZFIGZmllbGRzEi8KCGNvbmZvcm1zGAQgAygLMhMu",
             "dGRsLmlyLnYxLkNsYXNzUmVmUghjb25mb3JtcxI1Cgtjb25zdHJhaW50cxgF",
-            "IAMoCzITLnRkbC5pci52MS5DbGFzc1JlZlILY29uc3RyYWludHMiyAEKBEVu",
+            "IAMoCzITLnRkbC5pci52MS5DbGFzc1JlZlILY29uc3RyYWludHMi3gEKBEVu",
             "dW0SKAoGcGFyYW1zGAEgAygLMhAudGRsLmlyLnYxLlBhcmFtUgZwYXJhbXMS",
             "LgoIdmFyaWFudHMYAiADKAsyEi50ZGwuaXIudjEuVmFyaWFudFIIdmFyaWFu",
             "dHMSLwoIY29uZm9ybXMYAyADKAsyEy50ZGwuaXIudjEuQ2xhc3NSZWZSCGNv",
             "bmZvcm1zEjUKC2NvbnN0cmFpbnRzGAQgAygLMhMudGRsLmlyLnYxLkNsYXNz",
-            "UmVmUgtjb25zdHJhaW50cyKOAQoHVmFyaWFudBIjCgRtZXRhGAEgASgLMg8u",
-            "dGRsLmlyLnYxLk1ldGFSBG1ldGESKAoGZmllbGRzGAIgAygLMhAudGRsLmly",
-            "LnYxLkZpZWxkUgZmaWVsZHMSNAoKZGlyZWN0aXZlcxgDIAMoCzIULnRkbC5p",
-            "ci52MS5EaXJlY3RpdmVSCmRpcmVjdGl2ZXMizAIKBUZpZWxkEiMKBG1ldGEY",
-            "ASABKAsyDy50ZGwuaXIudjEuTWV0YVIEbWV0YRIhCgR0eXBlGAIgASgLMg0u",
-            "dGRsLmlyLnYxLklEUgR0eXBlEhQKBW93bmVkGAQgASgIUgVvd25lZBI3Cgtj",
-            "b25zdHJhaW50cxgGIAMoCzIVLnRkbC5pci52MS5Db25zdHJhaW50Ugtjb25z",
-            "dHJhaW50cxI3Cg1kZWZhdWx0X3ZhbHVlGAcgASgLMhIudGRsLmlyLnYxLkxp",
-            "dGVyYWxSDGRlZmF1bHRWYWx1ZRI0CgpkaXJlY3RpdmVzGAggAygLMhQudGRs",
-            "LmlyLnYxLkRpcmVjdGl2ZVIKZGlyZWN0aXZlcxIyCg1pbmNsdWRlZF9mcm9t",
-            "GAUgASgLMg0udGRsLmlyLnYxLklEUgxpbmNsdWRlZEZyb21KBAgDEARSA2tl",
-            "eSJxCgVQYXJhbRISCgRuYW1lGAEgASgJUgRuYW1lEiMKBGtpbmQYAiABKAsy",
-            "Dy50ZGwuaXIudjEuS2luZFIEa2luZBIvCghwb3NpdGlvbhgDIAEoCzITLnRk",
-            "bC5pci52MS5Qb3NpdGlvblIIcG9zaXRpb24ifQoES2luZBInCgRhdG9tGAEg",
-            "ASgOMhMudGRsLmlyLnYxLktpbmRBdG9tUgRhdG9tEiUKBXBhcmVuGAIgASgL",
-            "Mg8udGRsLmlyLnYxLktpbmRSBXBhcmVuEiUKBWFycm93GAMgASgLMg8udGRs",
-            "LmlyLnYxLktpbmRSBWFycm93IqICCgRUeXBlEiEKBGN0b3IYASABKAsyDS50",
-            "ZGwuaXIudjEuSURSBGN0b3ISIQoEYXJncxgCIAMoCzINLnRkbC5pci52MS5J",
-            "RFIEYXJncxIuCgV3cm90ZRgDIAEoDjIYLnRkbC5pci52MS5TeW50YWN0aWNG",
-            "b3JtUgV3cm90ZRIvCghwb3NpdGlvbhgEIAEoCzITLnRkbC5pci52MS5Qb3Np",
-            "dGlvblIIcG9zaXRpb24SKQoFcGFyYW0YBSABKAsyEy50ZGwuaXIudjEuUGFy",
-            "YW1SZWZSBXBhcmFtEiUKBmV4dGVybhgGIAEoCzINLnRkbC5pci52MS5JRFIG",
-            "ZXh0ZXJuEiEKBHVuaXQYByABKAsyDS50ZGwuaXIudjEuSURSBHVuaXQiWQoI",
-            "UGFyYW1SZWYSEgoEbmFtZRgBIAEoCVIEbmFtZRIUCgVpbmRleBgCIAEoBVIF",
-            "aW5kZXgSIwoFb3duZXIYAyABKAsyDS50ZGwuaXIudjEuSURSBW93bmVyKucB",
-            "CgtMaXRlcmFsS2luZBIcChhMSVRFUkFMX0tJTkRfVU5TUEVDSUZJRUQQABIX",
-            "ChNMSVRFUkFMX0tJTkRfU1RSSU5HEAESFAoQTElURVJBTF9LSU5EX0lOVBAC",
-            "EhYKEkxJVEVSQUxfS0lORF9GTE9BVBADEhUKEUxJVEVSQUxfS0lORF9CT09M",
-            "EAQSFQoRTElURVJBTF9LSU5EX05BTUUQBRIWChJMSVRFUkFMX0tJTkRfUkVH",
-            "RVgQBhIVChFMSVRFUkFMX0tJTkRfTElTVBAHEhYKEkxJVEVSQUxfS0lORF9S",
-            "QU5HRRAIKm8KClN0cnVjdEtpbmQSGwoXU1RSVUNUX0tJTkRfVU5TUEVDSUZJ",
-            "RUQQABIWChJTVFJVQ1RfS0lORF9FTlRJVFkQARIVChFTVFJVQ1RfS0lORF9W",
-            "QUxVRRACEhUKEVNUUlVDVF9LSU5EX01JWElOEAMqTQoIS2luZEF0b20SGQoV",
-            "S0lORF9BVE9NX1VOU1BFQ0lGSUVEEAASEgoOS0lORF9BVE9NX1RZUEUQARIS",
-            "Cg5LSU5EX0FUT01fVU5JVBACKtQBCg1TeW50YWN0aWNGb3JtEh4KGlNZTlRB",
-            "Q1RJQ19GT1JNX1VOU1BFQ0lGSUVEEAASGAoUU1lOVEFDVElDX0ZPUk1fTkFN",
-            "RUQQARIbChdTWU5UQUNUSUNfRk9STV9CUkFDS0VUUxACEhkKFVNZTlRBQ1RJ",
-            "Q19GT1JNX0JSQUNFUxADEhgKFFNZTlRBQ1RJQ19GT1JNX0FSUk9XEAQSGwoX",
-            "U1lOVEFDVElDX0ZPUk1fUVVFU1RJT04QBRIaChZTWU5UQUNUSUNfRk9STV9P",
-            "Ul9OVUxMEAZCigEKDWNvbS50ZGwuaXIudjFCB0lyUHJvdG9aImdpdGh1Yi5j",
-            "b20vdW5zdG9wcGFibGVtYW5nby90ZGwvaXKiAgNUSViqAglUZGwuSXIuVjHK",
-            "AglUZGxcSXJcVjHiAhVUZGxcSXJcVjFcR1BCTWV0YWRhdGHqAgtUZGw6Okly",
-            "OjpWMZIDBwgC0j4CEAFiCGVkaXRpb25zcOkH"));
+            "UmVmUgtjb25zdHJhaW50cxIUCgV1bmlvbhgFIAEoCFIFdW5pb24ijgEKB1Zh",
+            "cmlhbnQSIwoEbWV0YRgBIAEoCzIPLnRkbC5pci52MS5NZXRhUgRtZXRhEigK",
+            "BmZpZWxkcxgCIAMoCzIQLnRkbC5pci52MS5GaWVsZFIGZmllbGRzEjQKCmRp",
+            "cmVjdGl2ZXMYAyADKAsyFC50ZGwuaXIudjEuRGlyZWN0aXZlUgpkaXJlY3Rp",
+            "dmVzIswCCgVGaWVsZBIjCgRtZXRhGAEgASgLMg8udGRsLmlyLnYxLk1ldGFS",
+            "BG1ldGESIQoEdHlwZRgCIAEoCzINLnRkbC5pci52MS5JRFIEdHlwZRIUCgVv",
+            "d25lZBgEIAEoCFIFb3duZWQSNwoLY29uc3RyYWludHMYBiADKAsyFS50ZGwu",
+            "aXIudjEuQ29uc3RyYWludFILY29uc3RyYWludHMSNwoNZGVmYXVsdF92YWx1",
+            "ZRgHIAEoCzISLnRkbC5pci52MS5MaXRlcmFsUgxkZWZhdWx0VmFsdWUSNAoK",
+            "ZGlyZWN0aXZlcxgIIAMoCzIULnRkbC5pci52MS5EaXJlY3RpdmVSCmRpcmVj",
+            "dGl2ZXMSMgoNaW5jbHVkZWRfZnJvbRgFIAEoCzINLnRkbC5pci52MS5JRFIM",
+            "aW5jbHVkZWRGcm9tSgQIAxAEUgNrZXkicQoFUGFyYW0SEgoEbmFtZRgBIAEo",
+            "CVIEbmFtZRIjCgRraW5kGAIgASgLMg8udGRsLmlyLnYxLktpbmRSBGtpbmQS",
+            "LwoIcG9zaXRpb24YAyABKAsyEy50ZGwuaXIudjEuUG9zaXRpb25SCHBvc2l0",
+            "aW9uIn0KBEtpbmQSJwoEYXRvbRgBIAEoDjITLnRkbC5pci52MS5LaW5kQXRv",
+            "bVIEYXRvbRIlCgVwYXJlbhgCIAEoCzIPLnRkbC5pci52MS5LaW5kUgVwYXJl",
+            "bhIlCgVhcnJvdxgDIAEoCzIPLnRkbC5pci52MS5LaW5kUgVhcnJvdyKiAgoE",
+            "VHlwZRIhCgRjdG9yGAEgASgLMg0udGRsLmlyLnYxLklEUgRjdG9yEiEKBGFy",
+            "Z3MYAiADKAsyDS50ZGwuaXIudjEuSURSBGFyZ3MSLgoFd3JvdGUYAyABKA4y",
+            "GC50ZGwuaXIudjEuU3ludGFjdGljRm9ybVIFd3JvdGUSLwoIcG9zaXRpb24Y",
+            "BCABKAsyEy50ZGwuaXIudjEuUG9zaXRpb25SCHBvc2l0aW9uEikKBXBhcmFt",
+            "GAUgASgLMhMudGRsLmlyLnYxLlBhcmFtUmVmUgVwYXJhbRIlCgZleHRlcm4Y",
+            "BiABKAsyDS50ZGwuaXIudjEuSURSBmV4dGVybhIhCgR1bml0GAcgASgLMg0u",
+            "dGRsLmlyLnYxLklEUgR1bml0IlkKCFBhcmFtUmVmEhIKBG5hbWUYASABKAlS",
+            "BG5hbWUSFAoFaW5kZXgYAiABKAVSBWluZGV4EiMKBW93bmVyGAMgASgLMg0u",
+            "dGRsLmlyLnYxLklEUgVvd25lcirnAQoLTGl0ZXJhbEtpbmQSHAoYTElURVJB",
+            "TF9LSU5EX1VOU1BFQ0lGSUVEEAASFwoTTElURVJBTF9LSU5EX1NUUklORxAB",
+            "EhQKEExJVEVSQUxfS0lORF9JTlQQAhIWChJMSVRFUkFMX0tJTkRfRkxPQVQQ",
+            "AxIVChFMSVRFUkFMX0tJTkRfQk9PTBAEEhUKEUxJVEVSQUxfS0lORF9OQU1F",
+            "EAUSFgoSTElURVJBTF9LSU5EX1JFR0VYEAYSFQoRTElURVJBTF9LSU5EX0xJ",
+            "U1QQBxIWChJMSVRFUkFMX0tJTkRfUkFOR0UQCCpvCgpTdHJ1Y3RLaW5kEhsK",
+            "F1NUUlVDVF9LSU5EX1VOU1BFQ0lGSUVEEAASFgoSU1RSVUNUX0tJTkRfRU5U",
+            "SVRZEAESFQoRU1RSVUNUX0tJTkRfVkFMVUUQAhIVChFTVFJVQ1RfS0lORF9N",
+            "SVhJThADKk0KCEtpbmRBdG9tEhkKFUtJTkRfQVRPTV9VTlNQRUNJRklFRBAA",
+            "EhIKDktJTkRfQVRPTV9UWVBFEAESEgoOS0lORF9BVE9NX1VOSVQQAiruAQoN",
+            "U3ludGFjdGljRm9ybRIeChpTWU5UQUNUSUNfRk9STV9VTlNQRUNJRklFRBAA",
+            "EhgKFFNZTlRBQ1RJQ19GT1JNX05BTUVEEAESGwoXU1lOVEFDVElDX0ZPUk1f",
+            "QlJBQ0tFVFMQAhIZChVTWU5UQUNUSUNfRk9STV9CUkFDRVMQAxIYChRTWU5U",
+            "QUNUSUNfRk9STV9BUlJPVxAEEhsKF1NZTlRBQ1RJQ19GT1JNX1FVRVNUSU9O",
+            "EAUSGgoWU1lOVEFDVElDX0ZPUk1fT1JfTlVMTBAGEhgKFFNZTlRBQ1RJQ19G",
+            "T1JNX1VOSU9OEAdCigEKDWNvbS50ZGwuaXIudjFCB0lyUHJvdG9aImdpdGh1",
+            "Yi5jb20vdW5zdG9wcGFibGVtYW5nby90ZGwvaXKiAgNUSViqAglUZGwuSXIu",
+            "VjHKAglUZGxcSXJcVjHiAhVUZGxcSXJcVjFcR1BCTWV0YWRhdGHqAgtUZGw6",
+            "OklyOjpWMZIDBwgC0j4CEAFiCGVkaXRpb25zcOkH"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Tdl.Ir.V1.LiteralKind), typeof(global::Tdl.Ir.V1.StructKind), typeof(global::Tdl.Ir.V1.KindAtom), typeof(global::Tdl.Ir.V1.SyntacticForm), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -202,7 +203,7 @@ namespace Tdl.Ir.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Range), global::Tdl.Ir.V1.Range.Parser, new[]{ "Low", "High" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Constraint), global::Tdl.Ir.V1.Constraint.Parser, new[]{ "Name", "Args", "Position", "From" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Struct), global::Tdl.Ir.V1.Struct.Parser, new[]{ "Kind", "Params", "Fields", "Conforms", "Constraints" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Enum), global::Tdl.Ir.V1.Enum.Parser, new[]{ "Params", "Variants", "Conforms", "Constraints" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Enum), global::Tdl.Ir.V1.Enum.Parser, new[]{ "Params", "Variants", "Conforms", "Constraints", "Union" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Variant), global::Tdl.Ir.V1.Variant.Parser, new[]{ "Meta", "Fields", "Directives" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Field), global::Tdl.Ir.V1.Field.Parser, new[]{ "Meta", "Type", "Owned", "Constraints", "DefaultValue", "Directives", "IncludedFrom" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Param), global::Tdl.Ir.V1.Param.Parser, new[]{ "Name", "Kind", "Position" }, null, null, null, null),
@@ -296,6 +297,10 @@ namespace Tdl.Ir.V1 {
     /// T | null
     /// </summary>
     [pbr::OriginalName("SYNTACTIC_FORM_OR_NULL")] OrNull = 6,
+    /// <summary>
+    /// A | B
+    /// </summary>
+    [pbr::OriginalName("SYNTACTIC_FORM_UNION")] Union = 7,
   }
 
   #endregion
@@ -8977,6 +8982,7 @@ namespace Tdl.Ir.V1 {
       variants_ = other.variants_.Clone();
       conforms_ = other.conforms_.Clone();
       constraints_ = other.constraints_.Clone();
+      union_ = other.union_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -9030,6 +9036,21 @@ namespace Tdl.Ir.V1 {
       get { return constraints_; }
     }
 
+    /// <summary>Field number for the "union" field.</summary>
+    public const int UnionFieldNumber = 5;
+    private bool union_;
+    /// <summary>
+    /// synthesized from `A | B`; each variant holds one field named value
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Union {
+      get { return union_; }
+      set {
+        union_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -9049,6 +9070,7 @@ namespace Tdl.Ir.V1 {
       if(!variants_.Equals(other.variants_)) return false;
       if(!conforms_.Equals(other.conforms_)) return false;
       if(!constraints_.Equals(other.constraints_)) return false;
+      if (Union != other.Union) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -9060,6 +9082,7 @@ namespace Tdl.Ir.V1 {
       hash ^= variants_.GetHashCode();
       hash ^= conforms_.GetHashCode();
       hash ^= constraints_.GetHashCode();
+      if (Union != false) hash ^= Union.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -9082,6 +9105,10 @@ namespace Tdl.Ir.V1 {
       variants_.WriteTo(output, _repeated_variants_codec);
       conforms_.WriteTo(output, _repeated_conforms_codec);
       constraints_.WriteTo(output, _repeated_constraints_codec);
+      if (Union != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(Union);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -9096,6 +9123,10 @@ namespace Tdl.Ir.V1 {
       variants_.WriteTo(ref output, _repeated_variants_codec);
       conforms_.WriteTo(ref output, _repeated_conforms_codec);
       constraints_.WriteTo(ref output, _repeated_constraints_codec);
+      if (Union != false) {
+        output.WriteRawTag(40);
+        output.WriteBool(Union);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -9110,6 +9141,9 @@ namespace Tdl.Ir.V1 {
       size += variants_.CalculateSize(_repeated_variants_codec);
       size += conforms_.CalculateSize(_repeated_conforms_codec);
       size += constraints_.CalculateSize(_repeated_constraints_codec);
+      if (Union != false) {
+        size += 1 + 1;
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -9126,6 +9160,9 @@ namespace Tdl.Ir.V1 {
       variants_.Add(other.variants_);
       conforms_.Add(other.conforms_);
       constraints_.Add(other.constraints_);
+      if (other.Union != false) {
+        Union = other.Union;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -9161,6 +9198,10 @@ namespace Tdl.Ir.V1 {
             constraints_.AddEntriesFrom(input, _repeated_constraints_codec);
             break;
           }
+          case 40: {
+            Union = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -9194,6 +9235,10 @@ namespace Tdl.Ir.V1 {
           }
           case 34: {
             constraints_.AddEntriesFrom(ref input, _repeated_constraints_codec);
+            break;
+          }
+          case 40: {
+            Union = input.ReadBool();
             break;
           }
         }

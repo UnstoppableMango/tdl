@@ -2018,10 +2018,3 @@ func TestParenthesesLowerToTheirType(t *testing.T) {
 		t.Errorf("diagnostics = %v", diags)
 	}
 }
-
-func TestUnionsDoNotLowerYet(t *testing.T) {
-	diags := lowerDiags(t, "type A {\n  x: string | int\n}\n")
-	if len(diags) != 1 || !strings.Contains(diags[0].Error(), "an anonymous union is not lowered yet") {
-		t.Errorf("diagnostics = %v", diags)
-	}
-}

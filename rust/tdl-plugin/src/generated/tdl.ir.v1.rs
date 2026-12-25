@@ -276,6 +276,8 @@ pub enum SyntacticForm {
     SYNTACTIC_FORM_QUESTION = 5i32,
     /// T | null
     SYNTACTIC_FORM_OR_NULL = 6i32,
+    /// A | B
+    SYNTACTIC_FORM_UNION = 7i32,
 }
 impl SyntacticForm {
     ///Idiomatic alias for [`Self::SYNTACTIC_FORM_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -299,6 +301,9 @@ impl SyntacticForm {
     ///Idiomatic alias for [`Self::SYNTACTIC_FORM_OR_NULL`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const OrNull: Self = Self::SYNTACTIC_FORM_OR_NULL;
+    ///Idiomatic alias for [`Self::SYNTACTIC_FORM_UNION`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Union: Self = Self::SYNTACTIC_FORM_UNION;
 }
 impl ::core::default::Default for SyntacticForm {
     fn default() -> Self {
@@ -315,6 +320,7 @@ impl ::buffa::Enumeration for SyntacticForm {
             4i32 => ::core::option::Option::Some(Self::SYNTACTIC_FORM_ARROW),
             5i32 => ::core::option::Option::Some(Self::SYNTACTIC_FORM_QUESTION),
             6i32 => ::core::option::Option::Some(Self::SYNTACTIC_FORM_OR_NULL),
+            7i32 => ::core::option::Option::Some(Self::SYNTACTIC_FORM_UNION),
             _ => ::core::option::Option::None,
         }
     }
@@ -330,6 +336,7 @@ impl ::buffa::Enumeration for SyntacticForm {
             Self::SYNTACTIC_FORM_ARROW => "SYNTACTIC_FORM_ARROW",
             Self::SYNTACTIC_FORM_QUESTION => "SYNTACTIC_FORM_QUESTION",
             Self::SYNTACTIC_FORM_OR_NULL => "SYNTACTIC_FORM_OR_NULL",
+            Self::SYNTACTIC_FORM_UNION => "SYNTACTIC_FORM_UNION",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -355,6 +362,9 @@ impl ::buffa::Enumeration for SyntacticForm {
             "SYNTACTIC_FORM_OR_NULL" => {
                 ::core::option::Option::Some(Self::SYNTACTIC_FORM_OR_NULL)
             }
+            "SYNTACTIC_FORM_UNION" => {
+                ::core::option::Option::Some(Self::SYNTACTIC_FORM_UNION)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -367,6 +377,7 @@ impl ::buffa::Enumeration for SyntacticForm {
             Self::SYNTACTIC_FORM_ARROW,
             Self::SYNTACTIC_FORM_QUESTION,
             Self::SYNTACTIC_FORM_OR_NULL,
+            Self::SYNTACTIC_FORM_UNION,
         ]
     }
 }
@@ -5768,6 +5779,10 @@ pub struct Enum {
     pub conforms: ::buffa::alloc::vec::Vec<ClassRef>,
     /// Field 4: `constraints`
     pub constraints: ::buffa::alloc::vec::Vec<ClassRef>,
+    /// synthesized from `A | B`; each variant holds one field named value
+    ///
+    /// Field 5: `union`
+    pub union: bool,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -5778,6 +5793,7 @@ impl ::core::fmt::Debug for Enum {
             .field("variants", &self.variants)
             .field("conforms", &self.conforms)
             .field("constraints", &self.constraints)
+            .field("union", &self.union)
             .finish()
     }
 }
@@ -5840,6 +5856,9 @@ impl ::buffa::Message for Enum {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.union {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -5881,6 +5900,9 @@ impl ::buffa::Message for Enum {
                 buf,
             );
             v.write_to(__cache, buf);
+        }
+        if self.union {
+            ::buffa::types::put_bool_field(5u32, self.union, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -5943,6 +5965,13 @@ impl ::buffa::Message for Enum {
                 ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
                 self.constraints.push(elem);
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.union = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -5955,6 +5984,7 @@ impl ::buffa::Message for Enum {
         self.variants.clear();
         self.conforms.clear();
         self.constraints.clear();
+        self.union = false;
         self.__buffa_unknown_fields.clear();
     }
 }

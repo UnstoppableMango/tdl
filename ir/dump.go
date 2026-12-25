@@ -215,6 +215,9 @@ func declLine(decl *Decl) string {
 		kind = "unlowered"
 	}
 	line := kind + " " + name
+	if decl.GetEnumeration().GetUnion() {
+		line += "  union"
+	}
 	for _, dir := range decl.GetDirectives() {
 		line += "  " + directiveText(dir)
 	}
@@ -334,6 +337,13 @@ func (d *dumper) render(t *Type) string {
 	}
 
 	name := t.GetCtor().GetName()
+	if t.GetWrote() == SyntacticForm_SYNTACTIC_FORM_UNION {
+		var alts []string
+		for _, v := range d.model.Decl(t.GetCtor()).GetEnumeration().GetVariants() {
+			alts = append(alts, d.render(d.model.Type(v.GetFields()[0].GetType())))
+		}
+		name = strings.Join(alts, " | ")
+	}
 	if p := t.GetParam(); p != nil {
 		name = p.GetName()
 	}
@@ -398,6 +408,8 @@ func form(f SyntacticForm) string {
 		return "T?"
 	case SyntacticForm_SYNTACTIC_FORM_OR_NULL:
 		return "T | null"
+	case SyntacticForm_SYNTACTIC_FORM_UNION:
+		return "A | B"
 	}
 	return "unspecified"
 }

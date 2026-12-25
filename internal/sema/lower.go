@@ -75,6 +75,9 @@ func lowerFile(file *ast.File, cfg config) *lowerer {
 		externs:  map[string]int32{},
 		depDecls: map[string][]*ir.Directive{},
 		depFiles: map[string]*ast.File{},
+		sources:  map[int32]ast.Decl{},
+		lowered:  map[int32]bool{},
+		unions:   map[string]*ir.ID{},
 		deps:     cfg.deps,
 		loader:   cfg.loader,
 		cfg:      cfg,
@@ -82,6 +85,7 @@ func lowerFile(file *ast.File, cfg config) *lowerer {
 	l.file = newScope(l.loadPrelude(cfg))
 	l.scope = l.file
 	l.preludeDecls = len(l.model.GetDecls())
+	l.fileDecls = len(file.Decls)
 
 	// Recording starts after the prelude, so its references are not indexed.
 	l.refs = cfg.refs
@@ -149,8 +153,12 @@ type lowerer struct {
 	deps     map[string]*lowerer        // package to its lowered dependency, nil while it is lowered
 	loader   Loader
 	cfg      config
+	sources  map[int32]ast.Decl // Model.decls index to the declaration lowered into it
+	lowered  map[int32]bool     // the declarations lowering has started on
+	unions   map[string]*ir.ID  // a union's sorted alternative keys to its synthesized enum
 	// preludeDecls is how many of Model.decls the prelude declares.
 	preludeDecls int
+	fileDecls    int    // how many declarations the file wrote, of every kind
 	file         *scope // the file's declarations
 	scope        *scope // the scope a type reference resolves against
 	diags        Diagnostics
@@ -174,6 +182,7 @@ func (l *lowerer) collect(file *ast.File) {
 			l.diags.add(decl, "%s is declared twice, first at %s", name, prev.pos)
 			continue
 		}
+		l.sources[idx] = decl
 		l.model.Decls = append(l.model.Decls, &ir.Decl{Meta: metaOf(decl.Head(), i)})
 	}
 }
@@ -201,8 +210,18 @@ func (l *lowerer) lower(file *ast.File) {
 		if !ok || b.pos != decl.Pos() {
 			continue // a duplicate, already reported
 		}
-		l.setNode(l.model.Decl(b.id), decl)
+		l.lowerDecl(b.id, decl)
 	}
+}
+
+// lowerDecl lowers a collected declaration once. A union lowers an alias it
+// holds ahead of its turn, to learn what the alias names.
+func (l *lowerer) lowerDecl(id *ir.ID, decl ast.Decl) {
+	if l.lowered[id.GetIndex()] {
+		return
+	}
+	l.lowered[id.GetIndex()] = true
+	l.setNode(l.model.Decl(id), decl)
 }
 
 // declID returns the ID of a collected declaration by name.

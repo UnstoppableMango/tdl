@@ -438,6 +438,19 @@ type Order {
 ```
 
 A union is a set, so `A | B` and `B | A` are the same type.
+Duplicates collapse, a union inside a union flattens, and an alias of a union flattens where it is used, so `alias Funds = Card | Bank` makes `Funds | Credit` the union of three.
+Alternatives are compared after aliases expand, and two fields that spell the same set have the same type.
+
+An alternative is a declaration, a primitive, a collection, or an applied generic.
+A class, a unit, and a type that mentions a type parameter are not alternatives.
+A union has at least two alternatives, so `string | string` is an error.
+
+A union is an enum with one variant per alternative.
+Each variant is named for its alternative: `Card` for a declaration, `String` for a primitive, `ItemList` for `[Item]`, `ItemSet` for `{Item}`, `StringIntMap` for `{string -> int}`, and `ItemPage` for `Page<Item>`.
+The enum is named by joining its variants' names, sorted, with `Or`, so `Card | Bank` is `BankOrCard`.
+Nothing can name the enum, so it conforms to no class and no target path reaches it.
+
+A union follows an enum's [recursion](#recursion) rule: it has a finite value when some alternative has one.
 
 `?` binds to one type, so an optional union is parenthesized: `(A | B)?`.
 `A | B?` and `A? | B` are errors that name the parenthesized form.

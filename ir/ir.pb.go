@@ -213,6 +213,7 @@ const (
 	SyntacticForm_SYNTACTIC_FORM_ARROW       SyntacticForm = 4 // {K -> V}
 	SyntacticForm_SYNTACTIC_FORM_QUESTION    SyntacticForm = 5 // T?
 	SyntacticForm_SYNTACTIC_FORM_OR_NULL     SyntacticForm = 6 // T | null
+	SyntacticForm_SYNTACTIC_FORM_UNION       SyntacticForm = 7 // A | B
 )
 
 // Enum value maps for SyntacticForm.
@@ -225,6 +226,7 @@ var (
 		4: "SYNTACTIC_FORM_ARROW",
 		5: "SYNTACTIC_FORM_QUESTION",
 		6: "SYNTACTIC_FORM_OR_NULL",
+		7: "SYNTACTIC_FORM_UNION",
 	}
 	SyntacticForm_value = map[string]int32{
 		"SYNTACTIC_FORM_UNSPECIFIED": 0,
@@ -234,6 +236,7 @@ var (
 		"SYNTACTIC_FORM_ARROW":       4,
 		"SYNTACTIC_FORM_QUESTION":    5,
 		"SYNTACTIC_FORM_OR_NULL":     6,
+		"SYNTACTIC_FORM_UNION":       7,
 	}
 )
 
@@ -2269,6 +2272,7 @@ type Enum struct {
 	Variants      []*Variant             `protobuf:"bytes,2,rep,name=variants" json:"variants,omitempty"`
 	Conforms      []*ClassRef            `protobuf:"bytes,3,rep,name=conforms" json:"conforms,omitempty"`
 	Constraints   []*ClassRef            `protobuf:"bytes,4,rep,name=constraints" json:"constraints,omitempty"`
+	Union         bool                   `protobuf:"varint,5,opt,name=union" json:"union,omitempty"` // synthesized from `A | B`; each variant holds one field named value
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2329,6 +2333,13 @@ func (x *Enum) GetConstraints() []*ClassRef {
 		return x.Constraints
 	}
 	return nil
+}
+
+func (x *Enum) GetUnion() bool {
+	if x != nil {
+		return x.Union
+	}
+	return false
 }
 
 // Variant is one alternative in an Enum.
@@ -2926,12 +2937,13 @@ const file_tdl_ir_v1_ir_proto_rawDesc = "" +
 	"\x06params\x18\x02 \x03(\v2\x10.tdl.ir.v1.ParamR\x06params\x12(\n" +
 	"\x06fields\x18\x03 \x03(\v2\x10.tdl.ir.v1.FieldR\x06fields\x12/\n" +
 	"\bconforms\x18\x04 \x03(\v2\x13.tdl.ir.v1.ClassRefR\bconforms\x125\n" +
-	"\vconstraints\x18\x05 \x03(\v2\x13.tdl.ir.v1.ClassRefR\vconstraints\"\xc8\x01\n" +
+	"\vconstraints\x18\x05 \x03(\v2\x13.tdl.ir.v1.ClassRefR\vconstraints\"\xde\x01\n" +
 	"\x04Enum\x12(\n" +
 	"\x06params\x18\x01 \x03(\v2\x10.tdl.ir.v1.ParamR\x06params\x12.\n" +
 	"\bvariants\x18\x02 \x03(\v2\x12.tdl.ir.v1.VariantR\bvariants\x12/\n" +
 	"\bconforms\x18\x03 \x03(\v2\x13.tdl.ir.v1.ClassRefR\bconforms\x125\n" +
-	"\vconstraints\x18\x04 \x03(\v2\x13.tdl.ir.v1.ClassRefR\vconstraints\"\x8e\x01\n" +
+	"\vconstraints\x18\x04 \x03(\v2\x13.tdl.ir.v1.ClassRefR\vconstraints\x12\x14\n" +
+	"\x05union\x18\x05 \x01(\bR\x05union\"\x8e\x01\n" +
 	"\aVariant\x12#\n" +
 	"\x04meta\x18\x01 \x01(\v2\x0f.tdl.ir.v1.MetaR\x04meta\x12(\n" +
 	"\x06fields\x18\x02 \x03(\v2\x10.tdl.ir.v1.FieldR\x06fields\x124\n" +
@@ -2987,7 +2999,7 @@ const file_tdl_ir_v1_ir_proto_rawDesc = "" +
 	"\bKindAtom\x12\x19\n" +
 	"\x15KIND_ATOM_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eKIND_ATOM_TYPE\x10\x01\x12\x12\n" +
-	"\x0eKIND_ATOM_UNIT\x10\x02*\xd4\x01\n" +
+	"\x0eKIND_ATOM_UNIT\x10\x02*\xee\x01\n" +
 	"\rSyntacticForm\x12\x1e\n" +
 	"\x1aSYNTACTIC_FORM_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14SYNTACTIC_FORM_NAMED\x10\x01\x12\x1b\n" +
@@ -2995,7 +3007,8 @@ const file_tdl_ir_v1_ir_proto_rawDesc = "" +
 	"\x15SYNTACTIC_FORM_BRACES\x10\x03\x12\x18\n" +
 	"\x14SYNTACTIC_FORM_ARROW\x10\x04\x12\x1b\n" +
 	"\x17SYNTACTIC_FORM_QUESTION\x10\x05\x12\x1a\n" +
-	"\x16SYNTACTIC_FORM_OR_NULL\x10\x06B\x8a\x01\n" +
+	"\x16SYNTACTIC_FORM_OR_NULL\x10\x06\x12\x18\n" +
+	"\x14SYNTACTIC_FORM_UNION\x10\aB\x8a\x01\n" +
 	"\rcom.tdl.ir.v1B\aIrProtoZ\"github.com/unstoppablemango/tdl/ir\xa2\x02\x03TIX\xaa\x02\tTdl.Ir.V1\xca\x02\tTdl\\Ir\\V1\xe2\x02\x15Tdl\\Ir\\V1\\GPBMetadata\xea\x02\vTdl::Ir::V1\x92\x03\a\xd2>\x02\x10\x01\b\x02b\beditionsp\xe9\a"
 
 var (

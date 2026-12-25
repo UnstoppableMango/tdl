@@ -99,7 +99,7 @@ type ordered struct {
 func (u *unlowerer) decls() []ast.Decl {
 	var items []ordered
 	for _, d := range u.model.GetDecls() {
-		if own(d) {
+		if own(d) && !d.GetEnumeration().GetUnion() {
 			items = append(items, ordered{d.GetMeta().GetOrder(), u.decl(d)})
 		}
 	}
@@ -341,6 +341,9 @@ func (u *unlowerer) typeRef(id *ir.ID) *ast.TypeRef {
 		// `T?` follows `T` and precedes `| null`.
 		if len(args) == 1 {
 			if inner := u.typeRef(args[0]); !inner.Optional && !inner.Nullable {
+				if inner.Union != nil {
+					inner = &ast.TypeRef{Paren: inner}
+				}
 				inner.Optional = true
 				return inner
 			}
@@ -352,6 +355,12 @@ func (u *unlowerer) typeRef(id *ir.ID) *ast.TypeRef {
 				return inner
 			}
 		}
+	case ir.SyntacticForm_SYNTACTIC_FORM_UNION:
+		out := &ast.TypeRef{}
+		for _, v := range u.model.Decl(t.GetCtor()).GetEnumeration().GetVariants() {
+			out.Union = append(out.Union, u.typeRef(v.GetFields()[0].GetType()))
+		}
+		return out
 	}
 
 	out := &ast.TypeRef{Args: u.typeArgs(args)}
