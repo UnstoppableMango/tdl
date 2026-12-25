@@ -74,11 +74,12 @@ func TestRequestsFatalDirective(t *testing.T) {
 	}
 }
 
-// A fatal analysis problem drops the block.
+// A fatal analysis problem yields no request, and is reported once
+// however many blocks the target has.
 func TestRequestsFatalAnalysis(t *testing.T) {
-	src := strings.Replace(twoBlocks, "cents: int64", "code: string where { length(8..2) }", 1)
+	src := strings.Replace(strings.Replace(twoBlocks, "cents: int64", "code: string where { length(8..2) }", 1), "bogus", "", 1)
 	jobs, diags := gen.Requests(lowerSource(t, "requests.tdl", src), (&fickle{}).Describe(), "fickle", "", nil, dirs(t))
-	if len(jobs) != 0 || !host.Fatal(diags) {
+	if len(jobs) != 0 || len(diags) != 1 || !host.Fatal(diags) {
 		t.Errorf("jobs = %v, diagnostics = %v", jobs, diags)
 	}
 }

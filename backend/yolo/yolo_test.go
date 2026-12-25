@@ -1,6 +1,7 @@
 package yolo_test
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"flag"
@@ -98,8 +99,8 @@ func caseRequest(t *testing.T, dir string) *plugin.Request {
 		t.Fatalf("lowering: %v", diags.Error())
 	}
 	out := filepath.Join(dir, "out")
-	if targets, err := gen.Targets(model, ""); err == nil {
-		out = targets[0].Out
+	if blocks := model.GetTargets(); len(blocks) > 0 {
+		out = cmp.Or(gen.Out(blocks[0]), out)
 	}
 	req, problems := analysis.Request(model, yolo.Backend{}.Describe(), yolo.Name, out)
 	if len(problems) > 0 {

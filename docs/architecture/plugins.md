@@ -91,7 +91,9 @@ One message carries everything:
 - a dry-run flag
 - the analysis: each type resolved to the prelude's shapes, and what each declaration names, per [plugin-sdk.md](plugin-sdk.md#analysis)
 
-`gen.Requests` (`internal/gen/requests.go`) builds one per block of a model for a target: it checks the directives once, analyzes the model per block, and adds what a nondeterministic backend needs (see [Nondeterministic backends](#nondeterministic-backends)), dropping a block on a fatal diagnostic; `tdl request` builds through it.
+`gen.Requests` (`internal/gen/requests.go`) builds one per block of a model for a target: it checks the directives once, analyzes the model per block, and adds what a nondeterministic backend needs (see [Nondeterministic backends](#nondeterministic-backends)); a fatal directive or analysis problem yields no request, reported once, and a block whose dependencies cannot be read is dropped.
+`tdl gen` and `tdl request` both build through it, and `gen.Run` takes one of its requests rather than the model, so no backend sees a request that skipped a step.
+`tdl gen` builds every block of a target before running any, so a fatal diagnostic in one block writes none of that target's files.
 Nothing in a request travels in argv or environment variables, so there is one versioned message to keep compatible.
 The environment says only where to connect: `TDL_PLUGIN_SOCKET`, per [grpc-transport.md](https://github.com/UnstoppableMango/tdl/blob/fc0682d/docs/design/grpc-transport.md#the-environment).
 

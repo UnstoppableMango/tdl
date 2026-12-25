@@ -414,3 +414,55 @@ func TestGenReportsModelProblems(t *testing.T) {
 		})
 	}
 }
+
+// writeTwoBlocks writes a model with two checked blocks, the first into a
+// and the second into b, and returns its path.
+func writeTwoBlocks(t *testing.T, first, second string) string {
+	t.Helper()
+	dir := t.TempDir()
+	path := filepath.Join(dir, "m.tdl")
+	src := "package p\n\nprimitive string\n\ntype E {\n  id: string\n}\n\n" +
+		"target checked for p {\n  out(\"a\")\n" + first + "}\n\n" +
+		"target checked for p {\n  out(\"b\")\n" + second + "}\n"
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatalf("writing the fixture: %v", err)
+	}
+	return path
+}
+
+// A fatal problem in a target's second block stops the target before its
+// first block writes.
+func TestGenWritesNoBlockOfAFailingTarget(t *testing.T) {
+	// post names a command no tdl.toml declares.
+	path := writeTwoBlocks(t, "", "  post(\"nope\")\n")
+	if _, _, err := run(t, genCmd(directiveResolver), path); err == nil {
+		t.Fatal("gen accepted a post naming no command")
+	}
+	if _, err := os.Stat(filepath.Join(filepath.Dir(path), "a")); err == nil {
+		t.Error("gen wrote the first block's output")
+	}
+}
+
+// A directive problem is reported once, however many blocks its target has.
+func TestGenReportsADirectiveOnceAcrossBlocks(t *testing.T) {
+	path := writeTwoBlocks(t, "  bogus\n", "")
+	_, errOut, err := run(t, genCmd(directiveResolver), path)
+	if err != nil {
+		t.Fatalf("gen: %v\n%s", err, errOut)
+	}
+	if n := strings.Count(errOut, "does not declare the directive bogus"); n != 1 {
+		t.Errorf("bogus is reported %d times, want once:\n%s", n, errOut)
+	}
+}
+
+// A block with no out directive is refused when -o is not given.
+func TestGenRefusesABlockWithNoOut(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "m.tdl")
+	if err := os.WriteFile(path, []byte("package p\n\ntarget debug for p {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, errOut, err := run(t, newGenCmd(), path)
+	if err == nil || !strings.Contains(errOut, "no out directive") {
+		t.Errorf("err = %v, stderr = %q, want a missing out", err, errOut)
+	}
+}

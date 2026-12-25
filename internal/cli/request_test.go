@@ -15,17 +15,6 @@ import (
 	"github.com/unstoppablemango/tdl/plugin"
 )
 
-// recorder keeps every request gen sends it and writes nothing.
-type recorder struct {
-	plugin.Backend
-	requests *[]*plugin.Request
-}
-
-func (r recorder) Generate(_ context.Context, req *plugin.Request) (*plugin.Response, error) {
-	*r.requests = append(*r.requests, req)
-	return &plugin.Response{}, nil
-}
-
 // described is a backend tdl has neither compiled in nor found on PATH.
 type described struct{ plugin.Description }
 
@@ -88,41 +77,6 @@ func overlay(t *testing.T, pairs ...string) []byte {
 		t.Fatal(err)
 	}
 	return buf.Bytes()
-}
-
-// request sends each target in the smoke model what gen sends it.
-func TestRequestMatchesGen(t *testing.T) {
-	src, err := os.ReadFile("../../testdata/gen/smoke/source.tdl")
-	if err != nil {
-		t.Fatal(err)
-	}
-	// gen writes beside the source, so it runs over a copy.
-	path := filepath.Join(t.TempDir(), "source.tdl")
-	if err := os.WriteFile(path, src, 0o644); err != nil {
-		t.Fatal(err)
-	}
-
-	targets := []string{"csharp", "protobuf", "typescript", "haskell"}
-	for _, target := range targets {
-		t.Run(target, func(t *testing.T) {
-			var sent []*plugin.Request
-			resolve := func(name string) (plugin.Backend, error) {
-				b, err := testResolver(name)
-				return recorder{b, &sent}, err
-			}
-			if _, errOut, err := run(t, genCmd(resolve), "--target", target, path); err != nil {
-				t.Fatalf("gen: %v\n%s", err, errOut)
-			}
-
-			set := runRequest(t, nil, target, path)
-			if len(sent) != 1 || len(set.GetRequests()) != 1 {
-				t.Fatalf("gen sent %d requests and request wrote %d, want 1 each", len(sent), len(set.GetRequests()))
-			}
-			if !proto.Equal(sent[0], set.GetRequests()[0]) {
-				t.Error("request wrote a different request from the one gen sent")
-			}
-		})
-	}
 }
 
 // An overlay text is read in place of the file on disk, both for a file

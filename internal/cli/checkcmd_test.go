@@ -156,11 +156,11 @@ func TestGenCheckErrors(t *testing.T) {
 		},
 		{
 			"on a declaration", "  Order => check(\"ok\")\n", "[check]\nok = \"true\"\n",
-			[]string{"target debug uses a directive incorrectly", "error: check "},
+			[]string{"target debug cannot be generated from this model", "error: check "},
 		},
 		{
 			"no arguments", "  check()\n", "[check]\nok = \"true\"\n",
-			[]string{"target debug uses a directive incorrectly", "error: check "},
+			[]string{"target debug cannot be generated from this model", "error: check "},
 		},
 	}
 	for _, tc := range cases {

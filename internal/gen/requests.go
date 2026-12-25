@@ -1,6 +1,8 @@
 package gen
 
 import (
+	"google.golang.org/protobuf/proto"
+
 	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/host"
 	"github.com/unstoppablemango/tdl/internal/output"
@@ -22,7 +24,8 @@ type Job struct {
 // directives once and adding what Depend does for a nondeterministic
 // backend given a loader. A non-empty out overrides each block's, and a
 // model with no block for the target gets one request with no block.
-// The diagnostics come back unsilenced; a fatal one drops what it is in.
+// The diagnostics come back unsilenced. A fatal directive or analysis
+// problem yields no requests, and a failed Depend drops its block.
 func Requests(model *ir.Model, desc plugin.Description, target, out string, loader sema.Loader, dirs *output.Dirs) ([]Job, []*plugin.Diagnostic) {
 	diags := host.CheckDirectives(target, model, desc)
 	if host.Fatal(diags) {
@@ -38,16 +41,19 @@ func Requests(model *ir.Model, desc plugin.Description, target, out string, load
 		blocks = []*ir.TargetBlock{nil}
 	}
 
+	// The analysis reads the model, not the block, so it runs once and
+	// each block's request differs only in its out.
+	base, problems := analysis.Request(model, desc, target, "")
+	diags = append(diags, problems...)
+	if host.Fatal(problems) {
+		return nil, diags
+	}
+
 	var jobs []Job
 	for _, block := range blocks {
-		dir := out
-		if dir == "" {
-			dir = Out(block)
-		}
-		req, problems := analysis.Request(model, desc, target, dir)
-		diags = append(diags, problems...)
-		if host.Fatal(problems) {
-			continue
+		req := proto.CloneOf(base)
+		if req.Out = out; out == "" {
+			req.Out = Out(block)
 		}
 		job := Job{Block: block, Request: req}
 		if desc.Nondeterministic && loader != nil {
