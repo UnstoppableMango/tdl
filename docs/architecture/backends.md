@@ -57,6 +57,8 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   See `docs/architecture/typescript-content-mapper.md`.
 - `backend/jsonschema`: one `.schema.json` document per model, every declaration under `$defs`.
   A fielded enum is a `oneOf` discriminated on `kind`, as in TypeScript; a newtype is a definition with its own constraints, and a base newtype is a `$ref`.
+  A union is a definition holding a `oneOf`: a struct alternative is an `allOf` of its `$ref` and its discriminant, a fielded enum alternative is an object of its discriminant and a `value`, and any other alternative is its type.
+  A closed struct refuses the discriminant, so a union naming one warns and is skipped.
   `where` constraints become keywords (`minimum`, `pattern`, `minLength`, ...) chosen by what the constrained type holds, and one with no keyword warns.
   A `matches` is printed by `emit.ECMAScriptSource` for a validator's `u` mode; under a dialect that does not ask for it (draft-07, OpenAPI 3.0 and 2.0) one reading differently without it warns under `lossy.constraint`, and one RE2, `emit.Surrogates`, or `emit.Backtracks` refuses warns and is not written.
   Tests compile documents with `internal/schematest.Engine`, which reads the printer's ECMAScript-only escapes back into RE2.
@@ -66,6 +68,7 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
 - `backend/openapi`: one OpenAPI document per model holding schemas and an empty `paths`, YAML by default or JSON under `format("json")`.
   `openapi` picks the version: `3.1` (the default, JSON Schema 2020-12), `3.0` (`nullable`, no `$ref` siblings), or `2.0` (`definitions`, `x-nullable`).
   A fielded enum is a `oneOf` of one component per variant with a `discriminator`; 2.0 has no `oneOf`, so there it warns and is skipped.
+  A union whose alternatives all carry the discriminant is the same, one component per alternative; any other union is a `oneOf` with no `discriminator`, and 2.0 warns.
   `title` and `version` set `info`; `name`, `discriminant`, and `closed` mean what they mean in `jsonschema`.
   Tests validate every response against the OpenAPI Initiative's schema for its version, vendored in `backend/openapi/testdata/`; `checks.gen-openapi` runs `vacuum lint` on all three versions.
 - `backend/nix` (`nix`): one `<package path>.nix` per model, or the file a `file` directive in the target block names: `{ lib }:` binding every declaration in one `let` and returning the set of all but the aliases, `lib.types` option types whose values are the JSON wire convention.
