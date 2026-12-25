@@ -2,6 +2,7 @@ package golang
 
 import (
 	"fmt"
+	"path"
 	"reflect"
 	"slices"
 	"strconv"
@@ -78,6 +79,10 @@ func (g *generator) jsonProblem(decl *ir.Decl) error {
 	return nil
 }
 
+// decodeDoc ends the doc comment of every UnmarshalJSON choosing a variant,
+// which import reads as this backend's output.
+const decodeDoc = "choosing the variant of each enum it holds by its discriminant."
+
 // writeUnmarshal writes an UnmarshalJSON for a struct holding a field
 // encoding/json cannot decode by itself: a fielded enum, or a collection or
 // option of one. Every other field is decoded as usual.
@@ -107,7 +112,7 @@ func (g *generator) writeUnmarshal(b *strings.Builder, decl *ir.Decl, name strin
 	g.use("fmt")
 
 	recv, self := receiver(decl, name), name+typeArgs(decl)
-	fmt.Fprintf(b, "\n// UnmarshalJSON decodes a %s, choosing the variant of each enum it holds by its discriminant.\n", name)
+	fmt.Fprintf(b, "\n// UnmarshalJSON decodes a %s, %s\n", name, decodeDoc)
 	fmt.Fprintf(b, "func (%s *%s) UnmarshalJSON(data []byte) error {\n", recv, self)
 	fmt.Fprintf(b, "type plain %s\nvar raw struct {\n*plain\n", self)
 	for _, it := range items {
@@ -124,6 +129,87 @@ func (g *generator) writeUnmarshal(b *strings.Builder, decl *ir.Decl, name strin
 	}
 	b.WriteString("return nil\n}\n")
 	return nil
+}
+
+// decodesItself reports whether a newtype gets an UnmarshalJSON: an own one
+// that is not a Go pointer or interface, over a type encoding/json cannot
+// decode by itself whatever its type arguments are, or over a newtype that
+// decodes itself, whose method its type definition drops.
+func (g *generator) decodesItself(decl *ir.Decl) bool {
+	if !g.wire || !emit.IsOwn(decl) || g.methodless(decl) {
+		return false
+	}
+	if base := g.newtypeBase(decl); base != nil {
+		return g.decodesItself(base)
+	}
+	// writeNewtypeUnmarshal warns about the base once, at the newtype.
+	mark := len(g.Diags)
+	_, ok, err := g.decoder(decl.GetNewtype().GetBase(), nil, nil)
+	g.Diags = g.Diags[:mark]
+	return ok && err == nil
+}
+
+// newtypeBase is the newtype a newtype is over, past aliases, or nil.
+func (g *generator) newtypeBase(decl *ir.Decl) *ir.Decl {
+	if _, base, _, ok := g.resolveFill(decl.GetNewtype().GetBase(), nil); ok && base.GetNewtype() != nil {
+		return base
+	}
+	return nil
+}
+
+// writeNewtypeUnmarshal writes a newtype's UnmarshalJSON, when it decodes
+// itself, so it reads as a document's root or inside a caller's own types.
+func (g *generator) writeNewtypeUnmarshal(b *strings.Builder, decl *ir.Decl, name string) error {
+	if !g.decodesItself(decl) {
+		return nil
+	}
+	if err := g.jsonProblem(decl); err != nil {
+		return err
+	}
+	recv, self := receiver(decl, name), name+typeArgs(decl)
+	fmt.Fprintf(b, "\n// UnmarshalJSON decodes a %s, %s\n", name, decodeDoc)
+	fmt.Fprintf(b, "func (%s *%s) UnmarshalJSON(data []byte) error {\n", recv, self)
+	if g.newtypeBase(decl) != nil {
+		base, err := g.goType(decl.GetNewtype().GetBase())
+		if err != nil {
+			return err
+		}
+		g.use("encoding/json")
+		fmt.Fprintf(b, "return json.Unmarshal(data, (*%s)(%s))\n}\n", base, recv)
+		return nil
+	}
+	dec, _, err := g.decoder(decl.GetNewtype().GetBase(), nil, decl.GetMeta().GetPosition())
+	if err != nil {
+		return err
+	}
+	for _, pkg := range []string{"encoding/json", "fmt"} {
+		if strings.Contains(dec, path.Base(pkg)+".") {
+			g.use(pkg)
+		}
+	}
+	fmt.Fprintf(b, "plain, err := %s(data)\nif err != nil {\nreturn err\n}\n*%s = %s(plain)\nreturn nil\n}\n", dec, recv, self)
+	return nil
+}
+
+// methodless reports whether a newtype is a Go pointer or interface type,
+// which cannot declare a method: one over an option or a fielded enum,
+// directly or through another newtype.
+func (g *generator) methodless(decl *ir.Decl) bool {
+	if g.pointerNewtype(decl) {
+		return true
+	}
+	for seen := map[*ir.Decl]bool{}; decl.GetNewtype() != nil && !seen[decl]; {
+		seen[decl] = true
+		_, base, _, ok := g.resolveFill(decl.GetNewtype().GetBase(), nil)
+		if !ok {
+			return false
+		}
+		if e := base.GetEnumeration(); e != nil && emit.Fielded(e) {
+			return true
+		}
+		decl = base
+	}
+	return false
 }
 
 // writeEnumJSON writes a fielded enum's JSON methods: a MarshalJSON on each
@@ -318,6 +404,9 @@ return &v, nil
 }`, typ, dec), true, nil
 
 	case decl.GetNewtype() != nil:
+		if g.decodesItself(decl) {
+			return "", false, nil
+		}
 		dec, ok, err := g.decoder(decl.GetNewtype().GetBase(), bind(args, fr), at)
 		if !ok {
 			return "", false, err
