@@ -84,8 +84,8 @@ type generator struct {
 	// used is the helpers the declaration being rendered uses.
 	used map[string]bool
 
-	// current is the struct being rendered.
-	current *ir.Decl
+	// current is the struct being rendered, and rendering the declaration.
+	current, rendering *ir.Decl
 
 	// aliases is the binding of each alias the file binds.
 	aliases map[*ir.Decl]string
@@ -207,6 +207,7 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 		return "", emit.Unsupported(pos, "%s would be bound as %s, which the file binds itself", name, attr)
 	}
 	g.LoseConforms(d, "Nix")
+	g.rendering = d
 
 	lambda, err := g.lambda(d)
 	if err != nil {

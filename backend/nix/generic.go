@@ -35,6 +35,11 @@ func (g *generator) lambda(d *ir.Decl) (string, error) {
 // param is a type parameter, applied to args when it takes some, which
 // warns, since Nix checks no argument's kind.
 func (g *generator) param(r *emit.Ref) (string, error) {
+	// A parameter another declaration owns is a parameterized alias's,
+	// reached unsubstituted through its expansion.
+	if owner := g.Model.Decl(g.Model.Type(r.ID).GetParam().GetOwner()); owner != g.rendering {
+		return "", emit.Lost(emit.LossGeneric, r.Pos, "%s is a parameterized alias, which is not generated yet", owner.GetMeta().GetName())
+	}
 	if len(r.Args) > 0 {
 		g.Lossy(emit.LossGeneric, r.Pos, "type parameter %s is applied to type arguments, and Nix checks no argument's kind", r.Name)
 	}
