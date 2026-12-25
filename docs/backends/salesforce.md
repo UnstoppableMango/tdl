@@ -28,7 +28,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | `oneOf` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet. |
 | `unique` | Warns (`lossy.constraint`) | Yes | | Validation is not generated yet. |
 | `owned` | Warns (`lossy.owned`) | Yes | | The child's one required reference to its owner is a `MasterDetail`; with none, it warns. |
-| Field default | Yes | No | | Not written, and nothing warns. |
+| Field default | Warns (`lossy.default`) | Yes | | An object writes a `Checkbox`, number, or `Text` field's default and a picklist's default value; an Apex member has no initializer, so its default warns. |
 | `key` directive | Yes | No | a unique external ID | One `Text` or `Number` field; a key of several fields warns. |
 | `name` directive | Yes | No | the API name, or the Apex name | |
 | `number` directive | No | No | | The backend declares no `number` directive, since an org has no field numbers. |

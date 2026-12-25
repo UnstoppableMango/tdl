@@ -168,7 +168,7 @@ func TestFieldsWarn(t *testing.T) {
 		field("Thing__c", "Due__c", "<label>Due</label><type>Time</type>"),
 		field("Thing__c", "acme__Tier__c", "<label>Tier</label><type>Text</type>"),
 		field("Thing__c", "Owner__c", "<label>Owner</label><referenceTo>User</referenceTo><type>Lookup</type>"),
-		field("Thing__c", "Done__c", "<defaultValue>true</defaultValue><label>Done</label><trackHistory>true</trackHistory><type>Checkbox</type>"),
+		field("Thing__c", "Done__c", "<defaultValue>NOT(FALSE)</defaultValue><label>Done</label><trackHistory>true</trackHistory><type>Checkbox</type>"),
 		field("Thing__c", "Kind__c", "<label>Kind</label><type>Picklist</type><valueSet><restricted>true</restricted><valueSetDefinition><sorted>false</sorted>"+
 			"<value><fullName>In Progress</fullName><default>false</default><label>In Progress</label></value></valueSetDefinition></valueSet>"),
 	}
@@ -177,7 +177,7 @@ func TestFieldsWarn(t *testing.T) {
 		{"lossy.constraint", "Name__c is unique"},
 		{"lossy.unsupported", "Time field"},
 		{"lossy.unsupported", "managed package"},
-		{"lossy.default", "Done__c defaults to true"},
+		{"lossy.default", "Done__c defaults to NOT(FALSE)"},
 		{"lossy.unsupported", "not a TDL name"},
 		{"lossy.unsupported", "no TDL form, which are not read: deleteConstraint, relationshipName, trackHistory"},
 	} {

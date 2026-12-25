@@ -1,6 +1,7 @@
 package salesforce
 
 import (
+	"cmp"
 	"encoding/xml"
 	"fmt"
 	"path"
@@ -233,6 +234,9 @@ func (g *generator) members(b *strings.Builder, indent, owner string, fields []*
 				continue
 			}
 			annotation = indent + annotation + "\n"
+		}
+		if def := f.GetDefaultValue(); def != nil && f.GetIncludedFrom() == nil {
+			g.Lossy(emit.LossDefault, cmp.Or(def.GetPosition(), pos), "%s's default %s is not written, since an Apex member is written without an initializer", what, def.Source())
 		}
 		emit.DocComment(b, indent, f.GetMeta())
 		b.WriteString(annotation)
