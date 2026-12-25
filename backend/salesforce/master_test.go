@@ -137,3 +137,77 @@ type M: Entity {
 	contains(t, file(t, all, "objects/H__c/fields/I__c.field-meta.xml"), "<relationshipOrder>1</relationshipOrder>", "<type>MasterDetail</type>")
 	contains(t, file(t, all, "objects/M__c/fields/L__c.field-meta.xml"), "<type>MasterDetail</type>")
 }
+
+// A master directive makes a required reference master-detail, and reads
+// back as the source.
+func TestMasterReadsBack(t *testing.T) {
+	src := `package salesforce
+
+type Order: Entity { }
+type Shipment: Entity { }
+
+type LineItem: Entity {
+  order: Order
+  shipment: Shipment
+}
+
+target salesforce for salesforce {
+  LineItem.order => master
+  LineItem.shipment => master
+}
+`
+	resp := generateSource(t, src)
+	all := files(t, resp)
+	contains(t, file(t, all, "objects/LineItem__c/fields/Order__c.field-meta.xml"), "<relationshipOrder>0</relationshipOrder>", "<type>MasterDetail</type>")
+	contains(t, file(t, all, "objects/LineItem__c/fields/Shipment__c.field-meta.xml"), "<relationshipOrder>1</relationshipOrder>", "<type>MasterDetail</type>")
+	comesBack(t, src)
+}
+
+// A master directive on a reference that cannot be master-detail warns and
+// writes a lookup.
+func TestMasterRefused(t *testing.T) {
+	resp := generateSource(t, `package shop
+
+type A: Entity {
+  id: string
+  self: A
+  b: B?
+  c: C
+  d: D
+  e: E
+  name: string
+}
+
+type B: Entity { }
+
+type E: Entity { }
+
+type C: Entity { }
+
+type D: Entity { }
+
+target salesforce for shop {
+  A.self => master
+  A.b => master
+  A.c => master
+  A.d => master
+  A.e => master
+  A.name => master
+}
+`)
+	for _, want := range []string{
+		"A.self is marked master, and is written as a lookup, since A cannot be its own master",
+		"A.b is marked master, and is written as a lookup, since A.b is optional",
+		"A.e is marked master, and is written as a lookup, since A already has two master-detail relationships",
+		"master marks a reference to an entity, and A.name is not one",
+	} {
+		warned(t, resp, want)
+	}
+	if n := len(resp.GetDiagnostics()); n != 4 {
+		t.Errorf("%d diagnostics: %v", n, resp.GetDiagnostics())
+	}
+	all := files(t, resp)
+	contains(t, file(t, all, "objects/A__c/fields/C__c.field-meta.xml"), "<type>MasterDetail</type>")
+	contains(t, file(t, all, "objects/A__c/fields/D__c.field-meta.xml"), "<relationshipOrder>1</relationshipOrder>")
+	contains(t, file(t, all, "objects/A__c/fields/E__c.field-meta.xml"), "<type>Lookup</type>")
+}

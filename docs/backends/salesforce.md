@@ -57,6 +57,18 @@ target salesforce for shop {
 Import reads each of these back with the directives that regenerate it.
 [Objects](../architecture/salesforce-backend.md#objects) has the details.
 
+## Master-detail
+
+A reference is a `Lookup` unless it is marked `master`, which makes a required reference a `MasterDetail`:
+
+```tdl
+target salesforce for shop {
+  LineItem.order => master
+}
+```
+
+[Objects](../architecture/salesforce-backend.md#objects) has the details.
+
 ## Standard objects
 
 A `standard` directive maps an entity to an object the org already declares, so its fields become custom fields on that object and no object file is written:

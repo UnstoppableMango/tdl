@@ -39,6 +39,10 @@ type reader struct {
 	// which reads as an empty entity.
 	bare []bareObject
 
+	// details counts the master-detail fields read on the object being
+	// read.
+	details int
+
 	classFiles, classMeta []*plugin.File
 	// classes maps each class read, by its lower-cased Apex name, to the
 	// declaration it reads as; order is the order they are read in.
@@ -349,6 +353,7 @@ func (r *reader) fields(decl *ast.StructDecl, o *objectFiles, base string, unrea
 	name := decl.N
 	var key string
 	seen := map[string]bool{}
+	r.details = 0
 	for _, f := range o.fields {
 		before := len(r.Entries)
 		fld, isKey, err := r.field(name, o.api, base, f, unread)
@@ -512,7 +517,11 @@ func (r *reader) fieldType(cf *customField, entity, object, base, what string, p
 		switch {
 		case cf.Type == "MasterDetail":
 			want = ""
-			r.Respell(emit.LossOwned, pos, "%s is master-detail, which regenerates as a lookup, since nothing read says %s owns it", what, target)
+			r.Directive(path, "master")
+			if cf.RelationshipOrder == nil || *cf.RelationshipOrder != r.details {
+				unread["relationshipOrder"] = true
+			}
+			r.details++
 		case cf.Required:
 			want = "Restrict"
 		}

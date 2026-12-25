@@ -14,9 +14,11 @@ type candidate struct {
 	ref, owned *ir.Field
 }
 
-// masterDetail fills g.masters and g.composed from each owned list or set
-// of entities, since MasterDetail is Salesforce's composition.
+// masterDetail fills g.masters from each master directive, and then
+// g.masters and g.composed from each owned list or set of entities, since
+// MasterDetail is Salesforce's composition.
 func (g *generator) masterDetail(own []*ir.Decl) {
+	masters := g.marked(own)
 	byChild := map[*ir.Decl][]candidate{}
 	var children []*ir.Decl
 	for _, p := range own {
@@ -42,7 +44,6 @@ func (g *generator) masterDetail(own []*ir.Decl) {
 	}
 
 	// The first two in the child's field order win, as an org allows two.
-	masters := map[*ir.Decl][]*ir.Decl{}
 	for _, c := range children {
 		cands := byChild[c]
 		slices.SortStableFunc(cands, func(a, b candidate) int {
@@ -67,6 +68,44 @@ func (g *generator) masterDetail(own []*ir.Decl) {
 				cand.parent.GetMeta().GetName(), cand.owned.GetMeta().GetName(), cn, cand.ref.GetMeta().GetName())
 		}
 	}
+}
+
+// marked fills g.masters from each master directive, warning about one
+// that cannot be master-detail, and returns each child's masters.
+func (g *generator) marked(own []*ir.Decl) map[*ir.Decl][]*ir.Decl {
+	masters := map[*ir.Decl][]*ir.Decl{}
+	for _, c := range own {
+		if !isEntity(c) {
+			continue
+		}
+		cn := c.GetMeta().GetName()
+		for _, f := range c.Fields() {
+			if !g.Tagged(f.GetDirectives(), "master") {
+				continue
+			}
+			pos, what := f.GetMeta().GetPosition(), cn+"."+f.GetMeta().GetName()
+			ref, _, err := g.unwrap(f)
+			if err != nil || ref.Form != emit.Named || !isEntity(ref.Decl) {
+				g.Warn(emit.Unsupported(pos, "master marks a reference to an entity, and %s is not one", what))
+				continue
+			}
+			why := g.notDetail(c, ref.Decl, []*ir.Field{f})
+			switch {
+			case why != "":
+			case len(masters[c]) == 2:
+				why = cn + " already has two master-detail relationships"
+			case detailOf(masters, ref.Decl, c):
+				why = cn + " is already its master, through master-detail"
+			}
+			if why != "" {
+				g.Warn(emit.Unsupported(pos, "%s is marked master, and is written as a lookup, since %s", what, why))
+				continue
+			}
+			g.masters[f] = len(masters[c])
+			masters[c] = append(masters[c], ref.Decl)
+		}
+	}
+	return masters
 }
 
 // notDetail says why child cannot be parent's detail through refs, its

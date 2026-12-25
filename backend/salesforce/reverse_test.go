@@ -209,8 +209,7 @@ func TestRequiredCheckboxIsReadBackLoss(t *testing.T) {
 	}
 }
 
-// A master-detail field reads back as a required reference, and the
-// composition it stood for is read-back loss.
+// A master-detail field reads back as a required reference marked master.
 func TestMasterDetailReadsBack(t *testing.T) {
 	src := `package salesforce
 
@@ -229,17 +228,12 @@ type LineItem: Entity {
 		s = strings.Replace(s, "ReadWrite", "ControlledByParent", 1)
 		f.Content = []byte(s)
 	}
-	for _, readback := range []bool{false, true} {
-		resp, err := salesforce.Backend{}.Import(context.Background(), &plugin.ImportRequest{Target: salesforce.Name, Files: files, Readback: readback})
-		if err != nil {
-			t.Fatal(err)
-		}
-		if got := hasDiag(resp.GetDiagnostics(), "lossy.owned", "LineItem__c.Order__c is master-detail"); got != readback || len(resp.GetDiagnostics()) > 1 {
-			t.Errorf("readback %t: %v", readback, resp.GetDiagnostics())
-		}
+	got, diags := readBack(t, files)
+	if len(diags) > 0 {
+		t.Errorf("import warns: %v", diags)
 	}
-	if got, _ := readBack(t, files); got != src {
-		t.Errorf("reads back as\n%s\nwant\n%s", got, src)
+	if want := src + "\ntarget salesforce for salesforce {\n  LineItem.order => master\n}\n"; got != want {
+		t.Errorf("reads back as\n%s\nwant\n%s", got, want)
 	}
 }
 

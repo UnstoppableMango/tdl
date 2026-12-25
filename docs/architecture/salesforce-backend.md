@@ -57,7 +57,8 @@ A `fieldType("X")` directive stores a field as another field type that holds the
 | `EncryptedText` | `string` | length 175, masked with asterisks |
 | `Currency`, `Percent` | `decimal` | precision 18, scale 6 |
 
-A field naming another entity is a `Lookup` to its object, or a `MasterDetail` when that entity owns this one (#1464).
+A field naming another entity is a `Lookup` to its object, or a `MasterDetail` when a `master` directive marks it or that entity owns this one (#1464).
+A `master` directive on a reference that cannot be master-detail, one that is optional, names its own entity or one already its detail, or would be a third, warns and writes a `Lookup`; marked fields count first toward the two.
 An entity holding a list or set of another `owned` makes the child's one required field naming it a `MasterDetail`, at most two per child in its field order, as an org allows.
 The owned field itself is written as nothing more, and warns `lossy.owned` when the child holds no such field, holds two, holds an optional one, is a standard object, is the owner itself, is already the owner's master, or already has two master-detail fields; under `readback` a written one warns `lossy.owned` too, since import cannot recover the owner's field.
 A field holding a fieldless enum is a restricted `Picklist`, and one holding a `Set` of one is a restricted `MultiselectPicklist`.
@@ -147,6 +148,7 @@ An Apex type is Pascal case, and a `prefix` directive on the target block prepen
 | `label("X")` | an entity, a field | the label the org shows |
 | `plural("X")` | an entity | the plural label, which is otherwise the label and an `s` |
 | `key(field)` | an entity | the field that becomes a unique external ID |
+| `master` | a required reference to an entity | `MasterDetail` in place of `Lookup` |
 | `length(n)` | a `Text`, `LongTextArea`, `Html`, or `EncryptedText` field | its length: 1 to 255, 256 to 131072, or 1 to 175 for `EncryptedText` |
 | `precision(n)` | a `Number`, `Currency`, or `Percent` field | its digits, scale included, from 1 to 18; a default scale above it is lowered to it |
 | `scale(n)` | a `decimal` field | its decimal places, at most its precision |
@@ -201,7 +203,7 @@ A custom object is an entity, and its fields read back as generating writes them
 | `Checkbox` | `bool` |
 | `Date`, `DateTime` | `date`, `instant` |
 | `Lookup` | the entity its object reads as, marked `standard` for a standard object (see [Standard objects](#standard-objects)) |
-| `MasterDetail` | the same, required, with read-back loss `lossy.owned`, since it regenerates as a `Lookup` |
+| `MasterDetail` | the same, required, with `master` |
 | restricted `Picklist` | an enum named for the field, or for its entity and the field when another enum takes the name |
 | restricted `MultiselectPicklist` | a set of that enum |
 
