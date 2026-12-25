@@ -43,9 +43,9 @@ func (g *generator) extern(r *emit.Ref) (string, error) {
 		}
 		from := filepath.Dir(filepath.Join(ts.Placed(rootOut), g.path))
 		rel, err := filepath.Rel(from, filepath.Join(ts.Placed(depOut), g.file(dep.GetPackage(), dep.GetDirectives())))
-		spec := "./" + filepath.ToSlash(rel)
-		if strings.HasPrefix(rel, "..") {
-			spec = filepath.ToSlash(rel)
+		spec := filepath.ToSlash(rel)
+		if !strings.HasPrefix(spec, "../") {
+			spec = "./" + spec
 		}
 		if err != nil || !pathLiteral.MatchString(spec) {
 			return "", emit.Unsupported(r.Pos, "%s is generated in %s, which no Nix path literal relative to %s names", x.GetName(), ts.Placed(depOut), ts.Placed(rootOut))

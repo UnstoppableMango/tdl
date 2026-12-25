@@ -43,6 +43,7 @@ func generate(t *testing.T, name, src string, d deps) *plugin.Response {
 
 const catalog = `package shop.catalog
 type Sku: string
+alias Codes = [Sku]
 type Box<T> { item: T }
 enum Size { S M }
 target nix for shop.catalog {
@@ -55,6 +56,7 @@ const order = `package shop.order
 import "catalog.tdl" as catalog
 type Order {
   sku: catalog.Sku
+  codes: catalog.Codes
   size: catalog.Size
   box: catalog.Box<int>
 }
@@ -70,6 +72,7 @@ func TestExtern(t *testing.T) {
 	out := string(resp.GetFiles()[0].GetContent())
 	contains(t, out,
 		"sku = mkOption { type = (import ../../catalog/shop/catalog.nix { inherit lib; }).Sku; };",
+		"codes = mkOption { type = (import ../../catalog/shop/catalog.nix { inherit lib; }).Codes; };",
 		"size = mkOption { type = (import ../../catalog/shop/catalog.nix { inherit lib; }).Sizes; };",
 		"box = mkOption { type = (import ../../catalog/shop/catalog.nix { inherit lib; }).Box types.int; };",
 	)
@@ -86,13 +89,13 @@ func TestExtern(t *testing.T) {
 		}
 	}
 	got, err := runFile(t, filepath.Join(dir, "gen/order/shop/order.nix"), `[
-  (eval m.Order { sku = "a"; size = "M"; box.item = 1; })
-  (ok m.Order { sku = "a"; size = "L"; box.item = 1; })
+  (eval m.Order { sku = "a"; codes = [ "b" ]; size = "M"; box.item = 1; })
+  (ok m.Order { sku = "a"; codes = [ "b" ]; size = "L"; box.item = 1; })
 ]`)
 	if err != nil {
 		t.Fatalf("nix-instantiate: %v\n%s", err, got)
 	}
-	if want := `["{\"box\":{\"item\":1},\"size\":\"M\",\"sku\":\"a\"}",false]`; got != want {
+	if want := `["{\"box\":{\"item\":1},\"codes\":[\"b\"],\"size\":\"M\",\"sku\":\"a\"}",false]`; got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }

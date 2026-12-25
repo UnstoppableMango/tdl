@@ -167,9 +167,7 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 		if !skipped[d] && text[d] != "" {
 			body = append(body, text[d])
 			maps.Copy(helped, used[d])
-			if !isAlias(d) {
-				exported = append(exported, g.attr(d))
-			}
+			exported = append(exported, g.attr(d))
 		}
 	}
 	if len(exported) == 0 {
