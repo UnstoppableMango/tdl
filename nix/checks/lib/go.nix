@@ -16,7 +16,7 @@
   nativeBuildInputs ? [ ],
   env ? { },
   CGO_ENABLED ? 0,
-  src ? (import ../go-src.nix { inherit lib; }).test,
+  src ? (import ../../go-src.nix { inherit lib; }).test,
 }:
 buildGoApplication {
   pname = "tdl-${name}";
@@ -28,7 +28,7 @@ buildGoApplication {
     src
     ;
 
-  modules = ../gomod2nix.toml;
+  modules = ../../gomod2nix.toml;
 
   inherit env;
 
