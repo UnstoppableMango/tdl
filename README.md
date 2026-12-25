@@ -439,7 +439,7 @@ Warns counts only what the output loses: what a later `tdl import` would not rea
 | Mixin `include` | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Fieldless enum | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Fielded enum | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
-| Newtype | Yes | Yes | Warns | Yes | Yes | Yes | Yes | Warns | Yes | Warns | Yes | Yes | Yes | Yes | Depends | Yes |
+| Newtype | Yes | Yes | Warns | Yes | Yes | Yes | Yes | Warns | Yes | Warns | Warns | Yes | Yes | Yes | Depends | Yes |
 | Alias | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Optional and nullable | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | List, set, and map | Yes | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes | Warns | Yes | Yes | Yes | Warns | Depends | Yes |
@@ -456,8 +456,8 @@ Warns counts only what the output loses: what a later `tdl import` would not rea
 | `number` directive | No | No | No | No | No | No | No | No | No | Yes | No | No | Yes | No | Depends | No |
 | Doc comment | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Type parameters | Planned | Yes | No | Yes | No | Yes | Yes | Planned | No | No | No | No | No | No | Depends | Planned |
-| Class | Planned | Warns | Warns | Yes | No | Yes | Yes | Warns | No | Warns | No | Warns | Warns | Warns | Depends | Planned |
-| Unit | Warns | Planned | Warns | Planned | No | Yes | Yes | Warns | No | Warns | No | Warns | Warns | Warns | Depends | Planned |
+| Class | Planned | Warns | Warns | Yes | No | Yes | Yes | Warns | No | Warns | Warns | Warns | Warns | Warns | Depends | Planned |
+| Unit | Warns | Planned | Warns | Planned | No | Yes | Yes | Warns | No | Warns | Warns | Warns | Warns | Warns | Depends | Planned |
 | Import and extern | Yes | Yes | No | Yes | No | Yes | Yes | Planned | No | Yes | No | No | No | Yes | Depends | Yes |
 
 <!-- /tdl:features -->

@@ -68,8 +68,7 @@ type Target struct {
 	Needs func() error
 
 	// Pending says why the target's reader cannot yet read back every
-	// model, which skips smoke, the conformance corpus, and the loss-kind
-	// test for it. Empty reads them all.
+	// model, which skips smoke and the conformance corpus for it. Empty reads them all.
 	Pending string
 }
 

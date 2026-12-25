@@ -105,7 +105,7 @@ func (g *generator) class(d *ir.Decl) ([]*plugin.File, error) {
 	var b strings.Builder
 	emit.DocComment(&b, "", d.GetMeta())
 	fmt.Fprintf(&b, "public class %s {\n", n)
-	if err := g.members(&b, "    ", d.GetMeta().GetName(), d.Fields(), g.invocable(d)); err != nil {
+	if err := g.members(&b, "    ", d, d.GetMeta().GetName(), d.Fields(), g.invocable(d)); err != nil {
 		return nil, err
 	}
 	b.WriteString("}\n")
@@ -171,7 +171,7 @@ func (g *generator) sum(d *ir.Decl) ([]*plugin.File, error) {
 		emit.DocComment(&b, "    ", v.GetMeta())
 		fmt.Fprintf(&b, "    public %s %s;\n", cls, member)
 		fmt.Fprintf(&inner, "\n    public class %s {\n", cls)
-		if err := g.members(&inner, "        ", name+"."+vn, v.GetFields(), false); err != nil {
+		if err := g.members(&inner, "        ", d, name+"."+vn, v.GetFields(), false); err != nil {
 			return nil, err
 		}
 		inner.WriteString("    }\n")
@@ -204,9 +204,10 @@ func (g *generator) variants(b *strings.Builder, indent string, d *ir.Decl) erro
 	return nil
 }
 
-// members writes a public member per field. A member of an invocable class
-// carries @InvocableVariable, and a field Flow cannot pass is left out.
-func (g *generator) members(b *strings.Builder, indent, owner string, fields []*ir.Field, invocable bool) error {
+// members writes a public member per field of cls's class. A member of an
+// invocable class carries @InvocableVariable, and a field Flow cannot pass
+// is left out.
+func (g *generator) members(b *strings.Builder, indent string, cls *ir.Decl, owner string, fields []*ir.Field, invocable bool) error {
 	seen := map[string]bool{}
 	for _, f := range fields {
 		pos := f.GetMeta().GetPosition()
@@ -224,7 +225,15 @@ func (g *generator) members(b *strings.Builder, indent, owner string, fields []*
 		if err != nil {
 			return err
 		}
-		typ, err := g.apexType(ref)
+		// Import reads an invocable variable's absence back, and T? for a
+		// member closing a cycle of classes.
+		written := ref
+		if e, _ := g.Expand(ref); e != nil && e.Form == emit.Option && (invocable || g.reaches(e.Elem, cls, map[*ir.Decl]bool{})) {
+			written = e.Elem
+		} else if e != nil && e.Form == emit.Nullable && invocable {
+			written = e.Elem
+		}
+		typ, err := g.apexType(written)
 		if err != nil {
 			return err
 		}
@@ -329,8 +338,12 @@ func (g *generator) apexType(r *emit.Ref) (string, error) {
 		if !ok {
 			return "", emit.Unsupported(r.Pos, "primitive %s has no Apex type", r.Name)
 		}
+		if back := primitives[strings.ToLower(typ)]; back != r.Name {
+			g.LosePrimitive(r.Name, back, r.Pos, "%s is an Apex %s, which reads back as %s", r.Name, typ, back)
+		}
 		return typ, nil
 	case emit.Option, emit.Nullable:
+		g.Lose(emit.LossOptional, r.Pos, "%s reads back as T, since every Apex variable is nullable", r.ID.GetName())
 		return g.apexType(r.Elem)
 	case emit.List, emit.Set:
 		elem, err := g.apexType(r.Elem)
@@ -356,6 +369,41 @@ func (g *generator) apexType(r *emit.Ref) (string, error) {
 		return g.objectName(r.Decl), nil
 	}
 	return g.className(r.Decl), nil
+}
+
+// reaches reports whether ref names a class alone, not in a collection,
+// that holds to through members naming such classes, which import reads
+// as T?, since a value holding itself has no finite value.
+func (g *generator) reaches(ref *emit.Ref, to *ir.Decl, seen map[*ir.Decl]bool) bool {
+	ref, _ = g.Expand(ref)
+	for ref != nil && (ref.Form == emit.Option || ref.Form == emit.Nullable) {
+		ref, _ = g.Expand(ref.Elem)
+	}
+	if ref == nil || ref.Form != emit.Named || isEntity(ref.Decl) || ref.Decl.GetStructure() == nil && !emit.Fielded(ref.Decl.GetEnumeration()) {
+		return false
+	}
+	if ref.Decl == to {
+		return true
+	}
+	if seen[ref.Decl] {
+		return false
+	}
+	seen[ref.Decl] = true
+	invocable := g.invocable(ref.Decl)
+	for _, f := range ref.Decl.Fields() {
+		next, err := g.Resolve(f.GetType())
+		if err != nil || isKeyword(g.FieldName(f, asWritten)) {
+			continue
+		}
+		// A member Flow cannot pass is left out, so it leads nowhere.
+		if _, why := g.passable(next, true); invocable && why != "" {
+			continue
+		}
+		if g.reaches(next, to, seen) {
+			return true
+		}
+	}
+	return false
 }
 
 // classMeta is a class's metadata file.

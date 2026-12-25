@@ -198,6 +198,8 @@ A deprecation is appended to the description, and is an `@deprecated` ApexDoc ta
 `tdl import --from salesforce` reads the object and field metadata among its files, `objects/<Object>/<Object>.object-meta.xml` and `objects/<Object>/fields/*.field-meta.xml`, and the Apex classes, `*.cls` and `*.cls-meta.xml`, into package `salesforce`, since the source names none.
 A field's object is the `objects/<Object>/` segment of its path, and a field with no object file beside it warns and is not read.
 `annotate` writes nothing yet (#1461).
+Under `readback`, generating reports what import would not read back: a newtype or an alias expanded where used, a mixin read as a value, an include flattened into its fields, a primitive whose column or Apex type reads as another, `T | null` read as `T?`, and an Apex member's `T?` read as `T`.
+Where the column or the Apex type holds values the primitive does not, such as `int32` in a `Number` or `uint64` in a `Decimal`, it is output loss instead, warned with or without `readback`.
 
 A custom object is an entity, and its fields read back as generating writes them:
 
@@ -248,7 +250,7 @@ Import reads the shapes generating writes:
 | an enum | a fieldless enum, or the picklist's enum of the same name and values |
 | a class holding a `Kind` enum, a `kind` member, and an inner class and member per fielded variant | a fielded enum |
 
-Each member reads as `T`, without a warning, since every Apex variable may be null; #1461 carries `T?` in annotations.
+Each member reads as `T`, without a warning, since every Apex variable may be null; generating reports the loss under `readback`.
 A member closing a cycle of classes reads as `T?`, since a value holding itself has no finite value.
 A mixin reads as a value.
 `String`, `Integer`, `Long`, `Double`, `Decimal`, `Boolean`, `Blob`, `Datetime`, and `Date` read as `string`, `int32`, `int64`, `float64`, `decimal`, `bool`, `bytes`, `instant`, and `date`; `List<T>`, `Set<T>`, and `Map<K, V>` as `[T]`, `{T}`, and `{K -> V}`; `X__c` as the entity object `X__c` reads as; and a class's name as that class.

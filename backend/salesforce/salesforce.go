@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
+	"github.com/unstoppablemango/tdl/internal/unlower"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/plugin"
 )
@@ -158,7 +159,7 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 
 // decl renders one declaration into its files, if any.
 func (g *generator) decl(d *ir.Decl) ([]*plugin.File, error) {
-	if ok, err := emit.Declares(d); !ok {
+	if ok, err := g.DeclaresLossy(d, func(*ir.ID) {}); !ok {
 		return nil, err
 	}
 
@@ -192,7 +193,22 @@ func (g *generator) decl(d *ir.Decl) ([]*plugin.File, error) {
 		return nil, err
 	}
 	g.WarnConstraints(d)
+	g.losses(d)
 	return files, nil
+}
+
+// losses warns about what a declaration's files lose besides its members'
+// types: a newtype, a mixin's kind, conformances, and includes.
+func (g *generator) losses(d *ir.Decl) {
+	name, pos := d.GetMeta().GetName(), d.GetMeta().GetPosition()
+	if d.GetNewtype() != nil {
+		g.Lossy(emit.LossNewtype, pos, "newtype %s is expanded where used", name)
+	}
+	if d.GetStructure().GetKind() == ir.StructKind_STRUCT_KIND_MIXIN {
+		g.LoseKind(d)
+	}
+	g.LoseConforms(d, "Salesforce")
+	g.LoseIncludes(name, d.Fields(), unlower.Includes(g.Model, d.Fields()), "fields")
 }
 
 // apiName matches a Salesforce API name: a letter, then letters, digits,

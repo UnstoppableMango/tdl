@@ -479,6 +479,12 @@ func (g *generator) field(object string, f *ir.Field) (*customField, error) {
 		if err := g.sizes(f, fld, what, ref.Name); err != nil {
 			return nil, err
 		}
+		if back := fieldPrimitive(fld); back != ref.Name {
+			g.LosePrimitive(ref.Name, back, pos, "%s is %s, a %s field, which reads back as %s", what, ref.Name, fld.Type, back)
+		}
+		if col.typ == "Checkbox" && !required {
+			g.Lossy(emit.LossOptional, pos, "%s is optional, and a checkbox is never empty", what)
+		}
 
 	case ref.Form == emit.Named && isEntity(ref.Decl):
 		fld.ReferenceTo = g.objectName(ref.Decl)
@@ -509,11 +515,21 @@ func (g *generator) field(object string, f *ir.Field) (*customField, error) {
 			return nil, emit.Unsupported(pos, "%s is a set of something other than a fieldless enum, which no Salesforce field type holds", what)
 		}
 		// An empty set is a value, so a multi-select is never required.
+		if !required {
+			g.Lossy(emit.LossOptional, pos, "%s is an optional set, and a multi-select picklist tells no empty set from none", what)
+		}
 		fld.Type, fld.Required, fld.VisibleLines = "MultiselectPicklist", false, 4
 		fld.ValueSet = g.values(elem.Decl)
 
 	default:
 		return nil, emit.Unsupported(pos, "%s has no Salesforce field type, and the object is written without it", what)
+	}
+	if r, _ := g.Resolve(f.GetType()); r != nil && r.Form == emit.Nullable {
+		back := "T?"
+		if fld.Type == "Checkbox" || fld.Type == "MultiselectPicklist" {
+			back = "a required " + fld.Type
+		}
+		g.Lose(emit.LossOptional, pos, "%s is null or absent, and reads back as %s", what, back)
 	}
 	g.defaultValue(what, f, fld)
 	return fld, nil
@@ -533,6 +549,28 @@ func (g *generator) unwrap(f *ir.Field) (*emit.Ref, bool, error) {
 	}
 	ref, err = g.Expand(ref)
 	return ref, required, err
+}
+
+// fieldPrimitive is the primitive import reads a field of a primitive's
+// column as.
+func fieldPrimitive(fld *customField) string {
+	if ft, ok := fieldTypes[fld.Type]; ok {
+		return ft.prim
+	}
+	switch fld.Type {
+	case "Number":
+		if fld.Scale == nil || *fld.Scale == 0 {
+			return "int64"
+		}
+		return "decimal"
+	case "Checkbox":
+		return "bool"
+	case "Date":
+		return "date"
+	case "DateTime":
+		return "instant"
+	}
+	return "string"
 }
 
 func isEntity(d *ir.Decl) bool {

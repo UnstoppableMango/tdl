@@ -120,14 +120,18 @@ func TestConformanceComesBack(t *testing.T) {
 
 // Generating reports output loss always and read-back loss only under a
 // readback directive, for every target that imports. The source loses a
-// fact in each kind for each: an entity reads back as a value, and a uuid
-// or a set is written as a wider type.
+// fact in each kind for each: an entity or a mixin reads back as a value,
+// and a uuid or a set is written as a wider type.
 func TestLossKinds(t *testing.T) {
 	const src = `package kinds
 
 type Tag: Entity {
   id: uuid
   labels: {string}
+}
+
+mixin Stamped {
+  at: instant
 }
 
 target TARGET for kinds {
@@ -138,6 +142,7 @@ target TARGET for kinds {
 		"go":         {"lossy.primitive"},
 		"graphql":    {"lossy.collection"},
 		"protobuf":   {"lossy.collection", "lossy.primitive"},
+		"salesforce": {"lossy.primitive"},
 		"smithy":     {"lossy.primitive"},
 		"thrift":     {"lossy.primitive"},
 		"typescript": {"lossy.collection", "lossy.primitive"},
@@ -148,9 +153,6 @@ target TARGET for kinds {
 			continue
 		}
 		t.Run(desc.Name, func(t *testing.T) {
-			if target.Pending != "" {
-				t.Skip(target.Pending)
-			}
 			want, ok := output[desc.Name]
 			if !ok {
 				t.Fatalf("no output loss listed for %s", desc.Name)

@@ -211,9 +211,16 @@ func TestFixedWidthNumerics(t *testing.T) {
 	b.Own(entity("Reading", fields()...))
 	b.Own(value("Sample", fields()...))
 
+	// Every column but int64's is wider than its primitive, and so are
+	// the Apex types of uint32, uint64, and float32.
 	resp := generate(t, b)
-	if len(resp.GetDiagnostics()) != 0 {
-		t.Errorf("diagnostics = %+v", resp.GetDiagnostics())
+	if n := len(resp.GetDiagnostics()); n != 8 {
+		t.Errorf("%d diagnostics, want 8: %+v", n, resp.GetDiagnostics())
+	}
+	for _, d := range resp.GetDiagnostics() {
+		if d.GetCode() != "lossy.primitive" {
+			t.Errorf("diagnostic %q has code %q, want lossy.primitive", d.GetMessage(), d.GetCode())
+		}
 	}
 	all := files(t, resp)
 
