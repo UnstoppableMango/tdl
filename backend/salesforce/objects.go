@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"path"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -37,7 +38,8 @@ type customObject struct {
 }
 
 type nameField struct {
-	DisplayFormat string `xml:"displayFormat"`
+	Description   string `xml:"description,omitempty"`
+	DisplayFormat string `xml:"displayFormat,omitempty"`
 	Label         string `xml:"label"`
 	Type          string `xml:"type"`
 }
@@ -222,7 +224,7 @@ func (g *generator) object(d *ir.Decl) ([]*plugin.File, error) {
 		return nil, err
 	case isStd:
 		base, api = std, std
-		for _, n := range []string{"label", "plural"} {
+		for _, n := range []string{"label", "plural", "nameField", "autoNumber"} {
 			if dir, ok := g.Find(d.GetDirectives(), n); ok {
 				g.Warn(emit.Unsupported(dir.GetPosition(),
 					"%s is a standard object, which keeps its own %s, so the %s directive on %s does nothing", std, n, n, name))
@@ -247,12 +249,21 @@ func (g *generator) object(d *ir.Decl) ([]*plugin.File, error) {
 	}
 
 	key := g.key(d)
+	nf, named := g.nameField(d, base, lbl, isStd)
 	dir := path.Join("objects", api)
 	seen := map[string]bool{}
 	sharing := "ReadWrite"
 	var files []*plugin.File
 	for _, f := range d.Fields() {
 		what := name + "." + f.GetMeta().GetName()
+		if f == named {
+			// The object's name field is not a custom field.
+			if f == key {
+				g.Warn(emit.Unsupported(f.GetMeta().GetPosition(),
+					"%s is keyed by %s, its name field, and only a custom field is made an external ID", name, f.GetMeta().GetName()))
+			}
+			continue
+		}
 		if std, ok, err := g.standardName(what, f.GetDirectives()); ok {
 			// The object already has the field, so nothing is written.
 			switch {
@@ -310,13 +321,9 @@ func (g *generator) object(d *ir.Decl) ([]*plugin.File, error) {
 		DeploymentStatus: "Deployed",
 		Description:      description(d.GetMeta()),
 		Label:            lbl,
-		NameField: nameField{
-			DisplayFormat: base + "-{0000}",
-			Label:         lbl + " Number",
-			Type:          "AutoNumber",
-		},
-		PluralLabel:  plural,
-		SharingModel: sharing,
+		NameField:        nf,
+		PluralLabel:      plural,
+		SharingModel:     sharing,
 	}
 	objFile := xmlFile(path.Join(dir, api+".object-meta.xml"), obj)
 	return append([]*plugin.File{objFile}, files...), nil
@@ -340,12 +347,89 @@ func (g *generator) key(d *ir.Decl) *ir.Field {
 		g.Warn(emit.Unsupported(dir.GetPosition(), "a key names a field, and %q is %s", arg.GetText(), ir.KindName(arg.GetKind())))
 		return nil
 	}
-	i := slices.IndexFunc(d.Fields(), func(f *ir.Field) bool { return f.GetMeta().GetName() == arg.GetText() })
-	if i < 0 {
+	f := fieldNamed(d, arg.GetText())
+	if f == nil {
 		g.Warn(emit.Unsupported(dir.GetPosition(), "%s is keyed by %s, which is not one of its fields", name, arg.GetText()))
+	}
+	return f
+}
+
+// fieldNamed is d's field named n, or nil.
+func fieldNamed(d *ir.Decl, n string) *ir.Field {
+	i := slices.IndexFunc(d.Fields(), func(f *ir.Field) bool { return f.GetMeta().GetName() == n })
+	if i < 0 {
 		return nil
 	}
 	return d.Fields()[i]
+}
+
+// autoFormat matches an auto number's display format, which holds a
+// placeholder of zeros.
+var autoFormat = regexp.MustCompile(`\{0+\}`)
+
+// autoName is the name field an entity labelled lbl has without a
+// directive.
+func autoName(base, lbl string) nameField {
+	return nameField{DisplayFormat: base + "-{0000}", Label: lbl + " Number", Type: "AutoNumber"}
+}
+
+// nameFor is the field a Text name field labelled lbl reads back as.
+func nameFor(lbl string) string {
+	if n := emit.Camel(lbl); n != "" && label(emit.Pascal(n)) == lbl {
+		return n
+	}
+	return "name"
+}
+
+// nameField is an entity's name field, and the field it stands for, if
+// any: a Text one when a nameField directive names a required string,
+// and otherwise an auto number in the format an autoNumber directive
+// gives. A standard object's name field is its own.
+func (g *generator) nameField(d *ir.Decl, base, lbl string, std bool) (nameField, *ir.Field) {
+	name := d.GetMeta().GetName()
+	nf := autoName(base, lbl)
+	if std {
+		return nf, nil
+	}
+	if dir, ok := g.Find(d.GetDirectives(), "nameField"); ok {
+		n := dir.GetArgs()[0].GetText()
+		f := fieldNamed(d, n)
+		if f != nil && g.textName(f) {
+			if dir, ok := g.Find(d.GetDirectives(), "autoNumber"); ok {
+				g.Warn(emit.Unsupported(dir.GetPosition(), "%s's name field is %s, which is not an auto number, so autoNumber does nothing", name, n))
+			}
+			lbl := label(g.FieldName(f, emit.Pascal))
+			if s, ok := g.Text(f.GetDirectives(), "label"); ok {
+				lbl = s
+			}
+			if back := nameFor(lbl); back != n {
+				g.Lose(emit.LossName, f.GetMeta().GetPosition(), "%s.%s is the name field labelled %s, which reads back as %s", name, n, lbl, back)
+			}
+			return nameField{Description: description(f.GetMeta()), Label: lbl, Type: "Text"}, f
+		}
+		why := "which is not one of its fields"
+		if f != nil {
+			why = "which is not a required string with no fieldType, length, or default"
+		}
+		g.Warn(emit.Unsupported(dir.GetPosition(), "%s's name field is %s, %s, so it is an auto number", name, n, why))
+	}
+	if dir, ok := g.Find(d.GetDirectives(), "autoNumber"); ok {
+		if s := dir.GetArgs()[0].GetText(); autoFormat.MatchString(s) {
+			nf.DisplayFormat = s
+		} else {
+			g.Warn(emit.Unsupported(dir.GetPosition(), "autoNumber(%q) needs a {0} placeholder, such as {0000}, so %s numbers as %s", s, name, nf.DisplayFormat))
+		}
+	}
+	return nf, nil
+}
+
+// textName reports whether f can be a Text name field: a required string
+// stored as Text, with no default, which a name field does not take.
+func (g *generator) textName(f *ir.Field) bool {
+	ref, required, err := g.unwrap(f)
+	_, typed := g.Find(f.GetDirectives(), "fieldType")
+	_, sized := g.Find(f.GetDirectives(), "length")
+	return err == nil && required && ref.Form == emit.Prim && ref.Name == "string" && !typed && !sized && f.GetDefaultValue() == nil
 }
 
 // field renders one field of an object, or says why it has no column.

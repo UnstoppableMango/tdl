@@ -57,16 +57,19 @@ target salesforce for shop {
 Import reads each of these back with the directives that regenerate it.
 [Objects](../architecture/salesforce-backend.md#objects) has the details.
 
-## Master-detail
+## Names and master-detail
 
-A reference is a `Lookup` unless it is marked `master`, which makes a required reference a `MasterDetail`:
+An object is named by an auto number unless a directive says otherwise, and a reference is a `Lookup` unless it is marked `master`:
 
 ```tdl
 target salesforce for shop {
+  Product => nameField(title)
+  Order => autoNumber("ORD-{000000}")
   LineItem.order => master
 }
 ```
 
+`nameField` names a required `string` field, which becomes the object's `Text` name field; `master` marks a required reference, which becomes a `MasterDetail`.
 [Objects](../architecture/salesforce-backend.md#objects) has the details.
 
 ## Standard objects

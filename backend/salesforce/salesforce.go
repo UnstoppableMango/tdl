@@ -39,6 +39,11 @@ func (Backend) Describe() plugin.Description {
 			{Name: "label", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnDecl, plugin.OnField)},
 			// An object's plural label.
 			{Name: "plural", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnDecl)},
+			// The required string field that is an entity's Text name
+			// field, in place of an auto number.
+			{Name: "nameField", MinArgs: 1, MaxArgs: 1, ArgKinds: []ir.LiteralKind{ir.LiteralKind_LITERAL_KIND_NAME}, Placements: plugin.On(plugin.OnDecl)},
+			// The display format of an entity's auto-number name field.
+			{Name: "autoNumber", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnDecl)},
 			// On a required reference to an entity: MasterDetail in place
 			// of Lookup.
 			{Name: "master", Placements: plugin.On(plugin.OnField)},
