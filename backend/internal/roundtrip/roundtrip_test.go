@@ -15,6 +15,7 @@ import (
 	"github.com/unstoppablemango/tdl/backend/golang"
 	"github.com/unstoppablemango/tdl/backend/graphql"
 	"github.com/unstoppablemango/tdl/backend/haskell"
+	"github.com/unstoppablemango/tdl/backend/internal/irtest"
 	"github.com/unstoppablemango/tdl/backend/internal/roundtrip"
 	"github.com/unstoppablemango/tdl/backend/jsonschema"
 	"github.com/unstoppablemango/tdl/backend/likec4"
@@ -120,6 +121,38 @@ func TestConformanceComesBack(t *testing.T) {
 			for _, path := range standalone {
 				t.Run(filepath.Base(filepath.Dir(path)), func(t *testing.T) {
 					roundtrip.Run(t, target, filepath.Join(t.TempDir(), "none"), path)
+				})
+			}
+		})
+	}
+}
+
+// Every target takes a model holding a union without an error. A target
+// with no union of its own writes the enum the union lowers to, or warns
+// that it cannot.
+func TestUnionsGenerate(t *testing.T) {
+	cases, err := filepath.Glob("../../../testdata/conformance/union*")
+	if err != nil || len(cases) == 0 {
+		t.Fatalf("no union cases: %v", err)
+	}
+	for _, target := range targets {
+		desc := target.Backend.Describe()
+		t.Run(desc.Name, func(t *testing.T) {
+			for _, dir := range cases {
+				t.Run(filepath.Base(dir), func(t *testing.T) {
+					req, problems := analysis.Request(irtest.Conformance(t, dir), desc, desc.Name, "out")
+					if len(problems) > 0 {
+						t.Fatal(problems)
+					}
+					resp, err := target.Backend.Generate(context.Background(), req)
+					if err != nil {
+						t.Fatal(err)
+					}
+					for _, d := range resp.GetDiagnostics() {
+						if d.GetSeverity() == plugin.Severity_SEVERITY_ERROR {
+							t.Error(d.GetMessage())
+						}
+					}
 				})
 			}
 		})
