@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.7.4](https://github.com/UnstoppableMango/tdl/compare/v0.7.3...v0.7.4) (2026-12-25)
+
+
+### Features
+
+* **emit:** print a pattern as a POSIX ERE ([#1785](https://github.com/UnstoppableMango/tdl/issues/1785)) ([60b14bd](https://github.com/UnstoppableMango/tdl/commit/60b14bd96ac6ee06c75dd5a60cdcb14999cca3f9))
+* **emit:** print classes reaching past ASCII as ERE byte classes ([#1787](https://github.com/UnstoppableMango/tdl/issues/1787)) ([002832f](https://github.com/UnstoppableMango/tdl/commit/002832fc53b2ca6ed73d766ff96a57fd01614d95))
+* **foreign:** follow a go foreign file's imports ([#1777](https://github.com/UnstoppableMango/tdl/issues/1777)) ([919827b](https://github.com/UnstoppableMango/tdl/commit/919827b108c20637de6b3468ff1f041b459edd51)), closes [#1320](https://github.com/UnstoppableMango/tdl/issues/1320)
+* **foreign:** follow a protobuf foreign file's imports ([#1791](https://github.com/UnstoppableMango/tdl/issues/1791)) ([8068f09](https://github.com/UnstoppableMango/tdl/commit/8068f09bc0ad5fb65d430c72a0229227c72ced18)), closes [#1320](https://github.com/UnstoppableMango/tdl/issues/1320)
+* **foreign:** foreign imports phase 1, loader and dispatch ([#1768](https://github.com/UnstoppableMango/tdl/issues/1768)) ([460b54b](https://github.com/UnstoppableMango/tdl/commit/460b54bb21538067351fea00e441862684e1555c)), closes [#1249](https://github.com/UnstoppableMango/tdl/issues/1249)
+* **nix:** check matches through builtins.match, and refuse defaults ([#1789](https://github.com/UnstoppableMango/tdl/issues/1789)) ([b3ee69c](https://github.com/UnstoppableMango/tdl/commit/b3ee69c08cd39b6e528e188e4a4e09df2a9d6b93))
+* **nix:** check min, max, length, oneOf, and unique ([#1788](https://github.com/UnstoppableMango/tdl/issues/1788)) ([7d30e53](https://github.com/UnstoppableMango/tdl/commit/7d30e53e1bfb9e2a2f7f2424e7f2b836a5f1bc04))
+* **salesforce:** import phase 5, roundtrip annotations ([#1775](https://github.com/UnstoppableMango/tdl/issues/1775)) ([9cabf72](https://github.com/UnstoppableMango/tdl/commit/9cabf722598d6d09eb24ced0912e202a43b2848b))
+* **salesforce:** report read-back loss under readback ([#1774](https://github.com/UnstoppableMango/tdl/issues/1774)) ([cf698a8](https://github.com/UnstoppableMango/tdl/commit/cf698a8404bca949343c0cdc16bacd24cb647d16))
+* **tree-sitter:** a WebAssembly build of the grammar, checked against the corpus ([#1784](https://github.com/UnstoppableMango/tdl/issues/1784)) ([28033c3](https://github.com/UnstoppableMango/tdl/commit/28033c3bf9f468bfa9b6104e4b13935a9d5cd4ea))
+
+
+### Code Refactoring
+
+* **gen:** tdl gen builds through gen.Requests ([#1769](https://github.com/UnstoppableMango/tdl/issues/1769)) ([fb56794](https://github.com/UnstoppableMango/tdl/commit/fb5679479cd312f3aa4863fb7a6e80630a068f25))
+* **nix:** find checks by reading nix/checks/ ([#1793](https://github.com/UnstoppableMango/tdl/issues/1793)) ([0fa8ac4](https://github.com/UnstoppableMango/tdl/commit/0fa8ac47b7fbe29a8c10bac9ac707130ff6e563a)), closes [#1334](https://github.com/UnstoppableMango/tdl/issues/1334)
+* **nix:** move the generation and tooling checks into nix/checks/ ([#1795](https://github.com/UnstoppableMango/tdl/issues/1795)) ([bbdfa4f](https://github.com/UnstoppableMango/tdl/commit/bbdfa4f6a09f460ab9fd0e087ec91539d110cc11)), closes [#1334](https://github.com/UnstoppableMango/tdl/issues/1334)
+* **nix:** move the remaining checks into nix/checks/ ([#1796](https://github.com/UnstoppableMango/tdl/issues/1796)) ([14150e4](https://github.com/UnstoppableMango/tdl/commit/14150e486472b03659371d1707521345fd14b811))
+* **nix:** move the wasm corpus check into nix/checks/ ([#1814](https://github.com/UnstoppableMango/tdl/issues/1814)) ([9978cdc](https://github.com/UnstoppableMango/tdl/commit/9978cdc636a29256cffa1a35d4d38fb9a1e0abdb))
+* **nix:** share the smoke-model and debug-port checks ([#1794](https://github.com/UnstoppableMango/tdl/issues/1794)) ([15cd6de](https://github.com/UnstoppableMango/tdl/commit/15cd6deeb99d273a23c0bc8640539af7c9db74d4)), closes [#1334](https://github.com/UnstoppableMango/tdl/issues/1334)
+* round trip and feature tables build through gen.Requests ([#1767](https://github.com/UnstoppableMango/tdl/issues/1767)) ([7fff008](https://github.com/UnstoppableMango/tdl/commit/7fff008b583f519d2b51bba7e927df160e6c0548)), closes [#1688](https://github.com/UnstoppableMango/tdl/issues/1688)
+
 ## [0.7.3](https://github.com/UnstoppableMango/tdl/compare/v0.7.2...v0.7.3) (2026-12-25)
 
 
