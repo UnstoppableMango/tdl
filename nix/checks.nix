@@ -17,6 +17,9 @@
         go = pkgs.go_1_27;
         dotnet-sdk = pkgs.dotnetCorePackages.sdk_10_0;
         tsc = pkgs.callPackage ./tsc.nix { };
+        zod = pkgs.callPackage ./zod.nix { };
+        smokeCheck = callCheck ./checks/lib/smoke.nix { };
+        debugCheck = callCheck ./checks/lib/debug.nix { };
       };
       files = lib.filterAttrs (file: type: type == "regular" && lib.hasSuffix ".nix" file) (
         builtins.readDir ./checks
