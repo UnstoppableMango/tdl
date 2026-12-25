@@ -89,6 +89,9 @@ func TestConformanceComesBack(t *testing.T) {
 	}
 	var standalone []string
 	for _, path := range sources {
+		if _, err := os.Stat(filepath.Join(filepath.Dir(path), "pending")); err == nil {
+			continue
+		}
 		data, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)

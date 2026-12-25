@@ -1,0 +1,15 @@
+package example.union
+
+type Card {
+  last4: string
+}
+
+type Bank {
+  iban: string
+}
+
+type Order {
+  payment: Card | Bank
+  reference: string | int
+  both: Card | Bank | [Card]
+}

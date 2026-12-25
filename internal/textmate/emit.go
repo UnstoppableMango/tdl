@@ -257,8 +257,8 @@ func rules(file *ebnf.File) ([]rule, error) {
 	}, {
 		// A type reference after the punctuation opening a type position.
 		// Reserved words are excluded so the kinds in `List: type -> type`
-		// stay keywords.
-		Match: "([:<,\\[])\\s*" + notKeyword(keywords) + "(" + dotted(shapes[identifier]) + ")",
+		// stay keywords. A `(` after a name opens arguments, not a type.
+		Match: "([:<,\\[|]|(?<![_A-Za-z0-9])\\()\\s*" + notKeyword(keywords) + "(" + dotted(shapes[identifier]) + ")",
 		Captures: map[string]capture{
 			"1": {Name: "punctuation.tdl"},
 			"2": {Name: "support.type.tdl"},

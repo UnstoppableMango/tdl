@@ -855,14 +855,26 @@ func TestUnitVersusTypeArguments(t *testing.T) {
 		{"decimal<m^3>", true},
 		{"decimal<(kg*m)/s>", true},
 		{"Map<string, int>", false},
+		{"decimal<(kg)>", true},
+		{"decimal<((kg*m))^2/s>", true},
+		{"Page<(A | B)>", false},
+		{"Page<(A | B)?>", false},
+		{"Page<(A)?>", false},
+		{"Page<(A) | null>", false},
+		{"Page<([A])>", false},
+		{"Page<(A | B) | C>", false},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.src, func(t *testing.T) {
 			file := parse(t, "alias X = "+tt.src)
-			arg := file.Decls[0].(*ast.AliasDecl).Target.Args[0]
+			target := file.Decls[0].(*ast.AliasDecl).Target
+			arg := target.Args[0]
 			if (arg.Unit != nil) != tt.isUnit {
 				t.Errorf("unit = %v, want %v (arg %+v)", arg.Unit != nil, tt.isUnit, arg)
+			}
+			if got := ast.PrintTypeRef(target); got != tt.src {
+				t.Errorf("printed %s", got)
 			}
 		})
 	}
@@ -884,6 +896,71 @@ func TestDecoratedTypeArgumentIsNotAUnit(t *testing.T) {
 
 func TestUnitExponentMustBeInteger(t *testing.T) {
 	if msg := parseErr(t, "unit Bad = kg^x"); !strings.Contains(msg, "expected a unit exponent") {
+		t.Errorf("error = %s", msg)
+	}
+}
+
+// Two or more alternatives are a union; one alternative with `| null` or
+// in parentheses stays itself.
+func TestUnions(t *testing.T) {
+	tests := []struct {
+		src      string
+		alts     int
+		nullable bool
+	}{
+		{"A | B", 2, false},
+		{"a.A | [B] | {string -> C}", 3, false},
+		{"A | B | null", 2, true},
+		{"A | null", 0, true},
+		{"A? | null", 0, true},
+		{"(A | B)?", 0, false},
+		{"(A | B)? | null", 0, true},
+		{"(A | B) | C", 2, false},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.src, func(t *testing.T) {
+			target := parse(t, "alias X = "+tt.src).Decls[0].(*ast.AliasDecl).Target
+			if len(target.Union) != tt.alts || target.Nullable != tt.nullable {
+				t.Errorf("got %d alternatives, nullable %v", len(target.Union), target.Nullable)
+			}
+			if got := ast.PrintTypeRef(target); got != tt.src {
+				t.Errorf("printed %s", got)
+			}
+			if want := len("alias X = " + tt.src); target.E.Offset != want {
+				t.Errorf("ends at offset %d, want %d", target.E.Offset, want)
+			}
+		})
+	}
+
+	optional := parse(t, "alias X = (A | B)?").Decls[0].(*ast.AliasDecl).Target
+	if !optional.Optional || len(optional.Paren.Union) != 2 {
+		t.Errorf("(A | B)? = %+v", optional)
+	}
+}
+
+func TestUnionErrors(t *testing.T) {
+	tests := []struct{ src, want string }{
+		{"A | B?", "`?` binds to one type; write (A | B)? for an optional union"},
+		{"A? | B | null", "write (A | B)? | null for an optional union"},
+		{"[A]? | b.B?", "write ([A] | b.B)? for an optional union"},
+		{"null | A", "null is the last alternative; write `T | null`"},
+		{"A | null | B", "null is the last alternative"},
+		{"A | null | null", "null is the last alternative"},
+		{"(A | B", "expected )"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.src, func(t *testing.T) {
+			if msg := parseErr(t, "alias X = "+tt.src); !strings.Contains(msg, tt.want) {
+				t.Errorf("error = %s", msg)
+			}
+		})
+	}
+}
+
+func TestAUnionIsNotAClass(t *testing.T) {
+	if msg := parseErr(t, "type T: A | B {\n}"); !strings.Contains(msg, "expected a class, got a type") {
 		t.Errorf("error = %s", msg)
 	}
 }

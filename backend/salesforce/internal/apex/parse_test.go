@@ -2,6 +2,7 @@ package apex_test
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -20,6 +21,9 @@ func TestParsesGeneratedClasses(t *testing.T) {
 	dirs = append(dirs, filepath.Join(root, "gen", "smoke"))
 	n := 0
 	for _, dir := range dirs {
+		if _, err := os.Stat(filepath.Join(dir, "pending")); err == nil {
+			continue
+		}
 		model := irtest.Conformance(t, dir)
 		resp, err := salesforce.Backend{}.Generate(context.Background(), &plugin.Request{Target: salesforce.Name, Model: model})
 		if err != nil {

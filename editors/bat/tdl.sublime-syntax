@@ -47,7 +47,7 @@ contexts:
         2: entity.name.function.tdl
     - match: '(?:[_A-Za-z][_A-Za-z0-9]*)(?=\s*\()'
       scope: entity.name.function.tdl
-    - match: '([:<,\[])\s*(?!\b(?:primitive|instance|requires|include|package|import|target|alias|class|mixin|where|enum|type|unit|for|as)\b)((?:[_A-Za-z][_A-Za-z0-9]*)(?:\.(?:[_A-Za-z][_A-Za-z0-9]*))*)'
+    - match: '([:<,\[|]|(?<![_A-Za-z0-9])\()\s*(?!\b(?:primitive|instance|requires|include|package|import|target|alias|class|mixin|where|enum|type|unit|for|as)\b)((?:[_A-Za-z][_A-Za-z0-9]*)(?:\.(?:[_A-Za-z][_A-Za-z0-9]*))*)'
       captures:
         1: punctuation.tdl
         2: support.type.tdl

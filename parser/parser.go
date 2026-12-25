@@ -337,30 +337,83 @@ func (p *parser) parseKind() *ast.Kind {
 	return k
 }
 
-// parseTypeRef parses `TypeRef = CoreType [ "?" ] [ "|" "null" ]`.
+// parseTypeRef parses `TypeRef = Alternative { "|" Alternative } [ "|" "null" ]`.
 func (p *parser) parseTypeRef() *ast.TypeRef {
-	t := p.parseCoreType()
-	defer func() { t.E = p.endOf(t.P) }()
+	return p.parseAlternatives(p.parseCoreType())
+}
 
+// parseAlternatives reads what follows a core type: its `?`, then any
+// alternatives. One alternative is returned as itself, so `T | null` stays
+// a nullable T; two or more are a union.
+func (p *parser) parseAlternatives(first *ast.TypeRef) *ast.TypeRef {
+	alts := []*ast.TypeRef{p.parseOptional(first)}
+	nullable := false
+	for p.at(lex.PIPE) {
+		if nullable {
+			p.errs.add(p.cur.Pos, "null is the last alternative")
+		}
+		p.next()
+		if p.accept(lex.NULL) {
+			nullable = true
+			continue
+		}
+		alts = append(alts, p.parseOptional(p.parseCoreType()))
+	}
+
+	t := first
+	if len(alts) > 1 {
+		t = &ast.TypeRef{P: first.P, Union: alts}
+		p.rejectOptionalAlternative(t, nullable)
+	}
+	t.Nullable = nullable
+	t.E = p.endOf(t.P)
+	return t
+}
+
+// parseOptional reads `Alternative = CoreType [ "?" ]` after its core type.
+func (p *parser) parseOptional(t *ast.TypeRef) *ast.TypeRef {
 	if p.accept(lex.QUESTION) {
 		t.Optional = true
-	}
-	if p.at(lex.PIPE) {
-		p.next()
-		if !p.expect(lex.NULL) {
-			return t
-		}
-		t.Nullable = true
+		t.E = p.endOf(t.P)
 	}
 	return t
 }
 
-// parseCoreType parses the list, set, map, and named forms. Bracket sugar
+// rejectOptionalAlternative reports the first `?` on an alternative of
+// union, since `?` binds to one type, and spells the optional union.
+func (p *parser) rejectOptionalAlternative(union *ast.TypeRef, nullable bool) {
+	fix := &ast.TypeRef{Paren: &ast.TypeRef{}, Optional: true, Nullable: nullable}
+	var at *ast.TypeRef
+	for _, alt := range union.Union {
+		if alt.Optional && at == nil {
+			at = alt
+		}
+		plain := *alt
+		plain.Optional = false
+		fix.Paren.Union = append(fix.Paren.Union, &plain)
+	}
+	if at != nil {
+		p.errs.add(at.P, "`?` binds to one type; write %s for an optional union", ast.PrintTypeRef(fix))
+	}
+}
+
+// parseCoreType parses the list, set, map, parenthesized, and named forms. Bracket sugar
 // is recorded as written; lowering resolves it.
 func (p *parser) parseCoreType() *ast.TypeRef {
 	pos := p.cur.Pos
 
 	switch {
+	case p.at(lex.NULL):
+		p.errs.add(pos, "null is the last alternative; write `T | null`")
+		p.next()
+		return &ast.TypeRef{P: pos, E: p.endOf(pos)}
+
+	case p.accept(lex.LPAREN):
+		t := &ast.TypeRef{P: pos, Paren: p.parseTypeRef()}
+		p.expect(lex.RPAREN)
+		t.E = p.endOf(pos)
+		return t
+
 	case p.accept(lex.LBRACK):
 		t := &ast.TypeRef{P: pos, List: p.parseTypeRef()}
 		p.expect(lex.RBRACK)

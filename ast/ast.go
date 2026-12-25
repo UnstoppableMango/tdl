@@ -103,6 +103,9 @@ type TypeRef struct {
 	MapKey   *TypeRef // {K -> V}
 	MapValue *TypeRef
 
+	Union []*TypeRef // A | B, two or more alternatives in source order
+	Paren *TypeRef   // (T)
+
 	Optional bool // trailing ?
 	Nullable bool // trailing | null
 }
