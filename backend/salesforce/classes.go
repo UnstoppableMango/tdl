@@ -422,6 +422,10 @@ func (r *reader) head(c *class, name string, ctx antlr.ParserRuleContext) ast.De
 		return h
 	}
 	lines := apex.DocLines(doc)
+	if i := slices.IndexFunc(lines, func(l string) bool { return strings.HasPrefix(l, tagPrefix) }); i >= 0 && r.Annotated {
+		r.note(name, strings.TrimPrefix(lines[i], tagPrefix))
+		lines = slices.Delete(lines, i, i+1)
+	}
 	if i := slices.IndexFunc(lines, func(l string) bool { return strings.HasPrefix(l, "@deprecated") }); i >= 0 {
 		reason := strings.Join(append([]string{strings.TrimPrefix(lines[i], "@deprecated")}, lines[i+1:]...), "\n")
 		h.Dep = &ast.Deprecation{Reason: strings.TrimSpace(reason)}

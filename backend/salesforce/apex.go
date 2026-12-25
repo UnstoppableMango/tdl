@@ -371,9 +371,10 @@ func (g *generator) apexType(r *emit.Ref) (string, error) {
 	return g.className(r.Decl), nil
 }
 
-// reaches reports whether ref names a class alone, not in a collection,
-// that holds to through members naming such classes, which import reads
-// as T?, since a value holding itself has no finite value.
+// reaches reports whether ref names a class, alone rather than in a
+// collection, from which members naming such classes lead back to to.
+// Import reads a member closing such a cycle as T?, since a value holding
+// itself has no finite value.
 func (g *generator) reaches(ref *emit.Ref, to *ir.Decl, seen map[*ir.Decl]bool) bool {
 	ref, _ = g.Expand(ref)
 	for ref != nil && (ref.Form == emit.Option || ref.Form == emit.Nullable) {

@@ -7,6 +7,7 @@ import (
 	"maps"
 	"path"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -48,6 +49,11 @@ type reader struct {
 	// declaration it reads as; order is the order they are read in.
 	classes map[string]*class
 	order   []*class
+
+	// notes maps each declaration read to the note annotating it, and
+	// header is the note carrying the model's package and items.
+	notes  map[string]*note
+	header *note
 }
 
 // bareObject is a standard object only a lookup names.
@@ -89,19 +95,44 @@ var preludeNames = sync.OnceValue(func() map[string]bool {
 // model: each custom object an entity, and each picklist's values an enum.
 // What has no TDL form warns and is skipped.
 func readObjects(files []*plugin.File, readback bool) (*plugin.ImportResponse, error) {
-	r := &reader{entities: map[string]string{}, enums: map[string][]string{}, classes: map[string]*class{}}
-	r.Readback = readback
+	r := newReader(readback)
+	r.Annotated = slices.ContainsFunc(files, func(f *plugin.File) bool {
+		return isResource(f) || strings.Contains(string(f.GetContent()), tailPrefix+"{") || strings.Contains(string(f.GetContent()), tagPrefix+"{")
+	})
 	return r.Response(r.read(files))
 }
 
+func newReader(readback bool) *reader {
+	r := &reader{entities: map[string]string{}, enums: map[string][]string{}, classes: map[string]*class{}, notes: map[string]*note{}}
+	r.Readback = readback
+	return r
+}
+
 func (r *reader) read(files []*plugin.File) (*ir.Model, error) {
+	if err := r.scan(files); err != nil {
+		return nil, err
+	}
+	file := &ast.File{Package: &ast.PackageDecl{Path: importPackage}, Decls: r.decls}
+	if r.Annotated {
+		if err := r.annotated(file); err != nil {
+			return nil, err
+		}
+	}
+	if len(r.Entries) > 0 {
+		file.Decls = append(file.Decls, &ast.TargetDecl{DeclHead: ast.DeclHead{N: Name}, For: importPackage, Entries: r.Entries})
+	}
+	return reverse.Lower(file)
+}
+
+// scan reads the declarations among files.
+func (r *reader) scan(files []*plugin.File) error {
 	objects := r.group(files)
 	for _, o := range objects {
 		r.name(o)
 	}
 	for _, o := range objects {
 		if err := r.object(o); err != nil {
-			return nil, err
+			return err
 		}
 	}
 	for _, b := range r.bare {
@@ -109,15 +140,81 @@ func (r *reader) read(files []*plugin.File) (*ir.Model, error) {
 		r.Directive(b.name, "standard", reverse.StrLit(b.api))
 	}
 	if err := r.parseClasses(); err != nil {
-		return nil, err
+		return err
 	}
 	r.readClasses()
 	r.apiVersion()
-	file := &ast.File{Package: &ast.PackageDecl{Path: importPackage}, Decls: r.decls}
-	if len(r.Entries) > 0 {
-		file.Decls = append(file.Decls, &ast.TargetDecl{DeclHead: ast.DeclHead{N: Name}, For: importPackage, Entries: r.Entries})
+	return nil
+}
+
+// annotated replaces file's declarations with those the notes place: each
+// declaration a note annotates, or the TDL the note carries, and each item
+// the model's note carries. A declaration no note annotates is kept after
+// them, unless an item has its name, such as a standard object's entity.
+func (r *reader) annotated(file *ast.File) error {
+	var emitted, items []reverse.Item
+	carried := map[string]bool{}
+	for _, v := range r.header.items() {
+		_, src, _ := strings.Cut(v, " ")
+		if d, err := reverse.ParseItem(src); err == nil {
+			carried[declName(d)] = true
+		}
 	}
-	return reverse.Lower(file)
+	for _, d := range r.decls {
+		n := r.notes[declName(d)]
+		if n == nil {
+			if !carried[declName(d)] {
+				emitted = append(emitted, reverse.Item{Decl: d, At: -1})
+			}
+			continue
+		}
+		if n.Source != "" {
+			parsed, err := reverse.ParseItem(n.Source)
+			if err != nil {
+				return reverse.Failf(nil, "%s's tdl annotation is not TDL: %v", declName(d), err)
+			}
+			d = parsed
+		}
+		emitted = append(emitted, reverse.Item{Decl: d, At: n.At})
+	}
+	if n := r.header; n != nil {
+		file.Package = &ast.PackageDecl{Path: n.Package, Doc: n.Doc, DocP: make([]ast.Position, len(n.Doc))}
+		for _, src := range n.Import {
+			imp, err := reverse.ParseImport(src)
+			if err != nil {
+				return reverse.Failf(nil, "the tdl annotation's import %q is not one TDL import: %v", src, err)
+			}
+			file.Imports = append(file.Imports, imp)
+		}
+		for _, v := range n.Item {
+			at, src, _ := strings.Cut(v, " ")
+			i, err := strconv.Atoi(at)
+			if err != nil {
+				return reverse.Failf(nil, "a tdl annotation's item does not start with its index")
+			}
+			decl, err := reverse.ParseItem(src)
+			if err != nil {
+				return reverse.Failf(nil, "a tdl annotation's item is not TDL: %v", err)
+			}
+			items = append(items, reverse.Item{Decl: decl, At: i})
+		}
+	}
+	file.Decls = reverse.Arrange(emitted, items)
+	return nil
+}
+
+// isResource reports whether f is the static resource holding the
+// model's note, which generating writes when the model has no class.
+func isResource(f *plugin.File) bool {
+	return f.GetPath() == resource || strings.HasSuffix(f.GetPath(), "/"+resource)
+}
+
+// declName is a declaration's name.
+func declName(d ast.Decl) string {
+	if n, ok := d.(interface{ Name() string }); ok {
+		return n.Name()
+	}
+	return ""
 }
 
 // group sorts files by the object folder holding them, in the order each
@@ -129,6 +226,11 @@ func (r *reader) group(files []*plugin.File) []*objectFiles {
 		p := f.GetPath()
 		api, rest, ok := objectPath(p)
 		switch {
+		case isResource(f):
+			r.note("", string(f.GetContent()))
+			continue
+		case strings.HasSuffix(p, resource+"-meta.xml"):
+			continue
 		case path.Ext(p) == ".cls":
 			r.classFiles = append(r.classFiles, f)
 			continue
@@ -269,7 +371,7 @@ func (r *reader) object(o *objectFiles) error {
 
 	pos := filePos(o.object)
 	unread := r.unread(o, &obj)
-	decl := entityDecl(head(name, obj.Description, pos))
+	decl := entityDecl(head(name, r.tail(name, obj.Description), pos))
 	r.decls = append(r.decls, decl)
 	r.nameField(decl, &obj, base, pos)
 	if err := r.fields(decl, o, base, unread); err != nil {

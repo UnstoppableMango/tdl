@@ -338,7 +338,7 @@ type Item: Entity {
 			t.Errorf("no %s warning mentioning %q: %v", want.code, want.text, diags)
 		}
 	}
-	// next closes a cycle, which import reads as T?.
+	// next closes a cycle, which import reads as T?, so it adds no warning.
 	if len(diags) != 6 {
 		t.Errorf("%d diagnostics, want 6: %v", len(diags), diags)
 	}

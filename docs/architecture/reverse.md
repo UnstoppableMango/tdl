@@ -109,7 +109,7 @@ Without it, output is unchanged.
 | `typescript` | JSDoc `@tdl` tags |
 | `jsonschema` | `x-tdl` keywords, which validators ignore |
 | `go` | `//tdl:` comment directives |
-| `salesforce` | a `tdl:` tail in an XML `description`, and `@tdl` ApexDoc tags |
+| `salesforce` | a `tdl:` tail in an XML `description`, `@tdl` ApexDoc tags, and `staticresources/tdl.resource` when there is no class |
 
 The Go reverse also reads what the output already says: a constraint from the `fmt.Errorf` text in `Validate`, which writes it as TDL, and a `key` from `Key()`.
 

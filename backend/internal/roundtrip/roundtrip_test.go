@@ -50,7 +50,7 @@ var targets = []roundtrip.Target{
 	{Backend: nix.Backend{}},
 	{Backend: openapi.Backend{}},
 	{Backend: protobuf.Backend{}, Normalize: protobuf.Normalize},
-	{Backend: salesforce.Backend{}, Normalize: salesforce.Normalize, Pending: "salesforce reads mixins, T?, and the rest back only with annotations (#1461)"},
+	{Backend: salesforce.Backend{}, Normalize: salesforce.Normalize},
 	{Backend: smithy.Backend{}, Normalize: smithy.Normalize, Needs: func() error {
 		_, err := smithy.CLI()
 		return err
@@ -106,9 +106,6 @@ func TestConformanceComesBack(t *testing.T) {
 			continue
 		}
 		t.Run(target.Backend.Describe().Name, func(t *testing.T) {
-			if target.Pending != "" {
-				t.Skip(target.Pending)
-			}
 			for _, path := range standalone {
 				t.Run(filepath.Base(filepath.Dir(path)), func(t *testing.T) {
 					roundtrip.Run(t, target, filepath.Join(t.TempDir(), "none"), path)

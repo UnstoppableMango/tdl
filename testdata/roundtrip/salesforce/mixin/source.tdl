@@ -1,0 +1,11 @@
+package shop
+
+/// When a record changed.
+mixin Stamped {
+  at: instant
+}
+
+type Note {
+  include Stamped
+  text: string?
+}
