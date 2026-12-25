@@ -27,7 +27,7 @@ func newCheckCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				reader := foreignReader{cmd.Context(), cfg, allowLossy}
+				reader := foreignReader{cmd.Context(), cfg, allowLossy, map[string]string{}}
 				if _, diags := sema.Lower(file, sema.WithLoader(sema.FSLoader{}), sema.WithReader(reader)); len(diags) > 0 {
 					return diags
 				}

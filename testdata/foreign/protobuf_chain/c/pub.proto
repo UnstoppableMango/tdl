@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package pub;
+
+message Value {
+  string text = 1;
+}

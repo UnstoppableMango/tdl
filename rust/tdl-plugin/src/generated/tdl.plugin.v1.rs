@@ -4344,6 +4344,12 @@ pub struct ImportRequest {
     ///
     /// Field 4: `readback`
     pub readback: bool,
+    /// imports are the files the source files import, each by the path an
+    /// import names it by, for resolving the names the files take from them.
+    /// None is read into the model.
+    ///
+    /// Field 5: `imports`
+    pub imports: ::buffa::alloc::vec::Vec<File>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -4354,6 +4360,7 @@ impl ::core::fmt::Debug for ImportRequest {
             .field("files", &self.files)
             .field("allow_lossy", &self.allow_lossy)
             .field("readback", &self.readback)
+            .field("imports", &self.imports)
             .finish()
     }
 }
@@ -4401,6 +4408,14 @@ impl ::buffa::Message for ImportRequest {
         if self.readback {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        for v in &self.imports {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -4427,6 +4442,14 @@ impl ::buffa::Message for ImportRequest {
         }
         if self.readback {
             ::buffa::types::put_bool_field(4u32, self.readback, buf);
+        }
+        for v in &self.imports {
+            ::buffa::types::put_len_delimited_header(
+                5u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -4478,6 +4501,18 @@ impl ::buffa::Message for ImportRequest {
                 )?;
                 self.readback = ::buffa::types::decode_bool(buf)?;
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.imports.push(elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -4490,6 +4525,7 @@ impl ::buffa::Message for ImportRequest {
         self.files.clear();
         self.allow_lossy.clear();
         self.readback = false;
+        self.imports.clear();
         self.__buffa_unknown_fields.clear();
     }
 }

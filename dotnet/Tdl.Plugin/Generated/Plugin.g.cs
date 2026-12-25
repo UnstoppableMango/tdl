@@ -102,37 +102,38 @@ namespace Tdl.Plugin.V1 {
             "dGRsLnBsdWdpbi52MS5GaWxlUgVmaWxlcxISCgRwb3N0GAIgAygJUgRwb3N0",
             "EjsKC2RpYWdub3N0aWNzGAMgAygLMhkudGRsLnBsdWdpbi52MS5EaWFnbm9z",
             "dGljUgtkaWFnbm9zdGljcyI0CgRGaWxlEhIKBHBhdGgYASABKAlSBHBhdGgS",
-            "GAoHY29udGVudBgCIAEoDFIHY29udGVudCKPAQoNSW1wb3J0UmVxdWVzdBIW",
+            "GAoHY29udGVudBgCIAEoDFIHY29udGVudCK+AQoNSW1wb3J0UmVxdWVzdBIW",
             "CgZ0YXJnZXQYASABKAlSBnRhcmdldBIpCgVmaWxlcxgCIAMoCzITLnRkbC5w",
             "bHVnaW4udjEuRmlsZVIFZmlsZXMSHwoLYWxsb3dfbG9zc3kYAyADKAlSCmFs",
-            "bG93TG9zc3kSGgoIcmVhZGJhY2sYBCABKAhSCHJlYWRiYWNrIo0BCg5JbXBv",
-            "cnRSZXNwb25zZRImCgVtb2RlbBgBIAEoCzIQLnRkbC5pci52MS5Nb2RlbFIF",
-            "bW9kZWwSOwoLZGlhZ25vc3RpY3MYAiADKAsyGS50ZGwucGx1Z2luLnYxLkRp",
-            "YWdub3N0aWNSC2RpYWdub3N0aWNzEhYKBnNvdXJjZRgDIAEoCVIGc291cmNl",
-            "IqABCgpEaWFnbm9zdGljEjMKCHNldmVyaXR5GAEgASgOMhcudGRsLnBsdWdp",
-            "bi52MS5TZXZlcml0eVIIc2V2ZXJpdHkSGAoHbWVzc2FnZRgCIAEoCVIHbWVz",
-            "c2FnZRIvCghwb3NpdGlvbhgDIAEoCzITLnRkbC5pci52MS5Qb3NpdGlvblII",
-            "cG9zaXRpb24SEgoEY29kZRgEIAEoCVIEY29kZSJ9CgpSZXF1ZXN0U2V0EjIK",
-            "CHJlcXVlc3RzGAEgAygLMhYudGRsLnBsdWdpbi52MS5SZXF1ZXN0UghyZXF1",
-            "ZXN0cxI7CgtkaWFnbm9zdGljcxgCIAMoCzIZLnRkbC5wbHVnaW4udjEuRGlh",
-            "Z25vc3RpY1ILZGlhZ25vc3RpY3MiOwoHT3ZlcmxheRIwCgVmaWxlcxgBIAMo",
-            "CzIaLnRkbC5wbHVnaW4udjEuT3ZlcmxheUZpbGVSBWZpbGVzIjUKC092ZXJs",
-            "YXlGaWxlEhIKBHBhdGgYASABKAlSBHBhdGgSEgoEdGV4dBgCIAEoCVIEdGV4",
-            "dCotCgRNb2RlEhQKEE1PREVfVU5TUEVDSUZJRUQQABIPCgtNT0RFX0lNUE9S",
-            "VBABKpEBCglQbGFjZW1lbnQSGQoVUExBQ0VNRU5UX1VOU1BFQ0lGSUVEEAAS",
-            "EwoPUExBQ0VNRU5UX0JMT0NLEAESEgoOUExBQ0VNRU5UX0RFQ0wQAhITCg9Q",
-            "TEFDRU1FTlRfRklFTEQQAxIVChFQTEFDRU1FTlRfVkFSSUFOVBAEEhQKEFBM",
-            "QUNFTUVOVF9FWFRFUk4QBSq/AQoERm9ybRIUChBGT1JNX1VOU1BFQ0lGSUVE",
-            "EAASEgoORk9STV9QUklNSVRJVkUQARINCglGT1JNX0xJU1QQAhIMCghGT1JN",
-            "X1NFVBADEgwKCEZPUk1fTUFQEAQSDwoLRk9STV9PUFRJT04QBRIRCg1GT1JN",
-            "X05VTExBQkxFEAYSDgoKRk9STV9OQU1FRBAHEg8KC0ZPUk1fRVhURVJOEAgS",
-            "DgoKRk9STV9QQVJBTRAJEg0KCUZPUk1fVU5JVBAKKk4KCFNldmVyaXR5EhgK",
-            "FFNFVkVSSVRZX1VOU1BFQ0lGSUVEEAASEgoOU0VWRVJJVFlfRVJST1IQARIU",
-            "ChBTRVZFUklUWV9XQVJOSU5HEAJCpgEKEWNvbS50ZGwucGx1Z2luLnYxQgtQ",
-            "bHVnaW5Qcm90b1omZ2l0aHViLmNvbS91bnN0b3BwYWJsZW1hbmdvL3RkbC9w",
-            "bHVnaW6iAgNUUFiqAg1UZGwuUGx1Z2luLlYxygINVGRsXFBsdWdpblxWMeIC",
-            "GVRkbFxQbHVnaW5cVjFcR1BCTWV0YWRhdGHqAg9UZGw6OlBsdWdpbjo6VjGS",
-            "AwcIAtI+AhABYghlZGl0aW9uc3DpBw=="));
+            "bG93TG9zc3kSGgoIcmVhZGJhY2sYBCABKAhSCHJlYWRiYWNrEi0KB2ltcG9y",
+            "dHMYBSADKAsyEy50ZGwucGx1Z2luLnYxLkZpbGVSB2ltcG9ydHMijQEKDklt",
+            "cG9ydFJlc3BvbnNlEiYKBW1vZGVsGAEgASgLMhAudGRsLmlyLnYxLk1vZGVs",
+            "UgVtb2RlbBI7CgtkaWFnbm9zdGljcxgCIAMoCzIZLnRkbC5wbHVnaW4udjEu",
+            "RGlhZ25vc3RpY1ILZGlhZ25vc3RpY3MSFgoGc291cmNlGAMgASgJUgZzb3Vy",
+            "Y2UioAEKCkRpYWdub3N0aWMSMwoIc2V2ZXJpdHkYASABKA4yFy50ZGwucGx1",
+            "Z2luLnYxLlNldmVyaXR5UghzZXZlcml0eRIYCgdtZXNzYWdlGAIgASgJUgdt",
+            "ZXNzYWdlEi8KCHBvc2l0aW9uGAMgASgLMhMudGRsLmlyLnYxLlBvc2l0aW9u",
+            "Ughwb3NpdGlvbhISCgRjb2RlGAQgASgJUgRjb2RlIn0KClJlcXVlc3RTZXQS",
+            "MgoIcmVxdWVzdHMYASADKAsyFi50ZGwucGx1Z2luLnYxLlJlcXVlc3RSCHJl",
+            "cXVlc3RzEjsKC2RpYWdub3N0aWNzGAIgAygLMhkudGRsLnBsdWdpbi52MS5E",
+            "aWFnbm9zdGljUgtkaWFnbm9zdGljcyI7CgdPdmVybGF5EjAKBWZpbGVzGAEg",
+            "AygLMhoudGRsLnBsdWdpbi52MS5PdmVybGF5RmlsZVIFZmlsZXMiNQoLT3Zl",
+            "cmxheUZpbGUSEgoEcGF0aBgBIAEoCVIEcGF0aBISCgR0ZXh0GAIgASgJUgR0",
+            "ZXh0Ki0KBE1vZGUSFAoQTU9ERV9VTlNQRUNJRklFRBAAEg8KC01PREVfSU1Q",
+            "T1JUEAEqkQEKCVBsYWNlbWVudBIZChVQTEFDRU1FTlRfVU5TUEVDSUZJRUQQ",
+            "ABITCg9QTEFDRU1FTlRfQkxPQ0sQARISCg5QTEFDRU1FTlRfREVDTBACEhMK",
+            "D1BMQUNFTUVOVF9GSUVMRBADEhUKEVBMQUNFTUVOVF9WQVJJQU5UEAQSFAoQ",
+            "UExBQ0VNRU5UX0VYVEVSThAFKr8BCgRGb3JtEhQKEEZPUk1fVU5TUEVDSUZJ",
+            "RUQQABISCg5GT1JNX1BSSU1JVElWRRABEg0KCUZPUk1fTElTVBACEgwKCEZP",
+            "Uk1fU0VUEAMSDAoIRk9STV9NQVAQBBIPCgtGT1JNX09QVElPThAFEhEKDUZP",
+            "Uk1fTlVMTEFCTEUQBhIOCgpGT1JNX05BTUVEEAcSDwoLRk9STV9FWFRFUk4Q",
+            "CBIOCgpGT1JNX1BBUkFNEAkSDQoJRk9STV9VTklUEAoqTgoIU2V2ZXJpdHkS",
+            "GAoUU0VWRVJJVFlfVU5TUEVDSUZJRUQQABISCg5TRVZFUklUWV9FUlJPUhAB",
+            "EhQKEFNFVkVSSVRZX1dBUk5JTkcQAkKmAQoRY29tLnRkbC5wbHVnaW4udjFC",
+            "C1BsdWdpblByb3RvWiZnaXRodWIuY29tL3Vuc3RvcHBhYmxlbWFuZ28vdGRs",
+            "L3BsdWdpbqICA1RQWKoCDVRkbC5QbHVnaW4uVjHKAg1UZGxcUGx1Z2luXFYx",
+            "4gIZVGRsXFBsdWdpblxWMVxHUEJNZXRhZGF0YeoCD1RkbDo6UGx1Z2luOjpW",
+            "MZIDBwgC0j4CEAFiCGVkaXRpb25zcOkH"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Tdl.Ir.V1.IrReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Tdl.Plugin.V1.Mode), typeof(global::Tdl.Plugin.V1.Placement), typeof(global::Tdl.Plugin.V1.Form), typeof(global::Tdl.Plugin.V1.Severity), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -154,7 +155,7 @@ namespace Tdl.Plugin.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.ConstraintView), global::Tdl.Plugin.V1.ConstraintView.Parser, new[]{ "Source", "Length", "Re2", "Problem" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Response), global::Tdl.Plugin.V1.Response.Parser, new[]{ "Files", "Post", "Diagnostics" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.File), global::Tdl.Plugin.V1.File.Parser, new[]{ "Path", "Content" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.ImportRequest), global::Tdl.Plugin.V1.ImportRequest.Parser, new[]{ "Target", "Files", "AllowLossy", "Readback" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.ImportRequest), global::Tdl.Plugin.V1.ImportRequest.Parser, new[]{ "Target", "Files", "AllowLossy", "Readback", "Imports" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.ImportResponse), global::Tdl.Plugin.V1.ImportResponse.Parser, new[]{ "Model", "Diagnostics", "Source" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.Diagnostic), global::Tdl.Plugin.V1.Diagnostic.Parser, new[]{ "Severity", "Message", "Position", "Code" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Plugin.V1.RequestSet), global::Tdl.Plugin.V1.RequestSet.Parser, new[]{ "Requests", "Diagnostics" }, null, null, null, null),
@@ -6628,6 +6629,7 @@ namespace Tdl.Plugin.V1 {
       files_ = other.files_.Clone();
       allowLossy_ = other.allowLossy_.Clone();
       readback_ = other.readback_;
+      imports_ = other.imports_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -6701,6 +6703,22 @@ namespace Tdl.Plugin.V1 {
       }
     }
 
+    /// <summary>Field number for the "imports" field.</summary>
+    public const int ImportsFieldNumber = 5;
+    private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.File> _repeated_imports_codec
+        = pb::FieldCodec.ForMessage(42, global::Tdl.Plugin.V1.File.Parser);
+    private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.File> imports_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.File>();
+    /// <summary>
+    /// imports are the files the source files import, each by the path an
+    /// import names it by, for resolving the names the files take from them.
+    /// None is read into the model.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Tdl.Plugin.V1.File> Imports {
+      get { return imports_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -6720,6 +6738,7 @@ namespace Tdl.Plugin.V1 {
       if(!files_.Equals(other.files_)) return false;
       if(!allowLossy_.Equals(other.allowLossy_)) return false;
       if (Readback != other.Readback) return false;
+      if(!imports_.Equals(other.imports_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -6731,6 +6750,7 @@ namespace Tdl.Plugin.V1 {
       hash ^= files_.GetHashCode();
       hash ^= allowLossy_.GetHashCode();
       if (Readback != false) hash ^= Readback.GetHashCode();
+      hash ^= imports_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -6759,6 +6779,7 @@ namespace Tdl.Plugin.V1 {
         output.WriteRawTag(32);
         output.WriteBool(Readback);
       }
+      imports_.WriteTo(output, _repeated_imports_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -6779,6 +6800,7 @@ namespace Tdl.Plugin.V1 {
         output.WriteRawTag(32);
         output.WriteBool(Readback);
       }
+      imports_.WriteTo(ref output, _repeated_imports_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -6797,6 +6819,7 @@ namespace Tdl.Plugin.V1 {
       if (Readback != false) {
         size += 1 + 1;
       }
+      size += imports_.CalculateSize(_repeated_imports_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -6817,6 +6840,7 @@ namespace Tdl.Plugin.V1 {
       if (other.Readback != false) {
         Readback = other.Readback;
       }
+      imports_.Add(other.imports_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -6852,6 +6876,10 @@ namespace Tdl.Plugin.V1 {
             Readback = input.ReadBool();
             break;
           }
+          case 42: {
+            imports_.AddEntriesFrom(input, _repeated_imports_codec);
+            break;
+          }
         }
       }
     #endif
@@ -6885,6 +6913,10 @@ namespace Tdl.Plugin.V1 {
           }
           case 32: {
             Readback = input.ReadBool();
+            break;
+          }
+          case 42: {
+            imports_.AddEntriesFrom(ref input, _repeated_imports_codec);
             break;
           }
         }
