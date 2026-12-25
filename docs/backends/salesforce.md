@@ -17,7 +17,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Mixin `include` | Yes | Warns (`lossy.include`) | the mixin's fields, copied in | |
 | Fieldless enum | Yes | No | an Apex `enum`, and a restricted `Picklist` on an object | |
 | Fielded enum | Yes | No | an Apex class with a `Kind` enum and an inner class per variant | |
-| Newtype | Yes | Warns (`lossy.newtype`) | expanded to its base | |
+| Newtype | Warns (`lossy.newtype`) | Yes | expanded to its base | |
 | Alias | Yes | Warns (`lossy.alias`) | expanded to its base | |
 | Optional and nullable | Yes | Warns (`lossy.optional`) | a field that is not required | Every Apex variable may be null, so in Apex an optional type is the type it wraps; an `invocable` class's member is `required` unless optional. |
 | List, set, and map | Yes | No | Apex `List<T>`, `Set<T>`, and `Map<K, V>` | On an object only a set of a fieldless enum has a column, a `MultiselectPicklist`. |

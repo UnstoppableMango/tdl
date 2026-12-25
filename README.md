@@ -439,7 +439,7 @@ Warns counts only what the output loses: what a later `tdl import` would not rea
 | Mixin `include` | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Fieldless enum | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Fielded enum | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
-| Newtype | Yes | Yes | Warns | Yes | Yes | Yes | Yes | Warns | Yes | Warns | Yes | Yes | Yes | Yes | Depends | Yes |
+| Newtype | Yes | Yes | Warns | Yes | Yes | Yes | Yes | Warns | Yes | Warns | Warns | Yes | Yes | Yes | Depends | Yes |
 | Alias | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | Optional and nullable | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | List, set, and map | Yes | Yes | No | Yes | Yes | Yes | Yes | Yes | Yes | Warns | Yes | Yes | Yes | Warns | Depends | Yes |

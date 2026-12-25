@@ -389,8 +389,17 @@ func (g *generator) reaches(ref *emit.Ref, to *ir.Decl, seen map[*ir.Decl]bool) 
 		return false
 	}
 	seen[ref.Decl] = true
+	invocable := g.invocable(ref.Decl)
 	for _, f := range ref.Decl.Fields() {
-		if next, err := g.Resolve(f.GetType()); err == nil && g.reaches(next, to, seen) {
+		next, err := g.Resolve(f.GetType())
+		if err != nil || isKeyword(g.FieldName(f, asWritten)) {
+			continue
+		}
+		// A member Flow cannot pass is left out, so it leads nowhere.
+		if _, why := g.passable(next, true); invocable && why != "" {
+			continue
+		}
+		if g.reaches(next, to, seen) {
 			return true
 		}
 	}

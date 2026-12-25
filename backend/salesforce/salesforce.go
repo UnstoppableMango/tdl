@@ -202,7 +202,7 @@ func (g *generator) decl(d *ir.Decl) ([]*plugin.File, error) {
 func (g *generator) losses(d *ir.Decl) {
 	name, pos := d.GetMeta().GetName(), d.GetMeta().GetPosition()
 	if d.GetNewtype() != nil {
-		g.Lose(emit.LossNewtype, pos, "newtype %s is expanded where used", name)
+		g.Lossy(emit.LossNewtype, pos, "newtype %s is expanded where used", name)
 	}
 	if d.GetStructure().GetKind() == ir.StructKind_STRUCT_KIND_MIXIN {
 		g.LoseKind(d)

@@ -445,9 +445,6 @@ func (g *generator) field(object string, f *ir.Field) (*customField, error) {
 	if err != nil {
 		return nil, err
 	}
-	if r, _ := g.Resolve(f.GetType()); r != nil && r.Form == emit.Nullable {
-		g.Lose(emit.LossOptional, pos, "%s is null or absent, and reads back as T?", what)
-	}
 
 	fld := &customField{
 		NS:          metadataNS,
@@ -526,6 +523,13 @@ func (g *generator) field(object string, f *ir.Field) (*customField, error) {
 
 	default:
 		return nil, emit.Unsupported(pos, "%s has no Salesforce field type, and the object is written without it", what)
+	}
+	if r, _ := g.Resolve(f.GetType()); r != nil && r.Form == emit.Nullable {
+		back := "T?"
+		if fld.Type == "Checkbox" || fld.Type == "MultiselectPicklist" {
+			back = "a required " + fld.Type
+		}
+		g.Lose(emit.LossOptional, pos, "%s is null or absent, and reads back as %s", what, back)
 	}
 	g.defaultValue(what, f, fld)
 	return fld, nil

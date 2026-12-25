@@ -298,7 +298,7 @@ func TestInvocableVariantAndUnannotated(t *testing.T) {
 }
 
 // Under readback, generating warns about each fact import would not read
-// back, and without it about none of them.
+// back, and without it only about the newtype, which the output itself loses.
 func TestReadBackLoss(t *testing.T) {
 	const src = `package shop
 
@@ -321,7 +321,7 @@ type Item: Entity {
   price: decimal
 }
 `
-	if diags := generateSource(t, src).GetDiagnostics(); len(diags) > 0 {
+	if diags := generateSource(t, src).GetDiagnostics(); len(diags) != 1 || !hasDiag(diags, "lossy.newtype", "newtype Cents") {
 		t.Errorf("without readback: %v", diags)
 	}
 	// A Currency field holds a decimal, and reads back as one.
