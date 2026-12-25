@@ -377,7 +377,8 @@ func ($r *$T) UnmarshalText(text []byte) error {
 // type gets, which import reads as this backend's output.
 const overDoc = "it is over, since Go drops methods across a type definition."
 
-// overWire reports whether a type is a helper type, or an own newtype over
+// overWire reports whether a type is a helper type or an instant, whose
+// time.Time writes RFC 3339 as the convention does, or an own newtype over
 // one, past aliases.
 func (g *generator) overWire(id *ir.ID) bool {
 	for seen := map[*ir.Decl]bool{}; ; {
@@ -388,7 +389,7 @@ func (g *generator) overWire(id *ir.ID) bool {
 		seen[decl] = true
 		if decl.GetPrimitive() != nil {
 			_, ok := wireFor(decl.GetMeta().GetName())
-			return ok && g.wire && len(t.GetArgs()) == 0
+			return (ok || decl.GetMeta().GetName() == "instant") && g.wire && len(t.GetArgs()) == 0
 		}
 		if decl.GetNewtype() == nil || !emit.IsOwn(decl) {
 			return false
