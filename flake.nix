@@ -181,6 +181,7 @@
                   "editors/vscode/**/*.ts"
                   "js/**/*.ts"
                   "npm/**/*.js"
+                  "tree-sitter/*.mjs"
                 ];
                 settings = removeAttrs (builtins.fromJSON (builtins.readFile ./editors/vscode/biome.json)) [
                   "$schema"

@@ -97,6 +97,7 @@ Zed needs a repository holding only the grammar; [editors.md](editors.md) descri
 
 - `make check-treesitter`, and `checks.treesitter` in the sandbox, regenerate and compare `tree-sitter/` with what is committed, so a production added to the EBNF without a regeneration fails.
 - `tree-sitter/corpus.sh` requires `testdata/conformance/*/source.tdl` to parse with no ERROR node and `testdata/invalid/*/source.tdl` to produce one, which catches a wrong generator.
+- `checks.tree-sitter-tdl-wasm` runs the same corpus and highlights query through `tree-sitter-tdl.wasm` under web-tree-sitter, so the WebAssembly build parses what the native one does (see [nix.md](nix.md)).
 - `lex`'s tests hold the patterns to the lexer.
 
 ## Deferred
