@@ -61,7 +61,7 @@ How the flake packages, checks, and exports TDL.
 - `hm-module.nix`: the home-manager module.
 - `flake-module.nix`: the flake-parts module a consuming project imports.
 - `default.nix`: the flake-parts module `flake.nix` imports; exports the overlay, the modules, and the packages.
-- `checks.nix`: every file in `checks/` is the check of its name, found by reading the directory and called like a package with `checkArgs` beside `pkgs`, so a new check is one file; a check that is only a package build stays in `default.nix`.
+- `checks.nix`: every regular `.nix` file in `checks/` is the check of its name without the suffix, found by reading the directory and called like a package with `checkArgs` beside `pkgs`, so a new check is one file; a check that is only a package build stays in `default.nix`.
   `checks/lib/` holds what checks share: `go.nix` (above), `smoke.nix`, which generates the smoke model for one target and runs a command over the output, and `debug.nix`, which holds a plugin SDK's debug port to the Go debug backend.
 
 `flake.nix` holds the inputs, the devShell, the treefmt configuration, and `version`.
