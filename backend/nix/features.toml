@@ -17,7 +17,7 @@ notes = "A `discriminant` directive renames `kind`; each variant's holds only it
 spelling = "its base, under its own `name` and `description`"
 
 [alias]
-spelling = "a `let` binding, which the file does not export"
+spelling = "a `let` binding, which the file exports"
 
 [optional]
 spelling = "`T?` left out of the value when unset, a nullable one a required `nullOr`"
