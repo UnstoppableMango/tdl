@@ -224,7 +224,7 @@ Names come back by the convention: `__c` stripped, a declaration in Pascal case 
 
 What has no TDL form warns and is not read:
 
-- a field type generating never writes, such as `Time`, `Formula`, or `Location`, and a `Lookup` to a custom object not imported or in a managed package's namespace, drop the field under `lossy.unsupported`
+- a field type generating never writes, such as `Time`, `AutoNumber`, `Summary`, or `Location`, a formula field of any type, and a `Lookup` to a custom object not imported or in a managed package's namespace, drop the field under `lossy.unsupported`, warning at the field's `type` or `formula` element
 - a standard object's own object file, `objects/Account/Account.object-meta.xml`, warns and its custom fields are still read, and a field or object in a managed package's namespace, `acme__Tier__c`, drops under `lossy.unsupported`
 - a validation rule, in the object file or under `validationRules/`, warns `lossy.constraint`, and a `unique` field that is not an external ID does too
 - a default that is a formula other than a literal, such as `TODAY()`, and a second picklist default or any multi-select picklist default, warn `lossy.default` and the field is read without it

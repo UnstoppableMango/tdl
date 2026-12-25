@@ -1,0 +1,49 @@
+package salesforce
+
+type InvoiceLine: Entity {
+  description: string = "Item"
+  discount: decimal? = 0.0
+  invoice: Invoice
+  price: decimal
+  quantity: int64 = 1
+  taxable: bool = true
+}
+
+/// A bill sent to a customer.
+type Invoice: Entity {
+  invoiceTitle: string
+  billTo: string
+  body: string?
+  notes: string?
+  paid: bool
+  phone: string?
+  portal: string?
+  status: Status = Draft
+  taxId: string?
+  terms: string?
+}
+
+enum Status { Draft Sent }
+
+target salesforce for salesforce {
+  InvoiceLine => autoNumber("LINE-{000000}")
+  InvoiceLine.description => length(120)
+  InvoiceLine.discount => fieldType("Percent")
+  InvoiceLine.discount => precision(5)
+  InvoiceLine.discount => scale(2)
+  InvoiceLine.invoice => master
+  InvoiceLine.price => fieldType("Currency")
+  InvoiceLine.price => precision(16)
+  InvoiceLine.price => scale(2)
+  InvoiceLine.quantity => precision(6)
+  Invoice => nameField(invoiceTitle)
+  Invoice.billTo => fieldType("Email")
+  Invoice.body => fieldType("Html")
+  Invoice.notes => fieldType("LongTextArea")
+  Invoice.notes => length(10000)
+  Invoice.phone => fieldType("Phone")
+  Invoice.portal => fieldType("Url")
+  Invoice.taxId => fieldType("EncryptedText")
+  Invoice.taxId => length(20)
+  Invoice.terms => fieldType("TextArea")
+}
