@@ -102,6 +102,9 @@ func (p *erePrinter) print(re *syntax.Regexp, repeated bool) {
 		if re.Op == syntax.OpRepeat && re.Min > 1 && slices.ContainsFunc(re.Sub, loose) {
 			p.fail("a repetition of a class reaching past ASCII counts bytes in ERE")
 		}
+		if again := re.Op != syntax.OpQuest && re.Max != 1; again && !wide(re.Sub[0]) && edge(re.Sub[0], false) && edge(re.Sub[0], true) {
+			p.fail("one pass of a repetition may end and the next begin with classes reaching past ASCII, and ERE may split a character between them")
+		}
 		p.operand(re.Sub[0], re.Op == syntax.OpStar || re.Op == syntax.OpPlus || re.Op == syntax.OpRepeat && re.Min <= 1 && re.Max == -1)
 		switch {
 		case re.Op == syntax.OpStar:
@@ -121,14 +124,13 @@ func (p *erePrinter) print(re *syntax.Regexp, repeated bool) {
 		if len(re.Sub) == 0 {
 			b.WriteString("()")
 		}
-		// after is whether a loose item came before, with only items that
-		// can match nothing since.
+		// after is whether a loose run may end just before this item.
 		after := false
 		for _, s := range re.Sub {
-			if loose(s) {
-				if after {
-					p.fail("two classes reaching past ASCII may meet, and ERE may split a character between them")
-				}
+			if after && edge(s, false) {
+				p.fail("two classes reaching past ASCII may meet, and ERE may split a character between them")
+			}
+			if edge(s, true) {
 				after = true
 			} else if _, empty := firstOf(s); !empty {
 				after = false
@@ -170,16 +172,43 @@ func (p *erePrinter) operand(re *syntax.Regexp, repeated bool) {
 	p.b.WriteString(s)
 }
 
-// loose reports whether re is `*` or `+` repeating a class reaching every
-// character past ASCII, which ERE matches byte by byte.
-func loose(re *syntax.Regexp) bool {
+// run reports whether re is `*`, `+`, `{0,}`, or `{1,}` repeating a class
+// reaching every character past ASCII, which ERE matches byte by byte.
+func run(re *syntax.Regexp) bool {
 	switch re.Op {
-	case syntax.OpCapture:
-		return loose(re.Sub[0])
 	case syntax.OpStar, syntax.OpPlus:
 		return wide(re.Sub[0])
-	case syntax.OpRepeat, syntax.OpConcat, syntax.OpAlternate, syntax.OpQuest:
-		return slices.ContainsFunc(re.Sub, loose)
+	case syntax.OpRepeat:
+		return re.Min <= 1 && re.Max == -1 && wide(re.Sub[0])
+	}
+	return false
+}
+
+// loose reports whether re holds a [run].
+func loose(re *syntax.Regexp) bool {
+	return run(re) || slices.ContainsFunc(re.Sub, loose)
+}
+
+// edge reports whether a match of re may begin, or where end is set end,
+// inside a [run].
+func edge(re *syntax.Regexp, end bool) bool {
+	if run(re) {
+		return true
+	}
+	if re.Op != syntax.OpConcat {
+		return slices.ContainsFunc(re.Sub, func(s *syntax.Regexp) bool { return edge(s, end) })
+	}
+	subs := slices.Clone(re.Sub)
+	if end {
+		slices.Reverse(subs)
+	}
+	for _, s := range subs {
+		if edge(s, end) {
+			return true
+		}
+		if _, empty := firstOf(s); !empty {
+			return false
+		}
 	}
 	return false
 }
