@@ -34,6 +34,7 @@ func TestERESpelling(t *testing.T) {
 		{`^a\.b\\$`, `a\.b\\`},
 		{`^(ab|cd)*$`, `(ab|cd)*`},
 		{`^x(?:a|bc)y$`, `x(a|bc)y`},
+		{`^([^a]+x)[^b]+$`, `([^a]+x)[^b]+`},
 	} {
 		got, err := emit.ERE(parsePattern(t, c.pattern))
 		if err != nil || got != c.want {
@@ -53,6 +54,11 @@ func TestEREUntranslatable(t *testing.T) {
 		{`^[^a]+b?[^c]+$`, "split a character"},
 		{`^[^a]+x*[^c]+$`, "split a character"},
 		{`^(?:[^,]+,?){2}$`, "counts bytes"},
+		{`^[^a]{1,}[^b]+$`, "split a character"},
+		{`^([^a]+)+[^b]+$`, "split a character"},
+		{`^(?:([^a]+)+){2}$`, "counts bytes"},
+		{`^(?:b[^d]+|[^b]+d)*$`, "next begin"},
+		{`^([^a]+)*$`, "next begin"},
 		{`\x00`, "only NUL"},
 		{`\x{D800}`, "surrogate"},
 	} {
