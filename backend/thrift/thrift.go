@@ -413,7 +413,8 @@ func (g *generator) enum(b *strings.Builder, d *ir.Decl) ([]string, []kv, error)
 }
 
 // union renders an enum where any variant carries fields: a union of one
-// struct per variant, empty for a fieldless one.
+// struct per variant, empty for a fieldless one. A union's member is its
+// alternative, with no struct between.
 func (g *generator) union(b *strings.Builder, d *ir.Decl) ([]string, []kv, error) {
 	name := g.DeclName(d, emit.Pascal)
 	variants := d.GetEnumeration().GetVariants()
@@ -429,6 +430,26 @@ func (g *generator) union(b *strings.Builder, d *ir.Decl) ([]string, []kv, error
 	for i, v := range variants {
 		pos := v.GetMeta().GetPosition()
 		vname := v.GetMeta().GetName()
+		if d.GetEnumeration().GetUnion() {
+			ref, err := g.Resolve(v.GetFields()[0].GetType())
+			if err != nil {
+				return nil, nil, err
+			}
+			typ, err := g.typ(ref)
+			if err != nil {
+				return nil, nil, err
+			}
+			// An alternative such as `string` names its variant for a keyword.
+			field := emit.Camel(vname)
+			if keywords[field] {
+				field += "Value"
+			}
+			if err := g.member(seen, name, field, pos); err != nil {
+				return nil, nil, err
+			}
+			fmt.Fprintf(&members, "  %d: %s %s\n", nums[i], typ, field)
+			continue
+		}
 		structName := g.VariantName(v, func(s string) string { return name + emit.Pascal(s) })
 		if slices.Contains(declared, structName) {
 			return nil, nil, emit.Unsupported(pos, "%s.%s would declare %s in Thrift, which %s already declares", name, vname, structName, name)
