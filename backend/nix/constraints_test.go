@@ -87,4 +87,3 @@ in [
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }
-
