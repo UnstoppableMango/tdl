@@ -68,19 +68,20 @@ func Lower(file *ast.File, opts ...Option) (*ir.Model, Diagnostics) {
 // read its scopes as well as its model.
 func lowerFile(file *ast.File, cfg config) *lowerer {
 	l := &lowerer{
-		model:    &ir.Model{},
-		types:    map[string]int32{},
-		unitKeys: map[string]int32{},
-		aliases:  map[string]*aliasImport{},
-		externs:  map[string]int32{},
-		depDecls: map[string][]*ir.Directive{},
-		depFiles: map[string]*ast.File{},
-		sources:  map[int32]ast.Decl{},
-		lowered:  map[int32]bool{},
-		unions:   map[string]*ir.ID{},
-		deps:     cfg.deps,
-		loader:   cfg.loader,
-		cfg:      cfg,
+		model:      &ir.Model{},
+		types:      map[string]int32{},
+		unitKeys:   map[string]int32{},
+		aliases:    map[string]*aliasImport{},
+		externs:    map[string]int32{},
+		depDecls:   map[string][]*ir.Directive{},
+		depFiles:   map[string]*ast.File{},
+		sources:    map[int32]ast.Decl{},
+		lowered:    map[int32]bool{},
+		unions:     map[string]*ir.ID{},
+		unionNames: map[string]ast.Position{},
+		deps:       cfg.deps,
+		loader:     cfg.loader,
+		cfg:        cfg,
 	}
 	l.file = newScope(l.loadPrelude(cfg))
 	l.scope = l.file
@@ -143,19 +144,20 @@ func (l *lowerer) loadPrelude(cfg config) *scope {
 }
 
 type lowerer struct {
-	model    *ir.Model
-	types    map[string]int32           // interning key to index
-	unitKeys map[string]int32           // reduced dimensions to Model.units index
-	aliases  map[string]*aliasImport    // import alias to what it names
-	externs  map[string]int32           // "pkg.Name" to index
-	depDecls map[string][]*ir.Directive // "pkg.Name" to its dependency's declaration-level directives
-	depFiles map[string]*ast.File       // package to the parse tree of a root import declaring it
-	deps     map[string]*lowerer        // package to its lowered dependency, nil while it is lowered
-	loader   Loader
-	cfg      config
-	sources  map[int32]ast.Decl // Model.decls index to the declaration lowered into it
-	lowered  map[int32]bool     // the declarations lowering has started on
-	unions   map[string]*ir.ID  // a union's sorted alternative keys to its synthesized enum
+	model      *ir.Model
+	types      map[string]int32           // interning key to index
+	unitKeys   map[string]int32           // reduced dimensions to Model.units index
+	aliases    map[string]*aliasImport    // import alias to what it names
+	externs    map[string]int32           // "pkg.Name" to index
+	depDecls   map[string][]*ir.Directive // "pkg.Name" to its dependency's declaration-level directives
+	depFiles   map[string]*ast.File       // package to the parse tree of a root import declaring it
+	deps       map[string]*lowerer        // package to its lowered dependency, nil while it is lowered
+	loader     Loader
+	cfg        config
+	sources    map[int32]ast.Decl      // Model.decls index to the declaration lowered into it
+	lowered    map[int32]bool          // the declarations lowering has started on
+	unions     map[string]*ir.ID       // a union's sorted alternative keys to its synthesized enum
+	unionNames map[string]ast.Position // a synthesized enum's name to where its union was first written
 	// preludeDecls is how many of Model.decls the prelude declares.
 	preludeDecls int
 	fileDecls    int    // how many declarations the file wrote, of every kind
@@ -349,9 +351,13 @@ func (l *lowerer) variantFields(in []*ast.Field) []*ir.Field {
 }
 
 func (l *lowerer) field(f *ast.Field, order int) *ir.Field {
+	typ := l.typeRef(f.Type)
+	if len(f.Constraints) > 0 && l.isUnion(typ) {
+		l.diags.add(f.Constraints[0], "a union takes no constraint; constrain an alternative as a newtype")
+	}
 	return &ir.Field{
 		Meta:         metaOf(&f.DeclHead, order),
-		Type:         l.typeRef(f.Type),
+		Type:         typ,
 		Owned:        f.Owned,
 		Constraints:  l.constraints(f.Constraints),
 		DefaultValue: l.literal(f.Default),
