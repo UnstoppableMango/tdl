@@ -89,10 +89,8 @@ func (p *parser) parseTypeArg() *ast.TypeArg {
 	arg := &ast.TypeArg{P: p.cur.Pos}
 	defer func() { arg.E = p.endOf(arg.P) }()
 
-	// No type reference starts with '(', so this is a unit.
 	if p.at(lex.LPAREN) {
-		arg.Unit = p.parseUnitExpr()
-		return arg
+		return p.parseGroupArg(arg)
 	}
 
 	ref := p.parseTypeRef()
@@ -104,6 +102,31 @@ func (p *parser) parseTypeArg() *ast.TypeArg {
 	}
 
 	arg.Type = ref
+	return arg
+}
+
+// parseGroupArg parses an argument that opens with `(`, which groups a
+// type or a unit. What the group holds decides: a unit expression or a
+// lone name is a unit, as `(kg*m)` and `(kg)` are, unless a `?` or `|`
+// follows the group; anything else is a type.
+func (p *parser) parseGroupArg(arg *ast.TypeArg) *ast.TypeArg {
+	pos := p.cur.Pos
+	p.next() // '('
+	inner := p.parseTypeArg()
+	p.expect(lex.RPAREN)
+
+	unit := inner.Unit
+	if unit == nil && plainName(inner.Type) && !p.at(lex.QUESTION) && !p.at(lex.PIPE) {
+		unit = &ast.UnitExpr{P: inner.P, E: inner.E, Terms: []*ast.UnitTerm{{P: inner.P, E: inner.E, N: inner.Type.N, Exp: 1}}}
+	}
+	if unit == nil {
+		arg.Type = p.parseAlternatives(&ast.TypeRef{P: pos, E: p.endOf(pos), Paren: inner.Type})
+		return arg
+	}
+
+	term := &ast.UnitTerm{P: pos, Paren: unit, Exp: p.parseExponent()}
+	term.E = p.endOf(pos)
+	arg.Unit = p.parseUnitTerms(&ast.UnitExpr{P: pos, Terms: []*ast.UnitTerm{term}})
 	return arg
 }
 

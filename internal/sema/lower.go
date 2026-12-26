@@ -32,6 +32,7 @@ type config struct {
 	reader      Reader
 	foreign     map[string]*ast.File // a foreign file read, by name, nil when it could not be; shared like deps
 	refs        *References
+	unions      *[]UnionReference
 	checkDeps   bool                // check an instance for an imported type against its dependency
 	deps        map[string]*lowerer // shared by the lowerers of one lowering; see [lowerer.dependency]
 }
@@ -68,20 +69,25 @@ func Lower(file *ast.File, opts ...Option) (*ir.Model, Diagnostics) {
 // read its scopes as well as its model.
 func lowerFile(file *ast.File, cfg config) *lowerer {
 	l := &lowerer{
-		model:    &ir.Model{},
-		types:    map[string]int32{},
-		unitKeys: map[string]int32{},
-		aliases:  map[string]*aliasImport{},
-		externs:  map[string]int32{},
-		depDecls: map[string][]*ir.Directive{},
-		depFiles: map[string]*ast.File{},
-		deps:     cfg.deps,
-		loader:   cfg.loader,
-		cfg:      cfg,
+		model:      &ir.Model{},
+		types:      map[string]int32{},
+		unitKeys:   map[string]int32{},
+		aliases:    map[string]*aliasImport{},
+		externs:    map[string]int32{},
+		depDecls:   map[string][]*ir.Directive{},
+		depFiles:   map[string]*ast.File{},
+		sources:    map[int32]ast.Decl{},
+		lowered:    map[int32]bool{},
+		unions:     map[string]*ir.ID{},
+		unionNames: map[string]ast.Position{},
+		deps:       cfg.deps,
+		loader:     cfg.loader,
+		cfg:        cfg,
 	}
 	l.file = newScope(l.loadPrelude(cfg))
 	l.scope = l.file
 	l.preludeDecls = len(l.model.GetDecls())
+	l.fileDecls = len(file.Decls)
 
 	// Recording starts after the prelude, so its references are not indexed.
 	l.refs = cfg.refs
@@ -139,18 +145,23 @@ func (l *lowerer) loadPrelude(cfg config) *scope {
 }
 
 type lowerer struct {
-	model    *ir.Model
-	types    map[string]int32           // interning key to index
-	unitKeys map[string]int32           // reduced dimensions to Model.units index
-	aliases  map[string]*aliasImport    // import alias to what it names
-	externs  map[string]int32           // "pkg.Name" to index
-	depDecls map[string][]*ir.Directive // "pkg.Name" to its dependency's declaration-level directives
-	depFiles map[string]*ast.File       // package to the parse tree of a root import declaring it
-	deps     map[string]*lowerer        // package to its lowered dependency, nil while it is lowered
-	loader   Loader
-	cfg      config
+	model      *ir.Model
+	types      map[string]int32           // interning key to index
+	unitKeys   map[string]int32           // reduced dimensions to Model.units index
+	aliases    map[string]*aliasImport    // import alias to what it names
+	externs    map[string]int32           // "pkg.Name" to index
+	depDecls   map[string][]*ir.Directive // "pkg.Name" to its dependency's declaration-level directives
+	depFiles   map[string]*ast.File       // package to the parse tree of a root import declaring it
+	deps       map[string]*lowerer        // package to its lowered dependency, nil while it is lowered
+	loader     Loader
+	cfg        config
+	sources    map[int32]ast.Decl      // Model.decls index to the declaration lowered into it
+	lowered    map[int32]bool          // the declarations lowering has started on
+	unions     map[string]*ir.ID       // a union's sorted alternative keys to its synthesized enum
+	unionNames map[string]ast.Position // a synthesized enum's name to where its union was first written
 	// preludeDecls is how many of Model.decls the prelude declares.
 	preludeDecls int
+	fileDecls    int    // how many declarations the file wrote, of every kind
 	file         *scope // the file's declarations
 	scope        *scope // the scope a type reference resolves against
 	diags        Diagnostics
@@ -174,6 +185,7 @@ func (l *lowerer) collect(file *ast.File) {
 			l.diags.add(decl, "%s is declared twice, first at %s", name, prev.pos)
 			continue
 		}
+		l.sources[idx] = decl
 		l.model.Decls = append(l.model.Decls, &ir.Decl{Meta: metaOf(decl.Head(), i)})
 	}
 }
@@ -201,8 +213,18 @@ func (l *lowerer) lower(file *ast.File) {
 		if !ok || b.pos != decl.Pos() {
 			continue // a duplicate, already reported
 		}
-		l.setNode(l.model.Decl(b.id), decl)
+		l.lowerDecl(b.id, decl)
 	}
+}
+
+// lowerDecl lowers a collected declaration once. A union lowers an alias it
+// holds ahead of its turn, to learn what the alias names.
+func (l *lowerer) lowerDecl(id *ir.ID, decl ast.Decl) {
+	if l.lowered[id.GetIndex()] {
+		return
+	}
+	l.lowered[id.GetIndex()] = true
+	l.setNode(l.model.Decl(id), decl)
 }
 
 // declID returns the ID of a collected declaration by name.
@@ -330,9 +352,13 @@ func (l *lowerer) variantFields(in []*ast.Field) []*ir.Field {
 }
 
 func (l *lowerer) field(f *ast.Field, order int) *ir.Field {
+	typ := l.typeRef(f.Type)
+	if len(f.Constraints) > 0 && l.isUnion(typ) {
+		l.diags.add(f.Constraints[0], "a union takes no constraint; constrain an alternative as a newtype")
+	}
 	return &ir.Field{
 		Meta:         metaOf(&f.DeclHead, order),
-		Type:         l.typeRef(f.Type),
+		Type:         typ,
 		Owned:        f.Owned,
 		Constraints:  l.constraints(f.Constraints),
 		DefaultValue: l.literal(f.Default),

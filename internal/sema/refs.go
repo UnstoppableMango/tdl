@@ -53,6 +53,18 @@ func WithReferences(out *References) Option {
 	return func(c *config) { c.refs = out }
 }
 
+// UnionReference is one union, as written, and the enum lowering
+// synthesized for its alternatives.
+type UnionReference struct {
+	Pos, End ast.Position
+	Decl     *ir.ID
+}
+
+// WithUnions records every union lowering resolves into out, in no order.
+func WithUnions(out *[]UnionReference) Option {
+	return func(c *config) { c.unions = out }
+}
+
 // record adds a reference, if this lowering is recording them. It is called
 // where a name is written, so `[T]` records no `List`.
 func (l *lowerer) record(pos ast.Position, name string, b binding, ok bool) {

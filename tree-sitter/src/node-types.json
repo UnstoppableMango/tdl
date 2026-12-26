@@ -694,6 +694,21 @@
     }
   },
   {
+    "type": "paren_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": true,
+      "types": [
+        {
+          "type": "type_ref",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
     "type": "path",
     "named": true,
     "fields": {},
@@ -920,7 +935,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
@@ -929,6 +944,10 @@
         },
         {
           "type": "named_type",
+          "named": true
+        },
+        {
+          "type": "paren_type",
           "named": true
         },
         {

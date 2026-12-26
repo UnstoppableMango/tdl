@@ -26,6 +26,9 @@ func TestCorpusLowersBack(t *testing.T) {
 
 	for _, dir := range dirs {
 		t.Run(filepath.Base(dir), func(t *testing.T) {
+			if reason, err := os.ReadFile(filepath.Join(dir, "pending")); err == nil {
+				t.Skip(strings.TrimSpace(string(reason)))
+			}
 			loader := caseLoader(t, dir)
 			want := lower(t, loader, read(t, filepath.Join(dir, "source.tdl")))
 

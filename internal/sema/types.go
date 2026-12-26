@@ -13,7 +13,8 @@ import (
 // Sugar is lowered here: `[T]` becomes `List<T>`, `{T}` becomes `Set<T>`,
 // `{K -> V}` becomes `Map<K, V>`, `T?` becomes `Option<T>`, and `T | null`
 // becomes `Nullable<T>`, each recording the syntactic form it was written
-// in. `T? | null` is `Nullable<Option<T>>`.
+// in. `T? | null` is `Nullable<Option<T>>`. `A | B` becomes a synthesized
+// enum; see [lowerer.union].
 func (l *lowerer) typeRef(t *ast.TypeRef) *ir.ID {
 	if t == nil {
 		return &ir.ID{Index: ir.Unresolved}
@@ -41,6 +42,12 @@ func (l *lowerer) typeRef(t *ast.TypeRef) *ir.ID {
 
 func (l *lowerer) coreType(t *ast.TypeRef) *ir.ID {
 	switch {
+	case t.Paren != nil:
+		return l.typeRef(t.Paren)
+
+	case t.Union != nil:
+		return l.union(t)
+
 	case t.List != nil:
 		return l.intern(&ir.Type{
 			Ctor:     l.ctor(preludeList, t),

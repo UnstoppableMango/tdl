@@ -513,6 +513,46 @@ func TestNames(t *testing.T) {
 	d.absent("has space")
 }
 
+// A struct alternative carries the discriminant beside its properties, a
+// fielded enum alternative sits under value, and any other is bare.
+func TestUnions(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(value("Card", irtest.Field("last4", b.Named("string"))))
+	b.Own(value("Bank", irtest.Field("iban", b.Named("string"))))
+	b.Own(enum("Payment", variant("Wire", irtest.Field("ref", b.Named("string"))), variant("Cash")))
+	b.Own(value("Order",
+		irtest.Field("funds", b.Union(b.Named("Card"), b.Named("Bank"), b.Named("string"))),
+		irtest.Field("from", b.Union(b.Named("Payment"), b.Named("int"))),
+	))
+
+	resp := generate(t, b)
+	diagnostics(t, resp, 0)
+	d := check(t, resp)
+	d.accepts("Order",
+		`{"funds": {"kind": "Card", "last4": "4242"}, "from": 7}`,
+		`{"funds": "cash", "from": {"kind": "Payment", "value": {"kind": "Cash"}}}`,
+	)
+	d.rejects("Order",
+		`{"funds": {"last4": "4242"}, "from": 7}`,
+		`{"funds": {"kind": "Bank", "last4": "4242"}, "from": 7}`,
+		`{"funds": 1, "from": 7}`,
+		`{"funds": "cash", "from": {"kind": "Cash"}}`,
+	)
+}
+
+func TestAClosedAlternativeIsSkipped(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(value("Card", irtest.Field("last4", b.Named("string"))))
+	b.Own(value("Order", irtest.Field("funds", b.Union(b.Named("Card"), b.Named("string")))))
+	block(b, &ir.Directive{Name: "closed", Target: jsonschema.Name})
+
+	resp := generate(t, b)
+	diagnostics(t, resp, 2)
+	d := check(t, resp)
+	d.absent("Order", "CardOrString")
+	d.contains(`"Card"`)
+}
+
 func TestClosed(t *testing.T) {
 	b := irtest.New("shop")
 	closed := value("Strict", irtest.Field("a", b.Named("string")))
@@ -624,6 +664,7 @@ func TestConformance(t *testing.T) {
 	for _, c := range []string{
 		"aliases", "collections", "comments", "constraints", "deprecated", "entity",
 		"enum_variants", "mixin_include", "newtype", "targets", "targets_variants", "value",
+		"union", "union-alias", "union-list", "union-nullable", "union-optional", "union-shared",
 	} {
 		dirs = append(dirs, filepath.Join(corpus, c))
 	}

@@ -5,6 +5,7 @@ How the backends in this repository are built: what they share, the rules every 
 `backend/internal/emit` holds what every generator shares, reading `internal/analysis` through the request: which declarations belong to the model, reading one target's directives, positioned warnings, case helpers, `Numbers` for field numbering, `Cascade` (skip every declaration naming a skipped one), and `Resolve`, which expands a type reference to the prelude shape or declaration it names.
 It also holds the rules more than one target reads: the JSON wire convention (`Discriminant`, `Tag`, a variant's wire value from the `wire` directive every JSON backend declares, and `CheckTags`, which refuses two variants one wire value; `Key`, a field's JSON key from the same directive, and `Property` and `WarnPropertyName`, for a target whose properties are JSON keys, where a field's `name` still renames the property but warns), `Length` and `Pattern` for the `length` and `matches` constraints, `Narrow`, the narrowed type (a literal union or a tuple) a target with literal and tuple types writes for a `oneOf`, a small integer range, or a list's small exact length, `ECMAScript`, which prints a parsed pattern so a JavaScript engine matches what RE2 does, `ECMAScriptSource`, the same as a RegExp's source for JSON Schema's `pattern`, `NeedsUnicode`, whether that source reads differently without the `u` flag, `Backtracks`, which refuses a pattern shape a backtracking engine takes exponential time on, `Surrogates`, which refuses a pattern naming a code point only JavaScript can see, `ERE`, which prints a parsed pattern as a POSIX ERE over UTF-8 bytes matching the whole of each string RE2 finds it in, or says why it cannot, and `PlanInterfaces`, the class plan for a target that writes a class as a nominal interface.
 `Resolve` refuses type parameters and arguments, since only Go generates generics.
+`Resolve` returns a union as the enum it lowers to, so a backend with no union type writes that enum; `Session.Union` lists the enum's alternatives, each with its type and whether it carries the discriminant in JSON. `CheckUnion` refuses a struct alternative with a property named as the discriminant.
 `backend/internal/irtest` builds `*ir.Model` values for backend tests, seeded with the prelude and the `Entity` class.
 
 Every backend reports what it cannot generate as a positioned warning rather than emitting something wrong, and skips a declaration that names a skipped one, so its output compiles.
@@ -14,6 +15,7 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
 - `backend/protobuf`: `.proto` files in the directories the package spells, named for its last segment unless a `file` directive says otherwise.
   Proto3 unless an `edition` directive names one; under an edition, `T?` carries no `optional`.
   A fielded enum is a message holding a oneof of per-variant messages; a newtype expands to its base.
+  A union's oneof holds each alternative; a list or a map, which a oneof cannot hold, is nested in a message with one field, `value`.
   A `oneof` field directive inlines its enum's single-field variants, and an enum used only that way is not emitted.
   `number` pins a number and unpinned members take the lowest free one; `reserved` writes a `reserved` statement, and a pin on a reserved number or name is refused.
   Target-block `import` adds an import to every file; `option` writes a field, value, or statement option.
@@ -24,11 +26,13 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   `Normalize` is its normal form for the round-trip corpus.
 - `backend/thrift`: one `.thrift` file per model under `namespace *`, in dependency order.
   A fielded enum is a union of per-variant structs; a newtype is a `typedef`; field ids come from `emit.Numbers`.
+  A union's member is its alternative, with no struct between; a member a keyword would name, such as `string`, is suffixed `Value`.
   Tests parse and resolve every response with thriftgo.
   It imports one file: `reverse.go` reads thriftgo's AST, which has no positions, so `locate` scans the source for each definition's keyword; `annotate.go` writes the loss warnings and, under `annotate`, `tdl.*` annotations, encoding a value so thriftgo's partial unescaping reads it back.
   `Normalize` is its normal form for the round-trip corpus.
 - `backend/smithy`: one Smithy IDL 2.0 file per model.
   Each list or map a field holds becomes a named shape (`LineItemList`, `StringLongMap`); a shadowed prelude shape is written `smithy.api#`.
+  A union's member targets its alternative, with no structure between.
   Non-optional fields are `@required`, and an optional element makes a collection `@sparse`.
   `shapes.go` is the shape model both directions share: generating builds shapes and renders them, and import reads them from the CLI's JSON AST.
   Tests run `smithy validate` unless `-short`; `checks.gen-smithy` always does.
@@ -38,11 +42,14 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
 - `backend/graphql`: one schema per model, output types only.
   Primitives GraphQL lacks, including 64-bit and unsigned integers, become custom scalars declared on use.
   A fielded enum is a union of object types; a fieldless variant gets `_: Boolean`; a map is a warning.
+  A union's struct alternative is a member itself; any other alternative is wrapped in an object type with one field, `value`.
   It imports one file: `reverse.go` reads gqlparser's schema document, taking the package from the file's name; `annotate.go` writes the loss warnings and, under `annotate`, `@tdl` directives, which the schema then defines.
   Tests validate every response with `vektah/gqlparser`.
 - `backend/typescript`: one `.ts` file per model of JSON wire types, with no runtime code but a newtype's constructor under `construct` or `brand`.
   A set is an array, a map a `Record`, unrepresentable primitives a string, a newtype a plain alias, or under `brand` one intersected with a brand keyed by its qualified name, which import reads back.
   A fielded enum is a union discriminated on `kind`, renamed by a `discriminant` directive.
+  A union is written where it is used and declares nothing: a struct alternative is `Card & { kind: "Card" }`, a fielded enum alternative is `{ kind: "Payment"; value: Payment }`, and any other alternative is its type.
+  Import reads a union back only under `annotate`; an alternative from another package warns, since its JSON shape is unknown.
   `construct.go` writes the constructor, a function named for the newtype that casts its base and throws a `RangeError` for each constraint the type cannot state, `matches` only under `patterns`; import reads one back as a `construct` directive.
   An extern is imported with `import type`, through `backend/internal/ts`'s `imports.go`: from the module a `foreign` directive names, or from its dependency's file by a path relative to this one, which both blocks' `out` directives place.
   A narrowed type from `emit.Narrow` is written as a literal union, which warns only that it reads back as `oneOf`, or a tuple, which import reads back as a list with its `length`.
@@ -54,6 +61,8 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   See `docs/architecture/typescript-content-mapper.md`.
 - `backend/jsonschema`: one `.schema.json` document per model, every declaration under `$defs`.
   A fielded enum is a `oneOf` discriminated on `kind`, as in TypeScript; a newtype is a definition with its own constraints, and a base newtype is a `$ref`.
+  A union is a definition holding a `oneOf`: a struct alternative is an `allOf` of its `$ref` and its discriminant, a fielded enum alternative is an object of its discriminant and a `value`, and any other alternative is its type.
+  A closed struct refuses the discriminant, so a union naming one warns and is skipped.
   `where` constraints become keywords (`minimum`, `pattern`, `minLength`, ...) chosen by what the constrained type holds, and one with no keyword warns.
   A `matches` is printed by `emit.ECMAScriptSource` for a validator's `u` mode; under a dialect that does not ask for it (draft-07, OpenAPI 3.0 and 2.0) one reading differently without it warns under `lossy.constraint`, and one RE2, `emit.Surrogates`, or `emit.Backtracks` refuses warns and is not written.
   Tests compile documents with `internal/schematest.Engine`, which reads the printer's ECMAScript-only escapes back into RE2.
@@ -63,6 +72,7 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
 - `backend/openapi`: one OpenAPI document per model holding schemas and an empty `paths`, YAML by default or JSON under `format("json")`.
   `openapi` picks the version: `3.1` (the default, JSON Schema 2020-12), `3.0` (`nullable`, no `$ref` siblings), or `2.0` (`definitions`, `x-nullable`).
   A fielded enum is a `oneOf` of one component per variant with a `discriminator`; 2.0 has no `oneOf`, so there it warns and is skipped.
+  A union whose alternatives all carry the discriminant is the same, one component per alternative; any other union is a `oneOf` with no `discriminator`, and 2.0 warns.
   `title` and `version` set `info`; `name`, `discriminant`, and `closed` mean what they mean in `jsonschema`.
   Tests validate every response against the OpenAPI Initiative's schema for its version, vendored in `backend/openapi/testdata/`; `checks.gen-openapi` runs `vacuum lint` on all three versions.
 - `backend/nix` (`nix`): one `<package path>.nix` per model, or the file a `file` directive in the target block names: `{ lib }:` binding every declaration in one `let` and returning the set of all but the aliases, `lib.types` option types whose values are the JSON wire convention.

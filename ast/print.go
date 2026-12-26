@@ -658,6 +658,14 @@ func printTypeRef(t *TypeRef) string {
 		s = "{" + printTypeRef(t.Set) + "}"
 	case t.MapKey != nil:
 		s = "{" + printTypeRef(t.MapKey) + " -> " + printTypeRef(t.MapValue) + "}"
+	case t.Union != nil:
+		alts := make([]string, len(t.Union))
+		for i, alt := range t.Union {
+			alts[i] = printTypeRef(alt)
+		}
+		s = strings.Join(alts, " | ")
+	case t.Paren != nil:
+		s = "(" + printTypeRef(t.Paren) + ")"
 	default:
 		s = t.N
 		if t.Qualifier != "" {

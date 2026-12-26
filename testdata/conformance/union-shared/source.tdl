@@ -1,0 +1,18 @@
+package example.union_shared
+
+type Card {
+  last4: string
+}
+
+type Bank {
+  iban: string
+}
+
+type Order {
+  payment: Card | Bank
+  refund: Bank | Card
+}
+
+type Invoice {
+  payment: Bank | Card
+}

@@ -12,11 +12,10 @@ import (
 )
 
 // TestConformanceCorpusParses checks every testdata/conformance source.tdl
-// parses. A case directory holding a `pending` file is skipped.
+// parses, a `pending` case included: pending is what does not lower yet.
 func TestConformanceCorpusParses(t *testing.T) {
 	for _, dir := range subdirs(t, "../testdata/conformance") {
 		t.Run(filepath.Base(dir), func(t *testing.T) {
-			skipPending(t, dir)
 			data, err := os.ReadFile(filepath.Join(dir, "source.tdl"))
 			if err != nil {
 				t.Fatalf("reading source.tdl: %v", err)
@@ -59,7 +58,6 @@ func TestInvalidCorpusFails(t *testing.T) {
 func TestCorpusIsCanonical(t *testing.T) {
 	for _, dir := range subdirs(t, "../testdata/conformance") {
 		t.Run(filepath.Base(dir), func(t *testing.T) {
-			skipPending(t, dir)
 			assertCanonical(t, filepath.Join(dir, "source.tdl"))
 		})
 	}

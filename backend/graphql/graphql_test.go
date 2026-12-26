@@ -279,6 +279,23 @@ func TestVariantsSharingAName(t *testing.T) {
 	contains(t, src, "type Fine")
 }
 
+// A struct is an object type, so it is a member itself.
+func TestUnions(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(value("Card", irtest.Field("last4", b.Named("string"))))
+	b.Own(value("Order", irtest.Field("funds", b.Union(b.Named("Card"), b.Named("string")))))
+
+	resp := generate(t, b)
+	if len(resp.GetDiagnostics()) > 0 {
+		t.Errorf("diagnostics = %+v", resp.GetDiagnostics())
+	}
+	contains(t, check(t, resp),
+		"union CardOrString = Card | CardOrStringString",
+		"type CardOrStringString { value: String! }",
+		"funds: CardOrString!",
+	)
+}
+
 func TestEmptyEnumsAreSkipped(t *testing.T) {
 	b := irtest.New("shop")
 	b.Own(value("Fine", irtest.Field("a", b.Named("string"))))
@@ -334,6 +351,7 @@ func TestConformance(t *testing.T) {
 	for _, c := range []string{
 		"aliases", "collections", "comments", "constraints", "deprecated", "entity",
 		"enum_variants", "mixin_include", "newtype", "targets", "targets_variants", "value",
+		"union", "union-alias", "union-list", "union-nullable", "union-optional", "union-shared",
 	} {
 		dirs = append(dirs, filepath.Join(corpus, c))
 	}

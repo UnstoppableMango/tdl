@@ -1,0 +1,15 @@
+package example.union_optional
+
+type Markdown: string
+
+type Page<T> {
+  items: [T]
+}
+
+type Order {
+  note: (string | bool)?
+  grouped: (Markdown | int)
+  both: (string | int)? | null
+  pages: Page<(string | int)?>
+  nested: [(string | int)?]
+}

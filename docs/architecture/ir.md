@@ -95,6 +95,29 @@ A type parameter, an extern, or a unit is set instead of `Ctor`.
 The written form is part of a type's interning key, so `[T]` and `List<T>` are separate entries for the same type.
 The lowering is authoritative and the form is advisory: a backend that distinguishes spellings reads `Wrote`, and every backend here ignores it.
 
+### Unions
+
+`A | B` becomes a synthesized enum, marked `Enum.union`.
+It has one variant per alternative, sorted by name, and each variant holds its alternative in one field named `value`, as `Nullable`'s `Present` does.
+A backend that does nothing new writes the fielded enum it is, so a model with a union is no protocol break for an older plugin.
+
+A union is a set.
+Lowering flattens a parenthesized union and an alias of a union, expands every parameterless alias, drops duplicates, and keeps one enum per distinct set.
+Every spelling of a set shares that enum and one type table entry, whose `Ctor` is the enum, whose `Wrote` is the union form, and which has no arguments.
+The alternatives are lowered in the order of their spelling, so the order a source wrote them in is not in the model.
+
+The enum is named by joining its variants' names with `Or`, and a variant is named for its alternative: a declaration or a primitive by its name, capitalized, and an applied type by its arguments' names before its own.
+`Card | Bank` is `BankOrCard`, `[Item]` is the variant `ItemList`, and `{string -> int}` is `StringIntMap`.
+The enum is appended after the file's declarations, positioned where the union was first written, and no name in scope reaches it.
+
+`internal/wire` holds the JSON shape of every type: a string, a number, a boolean, an array, an object, or a tagged object.
+Lowering reads it to refuse a union with two alternatives a reader could not tell apart.
+A struct and a fielded enum are tagged, so any number of them share a union; a map is an object with no tag, so it shares a union with neither.
+An alternative declared in another package takes its shape from that dependency, lowered on demand, and an alias there is not flattened.
+
+`ir.Dump` prints a union's reference as its alternatives and its enum as `enum BankOrCard  union`.
+`internal/unlower` writes no declaration for the enum and prints each reference as `A | B`, in variant order.
+
 ## Parameters and classes
 
 Type parameters survive: `Box<T>` reaches a backend with `T`'s kind and constraints attached, not as one entry per instantiation.

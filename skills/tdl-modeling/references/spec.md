@@ -424,6 +424,57 @@ enum Nullable<T> { Present { value: T } Null }
 `T?` is `Option<T>` and `T | null` is `Nullable<T>`.
 A replacement prelude may redefine what absence means; the sugar follows whatever `Option` and `Nullable` are bound to.
 
+### Unions
+
+`A | B` is an anonymous union: a value of the type is one of its alternatives.
+
+```tdl
+type Order {
+  payment: Card | Bank
+  reference: string | int
+  note: (string | Markdown)?
+  parent: Order | OrderId | null
+}
+```
+
+A union is a set, so `A | B` and `B | A` are the same type.
+Duplicates collapse, a union inside a union flattens, and an alias of a union flattens where it is used, so `alias Funds = Card | Bank` makes `Funds | Credit` the union of three.
+Alternatives are compared after aliases expand, and two fields that spell the same set have the same type.
+
+An alternative is a declaration, a primitive, a collection, or an applied generic.
+A class, a unit, and a type that mentions a type parameter are not alternatives.
+A union has at least two alternatives, so `string | string` is an error.
+
+A reader takes a value's JSON type to choose its alternative, so two alternatives with the same JSON type are an error unless both carry a discriminant:
+
+| JSON type | Alternatives |
+| --- | --- |
+| string | `string`, `bytes`, `decimal`, `uuid`, `instant`, `date`, `duration`, a fieldless enum |
+| number | `int`, `int32`, `int64`, `uint32`, `uint64`, `float32`, `float64` |
+| boolean | `bool` |
+| array | a list or a set |
+| object | a map |
+| object with a discriminant | a struct, a fielded enum |
+
+A newtype has its base's JSON type.
+`string | int` and `Card | Bank | [Card]` are unions; `string | uuid`, `int | float64`, `Email | string`, and `{string -> int} | Card` are errors.
+
+A union is an enum with one variant per alternative.
+Each variant is named for its alternative: `Card` for a declaration, `String` for a primitive, `ItemList` for `[Item]`, `ItemSet` for `{Item}`, `StringIntMap` for `{string -> int}`, and `ItemPage` for `Page<Item>`.
+The enum is named by joining its variants' names, sorted, with `Or`, so `Card | Bank` is `BankOrCard`.
+Two alternatives that make one variant name, and a union whose name a declaration already has, are errors.
+Nothing can name the enum, so it conforms to no class and no target path reaches it.
+
+A union follows an enum's [recursion](#recursion) rule: it has a finite value when some alternative has one.
+A field holding a union takes no constraint; a constrained alternative is a newtype.
+
+`?` binds to one type, so an optional union is parenthesized: `(A | B)?`.
+`A | B?` and `A? | B` are errors that name the parenthesized form.
+`null` may only be the last alternative, and it wraps the rest: `A | B | null` is `Nullable<A | B>`, and `(A | B)? | null` is `Nullable<Option<A | B>>`.
+
+Parentheses group any type reference.
+Inside `<...>`, where a parenthesis also groups a unit, a group holding `|`, `?`, or a collection is a type, and a group holding `*`, `/`, or `^` or a lone name is a unit.
+
 ### Units of measure
 
 Units are declared, may be derived, and participate in dimensional algebra.

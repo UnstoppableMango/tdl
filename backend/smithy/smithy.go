@@ -152,7 +152,7 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 		// A union variant carrying fields emits a structure, which is a
 		// local name too.
 		for _, v := range d.GetEnumeration().GetVariants() {
-			if len(v.GetFields()) > 0 {
+			if len(v.GetFields()) > 0 && !d.GetEnumeration().GetUnion() {
 				g.local[g.variantShape(name, v)] = true
 			}
 		}
@@ -332,7 +332,8 @@ func (g *generator) enum(d *ir.Decl) ([]*shape, error) {
 }
 
 // union builds an enum where any variant carries fields: a union whose
-// members target a structure per variant, or Unit for a fieldless one.
+// members target a structure per variant, or Unit for a fieldless one. A
+// union's member targets its alternative, with no structure between.
 func (g *generator) union(d *ir.Decl) ([]*shape, error) {
 	name := g.DeclName(d, emit.Pascal)
 	u := &shape{id: g.id(name), kind: "union", traits: metaTraits(d.GetMeta())}
@@ -344,7 +345,15 @@ func (g *generator) union(d *ir.Decl) ([]*shape, error) {
 		if err := claimMember(seen, name, m.name, v.GetMeta().GetPosition()); err != nil {
 			return nil, err
 		}
-		if len(v.GetFields()) > 0 {
+		if d.GetEnumeration().GetUnion() {
+			ref, err := g.Resolve(v.GetFields()[0].GetType())
+			if err != nil {
+				return nil, err
+			}
+			if m.target, err = g.target(ref); err != nil {
+				return nil, err
+			}
+		} else if len(v.GetFields()) > 0 {
 			s, err := g.structure(g.variantShape(name, v), &ir.Meta{Doc: v.GetMeta().GetDoc()}, v.GetFields())
 			if err != nil {
 				return nil, err

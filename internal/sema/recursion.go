@@ -50,7 +50,8 @@ func (l *lowerer) checkRecursion(file *ast.File) {
 //     variant, or no variant at all, makes it finite;
 //   - a newtype or an alias is finite when its base or target is.
 //
-// A type is finite when it is a collection or an optional, names no
+// A type is finite when it is a collection or an optional, is a union with
+// a finite alternative, as an enum with such a variant is, names no
 // declaration of the file (a primitive, a prelude name, a type parameter,
 // another package), or names a finite one with finite arguments.
 //
@@ -58,16 +59,7 @@ func (l *lowerer) checkRecursion(file *ast.File) {
 // and only reporting exempts it, so a value holding an entity that holds
 // the value still has none.
 func finiteDecls(file *ast.File) map[string]bool {
-	decls := map[string]ast.Decl{}
-	for _, d := range file.Decls {
-		switch d.(type) {
-		case *ast.AliasDecl, *ast.NewtypeDecl, *ast.StructDecl, *ast.EnumDecl:
-			if _, dup := decls[d.Name()]; !dup {
-				decls[d.Name()] = d
-			}
-		}
-	}
-
+	decls := recursiveDecls(file)
 	finite := map[string]bool{}
 	for changed := true; changed; {
 		changed = false
@@ -79,6 +71,21 @@ func finiteDecls(file *ast.File) map[string]bool {
 		}
 	}
 	return finite
+}
+
+// recursiveDecls returns the declarations the recursion rules cover, by
+// name.
+func recursiveDecls(file *ast.File) map[string]ast.Decl {
+	decls := map[string]ast.Decl{}
+	for _, d := range file.Decls {
+		switch d.(type) {
+		case *ast.AliasDecl, *ast.NewtypeDecl, *ast.StructDecl, *ast.EnumDecl:
+			if _, dup := decls[d.Name()]; !dup {
+				decls[d.Name()] = d
+			}
+		}
+	}
+	return decls
 }
 
 // declFinite reports whether a declaration is finite, given the
@@ -115,6 +122,14 @@ func declFinite(d ast.Decl, decls map[string]ast.Decl, finite map[string]bool) b
 func typeFinite(t *ast.TypeRef, params map[string]bool, decls map[string]ast.Decl, finite map[string]bool) bool {
 	if t == nil || wrapped(t) || t.Qualifier != "" {
 		return true
+	}
+	if t.Paren != nil {
+		return typeFinite(t.Paren, params, decls, finite)
+	}
+	if t.Union != nil {
+		return slices.ContainsFunc(t.Union, func(alt *ast.TypeRef) bool {
+			return typeFinite(alt, params, decls, finite)
+		})
 	}
 	if _, isDecl := decls[t.N]; isDecl && !params[t.N] && !finite[t.N] {
 		return false
@@ -189,8 +204,8 @@ func (l *lowerer) edges(file *ast.File, name string, finite map[string]bool) []e
 		if t == nil {
 			return
 		}
-		if !throughWrappers && wrapped(t) {
-			return // the wrapper gives it a finite value
+		if !throughWrappers && typeFinite(t, params, recursiveDecls(file), finite) {
+			return // a wrapper or a union's alternative gives it a finite value
 		}
 		for _, n := range reachedNames(t, throughWrappers) {
 			if params[n] || (!throughWrappers && finite[n]) {
@@ -267,6 +282,19 @@ func reachedNames(t *ast.TypeRef, throughWrappers bool) []string {
 			return nil
 		}
 		return append(reachedNames(t.MapKey, throughWrappers), reachedNames(t.MapValue, throughWrappers)...)
+	case t.Paren != nil:
+		if !throughWrappers && wrapped(t.Paren) {
+			return nil
+		}
+		return reachedNames(t.Paren, throughWrappers)
+	case t.Union != nil:
+		var names []string
+		for _, alt := range t.Union {
+			if throughWrappers || !wrapped(alt) {
+				names = append(names, reachedNames(alt, throughWrappers)...)
+			}
+		}
+		return names
 	}
 
 	if t.Qualifier != "" {

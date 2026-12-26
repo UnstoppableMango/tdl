@@ -472,6 +472,17 @@ func (g *generator) enum(b *strings.Builder, r *rendered, d *ir.Decl, typ, param
 		ctors = append(ctors, ctor)
 		vname := name + "." + v.GetMeta().GetName()
 
+		// A union's variant holds its alternative with no label, since
+		// every variant's one field is named `value`.
+		if e.GetUnion() {
+			t, err := g.typ(v.GetFields()[0].GetType())
+			if err != nil {
+				return nil, err
+			}
+			lines = append(lines, ctor+" "+t.arg())
+			continue
+		}
+
 		for _, f := range v.GetFields() {
 			label, err := g.fieldName(vname, f)
 			if err != nil {

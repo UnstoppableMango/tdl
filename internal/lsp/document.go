@@ -28,12 +28,13 @@ type document struct {
 // snapshot is everything derived from one version of a document's text,
 // computed on demand and discarded whole when the text changes.
 type snapshot struct {
-	index *lineIndex
-	file  *ast.File
-	errs  parser.ErrorList
-	model *ir.Model
-	diags sema.Diagnostics
-	refs  sema.References
+	index  *lineIndex
+	file   *ast.File
+	errs   parser.ErrorList
+	model  *ir.Model
+	diags  sema.Diagnostics
+	refs   sema.References
+	unions []sema.UnionReference
 }
 
 // store holds every open document. It is the server's only mutable state
@@ -135,7 +136,7 @@ func (s *store) analyze(doc *document, opts ...sema.Option) *snapshot {
 		// Copy: opts is shared by every analysis, and append could write
 		// into it.
 		with := make([]sema.Option, 0, len(opts)+1)
-		with = append(append(with, opts...), sema.WithReferences(&snap.refs))
+		with = append(append(with, opts...), sema.WithReferences(&snap.refs), sema.WithUnions(&snap.unions))
 		snap.model, snap.diags = sema.Lower(file, with...)
 	case errors.As(err, &errs):
 		snap.errs = errs

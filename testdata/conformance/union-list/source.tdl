@@ -1,0 +1,11 @@
+package example.union_list
+
+type Leaf {
+  value: string
+}
+
+type Tree {
+  children: [Tree | Leaf]
+  index: {string -> Tree | Leaf}
+  tags: {string | int}
+}
