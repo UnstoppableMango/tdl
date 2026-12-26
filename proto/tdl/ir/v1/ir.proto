@@ -167,6 +167,9 @@ message Extern {
   string name = 2; // the declaration's name within it
   Position position = 3; // where this model first referred to it
   repeated Directive directives = 4; // resolved target directives whose path names this extern
+  // fielded is whether the declaration is an enum with a variant carrying
+  // fields, which a backend may decode unlike the struct it otherwise is.
+  bool fielded = 5;
 }
 
 // Decl is one declaration. Entities, values, and mixins share Struct; each

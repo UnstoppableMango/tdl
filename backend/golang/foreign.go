@@ -25,6 +25,9 @@ type foreignType struct {
 	path  string
 	name  string
 	alias string
+	// json is whether a dependency's own go block generates this type
+	// under json, so it declares Unmarshal<name> for a fielded enum.
+	json bool
 }
 
 func (f foreignType) ref() string {
@@ -97,10 +100,11 @@ func (g *generator) dependency(e *ir.Extern, byPath map[string]string) (foreignT
 			g.Warn(err)
 			return foreignType{}, false
 		}
+		json := g.Tagged(dep.GetDirectives(), "json")
 		if own, ok := g.Block("package"); ok && own.GetArgs()[0].GetText() == path {
-			return foreignType{name: name}, true
+			return foreignType{name: name, json: json}, true
 		}
-		return foreignType{path: path, name: name, alias: g.aliasFor(path, byPath)}, true
+		return foreignType{path: path, name: name, alias: g.aliasFor(path, byPath), json: json}, true
 	}
 	return foreignType{}, false
 }

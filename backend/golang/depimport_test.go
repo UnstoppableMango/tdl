@@ -79,7 +79,7 @@ target go for acme.money {
 `
 
 // buildModule writes each package's files into its directory of one module
-// and builds it.
+// and builds it, running any test a response holds.
 func buildModule(t *testing.T, pkgs map[string]*plugin.Response) {
 	t.Helper()
 	goBin := tooltest.Require(t, "go")
@@ -102,7 +102,7 @@ func buildModule(t *testing.T, pkgs map[string]*plugin.Response) {
 		}
 	}
 
-	cmd := exec.CommandContext(t.Context(), goBin, "build", "./...")
+	cmd := exec.CommandContext(t.Context(), goBin, "test", "-count=1", "./...")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOFLAGS=", "GOWORK=off", "GOTOOLCHAIN=local", "GOPROXY=off", "CGO_ENABLED=0")
 	if out, err := cmd.CombinedOutput(); err != nil {
@@ -202,4 +202,63 @@ type Money { units: int }
 	if _, ok := got["fine.go"]; !ok {
 		t.Errorf("Fine was not generated: files = %v", keys(got))
 	}
+}
+
+const shapeSource = `package geo
+
+type Point { lat: float64 }
+enum Shape { Circle { center: Point } Nowhere }
+
+target go for geo {
+  package("example.com/generated/geo")
+  json
+}
+`
+
+// A struct holding a fielded enum another package generates under json
+// decodes it with that package's Unmarshal<Enum>.
+func TestDependencyFieldedEnumDecodes(t *testing.T) {
+	depResp := generateModel(t, lowerSource(t, "dep/geo.tdl", shapeSource, nil))
+	resp := generateModel(t, lowerSource(t, "main.tdl", `package trips
+
+import "dep/geo.tdl" as geo
+
+type Trip { area: geo.Shape areas: [geo.Shape] }
+type Leg: geo.Shape
+type Legs: [geo.Shape]
+
+target go for trips {
+  package("example.com/generated/trips")
+  json
+}
+`, deps{"dep/geo.tdl": shapeSource}))
+	if w := warnings(resp); len(w) != 0 {
+		t.Errorf("diagnostics = %+v", w)
+	}
+	resp.Files = append(resp.Files, &plugin.File{Path: "trip_test.go", Content: []byte(`package trips
+
+import (
+	"encoding/json"
+	"reflect"
+	"testing"
+
+	"example.com/generated/geo"
+)
+
+func TestDecode(t *testing.T) {
+	var trip Trip
+	if err := json.Unmarshal([]byte(` + "`" + `{"area":{"kind":"Circle","center":{"lat":1}},"areas":[{"kind":"Nowhere"}]}` + "`" + `), &trip); err != nil {
+		t.Fatal(err)
+	}
+	want := Trip{Area: geo.ShapeCircle{Center: geo.Point{Lat: 1}}, Areas: []geo.Shape{geo.ShapeNowhere{}}}
+	if !reflect.DeepEqual(trip, want) {
+		t.Fatalf("decoded %#v, want %#v", trip, want)
+	}
+	var legs Legs
+	if err := json.Unmarshal([]byte(` + "`" + `[{"kind":"Nowhere"}]` + "`" + `), &legs); err != nil {
+		t.Fatal(err)
+	}
+}
+`)})
+	buildModule(t, map[string]*plugin.Response{"geo": depResp, "trips": resp})
 }

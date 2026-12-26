@@ -2,6 +2,7 @@ package sema
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/unstoppablemango/tdl/ast"
@@ -170,7 +171,7 @@ func (l *lowerer) bindImport(imp *ast.ImportDecl, pkg string, dep *ast.File) {
 		// The position is the declaration's, in the dependency.
 		if _, ok := l.file.bind(name, binding{
 			kind: bindExtern,
-			id:   l.extern(pkg, name, imp),
+			id:   l.extern(pkg, name, decl, imp),
 			pos:  decl.Pos(),
 		}); !ok {
 			l.diags.add(imp, "%s from %q is already declared here", name, imp.Path)
@@ -229,7 +230,7 @@ func exported(decl ast.Decl) bool {
 
 // extern returns the ID of a foreign declaration, adding it to the table
 // only if it is not already there.
-func (l *lowerer) extern(pkg, name string, at ast.Node) *ir.ID {
+func (l *lowerer) extern(pkg, name string, decl ast.Decl, at ast.Node) *ir.ID {
 	key := pkg + "." + name
 	if idx, ok := l.externs[key]; ok {
 		return &ir.ID{Index: idx, Name: key}
@@ -241,6 +242,14 @@ func (l *lowerer) extern(pkg, name string, at ast.Node) *ir.ID {
 		Package:  pkg,
 		Name:     name,
 		Position: position(at),
+		Fielded:  fielded(decl),
 	})
 	return &ir.ID{Index: idx, Name: key}
+}
+
+// fielded reports whether a declaration is an enum with a variant carrying
+// fields.
+func fielded(decl ast.Decl) bool {
+	e, ok := decl.(*ast.EnumDecl)
+	return ok && slices.ContainsFunc(e.Variants, func(v *ast.Variant) bool { return len(v.Fields) > 0 })
 }

@@ -200,6 +200,9 @@ func (g *generator) methodless(decl *ir.Decl) bool {
 	}
 	for seen := map[*ir.Decl]bool{}; decl.GetNewtype() != nil && !seen[decl]; {
 		seen[decl] = true
+		if x := g.ExternOf(g.Model.Type(decl.GetNewtype().GetBase()).GetExtern()); x.GetFielded() {
+			return true
+		}
 		_, base, _, ok := g.resolveFill(decl.GetNewtype().GetBase(), nil)
 		if !ok {
 			return false
@@ -290,7 +293,10 @@ func (g *generator) writeEnumJSON(b *strings.Builder, decl *ir.Decl, name string
 // options, and newtypes holding them, need one.
 func (g *generator) decoder(id *ir.ID, fr *frame, at *ir.Position) (string, bool, error) {
 	t := g.Model.Type(id)
-	if t == nil || t.GetExtern() != nil || t.GetUnit() != nil {
+	if t.GetExtern() != nil {
+		return g.externDecoder(t, fr)
+	}
+	if t == nil || t.GetUnit() != nil {
 		return "", false, nil
 	}
 	if ref := t.GetParam(); ref != nil {
@@ -440,6 +446,21 @@ return %s(v), err
 		return "Unmarshal" + out, true, nil
 	}
 	return "", false, nil
+}
+
+// externDecoder is the Unmarshal<Enum> a dependency declares for a fielded
+// enum it generates under json, instantiated as the type is.
+func (g *generator) externDecoder(t *ir.Type, fr *frame) (string, bool, error) {
+	f, ok := g.externForeign(t)
+	if !ok || !f.json || !g.ExternOf(t.GetExtern()).GetFielded() {
+		return "", false, nil
+	}
+	g.useForeign(f)
+	args, err := g.typeArgsIn(t, fr)
+	if err != nil {
+		return "", false, err
+	}
+	return foreignType{alias: f.alias, name: "Unmarshal" + f.name}.ref() + args, true, nil
 }
 
 // encoding/json writes a nil slice or map as null, and the convention writes
