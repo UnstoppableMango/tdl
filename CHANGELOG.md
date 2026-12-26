@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.7.5](https://github.com/UnstoppableMango/tdl/compare/v0.7.4...v0.7.5) (2026-12-26)
+
+
+### Features
+
+* **emit:** list a union's alternatives ([#1835](https://github.com/UnstoppableMango/tdl/issues/1835)) ([332ff19](https://github.com/UnstoppableMango/tdl/commit/332ff19c12dac2f12cccd723a01fc53b2ce064cf))
+* **haskell:** write a union as a sum type ([#1841](https://github.com/UnstoppableMango/tdl/issues/1841)) ([80068e4](https://github.com/UnstoppableMango/tdl/commit/80068e4a0966ad0099cb1d4f77d2523456c0389e))
+* **jsonschema:** write a union as a oneOf ([#1839](https://github.com/UnstoppableMango/tdl/issues/1839)) ([a6d1964](https://github.com/UnstoppableMango/tdl/commit/a6d19649c6528f804594ae23380f97004054dbae))
+* **likec4:** draw relationships between declarations ([#1817](https://github.com/UnstoppableMango/tdl/issues/1817)) ([4ca7a12](https://github.com/UnstoppableMango/tdl/commit/4ca7a12078bff862c53ea4e1d4c8ea09cdc9d280)), closes [#1211](https://github.com/UnstoppableMango/tdl/issues/1211)
+* **lsp:** hover on a union shows the enum it lowers to ([#1830](https://github.com/UnstoppableMango/tdl/issues/1830)) ([bae62f1](https://github.com/UnstoppableMango/tdl/commit/bae62f1bfac03c8f2bc308159a3ecfc32a7aa7b6))
+* **parser:** anonymous union syntax ([#1824](https://github.com/UnstoppableMango/tdl/issues/1824)) ([c227d4e](https://github.com/UnstoppableMango/tdl/commit/c227d4e2c4953aea80380bd34455fe8027b56aa7)), closes [#1241](https://github.com/UnstoppableMango/tdl/issues/1241)
+* **protobuf,graphql,salesforce:** write a union's alternatives directly ([#1845](https://github.com/UnstoppableMango/tdl/issues/1845)) ([3708284](https://github.com/UnstoppableMango/tdl/commit/37082845586b4c004c2dcccf3b97a47c17d1d524))
+* **salesforce:** import hand-written Apex classes ([#1832](https://github.com/UnstoppableMango/tdl/issues/1832)) ([b0ce31b](https://github.com/UnstoppableMango/tdl/commit/b0ce31bf656693b8c155ebdfbfd1a6dceaab6a57))
+* **salesforce:** import inner Apex classes and enums ([#1833](https://github.com/UnstoppableMango/tdl/issues/1833)) ([f78f8cc](https://github.com/UnstoppableMango/tdl/commit/f78f8cc631ea754e0a767a0d1f266ff9c8f263e9))
+* **sema:** lower an anonymous union to a synthesized enum ([#1826](https://github.com/UnstoppableMango/tdl/issues/1826)) ([6754dde](https://github.com/UnstoppableMango/tdl/commit/6754dded81678bb012d9a70cbbe64f5e2aad846d))
+* **sema:** refuse a union a reader could not tell apart ([#1827](https://github.com/UnstoppableMango/tdl/issues/1827)) ([e8e7744](https://github.com/UnstoppableMango/tdl/commit/e8e7744a25e6f2ca550057de9f514d8b1503c3dc)), closes [#1242](https://github.com/UnstoppableMango/tdl/issues/1242)
+* **thrift,smithy:** write a union's member as its alternative ([#1843](https://github.com/UnstoppableMango/tdl/issues/1843)) ([7671f10](https://github.com/UnstoppableMango/tdl/commit/7671f108ca492ba420a18c3d9785bb4169cdd46b))
+* **typescript:** write a union as a native union ([#1837](https://github.com/UnstoppableMango/tdl/issues/1837)) ([8f8a47e](https://github.com/UnstoppableMango/tdl/commit/8f8a47efa2b85817f1f9f5490ec7f41365deab06))
+* **zod:** brand a quantity with its unit's dimensions (phase 6) ([#1825](https://github.com/UnstoppableMango/tdl/issues/1825)) ([d0295e3](https://github.com/UnstoppableMango/tdl/commit/d0295e3ead967ec70aa5cbd5413964e3fff9a70c)), closes [#1234](https://github.com/UnstoppableMango/tdl/issues/1234)
+
+
+### Bug Fixes
+
+* **go:** a newtype over instant writes and reads RFC 3339 under json ([#1819](https://github.com/UnstoppableMango/tdl/issues/1819)) ([2a4d0a7](https://github.com/UnstoppableMango/tdl/commit/2a4d0a7817793539861723c70d1578ba2296d19e)), closes [#1798](https://github.com/UnstoppableMango/tdl/issues/1798)
+* **go:** a type whose receiver is v decodes the enums it holds under json ([#1818](https://github.com/UnstoppableMango/tdl/issues/1818)) ([620a94d](https://github.com/UnstoppableMango/tdl/commit/620a94de728e6d01d6ee5d4e023ec943a13b3e90)), closes [#1799](https://github.com/UnstoppableMango/tdl/issues/1799)
+
+
+### Dependencies
+
+* update all non-major dependencies ([#1848](https://github.com/UnstoppableMango/tdl/issues/1848)) ([e55c7b8](https://github.com/UnstoppableMango/tdl/commit/e55c7b858501789b4d89b5f8e6f678f566bbdb77))
+
 ## [0.7.4](https://github.com/UnstoppableMango/tdl/compare/v0.7.3...v0.7.4) (2026-12-25)
 
 
