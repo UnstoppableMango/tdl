@@ -694,3 +694,33 @@ target go for shop {
 	}
 	contains(t, w[0].GetMessage(), "names no JSON key", `"orgName"`)
 }
+
+// A type whose receiver is v decodes the enums it holds.
+func TestJSONReceiverNamedV(t *testing.T) {
+	resp := generateTDL(t, `package fleet
+
+enum Position { Parked { lot: string } Unknown }
+type Vehicle { position: Position positions: [Position] }
+
+target go for fleet { json }
+`)
+	goTest(t, resp, `package fleet
+
+import (
+	"encoding/json"
+	"reflect"
+	"testing"
+)
+
+func TestDecode(t *testing.T) {
+	var v Vehicle
+	if err := json.Unmarshal([]byte(`+"`"+`{"position":{"kind":"Parked","lot":"a"},"positions":[{"kind":"Unknown"}]}`+"`"+`), &v); err != nil {
+		t.Fatal(err)
+	}
+	want := Vehicle{Position: PositionParked{Lot: "a"}, Positions: []Position{PositionUnknown{}}}
+	if !reflect.DeepEqual(v, want) {
+		t.Fatalf("decoded %#v, want %#v", v, want)
+	}
+}
+`)
+}

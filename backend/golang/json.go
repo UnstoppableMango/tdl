@@ -117,9 +117,10 @@ func (g *generator) writeUnmarshal(b *strings.Builder, decl *ir.Decl, name strin
 	b.WriteString("if err := json.Unmarshal(data, &raw); err != nil {\nreturn err\n}\n")
 	for _, it := range items {
 		fmt.Fprintf(b, "if raw.%s != nil && string(raw.%s) != \"null\" {\n", it.field, it.field)
-		fmt.Fprintf(b, "v, err := %s(raw.%s)\n", it.dec, it.field)
-		fmt.Fprintf(b, "if err != nil {\nreturn fmt.Errorf(%s, err)\n}\n", strconv.Quote(it.wire+": %w"))
-		fmt.Fprintf(b, "%s.%s = v\n}\n", recv, it.field)
+		// Assigning to the field declares no local a receiver named v
+		// would be shadowed by.
+		fmt.Fprintf(b, "var err error\nif %s.%s, err = %s(raw.%s); err != nil {\n", recv, it.field, it.dec, it.field)
+		fmt.Fprintf(b, "return fmt.Errorf(%s, err)\n}\n}\n", strconv.Quote(it.wire+": %w"))
 	}
 	b.WriteString("return nil\n}\n")
 	return nil
