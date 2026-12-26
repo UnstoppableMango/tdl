@@ -639,6 +639,8 @@ func (g *generator) enum(b *strings.Builder, d *ir.Decl) ([]string, error) {
 
 // sum renders an enum where any variant carries fields: a message holding a
 // oneof of one nested message per variant, empty for a fieldless variant.
+// A union's oneof holds each alternative, nested in a message only where it
+// is a list or a map.
 func (g *generator) sum(b *strings.Builder, d *ir.Decl) ([]string, error) {
 	name, err := g.declName(d)
 	if err != nil {
@@ -654,17 +656,34 @@ func (g *generator) sum(b *strings.Builder, d *ir.Decl) ([]string, error) {
 	nested := map[string]bool{}
 	messages := make([]string, len(variants))
 	fields := make([]string, len(variants))
+	// A union's alternative is a oneof member itself where protobuf allows
+	// one, which rules out a repeated field and a map.
+	direct := make([]*emit.Ref, len(variants))
 	taken := map[string]bool{oneof: true}
 	for i, v := range variants {
 		pos := v.GetMeta().GetPosition()
+		if d.GetEnumeration().GetUnion() {
+			r, err := g.Resolve(v.GetFields()[0].GetType())
+			if err != nil {
+				return nil, err
+			}
+			if r, err = g.Expand(r); err != nil {
+				return nil, err
+			}
+			if single(r) {
+				direct[i] = r
+			}
+		}
 		messages[i], err = g.name(v.GetDirectives(), emit.Pascal(v.GetMeta().GetName()))
 		if err != nil {
 			return nil, err
 		}
-		if nested[messages[i]] {
-			return nil, emit.Unsupported(pos, "%s has two variants named %s in protobuf", name, messages[i])
+		if direct[i] == nil {
+			if nested[messages[i]] {
+				return nil, emit.Unsupported(pos, "%s has two variants named %s in protobuf", name, messages[i])
+			}
+			nested[messages[i]] = true
 		}
-		nested[messages[i]] = true
 
 		fields[i] = emit.Snake(v.GetMeta().GetName())
 		if taken[fields[i]] {
@@ -677,6 +696,12 @@ func (g *generator) sum(b *strings.Builder, d *ir.Decl) ([]string, error) {
 	fmt.Fprintf(b, "message %s {\n", name)
 	g.declOptions(b, d.GetMeta(), d.GetDirectives(), g.declAnnotation("message", d, name))
 	for i, v := range variants {
+		if direct[i] != nil {
+			if messages[i], err = g.single(direct[i], nested); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		comment(b, "  ", v.GetMeta())
 		fmt.Fprintf(b, "  message %s {\n", messages[i])
 		if messages[i] != v.GetMeta().GetName() {

@@ -15,6 +15,7 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
 - `backend/protobuf`: `.proto` files in the directories the package spells, named for its last segment unless a `file` directive says otherwise.
   Proto3 unless an `edition` directive names one; under an edition, `T?` carries no `optional`.
   A fielded enum is a message holding a oneof of per-variant messages; a newtype expands to its base.
+  A union's oneof holds each alternative; a list or a map, which a oneof cannot hold, is nested in a message with one field, `value`.
   A `oneof` field directive inlines its enum's single-field variants, and an enum used only that way is not emitted.
   `number` pins a number and unpinned members take the lowest free one; `reserved` writes a `reserved` statement, and a pin on a reserved number or name is refused.
   Target-block `import` adds an import to every file; `option` writes a field, value, or statement option.
@@ -41,6 +42,7 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
 - `backend/graphql`: one schema per model, output types only.
   Primitives GraphQL lacks, including 64-bit and unsigned integers, become custom scalars declared on use.
   A fielded enum is a union of object types; a fieldless variant gets `_: Boolean`; a map is a warning.
+  A union's struct alternative is a member itself; any other alternative is wrapped in an object type with one field, `value`.
   It imports one file: `reverse.go` reads gqlparser's schema document, taking the package from the file's name; `annotate.go` writes the loss warnings and, under `annotate`, `@tdl` directives, which the schema then defines.
   Tests validate every response with `vektah/gqlparser`.
 - `backend/typescript`: one `.ts` file per model of JSON wire types, with no runtime code but a newtype's constructor under `construct` or `brand`.

@@ -220,10 +220,23 @@ func (g *generator) declares(d *ir.Decl) []string {
 		return []string{name}
 	}
 	names := []string{name}
+	structs := g.structs(d)
 	for _, v := range e.GetVariants() {
-		names = append(names, g.memberName(name, v))
+		if structs[v] == nil {
+			names = append(names, g.memberName(name, v))
+		}
 	}
 	return names
+}
+
+// structs is the struct each alternative of a union is, by variant. A
+// struct is an object type, so it is a member of the GraphQL union itself.
+func (g *generator) structs(d *ir.Decl) map[*ir.Variant]*ir.Decl {
+	structs := map[*ir.Variant]*ir.Decl{}
+	for _, a := range g.Union(d) {
+		structs[a.Variant] = a.Struct
+	}
+	return structs
 }
 
 // memberName is the object type a variant of a union becomes.
@@ -381,14 +394,19 @@ func (g *generator) enum(b *strings.Builder, d *ir.Decl) ([]string, error) {
 }
 
 // union renders an enum where any variant carries fields: a union of one
-// object type per variant.
+// object type per variant. A union's struct alternative needs none.
 func (g *generator) union(b *strings.Builder, d *ir.Decl) ([]string, error) {
 	name := g.DeclName(d, emit.Pascal)
 	declared := []string{name}
 
 	var types strings.Builder
 	var members []string
+	structs := g.structs(d)
 	for _, v := range d.GetEnumeration().GetVariants() {
+		if s := structs[v]; s != nil {
+			members = append(members, g.DeclName(s, emit.Pascal))
+			continue
+		}
 		member := g.memberName(name, v)
 		vname := v.GetMeta().GetName()
 		var kvs []kv

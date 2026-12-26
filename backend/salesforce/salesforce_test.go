@@ -270,6 +270,21 @@ func TestUnstorableField(t *testing.T) {
 	warned(t, resp, "Order.tags has no Salesforce field type")
 }
 
+// No column holds a union, and the Apex class for one holds each
+// alternative with no inner class to hide it.
+func TestUnions(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(value("Card", irtest.Field("last4", b.Named("string"))))
+	b.Own(value("Bank", irtest.Field("iban", b.Named("string"))))
+	b.Own(entity("Invoice", irtest.Field("funds", b.Union(b.Named("Card"), b.Named("Bank")))))
+
+	resp := generate(t, b)
+	warned(t, resp, "Invoice.funds has no Salesforce field type, and the object is written without it")
+	src := file(t, files(t, resp), "classes/BankOrCard.cls")
+	contains(t, src, "public Bank bank;", "public Card card;")
+	absent(t, src, "public class Bank {")
+}
+
 func TestMultiselect(t *testing.T) {
 	b := irtest.New("shop")
 	b.Own(enum("Tag", variant("Gift"), variant("Rush")))
@@ -431,6 +446,7 @@ func TestConformance(t *testing.T) {
 	for _, c := range []string{
 		"aliases", "collections", "comments", "constraints", "deprecated", "entity",
 		"enum_variants", "mixin_include", "newtype", "targets", "targets_variants", "value",
+		"union", "union-alias", "union-list", "union-nullable", "union-optional", "union-shared",
 	} {
 		dirs = append(dirs, filepath.Join(corpus, c))
 	}
