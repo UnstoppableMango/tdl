@@ -8,6 +8,7 @@ package jsonschema
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
@@ -200,6 +201,10 @@ func (b *Builder) decl(d *ir.Decl) ([]def, error) {
 		err = b.newtype(s, d)
 	case d.GetStructure() != nil:
 		err = b.object(s, n, "", "", d.Fields(), b.Closed || b.Tagged(d.GetDirectives(), "closed"))
+	case e.GetUnion():
+		var members []def
+		members, err = b.alternatives(s, d, n)
+		defs = append(defs, members...)
 	case emit.Fielded(e):
 		var variants []def
 		variants, err = b.union(s, d, n)
@@ -355,6 +360,69 @@ func (b *Builder) union(s *Object, d *ir.Decl, name string) ([]def, error) {
 	}
 	s.Set("oneOf", members)
 	if b.Dialect.Unions == UnionsReferenced {
+		s.Set("discriminator", NewObject().Set("propertyName", disc).Set("mapping", mapping))
+	}
+	return defs, nil
+}
+
+// alternatives renders a union: a oneOf of a struct alternative as an
+// allOf of its definition and its discriminant, a fielded enum alternative
+// under `value` beside its discriminant, and any other alternative as its
+// type. When every alternative carries the discriminant, a dialect that
+// names a union's members defines each and maps the discriminant to them.
+func (b *Builder) alternatives(s *Object, d *ir.Decl, name string) ([]def, error) {
+	pos := d.GetMeta().GetPosition()
+	if b.Dialect.Unions == UnionsNone {
+		return nil, emit.Unsupported(pos, "%s is a union, and %s has no oneOf to write it with", name, b.Dialect.Name)
+	}
+	if err := b.CheckUnion(d); err != nil {
+		return nil, err
+	}
+	disc := b.Discriminant(d)
+	alts := b.Union(d)
+	named := b.Dialect.Unions == UnionsReferenced && !slices.ContainsFunc(alts, func(a emit.Alternative) bool { return !a.Tagged() })
+
+	var members []any
+	var defs []def
+	mapping := NewObject()
+	for _, a := range alts {
+		ref, err := b.Resolve(a.Type)
+		if err != nil {
+			return nil, err
+		}
+		m, err := b.typ(ref)
+		if err != nil {
+			return nil, err
+		}
+		tag := b.Tag(a.Variant)
+		switch {
+		case a.Struct != nil:
+			if b.Closed || b.Tagged(a.Struct.GetDirectives(), "closed") {
+				return nil, emit.Unsupported(pos, "%s is closed, which refuses the discriminant %s adds to it", a.Struct.GetMeta().GetName(), name)
+			}
+			tagged := NewObject().Set("type", "object").
+				Set("properties", NewObject().Set(disc, b.constant(tag))).Set("required", []any{disc})
+			m = NewObject().Set("allOf", []any{m, tagged})
+		case a.Tagged():
+			m = NewObject().Set("type", "object").
+				Set("properties", NewObject().Set(disc, b.constant(tag)).Set("value", m)).Set("required", []any{disc, "value"})
+			if b.Closed {
+				m.Set("additionalProperties", false)
+			}
+		}
+		if named {
+			mn := name + emit.Pascal(tag)
+			if err := b.free(pos, name, mn); err != nil {
+				return nil, err
+			}
+			defs = append(defs, def{mn, m})
+			mapping.Set(tag, b.Dialect.Ref+mn)
+			m = NewObject().Set("$ref", b.Dialect.Ref+mn)
+		}
+		members = append(members, m)
+	}
+	s.Set("oneOf", members)
+	if named {
 		s.Set("discriminator", NewObject().Set("propertyName", disc).Set("mapping", mapping))
 	}
 	return defs, nil

@@ -443,6 +443,50 @@ func TestWire(t *testing.T) {
 	d.rejects("Payment", `{"kind": "Card", "last4": "4242"}`)
 }
 
+func unions() *irtest.Builder {
+	b := irtest.New("shop")
+	b.Own(value("Card", irtest.Field("last4", b.Named("string"))))
+	b.Own(enum("Payment", variant("Wire", irtest.Field("ref", b.Named("string"))), variant("Cash")))
+	b.Own(value("Order",
+		irtest.Field("funds", b.Union(b.Named("Card"), b.Named("Payment"))),
+		irtest.Field("note", b.Union(b.Named("Card"), b.Named("string"))),
+	))
+	return b
+}
+
+// A union whose alternatives all carry the discriminant names each and
+// maps the discriminant to them; any other is a oneOf alone.
+func TestUnions(t *testing.T) {
+	for _, v := range []string{"3.1", "3.0"} {
+		b := unions()
+		block(b, directive("openapi", v), directive("format", "json"))
+		resp := generate(t, b.Model)
+		diagnostics(t, resp, 0)
+		d := check(t, resp, v)
+		d.contains(
+			`"discriminator": { "propertyName": "kind", "mapping": { "Card": "#/components/schemas/CardOrPaymentCard", "Payment": "#/components/schemas/CardOrPaymentPayment" } }`,
+			`"CardOrString": { "oneOf": [ { "allOf": [`,
+		)
+		d.accepts("Order",
+			`{"funds": {"kind": "Card", "last4": "4242"}, "note": "x"}`,
+			`{"funds": {"kind": "Payment", "value": {"kind": "Cash"}}, "note": {"kind": "Card", "last4": "1"}}`,
+		)
+		d.rejects("Order",
+			`{"funds": {"last4": "4242"}, "note": "x"}`,
+			`{"funds": {"kind": "Cash"}, "note": "x"}`,
+			`{"funds": {"kind": "Card", "last4": "4242"}, "note": 1}`,
+		)
+	}
+}
+
+func TestOpenAPI20HasNoUnion(t *testing.T) {
+	b := unions()
+	block(b, directive("openapi", "2.0"), directive("format", "json"))
+	resp := generate(t, b.Model)
+	diagnostics(t, resp, 4)
+	check(t, resp, "2.0").absent("Order", "CardOr", "oneOf")
+}
+
 func TestDiscriminantAndClosed(t *testing.T) {
 	b := irtest.New("shop")
 	b.Own(enum("Payment", variant("Card", irtest.Field("last4", b.Named("string"))), variant("Cash")))
@@ -494,6 +538,7 @@ func TestConformance(t *testing.T) {
 	for _, c := range []string{
 		"aliases", "collections", "comments", "constraints", "deprecated", "entity",
 		"enum_variants", "mixin_include", "newtype", "targets", "targets_variants", "value",
+		"union", "union-alias", "union-list", "union-nullable", "union-optional", "union-shared",
 	} {
 		dirs = append(dirs, filepath.Join(corpus, c))
 	}

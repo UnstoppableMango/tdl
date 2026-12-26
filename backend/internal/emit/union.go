@@ -51,12 +51,17 @@ func (s *Session) Union(enum *ir.Decl) []Alternative {
 	return alts
 }
 
-// CheckUnion returns an [UnsupportedError] at the first property of a
-// struct alternative that takes the name of the union's discriminant,
-// which the alternative carries beside its properties.
+// CheckUnion returns an [UnsupportedError] at the first alternative a JSON
+// target cannot write: one declared in another package, whose shape the
+// request does not carry, or a struct with a property named as the
+// union's discriminant, which it carries beside its properties.
 func (s *Session) CheckUnion(enum *ir.Decl) error {
 	disc := s.Discriminant(enum)
 	for _, a := range s.Union(enum) {
+		if t := s.Model.Type(a.Type); t.GetExtern() != nil {
+			return Unsupported(t.GetPosition(),
+				"%s is declared in another package, and whether it carries a discriminant in a union is unknown", t.GetExtern().GetName())
+		}
 		for _, f := range a.Struct.Fields() {
 			if s.Property(f) == disc {
 				return Unsupported(f.GetMeta().GetPosition(),

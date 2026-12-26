@@ -629,9 +629,6 @@ func (g *generator) alternatives(r *emit.Ref, alts []emit.Alternative) (string, 
 		if err != nil {
 			return "", err
 		}
-		if ref.Form == emit.Extern {
-			return "", emit.Unsupported(r.Pos, "%s is declared in another package, and whether it carries a discriminant in a union is unknown", ref.Name)
-		}
 		typ, err := g.typ(ref)
 		if err != nil {
 			return "", err
