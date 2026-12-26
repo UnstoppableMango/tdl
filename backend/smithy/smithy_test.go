@@ -229,6 +229,21 @@ func TestEnums(t *testing.T) {
 	)
 }
 
+func TestUnions(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(value("Card", irtest.Field("last4", b.Named("string"))))
+	b.Own(value("Order", irtest.Field("funds", b.Union(b.Named("Card"), b.Named("string"), b.Named("List", b.Named("int"))))))
+
+	resp := generate(t, b)
+	if len(resp.GetDiagnostics()) > 0 {
+		t.Errorf("diagnostics = %+v", resp.GetDiagnostics())
+	}
+	contains(t, check(t, resp),
+		"union CardOrListOrString { card: Card list: LongList string: String }",
+		"@required funds: CardOrListOrString",
+	)
+}
+
 // A newtype over a primitive or a collection is a shape, and one over a
 // structure is the structure.
 func TestNewtypes(t *testing.T) {
@@ -506,6 +521,7 @@ func TestConformance(t *testing.T) {
 	for _, c := range []string{
 		"aliases", "collections", "comments", "constraints", "deprecated", "entity",
 		"enum_variants", "mixin_include", "newtype", "targets", "targets_variants", "value",
+		"union", "union-alias", "union-list", "union-nullable", "union-optional", "union-shared",
 	} {
 		dirs = append(dirs, filepath.Join(corpus, c))
 	}

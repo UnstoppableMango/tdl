@@ -25,11 +25,13 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   `Normalize` is its normal form for the round-trip corpus.
 - `backend/thrift`: one `.thrift` file per model under `namespace *`, in dependency order.
   A fielded enum is a union of per-variant structs; a newtype is a `typedef`; field ids come from `emit.Numbers`.
+  A union's member is its alternative, with no struct between; a member a keyword would name, such as `string`, is suffixed `Value`.
   Tests parse and resolve every response with thriftgo.
   It imports one file: `reverse.go` reads thriftgo's AST, which has no positions, so `locate` scans the source for each definition's keyword; `annotate.go` writes the loss warnings and, under `annotate`, `tdl.*` annotations, encoding a value so thriftgo's partial unescaping reads it back.
   `Normalize` is its normal form for the round-trip corpus.
 - `backend/smithy`: one Smithy IDL 2.0 file per model.
   Each list or map a field holds becomes a named shape (`LineItemList`, `StringLongMap`); a shadowed prelude shape is written `smithy.api#`.
+  A union's member targets its alternative, with no structure between.
   Non-optional fields are `@required`, and an optional element makes a collection `@sparse`.
   `shapes.go` is the shape model both directions share: generating builds shapes and renders them, and import reads them from the CLI's JSON AST.
   Tests run `smithy validate` unless `-short`; `checks.gen-smithy` always does.
