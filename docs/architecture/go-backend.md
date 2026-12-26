@@ -376,6 +376,7 @@ It does not read `from_class`.
 
 A declaration's `Meta.name` is fully qualified, and the Go identifier is its last segment, exported.
 A field's name is bare and is exported the same way.
+Two fields Go names alike, such as `id` and `Id`, skip their declaration with a warning, and so does a field Go cannot export under `json`, such as `_id`, since `encoding/json` neither writes nor reads it; a `name` directive renames either.
 A type parameter keeps its TDL spelling; [Generics](#generics) says which spellings are refused.
 
 Exporting is unconditional, since TDL has no notion of private, and it keeps every identifier clear of Go's lower-case keywords.

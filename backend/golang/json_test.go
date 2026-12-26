@@ -3,6 +3,7 @@ package golang_test
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 
@@ -818,4 +819,26 @@ func TestDecode(t *testing.T) {
 			t.Errorf("import warns about UnmarshalJSON: %s", d.GetMessage())
 		}
 	}
+}
+
+// A field Go cannot export under json, or two fields Go names alike, skip
+// the declaration with a warning, and a name directive fixes either.
+func TestJSONFieldNameProblems(t *testing.T) {
+	for _, tt := range []struct{ name, src, want string }{
+		{"underscore", "type Doc { _id: string name: string }", "unexported Go field _id"},
+		{"case", "type Doc { id: string Id: string }", "id and Id are both the Go field Id"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			resp := generateTDL(t, "package repro\n\n"+tt.src+"\n\ntarget go for repro { json }\n")
+			if src, ok := files(t, resp)["doc.go"]; ok {
+				t.Errorf("doc.go was generated:\n%s", src)
+			}
+			if !slices.ContainsFunc(resp.GetDiagnostics(), func(d *plugin.Diagnostic) bool { return strings.Contains(d.GetMessage(), tt.want) }) {
+				t.Errorf("no warning containing %q in %+v", tt.want, resp.GetDiagnostics())
+			}
+		})
+	}
+
+	resp := generateTDL(t, "package repro\n\ntype Doc { _id: string }\n\ntarget go for repro {\n  json\n  Doc._id => name(\"ID\")\n}\n")
+	contains(t, files(t, resp)["doc.go"], "ID string `json:\"_id\"`")
 }

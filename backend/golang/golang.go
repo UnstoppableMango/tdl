@@ -505,6 +505,9 @@ func (g *generator) keyFields(decl *ir.Decl, name string, d *ir.Directive) ([]*i
 
 // fields renders a struct body.
 func (g *generator) fields(b *strings.Builder, fields []*ir.Field) error {
+	if err := g.fieldNameProblem(fields); err != nil {
+		return err
+	}
 	for _, f := range fields {
 		goType, err := g.goType(f.GetType())
 		if err != nil {
@@ -524,6 +527,23 @@ func (g *generator) fields(b *strings.Builder, fields []*ir.Field) error {
 			fmt.Fprintf(b, " %s", quoteTag(tag))
 		}
 		b.WriteString("\n")
+	}
+	return nil
+}
+
+// fieldNameProblem refuses two fields Go names alike, and under json a
+// field Go leaves unexported, which encoding/json neither writes nor reads.
+func (g *generator) fieldNameProblem(fields []*ir.Field) error {
+	seen := map[string]string{}
+	for _, f := range fields {
+		name, at := g.fieldName(f), f.GetMeta().GetPosition()
+		if other, ok := seen[name]; ok {
+			return emit.Unsupported(at, "%s and %s are both the Go field %s, and a name directive can rename one", other, f.GetMeta().GetName(), name)
+		}
+		seen[name] = f.GetMeta().GetName()
+		if g.wire && g.wireName(f) != "" && !token.IsExported(name) {
+			return emit.Unsupported(at, "%s is the unexported Go field %s, which encoding/json neither writes nor reads, and a name directive can rename it", f.GetMeta().GetName(), name)
+		}
 	}
 	return nil
 }
