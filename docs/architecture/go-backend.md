@@ -218,6 +218,8 @@ func UnmarshalShape(data []byte) (Shape, error)
 ```
 
 `encoding/json` cannot decode an interface, so a struct or variant holding a fielded enum, directly or in a list, map, option, or newtype, gets an `UnmarshalJSON` that decodes those fields with it and every other field as usual.
+A newtype over a list or map of one, or over another newtype that has one, gets an `UnmarshalJSON` too, so it reads by itself as well as in a field.
+A newtype over the enum itself or over an option of it is a Go interface or pointer type, which cannot declare a method, so it reads only as a field, or through `Unmarshal<Enum>` as the enum does.
 A struct holding only fields `encoding/json` decodes gets nothing.
 
 The convention writes an empty list as `[]`, an empty map as `{}`, and empty `bytes` as `""`, never `null`, and `encoding/json` writes a nil slice or map as `null`.
