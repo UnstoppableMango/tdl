@@ -10,6 +10,7 @@ import (
 	"go.lsp.dev/protocol"
 
 	"github.com/unstoppablemango/tdl/ast"
+	"github.com/unstoppablemango/tdl/internal/sema"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
 	"github.com/unstoppablemango/tdl/prelude"
@@ -43,6 +44,10 @@ func (s *Server) Hover(_ context.Context, params *protocol.HoverParams) (*protoc
 		return nil, nil
 	}
 
+	if h := unionHover(snap, doc.path, snap.index.byteOffset(params.Position)); h != nil {
+		return h, nil
+	}
+
 	if snap.file == nil {
 		return nil, nil
 	}
@@ -63,6 +68,32 @@ func (s *Server) Hover(_ context.Context, params *protocol.HoverParams) (*protoc
 		}
 	}
 	return nil, nil
+}
+
+// unionHover answers on the `|` of a union, or anywhere in it that names
+// nothing, with the enum lowering synthesized: its name and variants. The
+// narrowest union holding the offset answers.
+func unionHover(snap *snapshot, path string, offset int) *protocol.Hover {
+	var at *sema.UnionReference
+	for i, u := range snap.unions {
+		if u.Pos.Filename != path || offset < u.Pos.Offset || offset >= u.End.Offset {
+			continue
+		}
+		if at == nil || u.End.Offset-u.Pos.Offset < at.End.Offset-at.Pos.Offset {
+			at = &snap.unions[i]
+		}
+	}
+	if at == nil {
+		return nil
+	}
+
+	var b strings.Builder
+	b.WriteString("```tdl\nenum " + at.Decl.GetName() + " {\n")
+	for _, v := range snap.model.Decl(at.Decl).GetEnumeration().GetVariants() {
+		b.WriteString("  " + v.GetMeta().GetName() + "\n")
+	}
+	b.WriteString("}\n```\n\nThe enum this union lowers to.")
+	return hover(b.String(), snap.index.span(at.Pos.Offset, at.End.Offset-at.Pos.Offset))
 }
 
 // member is a field or variant a declaration writes, with the target

@@ -32,6 +32,7 @@ type config struct {
 	reader      Reader
 	foreign     map[string]*ast.File // a foreign file read, by name, nil when it could not be; shared like deps
 	refs        *References
+	unions      *[]UnionReference
 	checkDeps   bool                // check an instance for an imported type against its dependency
 	deps        map[string]*lowerer // shared by the lowerers of one lowering; see [lowerer.dependency]
 }

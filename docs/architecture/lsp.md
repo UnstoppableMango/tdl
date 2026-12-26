@@ -67,6 +67,12 @@ A qualified reference such as `common.Money` records the question and no target,
 The prelude is embedded and lowered under `prelude.Name`, which names no path an editor can open.
 A reference into it has no definition to jump to, and the server returns nothing.
 Hover answers instead: `[T]` resolving to `List` is a fact a user wants to be told.
+
+## A union names nothing
+
+Lowering synthesizes an enum for `A | B`, and no name in the source refers to it.
+`sema.WithUnions` records each union's span with that enum, and hover on the `|`, or anywhere in the union outside an alternative's name, shows the enum's name and variants.
+The narrowest union holding the cursor answers, so a union inside a collection inside a union is reachable.
 Serving the prelude under a `tdl:` URI would need a content provider in every client.
 
 ## Clients

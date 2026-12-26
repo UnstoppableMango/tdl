@@ -154,3 +154,33 @@ func TestHoverListsTargetDirectives(t *testing.T) {
 		t.Errorf("a field with no directives lists targets:\n%s", got)
 	}
 }
+
+// TestHoverOnAUnion answers on a union's `|` with the enum it lowers to,
+// and on an alternative with the alternative.
+func TestHoverOnAUnion(t *testing.T) {
+	const src = "package p\n\n" +
+		"type Card {\n  last4: string\n}\n\n" +
+		"type Bank {\n  iban: string\n}\n\n" +
+		"type Order {\n" +
+		"  payment: Card | Bank\n" +
+		"  refund: [(Bank | Card)?] | int\n" +
+		"}\n"
+
+	s := newSession(t)
+	path := abs(t, "union.tdl")
+	s.open(path, src)
+
+	cases := []struct{ name, needle, want string }{
+		{"the pipe", "| Bank\n", "enum BankOrCard {\n  Bank\n  Card\n}"},
+		{"an alternative", "Bank\n  refund", "type Bank {"},
+		{"an inner union", "| Card)", "enum BankOrCard {"},
+		{"the outer union", "| int", "enum BankOrCardOptionListOrInt {"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := s.hover(path, src, c.needle); !strings.Contains(got, c.want) {
+				t.Errorf("hover missing %q:\n%s", c.want, got)
+			}
+		})
+	}
+}
