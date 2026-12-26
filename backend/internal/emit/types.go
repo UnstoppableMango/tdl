@@ -24,6 +24,9 @@ const (
 	// Extern is a declaration from another package; [Ref.Name] is its
 	// qualified name. Only a [Session] with Externs set resolves one.
 	Extern
+	// Param is a type parameter; [Ref.Name] is its name. Only a [Session]
+	// with Generics set resolves one.
+	Param
 )
 
 // Ref is a type reference with its aliases expanded and its prelude
@@ -46,6 +49,10 @@ type Ref struct {
 	// Extern is the extern when Form is [Extern].
 	Extern *ir.Extern
 
+	// Args are the type arguments a Named, an Extern, or a Param is
+	// applied to, when the [Session] has Generics set.
+	Args []*Ref
+
 	// ID is the type table entry, after alias expansion.
 	ID *ir.ID
 	// Alias is the alias the reference was written through, if any.
@@ -65,7 +72,8 @@ func (s *Session) Resolve(id *ir.ID) (*Ref, error) {
 		return nil, Unsupported(nil, "type %s did not resolve", id.GetName())
 	}
 	v := s.analysis().GetTypes()[id.GetIndex()]
-	if r := v.GetRefusal(); r != nil && r.GetReason() != plugin.Refusal_REASON_MISSING_ARG {
+	generic := s.Generics && (v.GetForm() == plugin.Form_FORM_PARAM || v.GetRefusal().GetReason() == plugin.Refusal_REASON_TYPE_ARGS)
+	if r := v.GetRefusal(); r != nil && r.GetReason() != plugin.Refusal_REASON_MISSING_ARG && !generic {
 		return nil, s.refuse(r)
 	}
 
@@ -94,6 +102,8 @@ func (s *Session) Resolve(id *ir.ID) (*Ref, error) {
 			return nil, Unsupported(ref.Pos, "%s is declared in another package, and foreign types are not generated yet", ext.GetName())
 		}
 		ref.Form, ref.Name, ref.Extern = Extern, ext.GetName(), x
+	case plugin.Form_FORM_PARAM:
+		ref.Form, ref.Name = Param, v.GetName()
 	case plugin.Form_FORM_PRIMITIVE:
 		ref.Form, ref.Name = Prim, v.GetName()
 	case plugin.Form_FORM_LIST, plugin.Form_FORM_SET:
@@ -118,6 +128,15 @@ func (s *Session) Resolve(id *ir.ID) (*Ref, error) {
 	}
 	if err != nil {
 		return nil, err
+	}
+	if s.Generics && (ref.Form == Named || ref.Form == Extern || ref.Form == Param) {
+		for _, a := range t.GetArgs() {
+			r, err := s.Resolve(a)
+			if err != nil {
+				return nil, err
+			}
+			ref.Args = append(ref.Args, r)
+		}
 	}
 	// The analysis expands an element's alias, which the type as written
 	// still names.

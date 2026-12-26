@@ -455,7 +455,7 @@ Warns counts only what the output loses: what a later `tdl import` would not rea
 | `name` directive | Yes | Yes | Yes | Yes | Yes | No | No | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
 | `number` directive | No | No | No | No | No | No | No | No | No | Yes | No | No | Yes | No | Depends | No |
 | Doc comment | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Yes | Depends | Yes |
-| Type parameters | Planned | Yes | No | Yes | No | Yes | Yes | Planned | No | No | No | No | No | No | Depends | Planned |
+| Type parameters | Planned | Yes | No | Yes | No | Yes | Yes | Yes | No | No | No | No | No | No | Depends | Planned |
 | Class | Planned | Warns | Warns | Yes | No | Yes | Yes | Warns | No | Warns | Warns | Warns | Warns | Warns | Depends | Planned |
 | Unit | Warns | Planned | Warns | Planned | No | Yes | Yes | Warns | No | Warns | Warns | Warns | Warns | Warns | Depends | Planned |
 | Import and extern | Yes | Yes | No | Yes | No | Yes | Yes | Planned | No | Yes | No | No | No | Yes | Depends | Yes |

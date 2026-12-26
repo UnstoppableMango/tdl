@@ -218,7 +218,7 @@ func (g *generator) field(b *strings.Builder, owner string, f *ir.Field, seen ma
 
 // key is an attribute name, quoted unless it is an identifier.
 func key(attr string) string {
-	if !ident.MatchString(attr) || slices.Contains(keywords, attr) {
+	if !identifier(attr) {
 		return str(attr)
 	}
 	return attr
@@ -254,12 +254,21 @@ func (g *generator) typ(r *emit.Ref) (string, error) {
 		return fn + " " + arg(elem), nil
 	case emit.Map:
 		return g.attrs(r)
+	case emit.Param:
+		return g.param(r)
 	}
-	if r.Decl.GetStructure() != nil && g.reaches(r.Decl, g.current, map[*ir.Decl]bool{}) {
+	if g.constructor(r) {
+		return "", emit.Lost(emit.LossGeneric, r.Pos, "%s takes %d type arguments and is given %d", r.Decl.GetMeta().GetName(), len(r.Decl.Params()), len(r.Args))
+	}
+	t, err := g.apply(g.attr(r.Decl), r.Args)
+	if err != nil {
+		return "", err
+	}
+	if g.recursive(r.Decl) {
 		g.used["opaque"] = true
-		return "opaque " + g.attr(r.Decl), nil
+		return "opaque " + arg(t), nil
 	}
-	return g.attr(r.Decl), nil
+	return t, nil
 }
 
 // reaches reports whether from names to, through any number of
