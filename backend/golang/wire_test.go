@@ -439,3 +439,53 @@ func TestJSONDateNameClash(t *testing.T) {
 	contains(t, files(t, resp)["wire_date.go"], "type WireDate struct {")
 	goTest(t, resp, "package lease\n")
 }
+
+const instantSource = `package log
+
+type Doc { seen: Seen at: {Seen -> string} }
+type Seen: instant
+
+target go for log {
+  json
+}
+`
+
+// Under json, a newtype over instant writes and reads RFC 3339 as
+// time.Time does, and import reads it back as one over instant.
+func TestJSONInstantNewtype(t *testing.T) {
+	resp := generateTDL(t, instantSource)
+	goTest(t, resp, `package log
+
+import (
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+func TestRoundTrip(t *testing.T) {
+	const doc = `+"`"+`{"seen":"2026-11-13T09:30:00Z","at":{"2026-11-13T09:30:00Z":"a"}}`+"`"+`
+	var d Doc
+	if err := json.Unmarshal([]byte(doc), &d); err != nil {
+		t.Fatal(err)
+	}
+	if want := time.Date(2026, 11, 13, 9, 30, 0, 0, time.UTC); !time.Time(d.Seen).Equal(want) {
+		t.Fatalf("decoded %v, want %v", time.Time(d.Seen), want)
+	}
+	out, err := json.Marshal(d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(out) != doc {
+		t.Fatalf("encoded %s, want %s", out, doc)
+	}
+}
+`)
+
+	src, diags := importGo(t, files(t, resp))
+	contains(t, src, "type Seen: instant")
+	for _, d := range diags {
+		if strings.Contains(d.GetMessage(), "Text") {
+			t.Errorf("import warns about a text method: %s", d.GetMessage())
+		}
+	}
+}

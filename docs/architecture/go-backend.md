@@ -247,7 +247,7 @@ Decoding reads days, hours, minutes, and seconds with a fraction, or weeks alone
 ISO 8601 has no negative duration, and Zod and JSON Schema refuse a leading `-`, so `MarshalText` refuses a negative `Duration` and decoding refuses a sign; `String` still writes one with a `-`, for printing.
 A `date` is a `time.Time`, which `encoding/json` writes as a full timestamp, and the convention writes as `YYYY-MM-DD`.
 So under `json` the package also declares a `Date`, a struct of `Year`, `Month`, and `Day`, with a `Time` method, whose `MarshalText` writes that form, the zero `Date` as `0001-01-01` as the zero `time.Time` is, as its `String` and `Time` do too, and refuses a date the calendar does not hold, and whose `UnmarshalText` reads only that form, reading `0001-01-01` as the zero `Date` so it reads back as itself; it is `WireDate` when the package declares a `Date`.
-A newtype over either, directly or through another newtype, gets a `MarshalText` and an `UnmarshalText` converting back to call its methods, since Go drops methods across a type definition.
+A newtype over either, or over `instant`, whose `time.Time` already writes RFC 3339, directly or through another newtype, gets a `MarshalText` and an `UnmarshalText` converting back to call its base's methods, since Go drops methods across a type definition.
 A `foreign` directive on `duration` or `date` still names its type, such as `cloud.google.com/go/civil.Date`.
 Import reads each helper as its primitive and declares nothing for it, so under `json` a `date` does not warn that it reads back as `instant`.
 
