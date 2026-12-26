@@ -2,8 +2,7 @@
 spelling = "an `entity`, `value`, or `mixin` element"
 
 [include]
-spelling = "an `- include` line in the description"
-notes = "Phase 2 adds an `includes` relationship."
+spelling = "an `- include` line in the description and one `includes` relationship"
 
 [enum]
 spelling = "an `enum` element, its variants in the description"
@@ -22,7 +21,7 @@ spelling = "the TDL type in the description"
 
 [collection]
 spelling = "the TDL type in the description"
-notes = "Phase 2 adds a relationship to each declaration a field names."
+notes = "A field relates to each declaration its type names, through type arguments."
 
 [min]
 spelling = "listed in the field's description line"
@@ -44,8 +43,7 @@ spelling = "listed in the field's description line"
 spelling = "listed in the field's description line"
 
 [owned]
-spelling = "`owned` in the field's description line"
-notes = "Phase 2 adds a `composes` relationship."
+spelling = "`owned` in the field's description line and a `composes` relationship"
 
 [default]
 spelling = "`= value` in the field's description line"

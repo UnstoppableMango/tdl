@@ -270,6 +270,103 @@ func TestTechnology(t *testing.T) {
 	)
 }
 
+// A field relates to every declaration its type names, through type
+// arguments; an owned field composes, a variant's field relates from its
+// enum, a newtype relates to its base, and a declaration naming itself
+// draws nothing, since LikeC4 refuses a relationship to itself.
+func TestRelationships(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(&ir.Decl{Meta: &ir.Meta{Name: "Sku"}, Node: &ir.Decl_Newtype{Newtype: &ir.Newtype{Base: b.Named("string")}}})
+	b.Own(&ir.Decl{Meta: &ir.Meta{Name: "Skus"}, Node: &ir.Decl_Newtype{Newtype: &ir.Newtype{
+		Base: wrote(b, ir.SyntacticForm_SYNTACTIC_FORM_BRACKETS, "List", b.Named("Sku")),
+	}}})
+	b.Own(&ir.Decl{
+		Meta: &ir.Meta{Name: "Page"},
+		Node: &ir.Decl_Structure{Structure: &ir.Struct{
+			Kind:   ir.StructKind_STRUCT_KIND_VALUE,
+			Params: irtest.Params("T"),
+			Fields: []*ir.Field{irtest.Field("items", wrote(b, ir.SyntacticForm_SYNTACTIC_FORM_BRACKETS, "List", b.Param("T", 0)))},
+		}},
+	})
+	b.Own(structure(ir.StructKind_STRUCT_KIND_ENTITY, "LineItem"))
+	b.Own(&ir.Decl{Meta: &ir.Meta{Name: "Payment"}, Node: &ir.Decl_Enumeration{Enumeration: &ir.Enum{
+		Variants: []*ir.Variant{
+			{Meta: &ir.Meta{Name: "Card"}, Fields: []*ir.Field{irtest.Field("sku", b.Named("Sku"))}},
+			{Meta: &ir.Meta{Name: "Cash"}},
+		},
+	}}})
+	lines := irtest.Field("lines", wrote(b, ir.SyntacticForm_SYNTACTIC_FORM_BRACKETS, "List", b.Named("LineItem")))
+	lines.Owned = true
+	order := structure(ir.StructKind_STRUCT_KIND_ENTITY, "Order")
+	b.Own(order)
+	order.GetStructure().Fields = []*ir.Field{
+		lines,
+		irtest.Field("page", b.Named("Page", b.Named("LineItem"))),
+		irtest.Field("parent", wrote(b, ir.SyntacticForm_SYNTACTIC_FORM_QUESTION, "Option", b.Named("Order"))),
+		irtest.Field("note", b.Named("string")),
+	}
+
+	_, src := model(t, generate(t, b.Model))
+	contains(t, src,
+		"shop.Skus -[references]-> shop.Sku { technology '[Sku]' }",
+		"shop.Payment -[references]-> shop.Sku 'Card.sku' { technology 'Sku' }",
+		"shop.Order -[composes]-> shop.LineItem 'lines' { technology '[LineItem]' }",
+		"shop.Order -[references]-> shop.LineItem 'page' { technology 'Page<LineItem>' }",
+		"shop.Order -[references]-> shop.Page 'page' { technology 'Page<LineItem>' }",
+	)
+	absent(t, src, "-> shop.string", "'note'", "'parent'", "shop.Sku -[")
+}
+
+// A mixin is one includes however many fields it contributes.
+func TestIncludes(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(structure(ir.StructKind_STRUCT_KIND_MIXIN, "Timestamps"))
+	ts := b.Ref("Timestamps")
+	created := irtest.Field("createdAt", b.Named("instant"))
+	created.IncludedFrom = ts
+	updated := irtest.Field("updatedAt", b.Named("instant"))
+	updated.IncludedFrom = ts
+	b.Own(&ir.Decl{
+		Meta: &ir.Meta{Name: "Order"},
+		Node: &ir.Decl_Structure{Structure: &ir.Struct{
+			Kind:   ir.StructKind_STRUCT_KIND_ENTITY,
+			Fields: []*ir.Field{created, updated},
+		}},
+	})
+
+	_, src := model(t, generate(t, b.Model))
+	if n := strings.Count(src, "shop.Order -[includes]-> shop.Timestamps\n"); n != 1 {
+		t.Errorf("includes written %d times:\n%s", n, src)
+	}
+}
+
+// Each field of the smoke model naming a declaration gives exactly one
+// relationship, and the mixin one includes.
+func TestSmokeRelationships(t *testing.T) {
+	_, src := model(t, generate(t, irtest.Conformance(t, filepath.Join("..", "..", "testdata", "gen", "smoke"))))
+	want := map[string]int{
+		"smoke.WorkEmail -[references]-> smoke.Email":           1,
+		"smoke.Skus -[references]-> smoke.Sku":                  1,
+		"smoke.Order -[references]-> smoke.LineItem 'items'":    1,
+		"smoke.Order -[references]-> smoke.WorkEmail 'contact'": 1,
+		"smoke.Order -[references]-> smoke.Skus 'skus'":         1,
+		"smoke.Order -[references]-> smoke.Payment 'payment'":   1,
+		"smoke.Order -[references]-> smoke.Status 'status'":     1,
+		"smoke.Order -[includes]-> smoke.Timestamps":            1,
+		"smoke.LineItem -[references]-> smoke.Sku 'sku'":        1,
+		"smoke.Counts -[references]-> smoke.Status 'byStatus'":  1,
+		"smoke.Parcel -[references]-> smoke.Status 'stage'":     1,
+	}
+	if n := strings.Count(src, "]-> "); n != len(want) {
+		t.Errorf("%d relationships, want %d:\n%s", n, len(want), src)
+	}
+	for rel, n := range want {
+		if got := strings.Count(src, rel); got != n {
+			t.Errorf("%q written %d times, want %d", rel, got, n)
+		}
+	}
+}
+
 // A quote or backslash in a title or description is escaped.
 func TestEscapes(t *testing.T) {
 	b := irtest.New("shop")
