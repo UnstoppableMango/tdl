@@ -322,6 +322,12 @@ message TypeView {
   // references are the declarations this type names, through its
   // arguments, with aliases expanded, in the order they are first named.
   repeated tdl.ir.v1.ID references = 9;
+
+  // dimensions spells a unit's base dimensions, for FORM_UNIT: each base
+  // unit's name, sorted by name and joined by `*`, with an exponent other
+  // than 1 written after `^`, so N and kg*m/s^2 are both `kg*m*s^-2`. A
+  // dimensionless unit is `1`.
+  string dimensions = 10;
 }
 
 // Refusal says why a type is one no schema backend writes. Each backend

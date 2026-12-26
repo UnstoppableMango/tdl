@@ -36,7 +36,7 @@ No importer is planned, so every Import cell is No.
 | Doc comment | Yes | No | a JSDoc comment on the schema, its type, and each property | |
 | Type parameters | Planned (phase 5) | No | | |
 | Class | Planned (phase 5) | No | | |
-| Unit | Planned (phase 6) | No | | Until then a quantity is its base type, with a warning. |
+| Unit | Yes | No | its primitive's schema, branded with the unit's base dimensions | `float64<N>` and `float64<kg*m/s^2>` share the brand `kg*m*s^-2`; a `structural` directive writes no brands. |
 | Import and extern | Yes | No | an `import` from the dependency's module | Placed by both blocks' `out` directives, or named by a `foreign` directive. |
 
 <!-- /tdl:features -->

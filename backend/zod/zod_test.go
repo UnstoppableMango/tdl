@@ -692,29 +692,42 @@ type Account {
 		"/** * An account. * * @deprecated use User */ export type Account = z.infer<typeof Account>;")
 }
 
-// A unit is not generated yet, and warns.
-func TestNotYet(t *testing.T) {
+// A quantity is branded with its unit's dimensions, so two spellings of
+// one quantity are assignable to each other and another quantity is not.
+func TestUnits(t *testing.T) {
 	resp, src := gen(t, `package shop
 
 unit kg
+unit m
+unit s
+unit N = kg*m/s^2
 
-type Parcel {
-  weight: decimal<kg>
+type Mass: decimal<kg>
+
+type Push {
+  force: float64<N>
+  spelled: float64<kg*m/s^2>
+  length: float64<m> where { min(0) }
+  legs: [float64<m>]
+  mass: Mass
 }
 `)
-	contains(t, src, `weight: decimal,`)
-	for _, w := range []struct {
-		code  string
-		words []string
-	}{
-		{emit.LossUnit, []string{"kg is a unit"}},
-		{emit.LossUnit, []string{"Parcel.weight"}},
-	} {
-		if !warned(resp, w.code, w.words...) {
-			t.Errorf("no %s warning mentions %v: %v", w.code, w.words, resp.GetDiagnostics())
-		}
-	}
-	typecheck(t, nil, resp)
+	quiet(t, resp)
+	contains(t, src,
+		`export const Mass = decimal.brand<"kg">().brand<"shop.Mass">();`,
+		`force: z.number().brand<"kg*m*s^-2">(),`,
+		`spelled: z.number().brand<"kg*m*s^-2">(),`,
+		`export const PushLength = z.number().brand<"m">().min(0, "Push.length: min(0)").brand<"shop.Push.length">();`,
+		`legs: z.array(z.number().brand<"m">()),`)
+	typecheck(t, map[string]string{"assign.ts": `import type { Push } from "./shop.zod.js";
+export const swap = (p: Push): Push => ({ ...p, force: p.spelled, spelled: p.force });
+`}, resp)
+	rejects(t, `import type { Push } from "./shop.zod.js";
+export const swap = (p: Push): Push => ({ ...p, force: p.legs[0]! });
+`, resp)
+	rejects(t, `import type { Push } from "./shop.zod.js";
+export const plain = (p: Push): Push => ({ ...p, force: 1 });
+`, resp)
 }
 
 // A helper is declared only when a declaration uses it.

@@ -77,8 +77,8 @@ planned = "phase 5"
 planned = "phase 5"
 
 [unit]
-planned = "phase 6"
-notes = "Until then a quantity is its base type, with a warning."
+spelling = "its primitive's schema, branded with the unit's base dimensions"
+notes = "`float64<N>` and `float64<kg*m/s^2>` share the brand `kg*m*s^-2`; a `structural` directive writes no brands."
 
 [import]
 spelling = "an `import` from the dependency's module"

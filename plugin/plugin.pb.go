@@ -1265,7 +1265,12 @@ type TypeView struct {
 	Refusal *Refusal `protobuf:"bytes,8,opt,name=refusal" json:"refusal,omitempty"`
 	// references are the declarations this type names, through its
 	// arguments, with aliases expanded, in the order they are first named.
-	References    []*ir.ID `protobuf:"bytes,9,rep,name=references" json:"references,omitempty"`
+	References []*ir.ID `protobuf:"bytes,9,rep,name=references" json:"references,omitempty"`
+	// dimensions spells a unit's base dimensions, for FORM_UNIT: each base
+	// unit's name, sorted by name and joined by `*`, with an exponent other
+	// than 1 written after `^`, so N and kg*m/s^2 are both `kg*m*s^-2`. A
+	// dimensionless unit is `1`.
+	Dimensions    string `protobuf:"bytes,10,opt,name=dimensions" json:"dimensions,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1361,6 +1366,13 @@ func (x *TypeView) GetReferences() []*ir.ID {
 		return x.References
 	}
 	return nil
+}
+
+func (x *TypeView) GetDimensions() string {
+	if x != nil {
+		return x.Dimensions
+	}
+	return ""
 }
 
 // Refusal says why a type is one no schema backend writes. Each backend
@@ -2336,7 +2348,7 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x04Item\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
-	"\bconforms\x18\x03 \x01(\tR\bconforms\"\xd5\x02\n" +
+	"\bconforms\x18\x03 \x01(\tR\bconforms\"\xf5\x02\n" +
 	"\bTypeView\x12'\n" +
 	"\x04form\x18\x01 \x01(\x0e2\x13.tdl.plugin.v1.FormR\x04form\x12\x1d\n" +
 	"\x02id\x18\x02 \x01(\v2\r.tdl.ir.v1.IDR\x02id\x12\x12\n" +
@@ -2348,7 +2360,11 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\arefusal\x18\b \x01(\v2\x16.tdl.plugin.v1.RefusalR\arefusal\x12-\n" +
 	"\n" +
 	"references\x18\t \x03(\v2\r.tdl.ir.v1.IDR\n" +
-	"references\"\xbe\x02\n" +
+	"references\x12\x1e\n" +
+	"\n" +
+	"dimensions\x18\n" +
+	" \x01(\tR\n" +
+	"dimensions\"\xbe\x02\n" +
 	"\aRefusal\x125\n" +
 	"\x06reason\x18\x01 \x01(\x0e2\x1d.tdl.plugin.v1.Refusal.ReasonR\x06reason\x12\x18\n" +
 	"\asubject\x18\x02 \x01(\tR\asubject\x12/\n" +

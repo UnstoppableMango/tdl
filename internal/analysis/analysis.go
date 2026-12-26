@@ -87,6 +87,7 @@ func (r *resolver) resolve(i int32) *plugin.TypeView {
 		return v
 	case t.GetUnit() != nil:
 		v.Form = plugin.Form_FORM_UNIT
+		v.Dimensions = Dimensions(r.m, r.m.Unit(t.GetUnit()))
 		v.Refusal = refusal(plugin.Refusal_REASON_UNIT, "", t)
 		return v
 	case t.GetExtern() != nil:

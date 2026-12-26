@@ -288,9 +288,16 @@ Opting in to `patterns` is accepting that remainder for the patterns the model h
 
 ## Units
 
-TypeScript reduces no unit, so until [#1234](https://github.com/UnstoppableMango/tdl/issues/1234) a unit-typed field is its base type with a warning, as in every backend without units.
+TypeScript reduces no unit, so a unit-typed number or decimal string is branded with the unit's base dimensions as `ir` interns them.
+The host spells them once, in `analysis.Dimensions`, and carries the spelling in the unit's `TypeView.dimensions`, so every backend and plugin naming a dimension reads the same text: base dimensions sorted by name, joined by `*`, with an exponent other than 1 written after `^` (`kg*m*s^-2`), and `1` for a dimensionless unit.
+So `float64<N>` and `float64<kg*m/s^2>` carry one brand and `float64<m>` another, and a consumer cannot pass metres where newtons are expected:
 
-That phase brands the number or decimal string with the unit's base dimensions as `ir` interns them, spelled once by the host in `internal/analysis` and carried in the request's analysis, so every backend and plugin naming a dimension reads the same text (base dimensions sorted by name, joined by `*`, negative exponents written: `kg*m*s^-2`), so `float64<N>` and `float64<kg*m/s^2>` carry one brand and `float64<m>` another, and a consumer cannot pass metres where newtons are expected.
+```ts
+force: z.number().brand<"kg*m*s^-2">(),
+```
+
+The unit's brand comes before the value's checks and its own brand, so a constrained `float64<m>` field is `z.number().brand<"m">().min(0, ...).brand<"shop.Push.length">()`, and a literal union a constraint narrows it to is branded too.
+A `unit` declaration has no schema of its own, and `structural` writes no unit brands, as it writes no others.
 Arithmetic on a branded number returns a plain `number`, so the unit holds only until the first operation, as Python's nominal option does; the brand is what the wire can carry, and arithmetic is the consumer's.
 A unit parameter on a generic declaration waits on [Generics](#generics).
 
@@ -385,7 +392,7 @@ A deprecation is `@deprecated`, as `typescript` writes it.
 These warn with the node's position, and the declaration reaching one is skipped: an extern with no mapping, a higher-kinded parameter, a variant field named like the discriminant, and a name collision.
 `emit.Cascade` then skips every declaration naming a skipped one.
 
-These warn and the declaration is still emitted: a unit until [#1234](https://github.com/UnstoppableMango/tdl/issues/1234), a `matches` without `patterns`, a `matches` pattern RE2 refuses or whose shape backtracks exponentially, a constraint on a type its row warns for, a `where` constraint the backend gives no meaning to, a `oneOf` argument another constraint excludes, a default that fails its field's check, a default or constraint on a foreign type, and a class the plan refuses.
+These warn and the declaration is still emitted: a `matches` without `patterns`, a `matches` pattern RE2 refuses or whose shape backtracks exponentially, a constraint on a type its row warns for, a `where` constraint the backend gives no meaning to, a `oneOf` argument another constraint excludes, a default that fails its field's check, a default or constraint on a foreign type, and a class the plan refuses.
 
 ## Checking the output
 
