@@ -3,6 +3,9 @@
 package irtest
 
 import (
+	"slices"
+	"strings"
+
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/prelude"
 )
@@ -69,6 +72,29 @@ func (b *Builder) Named(declName string, args ...*ir.ID) *ir.ID {
 	t := &ir.Type{Ctor: ctor, Args: args, Wrote: ir.SyntacticForm_SYNTACTIC_FORM_NAMED}
 	id := &ir.ID{Index: int32(len(b.Model.GetTypes())), Name: declName}
 	b.Model.Types = append(b.Model.Types, t)
+	return id
+}
+
+// Union appends the enum a union of the alternatives lowers to, and interns
+// a reference to it. Each alternative's variant is named for its type.
+func (b *Builder) Union(alternatives ...*ir.ID) *ir.ID {
+	variants := make([]*ir.Variant, len(alternatives))
+	names := make([]string, len(alternatives))
+	for i, a := range alternatives {
+		names[i] = strings.ToUpper(a.GetName()[:1]) + a.GetName()[1:]
+		variants[i] = &ir.Variant{Meta: &ir.Meta{Name: names[i]}, Fields: []*ir.Field{Field("value", a)}}
+	}
+	slices.SortFunc(variants, func(x, y *ir.Variant) int {
+		return strings.Compare(x.GetMeta().GetName(), y.GetMeta().GetName())
+	})
+	slices.Sort(names)
+	name := strings.Join(names, "Or")
+	b.Own(&ir.Decl{
+		Meta: &ir.Meta{Name: name},
+		Node: &ir.Decl_Enumeration{Enumeration: &ir.Enum{Union: true, Variants: variants}},
+	})
+	id := b.Named(name)
+	b.Model.Types[id.GetIndex()].Wrote = ir.SyntacticForm_SYNTACTIC_FORM_UNION
 	return id
 }
 

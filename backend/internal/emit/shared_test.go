@@ -2,6 +2,7 @@ package emit_test
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -194,5 +195,32 @@ func TestPlanInterfaces(t *testing.T) {
 		if got, typ := plan.Instance(b.Model, tt.inst); got != tt.want || typ != tt.typ {
 			t.Errorf("%s: Instance = %v, %q; want %v, %q", tt.name, got, typ, tt.want, tt.typ)
 		}
+	}
+}
+
+func TestUnion(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(&ir.Decl{Meta: &ir.Meta{Name: "Card"}, Node: &ir.Decl_Structure{Structure: &ir.Struct{}}})
+	union := b.Union(b.Named("string"), b.Named("Card"), b.Named("List", b.Named("int")))
+	s := session(b)
+
+	ref, err := s.Resolve(union)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ref.Form != emit.Named || ref.Decl.GetMeta().GetName() != "CardOrListOrString" {
+		t.Fatalf("Resolve = %v %s, want the enum CardOrListOrString", ref.Form, ref.Decl.GetMeta().GetName())
+	}
+	var got []string
+	for _, a := range s.Union(ref.Decl) {
+		got = append(got, fmt.Sprintf("%s %s %v", a.Variant.GetMeta().GetName(), a.Type.GetName(), a.Tagged()))
+	}
+	want := []string{"Card Card true", "List List false", "String string false"}
+	if !slices.Equal(got, want) {
+		t.Errorf("Union = %q, want %q", got, want)
+	}
+
+	if alts := s.Union(b.Model.Decl(b.Ref("Card"))); alts != nil {
+		t.Errorf("Union of a struct = %v, want nil", alts)
 	}
 }
