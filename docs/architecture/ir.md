@@ -110,6 +110,11 @@ The enum is named by joining its variants' names with `Or`, and a variant is nam
 `Card | Bank` is `BankOrCard`, `[Item]` is the variant `ItemList`, and `{string -> int}` is `StringIntMap`.
 The enum is appended after the file's declarations, positioned where the union was first written, and no name in scope reaches it.
 
+`internal/wire` holds the JSON shape of every type: a string, a number, a boolean, an array, an object, or a tagged object.
+Lowering reads it to refuse a union with two alternatives a reader could not tell apart.
+A struct and a fielded enum are tagged, so any number of them share a union; a map is an object with no tag, so it shares a union with neither.
+An alternative declared in another package takes its shape from that dependency, lowered on demand, and an alias there is not flattened.
+
 `ir.Dump` prints a union's reference as its alternatives and its enum as `enum BankOrCard  union`.
 `internal/unlower` writes no declaration for the enum and prints each reference as `A | B`, in variant order.
 

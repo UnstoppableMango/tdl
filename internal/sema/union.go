@@ -6,6 +6,7 @@ import (
 	"unicode"
 
 	"github.com/unstoppablemango/tdl/ast"
+	"github.com/unstoppablemango/tdl/internal/wire"
 	"github.com/unstoppablemango/tdl/ir"
 )
 
@@ -49,17 +50,51 @@ func (l *lowerer) union(t *ast.TypeRef) *ir.ID {
 	}
 	slices.SortFunc(alts, func(a, b alternative) int { return strings.Compare(a.name, b.name) })
 
+	shapes := map[wire.Shape]alternative{}
 	names, keys := make([]string, len(alts)), make([]string, len(alts))
 	for i, a := range alts {
 		names[i], keys[i] = a.name, a.key
+		if i > 0 && a.name == alts[i-1].name {
+			l.diags.add(a.at, "%s and %s would both be the variant %s", alts[i-1].id.GetName(), a.id.GetName(), a.name)
+			ok = false
+		}
+
+		// A reader tells bare alternatives apart by JSON type alone. Tagged
+		// ones carry a discriminant, so any number of them share a union,
+		// but a map is an object as they are.
+		shape := l.shape(a.id)
+		class := shape
+		if class == wire.Tagged {
+			class = wire.Object
+		}
+		prev, dup := shapes[class]
+		switch {
+		case shape == wire.Unknown:
+			continue
+		case dup && (shape != wire.Tagged || l.shape(prev.id) != wire.Tagged):
+			l.diags.add(a.at, "%s and %s are both %s in JSON, so a reader cannot tell them apart", prev.id.GetName(), a.id.GetName(), class)
+			ok = false
+		}
+		shapes[class] = a
+	}
+	if !ok {
+		return &ir.ID{Index: ir.Unresolved}
 	}
 
 	slices.Sort(keys)
 	set, name := strings.Join(keys, "|"), strings.Join(names, "Or")
 	id, seen := l.unions[set]
 	if !seen {
+		if b, declared := l.file.lookup(name); declared {
+			l.diags.add(t, "this union would be named %s, which is declared at %s", name, b.pos)
+			return &ir.ID{Index: ir.Unresolved}
+		}
+		if prev, taken := l.unionNames[name]; taken {
+			l.diags.add(t, "this union would be named %s, as the union of other alternatives at %s is", name, prev)
+			return &ir.ID{Index: ir.Unresolved}
+		}
 		id = l.synthesize(name, alts, t)
-		l.unions[set] = id
+		l.unions[set], l.unionNames[name] = id, t.P
 	}
 	return l.intern(&ir.Type{Ctor: id, Wrote: ir.SyntacticForm_SYNTACTIC_FORM_UNION, Position: position(t)})
 }
@@ -164,6 +199,12 @@ func (l *lowerer) isPrelude(id *ir.ID, name string) bool {
 	return id.Resolved() && int(id.GetIndex()) < l.preludeDecls && id.GetName() == name
 }
 
+// isUnion reports whether a type is a union, directly or through aliases.
+func (l *lowerer) isUnion(id *ir.ID) bool {
+	l.lowerAliases(id)
+	return l.model.Decl(l.model.Type(l.expanded(id)).GetCtor()).GetEnumeration().GetUnion()
+}
+
 // lowerAliases lowers every alias a type mentions that the file declares
 // further down, so the type can be compared by what it names.
 func (l *lowerer) lowerAliases(id *ir.ID) {
@@ -223,4 +264,26 @@ func (l *lowerer) variantName(id *ir.ID) string {
 		b.WriteRune(r)
 	}
 	return b.String()
+}
+
+// shape is the JSON shape of an alternative. A declaration in another
+// package is read from its dependency, lowered on demand.
+func (l *lowerer) shape(id *ir.ID) wire.Shape {
+	t := l.model.Type(id)
+	if t.GetExtern() == nil {
+		return wire.Of(l.model, id)
+	}
+	if !l.cfg.checkDeps {
+		return wire.Unknown
+	}
+	ext := l.model.GetExterns()[t.GetExtern().GetIndex()]
+	dep := l.dependency(ext.GetPackage())
+	if dep == nil {
+		return wire.Unknown
+	}
+	b, ok := dep.file.names[ext.GetName()]
+	if !ok || b.kind != bindDecl {
+		return wire.Unknown
+	}
+	return wire.OfDecl(dep.model, dep.model.Decl(b.id))
 }
