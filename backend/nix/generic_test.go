@@ -99,7 +99,8 @@ type Wrap<f, T> { x: f<T> }
 type Bare { box: Box }
 type Tree<T> { v: T  kids: Wrap<Tree, T>? }
 type Kept { w: Wrap<Box, int> }
+type Over { b: Box<int, int> }
 `)
 	contains(t, out, "inherit Box Wrap Kept ;", "type = Wrap Box types.int;")
-	warns(t, resp, [2]string{"lossy.generic", "Box takes 1"}, [2]string{"lossy.generic", "Tree is passed unapplied"})
+	warns(t, resp, [2]string{"lossy.generic", "Box takes 1 type arguments and is given 0"}, [2]string{"lossy.generic", "Box takes 1 type arguments and is given 2"}, [2]string{"lossy.generic", "Tree is passed unapplied"})
 }
