@@ -256,6 +256,8 @@ func (g *generator) typ(r *emit.Ref) (string, error) {
 		return g.attrs(r)
 	case emit.Param:
 		return g.param(r)
+	case emit.Extern:
+		return g.extern(r)
 	}
 	if g.constructor(r) {
 		return "", emit.Lost(emit.LossGeneric, r.Pos, "%s takes %d type arguments and is given %d", r.Decl.GetMeta().GetName(), len(r.Decl.Params()), len(r.Args))

@@ -34,7 +34,7 @@ func (g *generator) newtype(b *strings.Builder, d *ir.Decl, attr string) error {
 	return nil
 }
 
-// alias renders an alias as a binding the file does not export.
+// alias renders an alias as a let binding, which the file exports too.
 func (g *generator) alias(b *strings.Builder, d *ir.Decl, attr string) error {
 	r, err := g.Resolve(d.GetAlias().GetTarget())
 	if err != nil {

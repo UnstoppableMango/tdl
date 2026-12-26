@@ -75,7 +75,7 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   A union whose alternatives all carry the discriminant is the same, one component per alternative; any other union is a `oneOf` with no `discriminator`, and 2.0 warns.
   `title` and `version` set `info`; `name`, `discriminant`, and `closed` mean what they mean in `jsonschema`.
   Tests validate every response against the OpenAPI Initiative's schema for its version, vendored in `backend/openapi/testdata/`; `checks.gen-openapi` runs `vacuum lint` on all three versions.
-- `backend/nix` (`nix`): one `<package path>.nix` per model, or the file a `file` directive in the target block names: `{ lib }:` binding every declaration in one `let` and returning the set of all but the aliases, `lib.types` option types whose values are the JSON wire convention.
+- `backend/nix` (`nix`): one `<package path>.nix` per model, or the file a `file` directive in the target block names: `{ lib }:` binding every declaration in one `let` and returning the set of all of them, `lib.types` option types whose values are the JSON wire convention.
   A struct is `struct`, a submodule the file declares whose value leaves out an unset `T?`, which `optional` marks, and under `open` it takes undeclared attributes through a `freeformType`; `T | null` is `nullable`, a `nullOr` with no empty value, so it must be set.
   `after` wraps a type's merge, through `merge.v2` and `substSubModules`, for `struct` and `set`; a struct reached from itself is `opaque` where it is named, so option docs end.
   A fieldless enum is `types.enum` of its wire values, a set is `set`, a `listOf` whose merged value refuses duplicates, and a map `attrsOf`, or `keyed` when its key is a string's wire form or a fieldless enum; any other key warns under `lossy.collection`.
@@ -87,7 +87,8 @@ Backends with a page of their own are described there: [go](go-backend.md), [csh
   A length counts code points; a pattern is `emit.ERE`'s, and one it cannot print warns under `lossy.constraint`, as does a constraint on a type with no check for it.
   A default a checked constraint refuses warns under `lossy.default`.
   A parameterized declaration is a function from a type per parameter, which `generic.go` writes before the body, and an application is a call; a parameter its declaration does not own, reached through a parameterized alias, skips what uses it under `lossy.generic`.
-  Phases 1 to 3 and generics are built, and #1441 tracks the rest: externs warn or are skipped.
+  An extern is `(import <path> { inherit lib; }).<attr>`, by a path from this file to its dependency's, each placed by its block's `out` through `ts.Placed`; a dependency with no `nix` block placing it by `out` skips what names the extern.
+  Phases 1 to 3, generics, and externs are built, and #1441 tracks the rest: `foreign`.
   Tests run `nixfmt --check` when it is on `PATH`, and evaluate values through `lib.evalModules` when `nix-instantiate` and `<nixpkgs>` are found; `checks.gen-nix` always does both over the smoke model with `testdata/nix/smoke.nix`.
 - `backend/debug`: describes the model it was given, to exercise the protocol.
 - `backend/yolo` (`yolo`): the delegated backend (see `CONTEXT.md`, #1505), served only as `tdl-gen-yolo` and never compiled into `tdl`, so `tdl` links no model client; `nix/cmd.nix` ships it.

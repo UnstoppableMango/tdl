@@ -23,7 +23,7 @@ func TestNewtype(t *testing.T) {
 		"Inbox = types.listOf WorkEmail;",
 		"to = mkOption { type = Inbox; };",
 		"tags = optional { type = Tags; };",
-		"in { inherit Email WorkEmail Mail ; }",
+		"in { inherit Email WorkEmail Tags Inbox Mail ; }",
 	)
 	warns(t, resp, [2]string{"lossy.newtype", "Email"}, [2]string{"lossy.newtype", "WorkEmail"})
 }
@@ -37,7 +37,7 @@ func TestNewtypeEvaluates(t *testing.T) {
   m.WorkEmail.name
   (m ? Tags)
 ]`)
-	if want := `["{\"to\":[\"a\"]}",false,false,"WorkEmail",false]`; got != want {
+	if want := `["{\"to\":[\"a\"]}",false,false,"WorkEmail",true]`; got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }

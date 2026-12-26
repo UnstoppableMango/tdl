@@ -9,10 +9,11 @@ An `open` directive on a struct, or on the target block for every struct, gives 
 It opens only the struct it is on, not one including it, and on an enum it warns.
 `T?` defaults to null and is left out of the value when unset, so `toJSON` does not write it; `T | null` must be set, and may be null.
 A fielded enum is a `taggedUnion`: the value's `kind`, or the attribute a `discriminant` directive names, picks the variant whose submodule checks the rest, so a field another variant declares is refused at its path.
-A newtype is its base, named for the newtype in option docs, and an alias is a binding the file uses but does not return.
+A newtype is its base, named for the newtype in option docs, and an alias is a binding the file uses and exports, so another model can import it.
 A field's default is its option's `default`, so `toJSON` writes it when the field is unset; one the field's type refuses warns and is left out.
 A `where` constraint is a check on its field's or newtype's type, so a value breaking it is refused at its path; a pattern POSIX ERE cannot state, which `builtins.match` reads, warns and is not checked.
 A parameterized declaration is a function from a type per parameter, `Page = T: …`, and `Page<Cart>` is the call `Page Cart`.
+An extern is its dependency's attribute, `(import ./catalog.nix { inherit lib; }).Sku`, by a path from this file to that one, each placed by its block's `out`; a dependency with no `nix` block placing it by `out` skips what names the extern.
 A target-block `file` directive names the file in place of the package's path.
 
 ## Features
@@ -31,7 +32,7 @@ No importer is planned, so every Import cell is No.
 | Fieldless enum | Yes | No | `types.enum` of the wire values | A `wire` directive on a variant renames its wire value. |
 | Fielded enum | Yes | No | a `taggedUnion` of submodules, told apart by `kind` | A `discriminant` directive renames `kind`; each variant's holds only its wire value. |
 | Newtype | Warns (`lossy.newtype`) | No | its base, under its own `name` and `description` | |
-| Alias | Yes | No | a `let` binding, which the file does not export | |
+| Alias | Yes | No | a `let` binding, which the file exports | |
 | Optional and nullable | Yes | No | `T?` left out of the value when unset, a nullable one a required `nullOr` | |
 | List, set, and map | Yes | No | `listOf`, `listOf` refusing duplicates, and `attrsOf` | A map's key is a string, a string's wire form, or a fieldless enum. |
 | `min` | Yes | No | `min` in a `checked` type, or `types.ints.between` and `types.numbers.between` with `max` | |
@@ -49,6 +50,6 @@ No importer is planned, so every Import cell is No.
 | Type parameters | Yes | No | a function from a type per parameter, applied by a call | A `requires` clause, and a parameter applied to arguments, warn; a parameterized alias is not generated. |
 | Class | Warns (`lossy.class`) | No | | Conformance checks nothing at evaluation. |
 | Unit | Warns (`lossy.unit`) | No | | A unit-typed field is its base type. |
-| Import and extern | Planned (phase 4) | No | | |
+| Import and extern | Yes | No | the dependency's file, imported by a path relative to this one | Both files are placed by their blocks' `out` directives. |
 
 <!-- /tdl:features -->

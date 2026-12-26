@@ -458,7 +458,7 @@ Warns counts only what the output loses: what a later `tdl import` would not rea
 | Type parameters | Planned | Yes | No | Yes | No | Yes | Yes | Yes | No | No | No | No | No | No | Depends | Planned |
 | Class | Planned | Warns | Warns | Yes | No | Yes | Yes | Warns | No | Warns | Warns | Warns | Warns | Warns | Depends | Planned |
 | Unit | Warns | Planned | Warns | Planned | No | Yes | Yes | Warns | No | Warns | Warns | Warns | Warns | Warns | Depends | Planned |
-| Import and extern | Yes | Yes | No | Yes | No | Yes | Yes | Planned | No | Yes | No | No | No | Yes | Depends | Yes |
+| Import and extern | Yes | Yes | No | Yes | No | Yes | Yes | Yes | No | Yes | No | No | No | Yes | Depends | Yes |
 
 <!-- /tdl:features -->
 
