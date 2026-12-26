@@ -195,7 +195,7 @@ func (l *lowerer) qualified(t *ast.TypeRef) *ir.ID {
 	imp, decl, ok := l.aliased(t.Qualifier, t.N, t)
 	if ok {
 		if _, class := decl.(*ast.ClassDecl); !class {
-			return l.extern(imp.pkg, t.N, t)
+			return l.extern(imp.pkg, t.N, decl, t)
 		}
 		l.diags.add(t, "%s.%s is a class, not a type", t.Qualifier, t.N)
 	}

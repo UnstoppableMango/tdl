@@ -85,7 +85,7 @@ func (l *lowerer) classRef(r *ast.ClassRef) *ir.ClassRef {
 			l.diags.add(r, "%s.%s is not a class", r.Qualifier, r.N)
 			return out
 		}
-		out.Extern = l.extern(imp.pkg, r.N, r)
+		out.Extern = l.extern(imp.pkg, r.N, decl, r)
 		return out
 	}
 

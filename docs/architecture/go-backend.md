@@ -330,6 +330,7 @@ A mapping the backend cannot refer to, with no import path or naming something t
 
 An extern, a declaration an imported TDL package owns, is mapped the same way: a target path can name a declaration a `_` import merged in, so `Money => foreign("github.com/acme/money", "Money")` reaches it.
 An extern without `foreign`, whose dependency has a `go` target block with a `package` directive, is the type that block generates: it is imported from that path and named by the extern's `name` directive, or else its name exported.
+When that block also carries `json` and the extern is a fielded enum, a struct holding it decodes it with the dependency's `Unmarshal<Enum>`.
 A dependency generated into the same import path as the model is referred to unqualified.
 An extern nothing maps has no Go type, so a declaration naming it warns and is skipped, and so is each declaration naming that one.
 
