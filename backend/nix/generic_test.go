@@ -91,3 +91,15 @@ type Uses { names: NonEmpty<string> }
 		t.Errorf("got  %s\nwant %s", got, want)
 	}
 }
+
+func TestGenericConstructorSkipped(t *testing.T) {
+	resp, out := gen(t, `package shop
+type Box<T> { item: T }
+type Wrap<f, T> { x: f<T> }
+type Bare { box: Box }
+type Tree<T> { v: T  kids: Wrap<Tree, T>? }
+type Kept { w: Wrap<Box, int> }
+`)
+	contains(t, out, "inherit Box Wrap Kept ;", "type = Wrap Box types.int;")
+	warns(t, resp, [2]string{"lossy.generic", "Box takes 1"}, [2]string{"lossy.generic", "Tree is passed unapplied"})
+}

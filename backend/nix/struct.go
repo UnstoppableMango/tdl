@@ -257,11 +257,14 @@ func (g *generator) typ(r *emit.Ref) (string, error) {
 	case emit.Param:
 		return g.param(r)
 	}
+	if g.constructor(r) {
+		return "", emit.Lost(emit.LossGeneric, r.Pos, "%s takes %d type arguments and is given %d", r.Decl.GetMeta().GetName(), len(r.Decl.Params()), len(r.Args))
+	}
 	t, err := g.apply(g.attr(r.Decl), r.Args)
 	if err != nil {
 		return "", err
 	}
-	if r.Decl.GetStructure() != nil && g.reaches(r.Decl, g.current, map[*ir.Decl]bool{}) {
+	if g.recursive(r.Decl) {
 		g.used["opaque"] = true
 		return "opaque " + arg(t), nil
 	}

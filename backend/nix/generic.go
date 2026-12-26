@@ -46,11 +46,32 @@ func (g *generator) param(r *emit.Ref) (string, error) {
 	return g.apply(r.Name, r.Args)
 }
 
+// constructor reports whether r names a parameterized declaration with
+// arguments still to apply, which only a parameter applied to them can use.
+func (g *generator) constructor(r *emit.Ref) bool {
+	return r.Form == emit.Named && len(r.Decl.Params()) > len(r.Args)
+}
+
+// recursive reports whether d is a struct reaching the declaration being
+// rendered, whose option docs would never end.
+func (g *generator) recursive(d *ir.Decl) bool {
+	return d.GetStructure() != nil && g.reaches(d, g.current, map[*ir.Decl]bool{})
+}
+
 // apply is a function applied to the option types of args.
 func (g *generator) apply(fn string, args []*emit.Ref) (string, error) {
 	out := []string{fn}
 	for _, a := range args {
-		t, err := g.typ(a)
+		var t string
+		var err error
+		switch {
+		case g.constructor(a) && g.recursive(a.Decl):
+			err = emit.Lost(emit.LossGeneric, a.Pos, "%s is passed unapplied inside its own declaration, which Nix cannot hide from option docs", a.Decl.GetMeta().GetName())
+		case g.constructor(a):
+			t, err = g.apply(g.attr(a.Decl), a.Args)
+		default:
+			t, err = g.typ(a)
+		}
 		if err != nil {
 			return "", err
 		}
