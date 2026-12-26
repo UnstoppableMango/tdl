@@ -400,6 +400,44 @@ func TestAFieldTakingTheDiscriminantIsSkipped(t *testing.T) {
 	contains(t, src, "export interface Fine")
 }
 
+func TestUnions(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(value("Card", irtest.Field("last4", b.Named("string"))))
+	b.Own(value("Bank", irtest.Field("iban", b.Named("string"))))
+	b.Own(enum("Payment", variant("Wire", irtest.Field("ref", b.Named("string"))), variant("Cash")))
+	b.Own(value("Order",
+		irtest.Field("funds", b.Union(b.Named("Card"), b.Named("Bank"), b.Named("string"))),
+		irtest.Field("from", b.Named("Option", b.Union(b.Named("Payment"), b.Named("int")))),
+		irtest.Field("refs", b.Named("List", b.Union(b.Named("bool"), b.Named("uuid")))),
+	))
+	b.Model.Targets = []*ir.TargetBlock{{
+		Meta:       &ir.Meta{Name: typescript.Name},
+		Directives: []*ir.Directive{directive("discriminant", "type")},
+	}}
+
+	src := check(t, generate(t, b))
+	contains(t, src,
+		`funds: (Bank & { type: "Bank" }) | (Card & { type: "Card" }) | string;`,
+		`from?: number | { type: "Payment"; value: Payment };`,
+		`refs: (boolean | string)[];`,
+	)
+	absent(t, src, "BankOrCardOrString")
+}
+
+func TestAnAlternativeTakingTheDiscriminantIsSkipped(t *testing.T) {
+	b := irtest.New("shop")
+	b.Own(value("Card", irtest.Field("kind", b.Named("string"))))
+	b.Own(value("Order", irtest.Field("funds", b.Union(b.Named("Card"), b.Named("string")))))
+
+	resp := generate(t, b)
+	if got := resp.GetDiagnostics(); len(got) != 2 || !strings.Contains(got[0].GetMessage(), "Card.kind takes the name of the discriminant") {
+		t.Errorf("diagnostics = %+v", got)
+	}
+	src := check(t, resp)
+	absent(t, src, "Order")
+	contains(t, src, "export interface Card")
+}
+
 func TestNewtypes(t *testing.T) {
 	b := irtest.New("shop")
 	b.Own(newtype("Email", b.Named("string")))
@@ -522,6 +560,7 @@ func TestConformance(t *testing.T) {
 	for _, c := range []string{
 		"aliases", "collections", "comments", "constraints", "deprecated", "entity",
 		"enum_variants", "mixin_include", "newtype", "targets", "targets_variants", "value",
+		"union", "union-alias", "union-list", "union-nullable", "union-optional", "union-shared",
 	} {
 		dirs = append(dirs, filepath.Join(corpus, c))
 	}
