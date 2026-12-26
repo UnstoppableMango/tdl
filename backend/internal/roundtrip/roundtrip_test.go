@@ -11,6 +11,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
+	"github.com/unstoppablemango/tdl/ast"
 	"github.com/unstoppablemango/tdl/backend/golang"
 	"github.com/unstoppablemango/tdl/backend/graphql"
 	"github.com/unstoppablemango/tdl/backend/haskell"
@@ -100,7 +101,14 @@ func TestConformanceComesBack(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(file.Imports) == 0 {
+		// A union comes back once the targets read their native unions.
+		union := false
+		ast.Inspect(file, func(n ast.Node) bool {
+			ref, ok := n.(*ast.TypeRef)
+			union = union || ok && ref.Union != nil
+			return !union
+		})
+		if len(file.Imports) == 0 && !union {
 			standalone = append(standalone, path)
 		}
 	}

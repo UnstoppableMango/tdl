@@ -1,0 +1,72 @@
+Model example.union_nullable
+├── Decls
+│   ├── [0] primitive string  std.tdl:4:1
+│   ├── [1] primitive int  std.tdl:6:1
+│   ├── [2] primitive bool  std.tdl:7:1
+│   ├── [3] primitive bytes  std.tdl:8:1
+│   ├── [4] primitive int32  std.tdl:11:1
+│   ├── [5] primitive uint32  std.tdl:14:1
+│   ├── [6] primitive int64  std.tdl:17:1
+│   ├── [7] primitive uint64  std.tdl:20:1
+│   ├── [8] primitive float32  std.tdl:23:1
+│   ├── [9] primitive float64  std.tdl:26:1
+│   ├── [10] primitive List: type -> type  std.tdl:29:1
+│   ├── [11] primitive Set: type -> type  std.tdl:32:1
+│   ├── [12] primitive Map: type -> type -> type  std.tdl:35:1
+│   ├── [13] primitive decimal  std.tdl:38:1
+│   ├── [14] primitive uuid  std.tdl:40:1
+│   ├── [15] primitive instant  std.tdl:41:1
+│   ├── [16] primitive date  std.tdl:42:1
+│   ├── [17] primitive duration  std.tdl:43:1
+│   ├── [18] unit s  std.tdl:46:1
+│   │   └── measures units[0] s
+│   ├── [19] unit m  std.tdl:48:1
+│   │   └── measures units[1] m
+│   ├── [20] unit kg  std.tdl:49:1
+│   │   └── measures units[2] kg
+│   ├── [21] enum Option  std.tdl:52:1
+│   │   ├── param T  std.tdl:52:13
+│   │   ├── variant Some  std.tdl:53:3
+│   │   │   └── field value: types[0] T  std.tdl:53:10
+│   │   └── variant None  std.tdl:54:3
+│   ├── [22] enum Nullable  std.tdl:58:1
+│   │   ├── param T  std.tdl:58:15
+│   │   ├── variant Present  std.tdl:59:3
+│   │   │   └── field value: types[1] T  std.tdl:59:13
+│   │   └── variant Null  std.tdl:60:3
+│   ├── [23] class Entity  std.tdl:64:1
+│   ├── [24] newtype OrderId  source.tdl:3:1
+│   │   └── base types[2] uuid
+│   ├── [25] value Order  source.tdl:5:1
+│   │   ├── field parent: types[6] Nullable<Order | OrderId>  source.tdl:6:3
+│   │   └── field lookup: types[12] Map<string, Nullable<bool | int>>  source.tdl:7:3
+│   ├── [26] enum OrderOrOrderId  union  source.tdl:6:11
+│   │   ├── variant Order  source.tdl:6:11
+│   │   │   └── field value: types[3] Order  source.tdl:6:11
+│   │   └── variant OrderId  source.tdl:6:19
+│   │       └── field value: types[4] OrderId  source.tdl:6:19
+│   └── [27] enum BoolOrInt  union  source.tdl:7:22
+│       ├── variant Bool  source.tdl:7:28
+│       │   └── field value: types[8] bool  source.tdl:7:28
+│       └── variant Int  source.tdl:7:22
+│           └── field value: types[9] int  source.tdl:7:22
+├── Satisfies
+│   └── Entity: nothing
+├── Units
+│   ├── [0] s  std.tdl:46:1
+│   ├── [1] m  std.tdl:48:1
+│   └── [2] kg  std.tdl:49:1
+└── Types
+    ├── [0] T  named  -> param Option.T  std.tdl:53:17
+    ├── [1] T  named  -> param Nullable.T  std.tdl:59:20
+    ├── [2] uuid  named  -> decls[14]  source.tdl:3:15
+    ├── [3] Order  named  -> decls[25]  source.tdl:6:11
+    ├── [4] OrderId  named  -> decls[24]  source.tdl:6:19
+    ├── [5] Order | OrderId  A | B  -> decls[26]  source.tdl:6:11
+    ├── [6] Nullable<Order | OrderId>  T | null  -> decls[22]  source.tdl:6:11
+    ├── [7] string  named  -> decls[0]  source.tdl:7:12
+    ├── [8] bool  named  -> decls[2]  source.tdl:7:28
+    ├── [9] int  named  -> decls[1]  source.tdl:7:22
+    ├── [10] bool | int  A | B  -> decls[27]  source.tdl:7:22
+    ├── [11] Nullable<bool | int>  T | null  -> decls[22]  source.tdl:7:22
+    └── [12] Map<string, Nullable<bool | int>>  {K -> V}  -> decls[12]  source.tdl:7:11

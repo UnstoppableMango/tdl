@@ -1,0 +1,76 @@
+Model example.union_alias
+├── Decls
+│   ├── [0] primitive string  std.tdl:4:1
+│   ├── [1] primitive int  std.tdl:6:1
+│   ├── [2] primitive bool  std.tdl:7:1
+│   ├── [3] primitive bytes  std.tdl:8:1
+│   ├── [4] primitive int32  std.tdl:11:1
+│   ├── [5] primitive uint32  std.tdl:14:1
+│   ├── [6] primitive int64  std.tdl:17:1
+│   ├── [7] primitive uint64  std.tdl:20:1
+│   ├── [8] primitive float32  std.tdl:23:1
+│   ├── [9] primitive float64  std.tdl:26:1
+│   ├── [10] primitive List: type -> type  std.tdl:29:1
+│   ├── [11] primitive Set: type -> type  std.tdl:32:1
+│   ├── [12] primitive Map: type -> type -> type  std.tdl:35:1
+│   ├── [13] primitive decimal  std.tdl:38:1
+│   ├── [14] primitive uuid  std.tdl:40:1
+│   ├── [15] primitive instant  std.tdl:41:1
+│   ├── [16] primitive date  std.tdl:42:1
+│   ├── [17] primitive duration  std.tdl:43:1
+│   ├── [18] unit s  std.tdl:46:1
+│   │   └── measures units[0] s
+│   ├── [19] unit m  std.tdl:48:1
+│   │   └── measures units[1] m
+│   ├── [20] unit kg  std.tdl:49:1
+│   │   └── measures units[2] kg
+│   ├── [21] enum Option  std.tdl:52:1
+│   │   ├── param T  std.tdl:52:13
+│   │   ├── variant Some  std.tdl:53:3
+│   │   │   └── field value: types[0] T  std.tdl:53:10
+│   │   └── variant None  std.tdl:54:3
+│   ├── [22] enum Nullable  std.tdl:58:1
+│   │   ├── param T  std.tdl:58:15
+│   │   ├── variant Present  std.tdl:59:3
+│   │   │   └── field value: types[1] T  std.tdl:59:13
+│   │   └── variant Null  std.tdl:60:3
+│   ├── [23] class Entity  std.tdl:64:1
+│   ├── [24] alias Funds  source.tdl:3:1
+│   │   └── target types[4] Bank | Card
+│   ├── [25] value Card  source.tdl:5:1
+│   │   └── field last4: types[5] string  source.tdl:6:3
+│   ├── [26] value Bank  source.tdl:9:1
+│   │   └── field iban: types[5] string  source.tdl:10:3
+│   ├── [27] value Credit  source.tdl:13:1
+│   │   └── field amount: types[6] decimal  source.tdl:14:3
+│   ├── [28] value Order  source.tdl:17:1
+│   │   ├── field payment: types[8] Bank | Card | Credit  source.tdl:18:3
+│   │   └── field spelled: types[8] Bank | Card | Credit  source.tdl:19:3
+│   ├── [29] enum BankOrCard  union  source.tdl:3:15
+│   │   ├── variant Bank  source.tdl:3:22
+│   │   │   └── field value: types[2] Bank  source.tdl:3:22
+│   │   └── variant Card  source.tdl:3:15
+│   │       └── field value: types[3] Card  source.tdl:3:15
+│   └── [30] enum BankOrCardOrCredit  union  source.tdl:18:12
+│       ├── variant Bank  source.tdl:18:12
+│       │   └── field value: types[2] Bank  source.tdl:18:12
+│       ├── variant Card  source.tdl:18:12
+│       │   └── field value: types[3] Card  source.tdl:18:12
+│       └── variant Credit  source.tdl:18:20
+│           └── field value: types[7] Credit  source.tdl:18:20
+├── Satisfies
+│   └── Entity: nothing
+├── Units
+│   ├── [0] s  std.tdl:46:1
+│   ├── [1] m  std.tdl:48:1
+│   └── [2] kg  std.tdl:49:1
+└── Types
+    ├── [0] T  named  -> param Option.T  std.tdl:53:17
+    ├── [1] T  named  -> param Nullable.T  std.tdl:59:20
+    ├── [2] Bank  named  -> decls[26]  source.tdl:3:22
+    ├── [3] Card  named  -> decls[25]  source.tdl:3:15
+    ├── [4] Bank | Card  A | B  -> decls[29]  source.tdl:3:15
+    ├── [5] string  named  -> decls[0]  source.tdl:6:10
+    ├── [6] decimal  named  -> decls[13]  source.tdl:14:11
+    ├── [7] Credit  named  -> decls[27]  source.tdl:18:20
+    └── [8] Bank | Card | Credit  A | B  -> decls[30]  source.tdl:18:12

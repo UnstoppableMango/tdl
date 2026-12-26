@@ -334,6 +334,7 @@ message Enum {
   repeated Variant variants = 2;
   repeated ClassRef conforms = 3;
   repeated ClassRef constraints = 4;
+  bool union = 5; // synthesized from `A | B`; each variant holds one field named value
 }
 
 // Variant is one alternative in an Enum.
@@ -395,6 +396,7 @@ enum SyntacticForm {
   SYNTACTIC_FORM_ARROW = 4; // {K -> V}
   SYNTACTIC_FORM_QUESTION = 5; // T?
   SYNTACTIC_FORM_OR_NULL = 6; // T | null
+  SYNTACTIC_FORM_UNION = 7; // A | B
 }
 
 // Type is one interned type reference: a constructor applied to arguments,
