@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"encoding/xml"
 	"errors"
+	"fmt"
 	"slices"
 	"strconv"
 	"strings"
@@ -32,12 +33,16 @@ var primitives = map[string]string{
 	"date":     "date",
 }
 
-// class is a parsed class file and the declaration it reads as.
+// class is a class or enum of a parsed class file and the declaration it
+// reads as.
 type class struct {
 	file *plugin.File
 	src  *apex.File
 	name string
+	at   antlr.ParserRuleContext
+	enum apex.IEnumDeclarationContext
 	body *classBody // nil for an enum
+	sum  bool
 }
 
 // classBody is what a class body declares.
@@ -48,16 +53,21 @@ type classBody struct {
 	enums   map[string]apex.IEnumDeclarationContext
 }
 
-// field is one variable a field declaration declares.
+// field is one variable a field declaration declares, or an auto
+// property.
 type field struct {
 	decl apex.IClassBodyDeclarationContext
 	typ  apex.ITypeRefContext
-	v    apex.IVariableDeclaratorContext
+	id   apex.IIdContext
+	init bool
+	// accessors is set on an auto property whose accessors are not a
+	// plain get and set, which regenerates as a field without them.
+	accessors bool
 }
 
-// parseClasses parses each class file and names the declaration it reads
-// as, so a member naming it resolves whatever order the files come in. A
-// class in a shape generating does not write warns and is not named, so a
+// parseClasses parses each class file and names the declarations it reads
+// as, so a member naming one resolves whatever order the files come in. A
+// type in a shape generating does not write warns and is not named, so a
 // member naming it is skipped.
 func (r *reader) parseClasses() error {
 	names := map[string]bool{}
@@ -70,47 +80,58 @@ func (r *reader) parseClasses() error {
 			return err
 		}
 		decl := src.Unit.TypeDeclaration()
-		c := &class{file: f, src: src}
-		var id apex.IIdContext
-		switch cls := decl.ClassDeclaration(); {
-		case decl.EnumDeclaration() != nil:
-			id = decl.EnumDeclaration().Id()
-			if vs := constants(decl.EnumDeclaration()); slices.ContainsFunc(vs, isKeyword) {
-				r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s has a value, %s, that is a TDL keyword, so it is not read", f.GetPath(), vs[slices.IndexFunc(vs, isKeyword)])
-				continue
-			}
-		case cls == nil:
-			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s is an interface, which is not read", f.GetPath())
-			continue
-		case cls.EXTENDS() != nil || cls.IMPLEMENTS() != nil:
-			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s extends or implements a type, so it is not read", f.GetPath())
-			continue
-		default:
-			id, c.body = cls.Id(), body(cls.ClassBody())
-			if len(c.body.classes)+len(c.body.enums) > 0 && !c.body.sum() {
-				r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s holds inner types in a shape generating does not write, so it is not read", f.GetPath())
-				continue
-			}
-		}
-		api := id.GetText()
-		c.name = emit.Pascal(api)
-		if r.taken(c.name) {
-			r.Directive(c.name+"Class", "name", reverse.StrLit(api))
-			c.name += "Class"
-		}
-		if have, ok := r.enums[c.name]; ok && (c.body != nil || !slices.Equal(have, constants(decl.EnumDeclaration()))) {
-			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s reads as %s, which a picklist declares with other values, so it is not read", f.GetPath(), c.name)
-			continue
-		}
-		if r.taken(c.name) || preludeNames()[c.name] || names[c.name] || r.classes[strings.ToLower(api)] != nil {
-			r.Warn(emit.LossUnsupported, ctxPos(f, decl), "%s reads as %s, which another declaration has, so it is not read", f.GetPath(), c.name)
-			continue
-		}
-		names[c.name] = true
-		r.classes[strings.ToLower(api)] = c
-		r.order = append(r.order, c)
+		r.parseType(names, &class{file: f, src: src, at: decl}, f.GetPath(), decl.AllModifier(), decl.ClassDeclaration(), decl.EnumDeclaration())
 	}
 	return nil
+}
+
+// parseType names the declaration a class or an enum reads as, or warns
+// and returns nil when it reads as none. what names it in a warning.
+func (r *reader) parseType(names map[string]bool, c *class, what string, mods []apex.IModifierContext, cls apex.IClassDeclarationContext, enum apex.IEnumDeclarationContext) *class {
+	pos := ctxPos(c.file, c.at)
+	var id apex.IIdContext
+	switch {
+	case enum != nil:
+		id, c.enum = enum.Id(), enum
+		if vs := constants(enum); slices.ContainsFunc(vs, isKeyword) {
+			r.Warn(emit.LossUnsupported, pos, "%s has a value, %s, that is a TDL keyword, so it is not read", what, vs[slices.IndexFunc(vs, isKeyword)])
+			return nil
+		}
+	case cls == nil:
+		r.Warn(emit.LossUnsupported, pos, "%s is an interface, which is not read", what)
+		return nil
+	case cls.EXTENDS() != nil || cls.IMPLEMENTS() != nil:
+		r.Warn(emit.LossUnsupported, pos, "%s extends or implements a type, so it is not read", what)
+		return nil
+	case slices.ContainsFunc(mods, func(m apex.IModifierContext) bool { return m.ABSTRACT() != nil || m.VIRTUAL() != nil }):
+		r.Warn(emit.LossUnsupported, pos, "%s is abstract or virtual, so it is not read", what)
+		return nil
+	default:
+		id, c.body = cls.Id(), body(cls.ClassBody())
+		if c.sum = c.body.sum(); !c.sum && len(c.body.classes)+len(c.body.enums) > 0 {
+			r.Warn(emit.LossUnsupported, pos, "%s holds inner types in a shape generating does not write, so it is not read", what)
+			return nil
+		}
+	}
+	api := id.GetText()
+	key := strings.ToLower(api)
+	c.name = emit.Pascal(api)
+	if r.taken(c.name) {
+		r.Directive(c.name+"Class", "name", reverse.StrLit(api))
+		c.name += "Class"
+	}
+	if have, ok := r.enums[c.name]; ok && (c.body != nil || !slices.Equal(have, constants(enum))) {
+		r.Warn(emit.LossUnsupported, pos, "%s reads as %s, which a picklist declares with other values, so it is not read", what, c.name)
+		return nil
+	}
+	if r.taken(c.name) || preludeNames()[c.name] || names[c.name] || r.classes[key] != nil {
+		r.Warn(emit.LossUnsupported, pos, "%s reads as %s, which another declaration has, so it is not read", what, c.name)
+		return nil
+	}
+	names[c.name] = true
+	r.classes[key] = c
+	r.order = append(r.order, c)
+	return c
 }
 
 // body sorts what a class body declares.
@@ -118,14 +139,21 @@ func body(b apex.IClassBodyContext) *classBody {
 	out := &classBody{classes: map[string]apex.IClassDeclarationContext{}, enums: map[string]apex.IEnumDeclarationContext{}}
 	for _, d := range b.AllClassBodyDeclaration() {
 		m := d.MemberDeclaration()
-		static := d.STATIC() != nil || slices.ContainsFunc(d.AllModifier(), func(m apex.IModifierContext) bool { return m.STATIC() != nil })
 		switch {
-		case m == nil || static:
+		case d.SEMI() != nil:
+		case m == nil || static(d):
 			out.other = append(out.other, d)
 		case m.FieldDeclaration() != nil:
 			f := m.FieldDeclaration()
 			for _, v := range f.VariableDeclarators().AllVariableDeclarator() {
-				out.fields = append(out.fields, field{d, f.TypeRef(), v})
+				out.fields = append(out.fields, field{decl: d, typ: f.TypeRef(), id: v.Id(), init: v.ASSIGN() != nil})
+			}
+		case m.PropertyDeclaration() != nil:
+			p := m.PropertyDeclaration()
+			if auto, plain := accessors(p); auto {
+				out.fields = append(out.fields, field{decl: d, typ: p.TypeRef(), id: p.Id(), accessors: !plain})
+			} else {
+				out.other = append(out.other, d)
 			}
 		case m.ClassDeclaration() != nil:
 			out.classes[strings.ToLower(m.ClassDeclaration().Id().GetText())] = m.ClassDeclaration()
@@ -138,9 +166,61 @@ func body(b apex.IClassBodyContext) *classBody {
 	return out
 }
 
-// sum reports whether a class body has the shape generating writes for a
-// fielded enum: a Kind enum, a kind member, and an inner class and member
-// per variant with fields, and nothing else.
+func static(d apex.IClassBodyDeclarationContext) bool {
+	return d.STATIC() != nil || slices.ContainsFunc(d.AllModifier(), func(m apex.IModifierContext) bool { return m.STATIC() != nil })
+}
+
+// accessors reports whether a property's accessors have no bodies, and
+// whether they are a plain get and set.
+func accessors(p apex.IPropertyDeclarationContext) (auto, plain bool) {
+	var got []string
+	for _, b := range p.AllPropertyBlock() {
+		switch g, s := b.Getter(), b.Setter(); {
+		case g != nil && g.Block() == nil:
+			got = append(got, "get")
+		case s != nil && s.Block() == nil:
+			got = append(got, "set")
+		default:
+			return false, false
+		}
+		if len(b.AllModifier()) > 0 {
+			got = append(got, "modifier")
+		}
+	}
+	slices.Sort(got)
+	return true, slices.Equal(got, []string{"get", "set"})
+}
+
+// member describes a member that is not read.
+func member(d apex.IClassBodyDeclarationContext) string {
+	m := d.MemberDeclaration()
+	kind := "a "
+	if static(d) {
+		kind = "a static "
+	}
+	switch {
+	case m == nil && static(d):
+		return "a static initializer"
+	case m == nil:
+		return "an initializer"
+	case m.MethodDeclaration() != nil:
+		return kind + "method " + m.MethodDeclaration().Id().GetText()
+	case m.ConstructorDeclaration() != nil:
+		return "a constructor"
+	case m.PropertyDeclaration() != nil:
+		return kind + "property " + m.PropertyDeclaration().Id().GetText()
+	case m.FieldDeclaration() != nil:
+		var ids []string
+		for _, v := range m.FieldDeclaration().VariableDeclarators().AllVariableDeclarator() {
+			ids = append(ids, v.Id().GetText())
+		}
+		return kind + "field " + strings.Join(ids, ", ")
+	case m.InterfaceDeclaration() != nil:
+		return "an interface, " + m.InterfaceDeclaration().Id().GetText()
+	}
+	return fmt.Sprintf("%q", d.GetText())
+}
+
 func (b *classBody) sum() bool {
 	kind, ok := b.enums["kind"]
 	if len(b.enums) != 1 || !ok || kind.EnumConstants() == nil || len(b.other) > 0 {
@@ -148,7 +228,7 @@ func (b *classBody) sum() bool {
 	}
 	members := map[string]string{}
 	for _, f := range b.fields {
-		members[strings.ToLower(f.v.Id().GetText())] = strings.ToLower(f.typ.GetText())
+		members[strings.ToLower(f.id.GetText())] = strings.ToLower(f.typ.GetText())
 	}
 	if members["kind"] != "kind" {
 		return false
@@ -181,13 +261,12 @@ func constants(e apex.IEnumDeclarationContext) []string {
 // readClasses reads each class named into a value or an enum.
 func (r *reader) readClasses() {
 	for _, c := range r.order {
-		decl := c.src.Unit.TypeDeclaration()
 		switch {
 		case c.body == nil:
-			r.enum(c, decl.EnumDeclaration(), decl)
-		case len(c.body.enums) > 0:
+			r.enum(c)
+		case c.sum:
 			kind := c.body.enums["kind"]
-			enum := &ast.EnumDecl{DeclHead: r.head(c, c.name, decl)}
+			enum := &ast.EnumDecl{DeclHead: r.head(c, c.name, c.at)}
 			for _, id := range kind.EnumConstants().AllId() {
 				v := &ast.Variant{DeclHead: r.head(c, id.GetText(), id)}
 				if inner, ok := c.body.classes[strings.ToLower(emit.Pascal(v.N))]; ok {
@@ -197,7 +276,7 @@ func (r *reader) readClasses() {
 			}
 			r.decls = append(r.decls, enum)
 		default:
-			r.decls = append(r.decls, &ast.StructDecl{DeclHead: r.head(c, c.name, decl), Keyword: "type", Members: fieldMembers(r.members(c, c.name, c.body))})
+			r.decls = append(r.decls, &ast.StructDecl{DeclHead: r.head(c, c.name, c.at), Keyword: "type", Members: fieldMembers(r.members(c, c.name, c.body))})
 			if c.body.invocable() {
 				r.Directive(c.name, "invocable")
 			}
@@ -215,9 +294,9 @@ func fieldMembers(fields []*ast.Field) []ast.Member {
 
 // enum reads an Apex enum. One a picklist has read with the same values
 // is the same enum, and only takes the class's docs.
-func (r *reader) enum(c *class, e apex.IEnumDeclarationContext, decl antlr.ParserRuleContext) {
-	enum := &ast.EnumDecl{DeclHead: r.head(c, c.name, decl)}
-	if consts := e.EnumConstants(); consts != nil {
+func (r *reader) enum(c *class) {
+	enum := &ast.EnumDecl{DeclHead: r.head(c, c.name, c.at)}
+	if consts := c.enum.EnumConstants(); consts != nil {
 		for _, id := range consts.AllId() {
 			enum.Variants = append(enum.Variants, &ast.Variant{DeclHead: r.head(c, id.GetText(), id)})
 		}
@@ -240,18 +319,21 @@ func (r *reader) enum(c *class, e apex.IEnumDeclarationContext, decl antlr.Parse
 // owner is the path a directive on a member starts with.
 func (r *reader) members(c *class, owner string, b *classBody) []*ast.Field {
 	for _, d := range b.other {
-		r.Warn(emit.LossUnsupported, ctxPos(c.file, d), "%s has a member that is not a field, %q, which is not read", c.file.GetPath(), d.GetText())
+		r.Warn(emit.LossUnsupported, ctxPos(c.file, d), "%s has %s, which is not read", c.name, member(d))
 	}
 	var out []*ast.Field
 	for _, f := range b.fields {
-		name := f.v.Id().GetText()
-		pos := ctxPos(c.file, f.v)
+		name := f.id.GetText()
+		pos := ctxPos(c.file, f.id)
 		if isKeyword(name) {
 			r.Warn(emit.LossUnsupported, pos, "%s.%s is a TDL keyword, so it is not read", c.name, name)
 			continue
 		}
-		if f.v.ASSIGN() != nil {
+		if f.init {
 			r.Warn(emit.LossDefault, pos, "%s.%s has an initializer, which is not read", c.name, name)
+		}
+		if f.accessors {
+			r.Warn(emit.LossUnsupported, pos, "%s.%s's accessors are not read, and it regenerates as a public field", c.name, name)
 		}
 		typ := r.apexType(c, f.typ, pos)
 		if typ == nil {
@@ -341,13 +423,19 @@ func isKeyword(name string) bool {
 	return keyword
 }
 
+// lookup is the class or enum t names, or nil when t names none read.
+func (r *reader) lookup(t apex.ITypeRefContext) *class {
+	if names := t.AllTypeName(); len(names) == 1 && t.ArraySubscripts().GetText() == "" && names[0].Id() != nil && names[0].TypeArguments() == nil {
+		return r.classes[strings.ToLower(names[0].Id().GetText())]
+	}
+	return nil
+}
+
 // valueClass is the class t names when t is that class alone, not held
 // in a collection.
 func (r *reader) valueClass(t apex.ITypeRefContext) *class {
-	if names := t.AllTypeName(); len(names) == 1 && t.ArraySubscripts().GetText() == "" && names[0].Id() != nil && names[0].TypeArguments() == nil {
-		if c := r.classes[strings.ToLower(names[0].Id().GetText())]; c != nil && c.body != nil {
-			return c
-		}
+	if to := r.lookup(t); to != nil && to.body != nil {
+		return to
 	}
 	return nil
 }
@@ -364,7 +452,7 @@ func (r *reader) reaches(from, to *class, seen map[*class]bool) bool {
 	}
 	seen[from] = true
 	for _, f := range from.body.fields {
-		if next := r.valueClass(f.typ); next != nil && !isKeyword(f.v.Id().GetText()) && r.reaches(next, to, seen) {
+		if next := r.valueClass(f.typ); next != nil && !isKeyword(f.id.GetText()) && r.reaches(next, to, seen) {
 			return true
 		}
 	}
@@ -374,6 +462,9 @@ func (r *reader) reaches(from, to *class, seen map[*class]bool) bool {
 // apexType is the type an Apex type reads as, or nil, having warned, when
 // it has none.
 func (r *reader) apexType(c *class, t apex.ITypeRefContext, pos *ir.Position) *ast.TypeRef {
+	if to := r.lookup(t); to != nil {
+		return &ast.TypeRef{N: to.name}
+	}
 	names := t.AllTypeName()
 	if len(names) != 1 || t.ArraySubscripts().GetText() != "" {
 		r.Warn(emit.LossUnsupported, pos, "%s's type %s is not one generating writes, so the member is not read", c.name, t.GetText())
@@ -404,9 +495,6 @@ func (r *reader) apexType(c *class, t apex.ITypeRefContext, pos *ir.Position) *a
 		}
 		if e, ok := r.entities[id]; ok {
 			return &ast.TypeRef{N: e}
-		}
-		if cls, ok := r.classes[id]; ok {
-			return &ast.TypeRef{N: cls.name}
 		}
 	}
 	r.Warn(emit.LossUnsupported, pos, "%s's type %s is a standard type or one not imported, so the member is not read", c.name, t.GetText())
