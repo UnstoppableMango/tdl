@@ -220,8 +220,8 @@ func UnmarshalShape(data []byte) (Shape, error)
 `encoding/json` cannot decode an interface, so a struct or variant holding a fielded enum, directly or in a list, map, option, or newtype, gets an `UnmarshalJSON` that decodes those fields with it and every other field as usual.
 A struct holding only fields `encoding/json` decodes gets nothing.
 
-The convention writes an empty list as `[]` and an empty map as `{}`, never `null`, and `encoding/json` writes a nil slice or map as `null`.
-So a struct or newtype holding a list or map, directly or through an option, an alias, or another list or map, gets a `MarshalJSON` that marshals a copy with each nil one replaced by an empty one, and a variant's `MarshalJSON` does the same before writing the discriminant:
+The convention writes an empty list as `[]`, an empty map as `{}`, and empty `bytes` as `""`, never `null`, and `encoding/json` writes a nil slice or map as `null`.
+So a struct or newtype holding a list, map, or `bytes`, directly or through an option, an alias, or another list or map, gets a `MarshalJSON` that marshals a copy with each nil one replaced by an empty one, and a variant's `MarshalJSON` does the same before writing the discriminant:
 
 ```go
 func (s ScratchOrg) MarshalJSON() ([]byte, error)
@@ -231,7 +231,7 @@ A field holding a struct, variant, or newtype is left to that type's own `Marsha
 A newtype over `T?` is a Go pointer type, which cannot declare a method, so a struct holding one fills through it.
 A `T?` or `T | null` collection stays absent or `null` when unset; when set, its list or map is filled like any other.
 Decoding `null` into a list or map still yields nil, without error.
-A declaration holding no list or map gets no `MarshalJSON`.
+A declaration holding no list, map, or `bytes` gets no `MarshalJSON`.
 A field a `tag` directive renames is filled as any other; a tag adding `omitempty` leaves an empty one out, as the tag asks.
 A field named `marshalJSON` would collide with the method, so a type holding one alongside a list or map is skipped.
 

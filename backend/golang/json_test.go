@@ -724,3 +724,43 @@ func TestDecode(t *testing.T) {
 }
 `)
 }
+
+// Under json, empty bytes are written as "", never null, in a field, a
+// newtype, a variant, and a list.
+func TestJSONEmptyBytes(t *testing.T) {
+	resp := generateTDL(t, `package blob
+
+type Doc { blob: bytes many: [bytes] maybe: bytes? }
+type Blob: bytes
+enum Part { Raw { data: bytes } }
+
+target go for blob { json }
+`)
+	goTest(t, resp, `package blob
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+func TestZeroValue(t *testing.T) {
+	for _, tt := range []struct {
+		v    any
+		want string
+	}{
+		{Doc{}, `+"`"+`{"blob":"","many":[]}`+"`"+`},
+		{Doc{Many: [][]byte{nil}}, `+"`"+`{"blob":"","many":[""]}`+"`"+`},
+		{Blob(nil), `+"`"+`""`+"`"+`},
+		{PartRaw{}, `+"`"+`{"kind":"Raw","data":""}`+"`"+`},
+	} {
+		out, err := json.Marshal(tt.v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(out) != tt.want {
+			t.Errorf("encoded %#v as %s, want %s", tt.v, out, tt.want)
+		}
+	}
+}
+`)
+}

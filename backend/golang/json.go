@@ -21,8 +21,8 @@ import (
 // Unmarshal<Enum> function decodes one by it. encoding/json cannot decode
 // an interface, so a struct holding an enum, directly or in a collection,
 // gets an UnmarshalJSON that decodes those fields with it. A type holding a
-// list or map gets a MarshalJSON writing an empty one as [] or {}, never
-// null (see fill).
+// list, map, or bytes gets a MarshalJSON writing an empty one as [], {}, or
+// "", never null (see fill).
 
 // jsonLocals are the identifiers the generated JSON methods declare, which
 // a type parameter would shadow.
@@ -354,16 +354,16 @@ return %s(v), err
 }
 
 // encoding/json writes a nil slice or map as null, and the convention writes
-// an empty collection as [] or {} at every depth. A struct, variant, or
-// newtype holding a list or map, directly or through an option, alias, or
-// another list or map, gets a MarshalJSON that marshals a copy with every
-// nil one replaced by an empty one; a declaration marshalling itself is left
+// an empty list, map, or bytes as [], {}, or "" at every depth. A struct,
+// variant, or newtype holding one, directly or through an option, alias, or
+// a list or map, gets a MarshalJSON that marshals a copy with every nil one
+// replaced by an empty one; a declaration marshalling itself is left
 // to its own MarshalJSON. A Set is a Go map, which already warns, and is
 // left alone.
 
 // fillDoc ends the doc comment of every MarshalJSON that fills, which
 // import reads as this backend's output.
-const fillDoc = ", writing each empty list as [] and each empty map as {}, never null."
+const fillDoc = ", writing each empty list, map, and bytes as [], {}, and \"\", never null."
 
 // marshalLocals are the identifiers a generated MarshalJSON declares, past
 // the numbered ones fillLocal names.
@@ -404,9 +404,9 @@ func fillLocal(name string) bool {
 	return false
 }
 
-// needsFill reports whether a value of a type holds a list or map that its own
-// MarshalJSON, if any, does not fill: a list or map, or an option, alias, or
-// newtype over a pointer holding one.
+// needsFill reports whether a value of a type holds a list, map, or bytes that
+// its own MarshalJSON, if any, does not fill: one of those, or an option,
+// alias, or newtype over a pointer holding one.
 func (g *generator) needsFill(id *ir.ID, fr *frame) bool {
 	t, decl, fr, ok := g.resolveFill(id, fr)
 	if !ok {
@@ -416,7 +416,7 @@ func (g *generator) needsFill(id *ir.ID, fr *frame) bool {
 	switch {
 	case decl.GetPrimitive() != nil:
 		name := decl.GetMeta().GetName()
-		return (name == "List" || name == "Map") && len(args) > 0
+		return (name == "List" || name == "Map") && len(args) > 0 || name == "bytes" && len(args) == 0
 	case pointer(decl, args):
 		return g.needsFill(args[0], fr)
 	case decl.GetNewtype() != nil:
@@ -551,6 +551,10 @@ func (g *generator) fill(b *strings.Builder, lhs string, id *ir.ID, fr *frame, d
 		return err
 	}
 	fmt.Fprintf(b, "if %s == nil {\n%s = %s{}\n}", lhs, lhs, typ)
+	if decl.GetMeta().GetName() == "bytes" {
+		b.WriteString("\n")
+		return nil
+	}
 	elem := args[0]
 	if decl.GetMeta().GetName() == "Map" {
 		if len(args) < 2 {
