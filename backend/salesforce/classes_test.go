@@ -347,7 +347,6 @@ type Item: Entity {
 // with every member naming it.
 func TestHandWrittenClass(t *testing.T) {
 	files := []*plugin.File{
-		class("Nested", "public class Nested { public class Inner { } }"),
 		class("Dto", `public with sharing class Dto {
     public String name { get; set; }
     public Integer count { get; private set; }
@@ -385,16 +384,54 @@ func TestHandWrittenClass(t *testing.T) {
 		"type Base is a standard type or one not imported",
 		"type Shape is a standard type or one not imported",
 		"triggers/OnOrder.trigger is a trigger",
-		"classes/Nested.cls holds inner types",
 	} {
 		if !hasDiag(diags, "lossy.unsupported", want) {
 			t.Errorf("no warning containing %q in %v", want, diags)
 		}
 	}
-	if len(diags) != 13 {
-		t.Errorf("%d warnings, want 13: %v", len(diags), diags)
+	if len(diags) != 12 {
+		t.Errorf("%d warnings, want 12: %v", len(diags), diags)
 	}
 	if want := "package salesforce\n\ntype Dto {\n  name: string\n  count: int32\n  total: decimal\n}\n"; got != want {
 		t.Errorf("reads as\n%s\nwant\n%s", got, want)
+	}
+}
+
+// An inner class or enum reads as a declaration of its own, named by its
+// outer class's members first, and elsewhere as Outer.Inner.
+func TestInnerTypes(t *testing.T) {
+	got, diags := readBack(t, []*plugin.File{
+		class("Order", `public class Order {
+    public Line line;
+    public class Line { public Status status; public Order.Line next; }
+    public enum Status { Open, Closed }
+    public interface Shape { }
+}`),
+		class("Cart", "public class Cart { public Order.Line line; }"),
+	})
+	if !hasDiag(diags, "lossy.unsupported", "Order has an interface, Shape") ||
+		!hasDiag(diags, "lossy.name", "Order.Status regenerates as a class of its own, Status") ||
+		!hasDiag(diags, "lossy.name", "Order.Line regenerates") || len(diags) != 3 {
+		t.Errorf("warns %v", diags)
+	}
+	want := "package salesforce\n\ntype Order {\n  line: Line\n}\n\ntype Line {\n  status: Status\n  next: Line?\n}\n\nenum Status { Open Closed }\n\ntype Cart {\n  line: Line\n}\n"
+	if got != want {
+		t.Errorf("reads as\n%s\nwant\n%s", got, want)
+	}
+}
+
+// An inner type named like another declaration is skipped, and a bare name
+// in its outer class still names it, so the member is skipped too.
+func TestInnerTypeClash(t *testing.T) {
+	got, diags := readBack(t, []*plugin.File{
+		class("Line", "public class Line { public String sku; }"),
+		class("Order", "public class Order { public Line line; public Integer count; public class Line { } }"),
+	})
+	if !hasDiag(diags, "lossy.unsupported", "Order.Line reads as Line, which another declaration has") ||
+		!hasDiag(diags, "lossy.unsupported", "type Line is a standard type or one not imported") || len(diags) != 2 {
+		t.Errorf("warns %v", diags)
+	}
+	if !strings.Contains(got, "type Order {\n  count: int32\n}") {
+		t.Errorf("reads as\n%s", got)
 	}
 }
