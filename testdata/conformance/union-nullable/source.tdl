@@ -1,0 +1,8 @@
+package example.union_nullable
+
+type OrderId: uuid
+
+type Order {
+  parent: Order | OrderId | null
+  lookup: {string -> int | bool | null}
+}

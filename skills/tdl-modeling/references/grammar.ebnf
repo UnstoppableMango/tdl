@@ -114,20 +114,26 @@ AssocTypeBind = "type" identifier "=" TypeRef .
 
 /* ---- type references ---------------------------------------------------- */
 
-TypeRef   = CoreType [ "?" ] [ "|" "null" ] .
+TypeRef   = CoreType ( [ "?" ] | "|" CoreType { "|" CoreType } )
+            [ "|" "null" ] .
 /*@ hidden */
-CoreType  = ListType | SetOrMapType | NamedType .
+CoreType  = ListType | SetOrMapType | ParenType | NamedType .
 ListType  = "[" TypeRef "]" .
 SetOrMapType = "{" TypeRef [ "->" TypeRef ] "}" .
+ParenType = "(" TypeRef ")" .
 NamedType = DottedIdent [ TypeArgs ] .
 /* Collection forms are sugar: [T] is List<T>, {T} is Set<T>,
-   {K -> V} is Map<K, V>, T? is Option<T>, T | null is Nullable<T>. */
+   {K -> V} is Map<K, V>, T? is Option<T>, T | null is Nullable<T>.
+   Two or more alternatives are an anonymous union, whose alternatives
+   take no `?`: an optional union is `(A | B)?`. */
 
 TypeArgs = "<" TypeArg { "," TypeArg } ">" .
 /*@ hidden */
 TypeArg  = UnitExpr | TypeRef .
 /* A bare identifier may name a type or a unit.  The parser records the
-   syntactic form; the resolver picks by kind. */
+   syntactic form; the resolver picks by kind.  A parenthesized group
+   holding `|`, `?`, or a collection is a type, and one holding `*`, `/`,
+   or `^` is a unit. */
 
 /* ---- constraints -------------------------------------------------------- */
 

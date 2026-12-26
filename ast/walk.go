@@ -107,6 +107,8 @@ func Children(n Node) []Node {
 		add(&c, n.Set)
 		add(&c, n.MapKey)
 		add(&c, n.MapValue)
+		each(&c, n.Union)
+		add(&c, n.Paren)
 	case *ClassRef:
 		each(&c, n.Args)
 	case *TypeArg:

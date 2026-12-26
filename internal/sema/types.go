@@ -41,6 +41,13 @@ func (l *lowerer) typeRef(t *ast.TypeRef) *ir.ID {
 
 func (l *lowerer) coreType(t *ast.TypeRef) *ir.ID {
 	switch {
+	case t.Paren != nil:
+		return l.typeRef(t.Paren)
+
+	case t.Union != nil:
+		l.diags.add(t, "an anonymous union is not lowered yet")
+		return &ir.ID{Index: ir.Unresolved}
+
 	case t.List != nil:
 		return l.intern(&ir.Type{
 			Ctor:     l.ctor(preludeList, t),

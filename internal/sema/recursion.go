@@ -116,6 +116,9 @@ func typeFinite(t *ast.TypeRef, params map[string]bool, decls map[string]ast.Dec
 	if t == nil || wrapped(t) || t.Qualifier != "" {
 		return true
 	}
+	if t.Paren != nil {
+		return typeFinite(t.Paren, params, decls, finite)
+	}
 	if _, isDecl := decls[t.N]; isDecl && !params[t.N] && !finite[t.N] {
 		return false
 	}
@@ -267,6 +270,11 @@ func reachedNames(t *ast.TypeRef, throughWrappers bool) []string {
 			return nil
 		}
 		return append(reachedNames(t.MapKey, throughWrappers), reachedNames(t.MapValue, throughWrappers)...)
+	case t.Paren != nil:
+		if !throughWrappers && wrapped(t.Paren) {
+			return nil
+		}
+		return reachedNames(t.Paren, throughWrappers)
 	}
 
 	if t.Qualifier != "" {

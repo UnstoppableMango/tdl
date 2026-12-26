@@ -424,6 +424,28 @@ enum Nullable<T> { Present { value: T } Null }
 `T?` is `Option<T>` and `T | null` is `Nullable<T>`.
 A replacement prelude may redefine what absence means; the sugar follows whatever `Option` and `Nullable` are bound to.
 
+### Unions
+
+`A | B` is an anonymous union: a value of the type is one of its alternatives.
+
+```tdl
+type Order {
+  payment: Card | Bank
+  reference: string | int
+  note: (string | Markdown)?
+  parent: Order | OrderId | null
+}
+```
+
+A union is a set, so `A | B` and `B | A` are the same type.
+
+`?` binds to one type, so an optional union is parenthesized: `(A | B)?`.
+`A | B?` and `A? | B` are errors that name the parenthesized form.
+`null` may only be the last alternative, and it wraps the rest: `A | B | null` is `Nullable<A | B>`, and `(A | B)? | null` is `Nullable<Option<A | B>>`.
+
+Parentheses group any type reference.
+Inside `<...>`, where a parenthesis also groups a unit, a group holding `|`, `?`, or a collection is a type, and a group holding `*`, `/`, or `^` or a lone name is a unit.
+
 ### Units of measure
 
 Units are declared, may be derived, and participate in dimensional algebra.

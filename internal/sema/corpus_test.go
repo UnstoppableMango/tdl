@@ -31,6 +31,9 @@ func TestCorpusLowers(t *testing.T) {
 
 	for _, dir := range dirs {
 		t.Run(filepath.Base(dir), func(t *testing.T) {
+			if reason, err := os.ReadFile(filepath.Join(dir, "pending")); err == nil {
+				t.Skip(strings.TrimSpace(string(reason)))
+			}
 			data, err := os.ReadFile(filepath.Join(dir, "source.tdl"))
 			if err != nil {
 				t.Fatalf("reading source.tdl: %v", err)

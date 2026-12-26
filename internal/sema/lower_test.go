@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/parser"
 )
@@ -2001,5 +2003,25 @@ target go for shop {
 	}
 	if got, want := strings.Join(args, ","), "github.com/acme/money,Money"; got != want {
 		t.Errorf("args = %s, want %s", got, want)
+	}
+}
+
+// Parentheses group a type reference and lower to what they hold.
+func TestParenthesesLowerToTheirType(t *testing.T) {
+	grouped := lower(t, "type A {\n  x: (string)?\n  y: [(A)]\n  z: Option<(A)?>\n}\n")
+	plain := lower(t, "type A {\n  x: string?\n  y: [A]\n  z: Option<A?>\n}\n")
+	if a, b := ir.WithoutPositions(grouped), ir.WithoutPositions(plain); !proto.Equal(a, b) {
+		t.Errorf("got\n%s\nwant\n%s", ir.Dump(a), ir.Dump(b))
+	}
+
+	if diags := lowerDiags(t, "type B {\n  next: (B)\n}\n"); !strings.Contains(diags.Error(), "B") {
+		t.Errorf("diagnostics = %v", diags)
+	}
+}
+
+func TestUnionsDoNotLowerYet(t *testing.T) {
+	diags := lowerDiags(t, "type A {\n  x: string | int\n}\n")
+	if len(diags) != 1 || !strings.Contains(diags[0].Error(), "an anonymous union is not lowered yet") {
+		t.Errorf("diagnostics = %v", diags)
 	}
 }

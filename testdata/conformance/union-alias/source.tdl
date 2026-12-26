@@ -1,0 +1,20 @@
+package example.union_alias
+
+alias Funds = Card | Bank
+
+type Card {
+  last4: string
+}
+
+type Bank {
+  iban: string
+}
+
+type Credit {
+  amount: decimal
+}
+
+type Order {
+  payment: Funds | Credit
+  spelled: Credit | Bank | Card
+}
