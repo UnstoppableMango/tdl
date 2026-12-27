@@ -32,6 +32,13 @@ func gen(t *testing.T, src string) (*plugin.Response, string) {
 		t.Fatalf("files = %d, diagnostics = %v", len(resp.GetFiles()), resp.GetDiagnostics())
 	}
 	out := string(resp.GetFiles()[0].GetContent())
+	formatted(t, out)
+	return resp, out
+}
+
+// formatted holds out to nixfmt when nixfmt is on PATH.
+func formatted(t *testing.T, out string) {
+	t.Helper()
 	if path, err := exec.LookPath("nixfmt"); err == nil {
 		cmd := exec.Command(path, "--check", "-")
 		cmd.Stdin = strings.NewReader(out)
@@ -39,7 +46,6 @@ func gen(t *testing.T, src string) (*plugin.Response, string) {
 			t.Errorf("nixfmt --check: %v\n%s\n%s", err, b, out)
 		}
 	}
-	return resp, out
 }
 
 // warned reports whether a warning carries code and mentions word.

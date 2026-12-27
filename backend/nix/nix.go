@@ -89,13 +89,20 @@ type generator struct {
 
 	// aliases is the binding of each alias the file binds.
 	aliases map[*ir.Decl]string
+
+	// path is the file's path under out.
+	path string
 }
 
 // Generate returns one .nix file: a function of lib returning an attribute
 // set of option types, one per declaration, with aliases bound beside them.
 func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Response, error) {
 	g := &generator{Session: emit.NewSession(req, "Nix"), aliases: map[*ir.Decl]string{}}
-	g.Generics = true
+	g.Generics, g.Externs = true, true
+	g.path = g.file(req.GetModel().GetPackage(), nil)
+	if f, ok := g.Block("file"); ok {
+		g.path = f.GetArgs()[0].GetText()
+	}
 	own := g.Own()
 	text := map[*ir.Decl]string{}
 	used := map[*ir.Decl]map[string]bool{}
@@ -160,9 +167,7 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 		if !skipped[d] && text[d] != "" {
 			body = append(body, text[d])
 			maps.Copy(helped, used[d])
-			if !isAlias(d) {
-				exported = append(exported, g.attr(d))
-			}
+			exported = append(exported, g.attr(d))
 		}
 	}
 	if len(exported) == 0 {
@@ -179,14 +184,7 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 	b.WriteString("\n" + strings.Join(body, "\n"))
 	b.WriteString("in\n{\n  inherit\n    " + strings.Join(exported, "\n    ") + "\n    ;\n}\n")
 
-	path := "model.nix"
-	if pkg := req.GetModel().GetPackage(); pkg != "" {
-		path = strings.ReplaceAll(pkg, ".", "/") + ".nix"
-	}
-	if f, ok := g.Block("file"); ok {
-		path = f.GetArgs()[0].GetText()
-	}
-	return g.Response([]*plugin.File{{Path: path, Content: []byte(b.String())}}), nil
+	return g.Response([]*plugin.File{{Path: g.path, Content: []byte(b.String())}}), nil
 }
 
 // decl renders one declaration's binding, or "" for one that declares
