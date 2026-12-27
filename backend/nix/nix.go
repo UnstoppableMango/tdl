@@ -41,6 +41,8 @@ func (Backend) Describe() plugin.Description {
 			{Name: "file", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnBlock)},
 			// A struct accepts attributes it does not declare; on the block, every struct.
 			{Name: "open", Placements: plugin.On(plugin.OnBlock, plugin.OnDecl)},
+			// A Nix expression, with lib in scope, in place of the generated type.
+			{Name: "foreign", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnDecl)},
 		},
 	}
 }
@@ -207,12 +209,23 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 	g.LoseConforms(d, "Nix")
 	g.rendering = d
 
+	var b strings.Builder
+	comment(&b, "  ", d.GetMeta())
+	if expr, ok := g.Text(d.GetDirectives(), "foreign"); ok {
+		fmt.Fprintf(&b, "  %s = %s;\n", attr, expr)
+		cs := slices.Clone(d.GetNewtype().GetValueConstraints())
+		for _, f := range d.Fields() {
+			cs = append(cs, f.GetConstraints()...)
+		}
+		for _, c := range cs {
+			g.Lossy(emit.LossConstraint, c.GetPosition(), "%s is foreign, so %s is not checked", name, emit.ConstraintText(c))
+		}
+		return b.String(), nil
+	}
 	lambda, err := g.lambda(d)
 	if err != nil {
 		return "", err
 	}
-	var b strings.Builder
-	comment(&b, "  ", d.GetMeta())
 	head := b.Len() + len("  "+attr+" =")
 	switch {
 	case d.GetAlias() != nil:
