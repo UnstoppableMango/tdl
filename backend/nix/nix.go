@@ -50,6 +50,9 @@ var ident = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_'-]*$`)
 // keywords cannot name a binding.
 var keywords = []string{"assert", "else", "if", "in", "inherit", "let", "or", "rec", "then", "with"}
 
+// identifier reports whether s can be a Nix binding.
+func identifier(s string) bool { return ident.MatchString(s) && !slices.Contains(keywords, s) }
+
 // helper is a binding the file declares when a type uses it.
 type helper struct{ name, text string }
 
@@ -81,8 +84,8 @@ type generator struct {
 	// used is the helpers the declaration being rendered uses.
 	used map[string]bool
 
-	// current is the struct being rendered.
-	current *ir.Decl
+	// current is the struct being rendered, and rendering the declaration.
+	current, rendering *ir.Decl
 
 	// aliases is the binding of each alias the file binds.
 	aliases map[*ir.Decl]string
@@ -92,6 +95,7 @@ type generator struct {
 // set of option types, one per declaration, with aliases bound beside them.
 func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Response, error) {
 	g := &generator{Session: emit.NewSession(req, "Nix"), aliases: map[*ir.Decl]string{}}
+	g.Generics = true
 	own := g.Own()
 	text := map[*ir.Decl]string{}
 	used := map[*ir.Decl]map[string]bool{}
@@ -197,16 +201,21 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 	e := d.GetEnumeration()
 	attr := g.attr(d)
 	switch {
-	case !ident.MatchString(attr) || slices.Contains(keywords, attr):
+	case !identifier(attr):
 		return "", emit.Unsupported(pos, "%s would be bound as %q, which is not a Nix identifier", name, attr)
 	case reserved(attr):
 		return "", emit.Unsupported(pos, "%s would be bound as %s, which the file binds itself", name, attr)
 	}
 	g.LoseConforms(d, "Nix")
+	g.rendering = d
 
+	lambda, err := g.lambda(d)
+	if err != nil {
+		return "", err
+	}
 	var b strings.Builder
 	comment(&b, "  ", d.GetMeta())
-	var err error
+	head := b.Len() + len("  "+attr+" =")
 	switch {
 	case d.GetAlias() != nil:
 		err = g.alias(&b, d, attr)
@@ -224,7 +233,20 @@ func (g *generator) decl(d *ir.Decl) (string, error) {
 		return "", err
 	}
 	g.WarnConstraints(d)
-	return b.String(), nil
+	text, body := b.String()[:head], b.String()[head:]
+	switch {
+	case lambda == "":
+		return b.String(), nil
+	case strings.HasPrefix(body, "\n"):
+		// The body is already on lines of its own, below the binding.
+		return text + "\n    " + strings.TrimSuffix(lambda, " ") + body, nil
+	case !strings.Contains(strings.TrimSuffix(body, "\n"), "\n"):
+		return text + " " + lambda + strings.TrimPrefix(body, " "), nil
+	}
+	// nixfmt puts a function's arguments, and then its body, on lines of
+	// their own when the body spans lines.
+	body = strings.ReplaceAll(strings.TrimSuffix(strings.TrimPrefix(body, " "), "\n"), "\n", "\n  ")
+	return text + "\n    " + strings.TrimSuffix(lambda, " ") + "\n    " + body + "\n", nil
 }
 
 // boolInt is 1 for true.

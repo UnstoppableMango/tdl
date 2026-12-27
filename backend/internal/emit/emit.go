@@ -30,6 +30,11 @@ type Session struct {
 	// rather than refusing it.
 	Externs bool
 
+	// Generics makes [Session.Resolve] return a [Param] ref for a type
+	// parameter and a declaration's type arguments in [Ref.Args], and
+	// [Session.DeclaresLossy] accept a parameterized declaration.
+	Generics bool
+
 	// Annotate makes [Session.Lose] report nothing, since annotations
 	// carry what it would.
 	Annotate bool

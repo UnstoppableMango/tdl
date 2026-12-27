@@ -64,7 +64,8 @@ notes = "The target has no field numbers."
 spelling = "`#` comments, and a field's `description`"
 
 [generic]
-planned = "phase 4"
+spelling = "a function from a type per parameter, applied by a call"
+notes = "A `requires` clause, and a parameter applied to arguments, warn; a parameterized alias is not generated."
 
 [class]
 notes = "Conformance checks nothing at evaluation."
