@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.6](https://github.com/UnstoppableMango/tdl/compare/v0.7.5...v0.7.6) (2026-12-27)
+
+
+### Features
+
+* **nix:** a foreign directive names a Nix expression ([#1772](https://github.com/UnstoppableMango/tdl/issues/1772)) ([9c3b132](https://github.com/UnstoppableMango/tdl/commit/9c3b1322c7c8d3e7a3f8ac2a62b2a51f539597f2))
+* **nix:** generate type parameters as functions ([#1770](https://github.com/UnstoppableMango/tdl/issues/1770)) ([4445e99](https://github.com/UnstoppableMango/tdl/commit/4445e991d5d78fa3578b0f764979d46c5bf6dda2))
+* **nix:** import externs from their dependency's file ([#1771](https://github.com/UnstoppableMango/tdl/issues/1771)) ([e6c5b79](https://github.com/UnstoppableMango/tdl/commit/e6c5b79578e02f5fb7f4a552380c998dd76b16af))
+
+
+### Bug Fixes
+
+* **go:** a newtype over a collection of a fielded enum decodes itself under json ([#1821](https://github.com/UnstoppableMango/tdl/issues/1821)) ([82ccca8](https://github.com/UnstoppableMango/tdl/commit/82ccca8dd45c2ae292d008fc361f643cd739eb02)), closes [#1803](https://github.com/UnstoppableMango/tdl/issues/1803)
+* **go:** a struct holding an imported fielded enum decodes it under json ([#1829](https://github.com/UnstoppableMango/tdl/issues/1829)) ([7edf927](https://github.com/UnstoppableMango/tdl/commit/7edf927a44030514d5df0cbb23f2785aedd092e2))
+* **go:** empty bytes are written as "" under json, never null ([#1820](https://github.com/UnstoppableMango/tdl/issues/1820)) ([18c8be9](https://github.com/UnstoppableMango/tdl/commit/18c8be99820951499761f0e25da862080e539703)), closes [#1802](https://github.com/UnstoppableMango/tdl/issues/1802)
+* **go:** fields Go names alike, or cannot export under json, skip with a warning ([#1822](https://github.com/UnstoppableMango/tdl/issues/1822)) ([0a3a65b](https://github.com/UnstoppableMango/tdl/commit/0a3a65ba816663942c61049cdc3700d78759785a)), closes [#1800](https://github.com/UnstoppableMango/tdl/issues/1800)
+
 ## [0.7.5](https://github.com/UnstoppableMango/tdl/compare/v0.7.4...v0.7.5) (2026-12-26)
 
 
