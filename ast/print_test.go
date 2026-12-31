@@ -65,6 +65,17 @@ type Weight {
   cubed: decimal<m^3>
 }
 
+alias Handler = (req: Request) -> Response
+alias Pipeline = (A -> B) -> B -> C
+
+type WidgetService {
+  getWidget(id: string, locale: string) -> Widget
+  notify(w: Widget)
+  find: (query: string, limit: int) -> [Widget]
+  onChange: Widget -> ()
+  filters: [(Widget) -> bool]
+}
+
 mixin Timestamps {
   include Auditable
   createdAt: instant
@@ -121,6 +132,8 @@ func TestFprintIdempotent(t *testing.T) {
 primitive string primitive int
 alias   A=[  T ]
 alias B = { K->V }
+alias F = (  a:A,b :B )->( )
+type S { get( id:string )->  T }
 type  E: Entity{id:string
   tags:{string}=[]
   n:int where{min(0) max(10)}}

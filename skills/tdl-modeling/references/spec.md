@@ -1,7 +1,7 @@
 # TDL Specification
 
 TDL describes domain models: what things are, what identifies them, how they relate, and what values they may hold.
-It has no behavior, expressions, control flow, or runtime.
+It has no implementations, expressions, control flow, or runtime: it describes a function's signature, never its body.
 
 The formal grammar is in [grammar.ebnf](grammar.ebnf).
 This document is canonical where the two disagree.
@@ -442,7 +442,7 @@ Duplicates collapse, a union inside a union flattens, and an alias of a union fl
 Alternatives are compared after aliases expand, and two fields that spell the same set have the same type.
 
 An alternative is a declaration, a primitive, a collection, or an applied generic.
-A class, a unit, and a type that mentions a type parameter are not alternatives.
+A class, a unit, a function type, and a type that mentions a type parameter are not alternatives.
 A union has at least two alternatives, so `string | string` is an error.
 
 A reader takes a value's JSON type to choose its alternative, so two alternatives with the same JSON type are an error unless both carry a discriminant:
@@ -474,6 +474,35 @@ A field holding a union takes no constraint; a constrained alternative is a newt
 
 Parentheses group any type reference.
 Inside `<...>`, where a parenthesis also groups a unit, a group holding `|`, `?`, or a collection is a type, and a group holding `*`, `/`, or `^` or a lone name is a unit.
+
+### Functions
+
+A function type is a parameter list and a result.
+
+```tdl
+alias Handler = (req: Request) -> Response
+
+type WidgetService {
+  getWidget(id: string, locale: string) -> Widget
+  notify(w: Widget)
+  find: (query: string, limit: int) -> [Widget]
+  onChange: Widget -> ()
+  filters: [(Widget) -> bool]
+}
+```
+
+A parameter has a name or none, and the parameters of one list are all named or all unnamed, so `(id: string, int) -> Widget` is an error.
+`-> ()` is no result.
+A function type is a type of kind `type`, so it goes anywhere a type goes: a field, an alias, a list's element, or a type argument.
+TDL describes the signature only; nothing gives a function a body.
+
+`T -> R` is shorthand for `(T) -> R`.
+The arrow binds looser than `|` and `?`, so `A | B -> C?` is `(A | B) -> C?`, and it associates to the right, so `A -> B -> C` is a function returning a function.
+Only a parameter list is a function of several parameters: `(A, B) -> C` takes two, and `A -> B -> C` takes one.
+An optional function type, and a function type as a map's key or value, is parenthesized: `((Widget) -> bool)?`.
+
+In a type or class body, `name(params) -> R` is member sugar for the field `name: (params) -> R`, and leaving out `-> R` means no result.
+It stays a field, so a target path names it as any other: `WidgetService.getWidget => ...`.
 
 ### Units of measure
 

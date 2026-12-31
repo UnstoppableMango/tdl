@@ -105,7 +105,23 @@ type TypeRef struct {
 
 	Union []*TypeRef // A | B, two or more alternatives in source order
 	Paren *TypeRef   // (T)
+	Func  *FuncType  // (id: string) -> Widget, or the shorthand Widget -> bool
 
 	Optional bool // trailing ?
 	Nullable bool // trailing | null
+}
+
+// FuncType is a function type's parameters and result.
+type FuncType struct {
+	Params []*Param
+	Result *TypeRef // nil for no result: `-> ()`, or member sugar without `-> R`
+	Short  bool     // written `T -> R`, the one-parameter shorthand
+}
+
+// Param is one function parameter, named or not.
+type Param struct {
+	P    Position
+	E    Position // just past the last token
+	N    string   // "" for an unnamed parameter
+	Type *TypeRef
 }

@@ -397,7 +397,14 @@ func printFieldHead(f *Field) string {
 	if f.Dep != nil {
 		s += printDeprecated(f.Dep) + " "
 	}
-	s += f.N + ": " + printTypeRef(f.Type)
+	if f.Method && f.Type.Func != nil {
+		s += f.N + printFuncParams(f.Type.Func.Params)
+		if f.Type.Func.Result != nil {
+			s += " -> " + printTypeRef(f.Type.Func.Result)
+		}
+	} else {
+		s += f.N + ": " + printTypeRef(f.Type)
+	}
 	if f.Owned {
 		s += " owned"
 	}
@@ -657,15 +664,20 @@ func printTypeRef(t *TypeRef) string {
 	case t.Set != nil:
 		s = "{" + printTypeRef(t.Set) + "}"
 	case t.MapKey != nil:
-		s = "{" + printTypeRef(t.MapKey) + " -> " + printTypeRef(t.MapValue) + "}"
+		s = "{" + printGrouped(t.MapKey) + " -> " + printGrouped(t.MapValue) + "}"
 	case t.Union != nil:
 		alts := make([]string, len(t.Union))
 		for i, alt := range t.Union {
-			alts[i] = printTypeRef(alt)
+			alts[i] = printGrouped(alt)
 		}
 		s = strings.Join(alts, " | ")
 	case t.Paren != nil:
 		s = "(" + printTypeRef(t.Paren) + ")"
+	case t.Func != nil:
+		s = printFunc(t.Func)
+		if t.Optional || t.Nullable {
+			s = "(" + s + ")"
+		}
 	default:
 		s = t.N
 		if t.Qualifier != "" {
@@ -681,6 +693,38 @@ func printTypeRef(t *TypeRef) string {
 		s += " | null"
 	}
 	return s
+}
+
+// printGrouped renders a type reference where an unparenthesized function
+// type would read differently, as an alternative or a map's key does.
+func printGrouped(t *TypeRef) string {
+	if t != nil && t.Func != nil && !t.Optional && !t.Nullable {
+		return "(" + printTypeRef(t) + ")"
+	}
+	return printTypeRef(t)
+}
+
+func printFunc(f *FuncType) string {
+	result := "()"
+	if f.Result != nil {
+		result = printTypeRef(f.Result)
+	}
+	if f.Short && len(f.Params) == 1 && f.Params[0].N == "" {
+		return printGrouped(f.Params[0].Type) + " -> " + result
+	}
+	return printFuncParams(f.Params) + " -> " + result
+}
+
+// printFuncParams renders a parameter list with its parentheses.
+func printFuncParams(params []*Param) string {
+	out := make([]string, len(params))
+	for i, p := range params {
+		out[i] = printTypeRef(p.Type)
+		if p.N != "" {
+			out[i] = p.N + ": " + out[i]
+		}
+	}
+	return "(" + strings.Join(out, ", ") + ")"
 }
 
 func quote(s string) string {
