@@ -2111,4 +2111,19 @@ type C {
 `); !strings.Contains(diags.Error(), "a function type is not a union alternative") {
 		t.Errorf("diags = %v", diags)
 	}
+
+	if diags := lowerDiags(t, `
+type Box<T> { value: T }
+type U { u: Box<(int) -> string> | Box<(string) -> int> | bool }
+`); !strings.Contains(diags.Error(), "would both be the variant Box") {
+		t.Errorf("two Box signatures are one alternative: %v", diags)
+	}
+
+	if diags := lowerDiags(t, `
+class C {}
+type Box<T> requires C<T> { value: T }
+type U { b: Box<(string) -> bool> }
+`); diags == nil {
+		t.Error("a function type satisfied a class with no instances")
+	}
 }

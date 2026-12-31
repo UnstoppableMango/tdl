@@ -88,7 +88,12 @@ func (l *lowerer) ground(id *ir.ID) bool {
 			return false
 		}
 	}
-	return true
+	for _, p := range ty.GetFunc().GetParams() {
+		if !l.ground(p.GetType()) {
+			return false
+		}
+	}
+	return ty.GetFunc().GetResult() == nil || l.ground(ty.GetFunc().GetResult())
 }
 
 // typeSize counts the constructors and parameters in a type, the measure
@@ -146,6 +151,9 @@ func (l *lowerer) satisfiesType(class, id *ir.ID, depth int) bool {
 		return false
 	}
 
+	if ty.GetFunc() != nil {
+		return false // a function type satisfies no class
+	}
 	if len(ty.GetArgs()) == 0 && l.satisfies(class, ty.GetCtor()) {
 		return true
 	}

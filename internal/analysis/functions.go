@@ -33,7 +33,9 @@ func DropFunctions(m *ir.Model, backend string) []*plugin.Diagnostic {
 			d.GetStructure().Fields = drop(name, d.GetStructure().GetFields())
 		case d.GetClass() != nil:
 			d.GetClass().Fields = drop(name, d.GetClass().GetFields())
-		case d.GetEnumeration() != nil:
+		case d.GetEnumeration() != nil && !d.GetEnumeration().GetUnion():
+			// A union's variant keeps its one field; the field holding
+			// the union is the one left out.
 			for _, v := range d.GetEnumeration().GetVariants() {
 				v.Fields = drop(name+"."+v.GetMeta().GetName(), v.GetFields())
 			}
@@ -43,7 +45,7 @@ func DropFunctions(m *ir.Model, backend string) []*plugin.Diagnostic {
 }
 
 // holdsFunction reports whether a type is a function type or names one
-// through its arguments, an alias, or a newtype.
+// through its arguments, an alias, a newtype, or a union's alternatives.
 func holdsFunction(m *ir.Model, id *ir.ID, seen map[int32]bool) bool {
 	t := m.Type(id)
 	if t == nil || seen[id.GetIndex()] {
@@ -58,6 +60,11 @@ func holdsFunction(m *ir.Model, id *ir.ID, seen map[int32]bool) bool {
 		return true
 	}
 	if n := decl.GetNewtype(); n != nil && holdsFunction(m, n.GetBase(), seen) {
+		return true
+	}
+	if e := decl.GetEnumeration(); e.GetUnion() && slices.ContainsFunc(e.GetVariants(), func(v *ir.Variant) bool {
+		return holdsFunction(m, v.GetFields()[0].GetType(), seen)
+	}) {
 		return true
 	}
 	return slices.ContainsFunc(t.GetArgs(), func(arg *ir.ID) bool { return holdsFunction(m, arg, seen) })

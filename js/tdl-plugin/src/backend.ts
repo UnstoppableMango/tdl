@@ -60,6 +60,11 @@ export interface Description {
 	 * what it wrote while the request is unchanged.
 	 */
 	nondeterministic?: boolean;
+	/**
+	 * Says the backend writes function types; the host leaves out every field
+	 * holding one for a backend that does not.
+	 */
+	functions?: boolean;
 }
 
 /** The handshake reply carrying a description. */
@@ -73,6 +78,7 @@ export function reply(desc: Description): HandshakeReply {
 			reuse: desc.reuse ?? false,
 			reverse: desc.reverse ?? false,
 			nondeterministic: desc.nondeterministic ?? false,
+			functions: desc.functions ?? false,
 		}),
 		...(desc.numbering && { numbering: desc.numbering }),
 	});

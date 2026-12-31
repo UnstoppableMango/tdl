@@ -262,6 +262,8 @@ func (l *lowerer) typeKey(id *ir.ID) (string, bool) {
 		b.WriteString(ext.GetPackage() + "." + ext.GetName())
 	case t.GetUnit() != nil:
 		b.WriteString(l.unitKey(l.model.GetUnits()[t.GetUnit().GetIndex()]))
+	case t.GetFunc() != nil:
+		return l.funcKey(t.GetFunc())
 	}
 
 	if len(t.GetArgs()) > 0 {
@@ -279,6 +281,28 @@ func (l *lowerer) typeKey(id *ir.ID) (string, bool) {
 		b.WriteString(">")
 	}
 	return b.String(), true
+}
+
+// funcKey names a function type by its parameter and result types, as
+// [lowerer.sameFunc] compares them, so parameter names are not part of it.
+func (l *lowerer) funcKey(f *ir.Func) (string, bool) {
+	keys := make([]string, 0, len(f.GetParams()))
+	for _, p := range f.GetParams() {
+		key, ok := l.typeKey(p.GetType())
+		if !ok {
+			return "", false
+		}
+		keys = append(keys, key)
+	}
+	result := "()"
+	if f.GetResult() != nil {
+		key, ok := l.typeKey(f.GetResult())
+		if !ok {
+			return "", false
+		}
+		result = key
+	}
+	return "(" + strings.Join(keys, ",") + ")->" + result, true
 }
 
 // unitKey names a unit by its base dimensions, which is how either model

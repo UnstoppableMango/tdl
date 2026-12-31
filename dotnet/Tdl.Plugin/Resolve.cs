@@ -128,6 +128,6 @@ public sealed partial class Session
 			Refusal.Types.Reason.MissingArg => $"{subject} is missing a type argument",
 			Refusal.Types.Reason.Function => $"a function type has no {Lang} type yet",
 			_ => $"type {subject} did not resolve",
-		}, pos);
+		}, pos, r?.Reason == Refusal.Types.Reason.Function ? LossCodes.Unsupported : "");
 	}
 }

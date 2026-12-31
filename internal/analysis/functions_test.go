@@ -21,11 +21,14 @@ type Service {
   get(id: string) -> string
   handlers: [Handler]
   check: Pred
+  pick: [string -> int] | string
 }
 
 enum Event {
   Changed { at: string notify: string -> () }
 }
+
+target go for shop { annotate }
 `
 
 // A backend that writes no function types gets every field holding one
@@ -47,8 +50,8 @@ func TestRequestDropsFunctionFields(t *testing.T) {
 			warned = append(warned, d.GetMessage())
 		}
 	}
-	if len(warned) != 4 {
-		t.Fatalf("warnings = %v, want one for each of get, handlers, check, and notify", warned)
+	if len(warned) != 5 {
+		t.Fatalf("warnings = %v, want one for each of get, handlers, check, pick, and notify", warned)
 	}
 	if !strings.Contains(warned[0], "Service.get holds a function type, which the go backend does not write yet") {
 		t.Errorf("warning = %s", warned[0])
@@ -61,10 +64,15 @@ func TestRequestDropsFunctionFields(t *testing.T) {
 		t.Errorf("warning on line %d, want the field's line 8", got)
 	}
 
+	// The model's TDL keeps them, so annotations carry them.
+	if items := req.GetAnalysis().GetSource().GetItems(); !strings.Contains(items[2].GetSource(), "get: (id: string) -> string") {
+		t.Errorf("source = %v, want Service with get", items[2].GetSource())
+	}
+
 	// A backend that writes them gets the model whole.
 	req, _ = analysis.Request(m, plugin.Description{Name: "go", Functions: true}, "go", "")
 	_, svc, _ = req.GetModel().FindDecl("Service")
-	if fields := req.GetModel().Decl(svc).Fields(); len(fields) != 4 {
-		t.Errorf("Service fields = %d, want 4", len(fields))
+	if fields := req.GetModel().Decl(svc).Fields(); len(fields) != 5 {
+		t.Errorf("Service fields = %d, want 5", len(fields))
 	}
 }

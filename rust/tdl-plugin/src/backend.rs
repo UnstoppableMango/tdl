@@ -50,6 +50,9 @@ pub struct Description {
     /// Says the same request may not produce the same files, so the host
     /// keeps what it wrote while the request is unchanged.
     pub nondeterministic: bool,
+    /// Says the backend writes function types; the host leaves out every
+    /// field holding one for a backend that does not.
+    pub functions: bool,
 }
 
 impl Description {
@@ -73,6 +76,7 @@ impl Description {
                 reuse: self.reuse,
                 reverse: self.reverse,
                 nondeterministic: self.nondeterministic,
+                functions: self.functions,
                 ..Default::default()
             }
             .into(),
