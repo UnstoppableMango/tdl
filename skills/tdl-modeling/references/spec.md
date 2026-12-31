@@ -442,7 +442,7 @@ Duplicates collapse, a union inside a union flattens, and an alias of a union fl
 Alternatives are compared after aliases expand, and two fields that spell the same set have the same type.
 
 An alternative is a declaration, a primitive, a collection, or an applied generic.
-A class, a unit, and a type that mentions a type parameter are not alternatives.
+A class, a unit, a function type, and a type that mentions a type parameter are not alternatives.
 A union has at least two alternatives, so `string | string` is an error.
 
 A reader takes a value's JSON type to choose its alternative, so two alternatives with the same JSON type are an error unless both carry a discriminant:
@@ -499,7 +499,7 @@ TDL describes the signature only; nothing gives a function a body.
 `T -> R` is shorthand for `(T) -> R`.
 The arrow binds looser than `|` and `?`, so `A | B -> C?` is `(A | B) -> C?`, and it associates to the right, so `A -> B -> C` is a function returning a function.
 Only a parameter list is a function of several parameters: `(A, B) -> C` takes two, and `A -> B -> C` takes one.
-A function type that is a union's alternative, an optional, or a map's key or value is parenthesized: `((Widget) -> bool)?`.
+An optional function type, and a function type as a map's key or value, is parenthesized: `((Widget) -> bool)?`.
 
 In a type or class body, `name(params) -> R` is member sugar for the field `name: (params) -> R`, and leaving out `-> R` means no result.
 It stays a field, so a target path names it as any other: `WidgetService.getWidget => ...`.
