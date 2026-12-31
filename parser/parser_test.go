@@ -964,3 +964,120 @@ func TestAUnionIsNotAClass(t *testing.T) {
 		t.Errorf("error = %s", msg)
 	}
 }
+
+// A parenthesized list followed by `->` is a function; `T -> R` is the
+// one-parameter shorthand, binding looser than `|` and `?`.
+func TestFunctions(t *testing.T) {
+	tests := []struct {
+		src    string
+		params []string // each parameter's name, "_" for an unnamed one
+		short  bool
+		result string // "" for no result
+	}{
+		{"(id: string, locale: string) -> Widget", []string{"id", "locale"}, false, "Widget"},
+		{"(Widget) -> bool", []string{"_"}, false, "bool"},
+		{"() -> Widget", nil, false, "Widget"},
+		{"(Widget) -> ()", []string{"_"}, false, ""},
+		{"(A, [B]) -> {string -> C}", []string{"_", "_"}, false, "{string -> C}"},
+		{"Widget -> bool", []string{"_"}, true, "bool"},
+		{"A -> B -> C", []string{"_"}, true, "B -> C"},
+		{"(A -> B) -> C", []string{"_"}, false, "C"},
+		{"A | B -> C?", []string{"_"}, true, "C?"},
+		{"(A)? -> B", []string{"_"}, true, "B"},
+		{"(a: A) -> B | C", []string{"a"}, false, "B | C"},
+		{"A -> () -> B", []string{"_"}, true, "() -> B"},
+		{"(type: string) -> T", []string{"type"}, false, "T"},
+		{"Option<(A) -> B>", nil, false, ""},
+		{"[(Widget) -> bool]", nil, false, ""},
+		{"{string -> ((a: A, b: B) -> C)}", nil, false, ""},
+		{"((A) -> B)?", nil, false, ""},
+		{"X | ((A) -> B)", nil, false, ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.src, func(t *testing.T) {
+			target := parse(t, "alias X = "+tt.src).Decls[0].(*ast.AliasDecl).Target
+			if got := ast.PrintTypeRef(target); got != tt.src {
+				t.Errorf("printed %s", got)
+			}
+			if want := len("alias X = " + tt.src); target.E.Offset != want {
+				t.Errorf("ends at offset %d, want %d", target.E.Offset, want)
+			}
+			f := target.Func
+			if tt.params == nil && tt.result == "" {
+				if f != nil {
+					t.Errorf("got a function, want another form")
+				}
+				return
+			}
+			if f == nil {
+				t.Fatalf("got %+v, want a function", target)
+			}
+			var names []string
+			for _, p := range f.Params {
+				n := p.N
+				if n == "" {
+					n = "_"
+				}
+				names = append(names, n)
+			}
+			if strings.Join(names, ",") != strings.Join(tt.params, ",") || f.Short != tt.short {
+				t.Errorf("params %v short %v", names, f.Short)
+			}
+			if got := ast.PrintTypeRef(f.Result); got != tt.result {
+				t.Errorf("result %q, want %q", got, tt.result)
+			}
+		})
+	}
+}
+
+func TestFunctionErrors(t *testing.T) {
+	tests := []struct {
+		src  string
+		want string
+	}{
+		{"(a: A, B) -> C", "test.tdl:1:18: parameters are all named or all unnamed"},
+		{"(A, b: B) -> C", "test.tdl:1:15: parameters are all named or all unnamed"},
+		{"(a: A)", "expected -> after a parameter list"},
+		{"(A, B)", "expected -> after a parameter list"},
+		{"()", "expected -> after a parameter list"},
+		{"(a: A) | B", "expected -> after a parameter list"},
+		{"{K -> A -> B}", "expected }"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.src, func(t *testing.T) {
+			if msg := parseErr(t, "alias X = "+tt.src); !strings.Contains(msg, tt.want) {
+				t.Errorf("error = %s", msg)
+			}
+		})
+	}
+}
+
+// `name(params) -> R` in a body is the field `name: (params) -> R`.
+func TestMemberSugar(t *testing.T) {
+	file := parse(t, `type WidgetService {
+  getWidget(id: string, locale: string) -> Widget
+  notify(w: Widget)
+  find: (query: string) -> [Widget]
+}
+
+class Store<T> {
+  get(id: string) -> T
+}`)
+
+	members := file.Decls[0].(*ast.StructDecl).Members
+	get := members[0].(*ast.Field)
+	if !get.Method || get.N != "getWidget" || len(get.Type.Func.Params) != 2 || get.Type.Func.Result.N != "Widget" {
+		t.Errorf("getWidget = %+v", get)
+	}
+	if notify := members[1].(*ast.Field); !notify.Method || notify.Type.Func.Result != nil {
+		t.Errorf("notify = %+v", notify)
+	}
+	if find := members[2].(*ast.Field); find.Method || find.Type.Func == nil {
+		t.Errorf("find = %+v", find)
+	}
+	if get := file.Decls[1].(*ast.ClassDecl).Members[0].(*ast.Field); !get.Method {
+		t.Errorf("class get = %+v", get)
+	}
+}

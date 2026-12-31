@@ -109,6 +109,12 @@ func Children(n Node) []Node {
 		add(&c, n.MapValue)
 		each(&c, n.Union)
 		add(&c, n.Paren)
+		if n.Func != nil {
+			each(&c, n.Func.Params)
+			add(&c, n.Func.Result)
+		}
+	case *Param:
+		add(&c, n.Type)
 	case *ClassRef:
 		each(&c, n.Args)
 	case *TypeArg:

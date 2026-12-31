@@ -32,6 +32,8 @@ func (k *Kind) Pos() Position          { return k.P }
 func (k *Kind) End() Position          { return k.E }
 func (t *TypeRef) Pos() Position       { return t.P }
 func (t *TypeRef) End() Position       { return t.E }
+func (p *Param) Pos() Position         { return p.P }
+func (p *Param) End() Position         { return p.E }
 func (a *TypeArg) Pos() Position       { return a.P }
 func (a *TypeArg) End() Position       { return a.E }
 func (r *ClassRef) Pos() Position      { return r.P }

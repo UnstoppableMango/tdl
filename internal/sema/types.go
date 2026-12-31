@@ -48,6 +48,10 @@ func (l *lowerer) coreType(t *ast.TypeRef) *ir.ID {
 	case t.Union != nil:
 		return l.union(t)
 
+	case t.Func != nil:
+		l.diags.add(t, "function types are not lowered yet")
+		return &ir.ID{Index: ir.Unresolved}
+
 	case t.List != nil:
 		return l.intern(&ir.Type{
 			Ctor:     l.ctor(preludeList, t),

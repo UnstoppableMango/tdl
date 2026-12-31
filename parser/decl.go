@@ -217,6 +217,11 @@ func (p *parser) parseField() *ast.Field {
 
 	f.P = p.cur.Pos
 	f.N = p.expectFieldName()
+	if p.at(lex.LPAREN) {
+		f.Method = true
+		f.Type = p.parseMember()
+		return f
+	}
 	if !p.expect(lex.COLON) {
 		p.syncMember()
 		return f
@@ -238,6 +243,20 @@ func (p *parser) parseField() *ast.Field {
 	return f
 }
 
+// parseMember parses the `(params) [ -> R ]` of member sugar, which is
+// the field's function type.
+func (p *parser) parseMember() *ast.TypeRef {
+	pos := p.cur.Pos
+	p.next() // '('
+	t := &ast.TypeRef{P: pos, Func: &ast.FuncType{Params: p.parseParams(nil)}}
+	p.expect(lex.RPAREN)
+	if p.accept(lex.ARROW) {
+		t.Func.Result = p.parseResult()
+	}
+	t.E = p.endOf(pos)
+	return t
+}
+
 // expectFieldName reads a field name, accepting a reserved keyword when a
 // colon follows it: `include: Foo` is a field, `include Foo` an include.
 func (p *parser) expectFieldName() string {
@@ -257,7 +276,7 @@ func (p *parser) syncMember() {
 		case lex.RBRACE, lex.EOF, lex.DOC, lex.INCLUDE:
 			return
 		}
-		if p.cur.Kind == lex.IDENT && p.peek.Kind == lex.COLON {
+		if p.cur.Kind == lex.IDENT && (p.peek.Kind == lex.COLON || p.peek.Kind == lex.LPAREN) {
 			return
 		}
 		p.next()

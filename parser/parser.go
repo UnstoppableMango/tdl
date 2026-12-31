@@ -31,6 +31,9 @@ type parser struct {
 	peek     lex.Token
 	prev     ast.Position // just past the last token consumed
 	errs     ErrorList
+
+	// lists holds the parameter lists read, which only an arrow may follow.
+	lists map[*ast.TypeRef]bool
 }
 
 func newParser(filename, src string) *parser {
@@ -337,9 +340,128 @@ func (p *parser) parseKind() *ast.Kind {
 	return k
 }
 
-// parseTypeRef parses `TypeRef = Alternative { "|" Alternative } [ "|" "null" ]`.
+// parseTypeRef parses `TypeRef = UnionType [ "->" Result ]`.
 func (p *parser) parseTypeRef() *ast.TypeRef {
-	return p.parseAlternatives(p.parseCoreType())
+	return p.parseArrow(p.parseCoreType())
+}
+
+// parseUnionType parses a type reference that an arrow may not follow, as
+// a map's key and value are.
+func (p *parser) parseUnionType() *ast.TypeRef {
+	t := p.parseAlternatives(p.parseCoreType())
+	if p.lists[t] {
+		p.errs.add(t.P, "expected -> after a parameter list")
+	}
+	return t
+}
+
+// parseArrow reads what follows a core type: its alternatives, then any
+// arrow. A parameter list or a parenthesized type before the arrow is the
+// function's parameters; anything else is the one parameter of `T -> R`.
+func (p *parser) parseArrow(core *ast.TypeRef) *ast.TypeRef {
+	t := p.parseAlternatives(core)
+	if !p.at(lex.ARROW) {
+		if p.lists[t] {
+			p.errs.add(p.cur.Pos, "expected -> after a parameter list, got %s", p.cur.Kind)
+		}
+		return t
+	}
+	p.next()
+
+	f := &ast.TypeRef{P: t.P, Func: &ast.FuncType{}}
+	switch {
+	case p.lists[t]:
+		f.Func.Params = t.Func.Params
+	case t.Paren != nil && !t.Optional && !t.Nullable:
+		f.Func.Params = []*ast.Param{{P: t.Paren.P, E: t.Paren.E, Type: t.Paren}}
+	default:
+		f.Func.Short = true
+		f.Func.Params = []*ast.Param{{P: t.P, E: t.E, Type: t}}
+	}
+	f.Func.Result = p.parseResult()
+	f.E = p.endOf(f.P)
+	return f
+}
+
+// parseResult parses a function's result, where `()` is no result.
+func (p *parser) parseResult() *ast.TypeRef {
+	if !p.at(lex.LPAREN) || p.peek.Kind != lex.RPAREN {
+		return p.parseTypeRef()
+	}
+	pos := p.cur.Pos
+	p.next()
+	p.next()
+	if !p.at(lex.ARROW) {
+		return nil
+	}
+	return p.parseArrow(p.list(pos, nil))
+}
+
+// parseParenType parses what follows `(`: a parenthesized type, or a
+// parameter list, which only an arrow may follow. params are the ones
+// already read.
+func (p *parser) parseParenType(pos ast.Position, params []*ast.Param) *ast.TypeRef {
+	params = p.parseParams(params)
+	p.expect(lex.RPAREN)
+	if len(params) == 1 && params[0].N == "" {
+		return &ast.TypeRef{P: pos, E: p.endOf(pos), Paren: params[0].Type}
+	}
+	return p.list(pos, params)
+}
+
+// list records a parameter list that an arrow must follow.
+func (p *parser) list(pos ast.Position, params []*ast.Param) *ast.TypeRef {
+	t := &ast.TypeRef{P: pos, E: p.endOf(pos), Func: &ast.FuncType{Params: params}}
+	if p.lists == nil {
+		p.lists = map[*ast.TypeRef]bool{}
+	}
+	p.lists[t] = true
+	return t
+}
+
+// parseParams parses `[ Param { "," Param } ]` up to the closing `)`,
+// after the params already read.
+func (p *parser) parseParams(params []*ast.Param) []*ast.Param {
+	if len(params) == 0 && p.at(lex.RPAREN) {
+		return nil
+	}
+	if len(params) > 0 && !p.accept(lex.COMMA) {
+		return params
+	}
+	for {
+		params = p.addParam(params, p.parseParam())
+		if !p.accept(lex.COMMA) {
+			return params
+		}
+	}
+}
+
+// parseParam parses `Param = [ Name ":" ] TypeRef`.
+func (p *parser) parseParam() *ast.Param {
+	param := &ast.Param{P: p.cur.Pos}
+	if p.atParamName() {
+		param.N = p.cur.Text
+		p.next()
+		p.next()
+	}
+	param.Type = p.parseTypeRef()
+	param.E = p.endOf(param.P)
+	return param
+}
+
+// atParamName reports whether a parameter's name and colon come next. A
+// keyword names a parameter as it names a field.
+func (p *parser) atParamName() bool {
+	return (p.at(lex.IDENT) || lex.IsKeyword(p.cur.Text)) && p.peek.Kind == lex.COLON
+}
+
+// addParam appends param, reporting it when it is named and the first
+// parameter is not, or the other way round.
+func (p *parser) addParam(params []*ast.Param, param *ast.Param) []*ast.Param {
+	if len(params) > 0 && (params[0].N == "") != (param.N == "") {
+		p.errs.add(param.P, "parameters are all named or all unnamed")
+	}
+	return append(params, param)
 }
 
 // parseAlternatives reads what follows a core type: its `?`, then any
@@ -358,6 +480,12 @@ func (p *parser) parseAlternatives(first *ast.TypeRef) *ast.TypeRef {
 			continue
 		}
 		alts = append(alts, p.parseOptional(p.parseCoreType()))
+	}
+	for _, alt := range alts {
+		if p.lists[alt] && (len(alts) > 1 || alt.Optional || nullable) {
+			p.errs.add(alt.P, "expected -> after a parameter list")
+			delete(p.lists, alt)
+		}
 	}
 
 	t := first
@@ -397,7 +525,7 @@ func (p *parser) rejectOptionalAlternative(union *ast.TypeRef, nullable bool) {
 	}
 }
 
-// parseCoreType parses the list, set, map, parenthesized, and named forms. Bracket sugar
+// parseCoreType parses the list, set, map, parenthesized, parameter list, and named forms. Bracket sugar
 // is recorded as written; lowering resolves it.
 func (p *parser) parseCoreType() *ast.TypeRef {
 	pos := p.cur.Pos
@@ -409,10 +537,7 @@ func (p *parser) parseCoreType() *ast.TypeRef {
 		return &ast.TypeRef{P: pos, E: p.endOf(pos)}
 
 	case p.accept(lex.LPAREN):
-		t := &ast.TypeRef{P: pos, Paren: p.parseTypeRef()}
-		p.expect(lex.RPAREN)
-		t.E = p.endOf(pos)
-		return t
+		return p.parseParenType(pos, nil)
 
 	case p.accept(lex.LBRACK):
 		t := &ast.TypeRef{P: pos, List: p.parseTypeRef()}
@@ -421,10 +546,10 @@ func (p *parser) parseCoreType() *ast.TypeRef {
 		return t
 
 	case p.accept(lex.LBRACE):
-		inner := p.parseTypeRef()
+		inner := p.parseUnionType()
 		t := &ast.TypeRef{P: pos}
 		if p.accept(lex.ARROW) {
-			t.MapKey, t.MapValue = inner, p.parseTypeRef()
+			t.MapKey, t.MapValue = inner, p.parseUnionType()
 		} else {
 			t.Set = inner
 		}

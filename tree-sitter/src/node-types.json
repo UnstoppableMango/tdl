@@ -348,6 +348,10 @@
           "named": true
         },
         {
+          "type": "identifier",
+          "named": true
+        },
+        {
           "type": "int_lit",
           "named": true
         },
@@ -357,6 +361,10 @@
         },
         {
           "type": "name",
+          "named": true
+        },
+        {
+          "type": "params",
           "named": true
         },
         {
@@ -694,15 +702,34 @@
     }
   },
   {
-    "type": "paren_type",
+    "type": "param",
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {
+          "type": "name",
+          "named": true
+        },
+        {
           "type": "type_ref",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "params",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "param",
           "named": true
         }
       ]
@@ -786,7 +813,7 @@
       "required": true,
       "types": [
         {
-          "type": "type_ref",
+          "type": "union_type",
           "named": true
         }
       ]
@@ -939,6 +966,25 @@
       "required": true,
       "types": [
         {
+          "type": "type_ref",
+          "named": true
+        },
+        {
+          "type": "union_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "union_type",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
           "type": "list_type",
           "named": true
         },
@@ -947,7 +993,7 @@
           "named": true
         },
         {
-          "type": "paren_type",
+          "type": "params",
           "named": true
         },
         {

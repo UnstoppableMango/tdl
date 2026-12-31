@@ -80,6 +80,7 @@ type Member interface {
 type Field struct {
 	DeclHead
 	Owned       bool // composition rather than reference
+	Method      bool // written `name(params) -> R`, sugar for `name: (params) -> R`
 	Type        *TypeRef
 	Constraints []*Constraint
 	Default     *Literal

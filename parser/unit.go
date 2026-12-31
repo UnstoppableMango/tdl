@@ -108,19 +108,29 @@ func (p *parser) parseTypeArg() *ast.TypeArg {
 // parseGroupArg parses an argument that opens with `(`, which groups a
 // type or a unit. What the group holds decides: a unit expression or a
 // lone name is a unit, as `(kg*m)` and `(kg)` are, unless a `?` or `|`
-// follows the group; anything else is a type.
+// follows the group; anything else is a type. A parameter list makes a
+// function type.
 func (p *parser) parseGroupArg(arg *ast.TypeArg) *ast.TypeArg {
 	pos := p.cur.Pos
 	p.next() // '('
+	if p.at(lex.RPAREN) || p.atParamName() {
+		arg.Type = p.parseArrow(p.parseParenType(pos, nil))
+		return arg
+	}
 	inner := p.parseTypeArg()
+	if p.at(lex.COMMA) && inner.Type != nil {
+		param := &ast.Param{P: inner.P, E: inner.E, Type: inner.Type}
+		arg.Type = p.parseArrow(p.parseParenType(pos, []*ast.Param{param}))
+		return arg
+	}
 	p.expect(lex.RPAREN)
 
 	unit := inner.Unit
-	if unit == nil && plainName(inner.Type) && !p.at(lex.QUESTION) && !p.at(lex.PIPE) {
+	if unit == nil && plainName(inner.Type) && !p.at(lex.QUESTION) && !p.at(lex.PIPE) && !p.at(lex.ARROW) {
 		unit = &ast.UnitExpr{P: inner.P, E: inner.E, Terms: []*ast.UnitTerm{{P: inner.P, E: inner.E, N: inner.Type.N, Exp: 1}}}
 	}
 	if unit == nil {
-		arg.Type = p.parseAlternatives(&ast.TypeRef{P: pos, E: p.endOf(pos), Paren: inner.Type})
+		arg.Type = p.parseArrow(&ast.TypeRef{P: pos, E: p.endOf(pos), Paren: inner.Type})
 		return arg
 	}
 

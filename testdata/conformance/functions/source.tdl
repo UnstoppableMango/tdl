@@ -1,0 +1,22 @@
+package example.functions
+
+type Widget {
+  id: string
+}
+
+alias Handler = (req: Widget) -> Widget
+alias Curried = string -> string -> Widget
+
+type WidgetService {
+  getWidget(id: string, locale: string) -> Widget
+  notify(w: Widget)
+  find: (query: string, limit: int) -> [Widget]
+  onChange: Widget -> ()
+  filters: [(Widget) -> bool]
+  fallback: ((string) -> Widget)?
+  handler: Handler
+}
+
+class Store<T> {
+  get(id: string) -> T?
+}

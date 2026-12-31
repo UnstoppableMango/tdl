@@ -236,11 +236,11 @@ func (l *lowerer) edges(file *ast.File, name string, finite map[string]bool) []e
 	return out
 }
 
-// wrapped reports whether a type reference is a collection or an optional,
+// wrapped reports whether a type reference is a collection, a function, or an optional,
 // as sugar or spelled out. `List<T>` names what `[T]` lowers to, so the two
 // wrap alike.
 func wrapped(t *ast.TypeRef) bool {
-	return t.List != nil || t.Set != nil || t.MapKey != nil || t.Optional || t.Nullable || spelledWrapper(t)
+	return t.List != nil || t.Set != nil || t.MapKey != nil || t.Func != nil || t.Optional || t.Nullable || spelledWrapper(t)
 }
 
 // spelledWrapper reports whether a type reference names, with its
@@ -282,6 +282,15 @@ func reachedNames(t *ast.TypeRef, throughWrappers bool) []string {
 			return nil
 		}
 		return append(reachedNames(t.MapKey, throughWrappers), reachedNames(t.MapValue, throughWrappers)...)
+	case t.Func != nil:
+		if !throughWrappers {
+			return nil
+		}
+		var names []string
+		for _, p := range t.Func.Params {
+			names = append(names, reachedNames(p.Type, throughWrappers)...)
+		}
+		return append(names, reachedNames(t.Func.Result, throughWrappers)...)
 	case t.Paren != nil:
 		if !throughWrappers && wrapped(t.Paren) {
 			return nil
