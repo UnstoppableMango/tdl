@@ -22,7 +22,16 @@ _Avoid_: option, annotation, metadata
 **Convention**:
 A named set of facts a group of targets agree on, about an encoding or an API style rather than the domain, written once for every target that follows it: the **wire convention**, Google's resource names.
 A fact that every target must agree on only because they share an encoding belongs to a convention, not the model.
+It is written in a `convention` block, which every target that follows the convention reads.
 _Avoid_: profile, shared target, standard
+
+**Project block**:
+A target block that names no package, so it applies to every package in the project; a block for one package wins over it.
+_Avoid_: global block, default block, profile
+
+**Sequence**:
+A directive argument written `n..` that counts along the entry's list of paths: the first path receives `n`, the next `n+1`.
+_Avoid_: range, auto-numbering
 
 ### Plugin protocol
 
