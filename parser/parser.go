@@ -32,8 +32,8 @@ type parser struct {
 	prev     ast.Position // just past the last token consumed
 	errs     ErrorList
 
-	// lists holds the parameter lists read, which only an arrow may follow.
-	lists map[*ast.TypeRef]bool
+	// paramLists holds the parameter lists read, which only an arrow may follow.
+	paramLists map[*ast.TypeRef]bool
 }
 
 func newParser(filename, src string) *parser {
@@ -349,7 +349,7 @@ func (p *parser) parseTypeRef() *ast.TypeRef {
 // a map's key and value are.
 func (p *parser) parseUnionType() *ast.TypeRef {
 	t := p.parseAlternatives(p.parseCoreType())
-	if p.lists[t] {
+	if p.paramLists[t] {
 		p.errs.add(t.P, "expected -> after a parameter list")
 	}
 	return t
@@ -361,7 +361,7 @@ func (p *parser) parseUnionType() *ast.TypeRef {
 func (p *parser) parseArrow(core *ast.TypeRef) *ast.TypeRef {
 	t := p.parseAlternatives(core)
 	if !p.at(lex.ARROW) {
-		if p.lists[t] {
+		if p.paramLists[t] {
 			p.errs.add(p.cur.Pos, "expected -> after a parameter list, got %s", p.cur.Kind)
 		}
 		return t
@@ -370,7 +370,7 @@ func (p *parser) parseArrow(core *ast.TypeRef) *ast.TypeRef {
 
 	f := &ast.TypeRef{P: t.P, Func: &ast.FuncType{}}
 	switch {
-	case p.lists[t]:
+	case p.paramLists[t]:
 		f.Func.Params = t.Func.Params
 	case t.Paren != nil && !t.Optional && !t.Nullable:
 		f.Func.Params = []*ast.Param{{P: t.Paren.P, E: t.Paren.E, Type: t.Paren}}
@@ -394,7 +394,7 @@ func (p *parser) parseResult() *ast.TypeRef {
 	if !p.at(lex.ARROW) {
 		return nil
 	}
-	return p.parseArrow(p.list(pos, nil))
+	return p.parseArrow(p.paramList(pos, nil))
 }
 
 // parseParenType parses what follows `(`: a parenthesized type, or a
@@ -406,16 +406,16 @@ func (p *parser) parseParenType(pos ast.Position, params []*ast.Param) *ast.Type
 	if len(params) == 1 && params[0].N == "" {
 		return &ast.TypeRef{P: pos, E: p.endOf(pos), Paren: params[0].Type}
 	}
-	return p.list(pos, params)
+	return p.paramList(pos, params)
 }
 
-// list records a parameter list that an arrow must follow.
-func (p *parser) list(pos ast.Position, params []*ast.Param) *ast.TypeRef {
+// paramList records a parameter list that an arrow must follow.
+func (p *parser) paramList(pos ast.Position, params []*ast.Param) *ast.TypeRef {
 	t := &ast.TypeRef{P: pos, E: p.endOf(pos), Func: &ast.FuncType{Params: params}}
-	if p.lists == nil {
-		p.lists = map[*ast.TypeRef]bool{}
+	if p.paramLists == nil {
+		p.paramLists = map[*ast.TypeRef]bool{}
 	}
-	p.lists[t] = true
+	p.paramLists[t] = true
 	return t
 }
 
@@ -482,9 +482,9 @@ func (p *parser) parseAlternatives(first *ast.TypeRef) *ast.TypeRef {
 		alts = append(alts, p.parseOptional(p.parseCoreType()))
 	}
 	for _, alt := range alts {
-		if p.lists[alt] && (len(alts) > 1 || alt.Optional || nullable) {
+		if p.paramLists[alt] && (len(alts) > 1 || alt.Optional || nullable) {
 			p.errs.add(alt.P, "expected -> after a parameter list")
-			delete(p.lists, alt)
+			delete(p.paramLists, alt)
 		}
 	}
 
