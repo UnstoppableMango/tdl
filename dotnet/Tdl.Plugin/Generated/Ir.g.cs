@@ -146,13 +146,19 @@ namespace Tdl.Ir.V1 {
             "LnRkbC5pci52MS5Qb3NpdGlvblIIcG9zaXRpb24ifQoES2luZBInCgRhdG9t",
             "GAEgASgOMhMudGRsLmlyLnYxLktpbmRBdG9tUgRhdG9tEiUKBXBhcmVuGAIg",
             "ASgLMg8udGRsLmlyLnYxLktpbmRSBXBhcmVuEiUKBWFycm93GAMgASgLMg8u",
-            "dGRsLmlyLnYxLktpbmRSBWFycm93IqICCgRUeXBlEiEKBGN0b3IYASABKAsy",
+            "dGRsLmlyLnYxLktpbmRSBWFycm93IscCCgRUeXBlEiEKBGN0b3IYASABKAsy",
             "DS50ZGwuaXIudjEuSURSBGN0b3ISIQoEYXJncxgCIAMoCzINLnRkbC5pci52",
             "MS5JRFIEYXJncxIuCgV3cm90ZRgDIAEoDjIYLnRkbC5pci52MS5TeW50YWN0",
             "aWNGb3JtUgV3cm90ZRIvCghwb3NpdGlvbhgEIAEoCzITLnRkbC5pci52MS5Q",
             "b3NpdGlvblIIcG9zaXRpb24SKQoFcGFyYW0YBSABKAsyEy50ZGwuaXIudjEu",
             "UGFyYW1SZWZSBXBhcmFtEiUKBmV4dGVybhgGIAEoCzINLnRkbC5pci52MS5J",
-            "RFIGZXh0ZXJuEiEKBHVuaXQYByABKAsyDS50ZGwuaXIudjEuSURSBHVuaXQi",
+            "RFIGZXh0ZXJuEiEKBHVuaXQYByABKAsyDS50ZGwuaXIudjEuSURSBHVuaXQS",
+            "IwoEZnVuYxgIIAEoCzIPLnRkbC5pci52MS5GdW5jUgRmdW5jIlsKBEZ1bmMS",
+            "LAoGcGFyYW1zGAEgAygLMhQudGRsLmlyLnYxLkZ1bmNQYXJhbVIGcGFyYW1z",
+            "EiUKBnJlc3VsdBgCIAEoCzINLnRkbC5pci52MS5JRFIGcmVzdWx0IokBCglG",
+            "dW5jUGFyYW0SIwoEbWV0YRgBIAEoCzIPLnRkbC5pci52MS5NZXRhUgRtZXRh",
+            "EiEKBHR5cGUYAiABKAsyDS50ZGwuaXIudjEuSURSBHR5cGUSNAoKZGlyZWN0",
+            "aXZlcxgDIAMoCzIULnRkbC5pci52MS5EaXJlY3RpdmVSCmRpcmVjdGl2ZXMi",
             "WQoIUGFyYW1SZWYSEgoEbmFtZRgBIAEoCVIEbmFtZRIUCgVpbmRleBgCIAEo",
             "BVIFaW5kZXgSIwoFb3duZXIYAyABKAsyDS50ZGwuaXIudjEuSURSBW93bmVy",
             "KucBCgtMaXRlcmFsS2luZBIcChhMSVRFUkFMX0tJTkRfVU5TUEVDSUZJRUQQ",
@@ -164,16 +170,16 @@ namespace Tdl.Ir.V1 {
             "SUZJRUQQABIWChJTVFJVQ1RfS0lORF9FTlRJVFkQARIVChFTVFJVQ1RfS0lO",
             "RF9WQUxVRRACEhUKEVNUUlVDVF9LSU5EX01JWElOEAMqTQoIS2luZEF0b20S",
             "GQoVS0lORF9BVE9NX1VOU1BFQ0lGSUVEEAASEgoOS0lORF9BVE9NX1RZUEUQ",
-            "ARISCg5LSU5EX0FUT01fVU5JVBACKu4BCg1TeW50YWN0aWNGb3JtEh4KGlNZ",
+            "ARISCg5LSU5EX0FUT01fVU5JVBACKosCCg1TeW50YWN0aWNGb3JtEh4KGlNZ",
             "TlRBQ1RJQ19GT1JNX1VOU1BFQ0lGSUVEEAASGAoUU1lOVEFDVElDX0ZPUk1f",
             "TkFNRUQQARIbChdTWU5UQUNUSUNfRk9STV9CUkFDS0VUUxACEhkKFVNZTlRB",
             "Q1RJQ19GT1JNX0JSQUNFUxADEhgKFFNZTlRBQ1RJQ19GT1JNX0FSUk9XEAQS",
             "GwoXU1lOVEFDVElDX0ZPUk1fUVVFU1RJT04QBRIaChZTWU5UQUNUSUNfRk9S",
-            "TV9PUl9OVUxMEAYSGAoUU1lOVEFDVElDX0ZPUk1fVU5JT04QB0KKAQoNY29t",
-            "LnRkbC5pci52MUIHSXJQcm90b1oiZ2l0aHViLmNvbS91bnN0b3BwYWJsZW1h",
-            "bmdvL3RkbC9pcqICA1RJWKoCCVRkbC5Jci5WMcoCCVRkbFxJclxWMeICFVRk",
-            "bFxJclxWMVxHUEJNZXRhZGF0YeoCC1RkbDo6SXI6OlYxkgMHCALSPgIQAWII",
-            "ZWRpdGlvbnNw6Qc="));
+            "TV9PUl9OVUxMEAYSGAoUU1lOVEFDVElDX0ZPUk1fVU5JT04QBxIbChdTWU5U",
+            "QUNUSUNfRk9STV9GVU5DVElPThAIQooBCg1jb20udGRsLmlyLnYxQgdJclBy",
+            "b3RvWiJnaXRodWIuY29tL3Vuc3RvcHBhYmxlbWFuZ28vdGRsL2lyogIDVElY",
+            "qgIJVGRsLklyLlYxygIJVGRsXElyXFYx4gIVVGRsXElyXFYxXEdQQk1ldGFk",
+            "YXRh6gILVGRsOjpJcjo6VjGSAwcIAtI+AhABYghlZGl0aW9uc3DpBw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Tdl.Ir.V1.LiteralKind), typeof(global::Tdl.Ir.V1.StructKind), typeof(global::Tdl.Ir.V1.KindAtom), typeof(global::Tdl.Ir.V1.SyntacticForm), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -209,7 +215,9 @@ namespace Tdl.Ir.V1 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Field), global::Tdl.Ir.V1.Field.Parser, new[]{ "Meta", "Type", "Owned", "Constraints", "DefaultValue", "Directives", "IncludedFrom" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Param), global::Tdl.Ir.V1.Param.Parser, new[]{ "Name", "Kind", "Position" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Kind), global::Tdl.Ir.V1.Kind.Parser, new[]{ "Atom", "Paren", "Arrow" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Type), global::Tdl.Ir.V1.Type.Parser, new[]{ "Ctor", "Args", "Wrote", "Position", "Param", "Extern", "Unit" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Type), global::Tdl.Ir.V1.Type.Parser, new[]{ "Ctor", "Args", "Wrote", "Position", "Param", "Extern", "Unit", "Func" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.Func), global::Tdl.Ir.V1.Func.Parser, new[]{ "Params", "Result" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.FuncParam), global::Tdl.Ir.V1.FuncParam.Parser, new[]{ "Meta", "Type", "Directives" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Tdl.Ir.V1.ParamRef), global::Tdl.Ir.V1.ParamRef.Parser, new[]{ "Name", "Index", "Owner" }, null, null, null, null)
           }));
     }
@@ -302,6 +310,10 @@ namespace Tdl.Ir.V1 {
     /// A | B
     /// </summary>
     [pbr::OriginalName("SYNTACTIC_FORM_UNION")] Union = 7,
+    /// <summary>
+    /// (A) -> B, A -> B, or member sugar
+    /// </summary>
+    [pbr::OriginalName("SYNTACTIC_FORM_FUNCTION")] Function = 8,
   }
 
   #endregion
@@ -10649,6 +10661,7 @@ namespace Tdl.Ir.V1 {
       param_ = other.param_ != null ? other.param_.Clone() : null;
       extern_ = other.extern_ != null ? other.extern_.Clone() : null;
       unit_ = other.unit_ != null ? other.unit_.Clone() : null;
+      func_ = other.func_ != null ? other.func_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -10662,7 +10675,7 @@ namespace Tdl.Ir.V1 {
     public const int CtorFieldNumber = 1;
     private global::Tdl.Ir.V1.ID ctor_;
     /// <summary>
-    /// indexes Model.decls; unset when param or extern is set
+    /// indexes Model.decls; unset when param, extern, unit, or func is set
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -10756,6 +10769,21 @@ namespace Tdl.Ir.V1 {
       }
     }
 
+    /// <summary>Field number for the "func" field.</summary>
+    public const int FuncFieldNumber = 8;
+    private global::Tdl.Ir.V1.Func func_;
+    /// <summary>
+    /// set instead of ctor for a function type
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Tdl.Ir.V1.Func Func {
+      get { return func_; }
+      set {
+        func_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -10778,6 +10806,7 @@ namespace Tdl.Ir.V1 {
       if (!object.Equals(Param, other.Param)) return false;
       if (!object.Equals(Extern, other.Extern)) return false;
       if (!object.Equals(Unit, other.Unit)) return false;
+      if (!object.Equals(Func, other.Func)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -10792,6 +10821,7 @@ namespace Tdl.Ir.V1 {
       if (param_ != null) hash ^= Param.GetHashCode();
       if (extern_ != null) hash ^= Extern.GetHashCode();
       if (unit_ != null) hash ^= Unit.GetHashCode();
+      if (func_ != null) hash ^= Func.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -10835,6 +10865,10 @@ namespace Tdl.Ir.V1 {
         output.WriteRawTag(58);
         output.WriteMessage(Unit);
       }
+      if (func_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Func);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -10870,6 +10904,10 @@ namespace Tdl.Ir.V1 {
         output.WriteRawTag(58);
         output.WriteMessage(Unit);
       }
+      if (func_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Func);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -10898,6 +10936,9 @@ namespace Tdl.Ir.V1 {
       }
       if (unit_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Unit);
+      }
+      if (func_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Func);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -10944,6 +10985,12 @@ namespace Tdl.Ir.V1 {
           Unit = new global::Tdl.Ir.V1.ID();
         }
         Unit.MergeFrom(other.Unit);
+      }
+      if (other.func_ != null) {
+        if (func_ == null) {
+          Func = new global::Tdl.Ir.V1.Func();
+        }
+        Func.MergeFrom(other.Func);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -11005,6 +11052,13 @@ namespace Tdl.Ir.V1 {
               Unit = new global::Tdl.Ir.V1.ID();
             }
             input.ReadMessage(Unit);
+            break;
+          }
+          case 66: {
+            if (func_ == null) {
+              Func = new global::Tdl.Ir.V1.Func();
+            }
+            input.ReadMessage(Func);
             break;
           }
         }
@@ -11069,6 +11123,540 @@ namespace Tdl.Ir.V1 {
             input.ReadMessage(Unit);
             break;
           }
+          case 66: {
+            if (func_ == null) {
+              Func = new global::Tdl.Ir.V1.Func();
+            }
+            input.ReadMessage(Func);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Func is a function type: its parameters and its result.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class Func : pb::IMessage<Func>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<Func> _parser = new pb::MessageParser<Func>(() => new Func());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<Func> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Tdl.Ir.V1.IrReflection.Descriptor.MessageTypes[33]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Func() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Func(Func other) : this() {
+      params_ = other.params_.Clone();
+      result_ = other.result_ != null ? other.result_.Clone() : null;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Func Clone() {
+      return new Func(this);
+    }
+
+    /// <summary>Field number for the "params" field.</summary>
+    public const int ParamsFieldNumber = 1;
+    private static readonly pb::FieldCodec<global::Tdl.Ir.V1.FuncParam> _repeated_params_codec
+        = pb::FieldCodec.ForMessage(10, global::Tdl.Ir.V1.FuncParam.Parser);
+    private readonly pbc::RepeatedField<global::Tdl.Ir.V1.FuncParam> params_ = new pbc::RepeatedField<global::Tdl.Ir.V1.FuncParam>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Tdl.Ir.V1.FuncParam> Params {
+      get { return params_; }
+    }
+
+    /// <summary>Field number for the "result" field.</summary>
+    public const int ResultFieldNumber = 2;
+    private global::Tdl.Ir.V1.ID result_;
+    /// <summary>
+    /// indexes Model.types; unset for no result
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Tdl.Ir.V1.ID Result {
+      get { return result_; }
+      set {
+        result_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as Func);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(Func other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if(!params_.Equals(other.params_)) return false;
+      if (!object.Equals(Result, other.Result)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      hash ^= params_.GetHashCode();
+      if (result_ != null) hash ^= Result.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      params_.WriteTo(output, _repeated_params_codec);
+      if (result_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Result);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      params_.WriteTo(ref output, _repeated_params_codec);
+      if (result_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Result);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      size += params_.CalculateSize(_repeated_params_codec);
+      if (result_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Result);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(Func other) {
+      if (other == null) {
+        return;
+      }
+      params_.Add(other.params_);
+      if (other.result_ != null) {
+        if (result_ == null) {
+          Result = new global::Tdl.Ir.V1.ID();
+        }
+        Result.MergeFrom(other.Result);
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            params_.AddEntriesFrom(input, _repeated_params_codec);
+            break;
+          }
+          case 18: {
+            if (result_ == null) {
+              Result = new global::Tdl.Ir.V1.ID();
+            }
+            input.ReadMessage(Result);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            params_.AddEntriesFrom(ref input, _repeated_params_codec);
+            break;
+          }
+          case 18: {
+            if (result_ == null) {
+              Result = new global::Tdl.Ir.V1.ID();
+            }
+            input.ReadMessage(Result);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// FuncParam is one parameter of a function type.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class FuncParam : pb::IMessage<FuncParam>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<FuncParam> _parser = new pb::MessageParser<FuncParam>(() => new FuncParam());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<FuncParam> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Tdl.Ir.V1.IrReflection.Descriptor.MessageTypes[34]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FuncParam() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FuncParam(FuncParam other) : this() {
+      meta_ = other.meta_ != null ? other.meta_.Clone() : null;
+      type_ = other.type_ != null ? other.type_.Clone() : null;
+      directives_ = other.directives_.Clone();
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public FuncParam Clone() {
+      return new FuncParam(this);
+    }
+
+    /// <summary>Field number for the "meta" field.</summary>
+    public const int MetaFieldNumber = 1;
+    private global::Tdl.Ir.V1.Meta meta_;
+    /// <summary>
+    /// name is empty for an unnamed parameter
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Tdl.Ir.V1.Meta Meta {
+      get { return meta_; }
+      set {
+        meta_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "type" field.</summary>
+    public const int TypeFieldNumber = 2;
+    private global::Tdl.Ir.V1.ID type_;
+    /// <summary>
+    /// indexes Model.types
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Tdl.Ir.V1.ID Type {
+      get { return type_; }
+      set {
+        type_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "directives" field.</summary>
+    public const int DirectivesFieldNumber = 3;
+    private static readonly pb::FieldCodec<global::Tdl.Ir.V1.Directive> _repeated_directives_codec
+        = pb::FieldCodec.ForMessage(26, global::Tdl.Ir.V1.Directive.Parser);
+    private readonly pbc::RepeatedField<global::Tdl.Ir.V1.Directive> directives_ = new pbc::RepeatedField<global::Tdl.Ir.V1.Directive>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Tdl.Ir.V1.Directive> Directives {
+      get { return directives_; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as FuncParam);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(FuncParam other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!object.Equals(Meta, other.Meta)) return false;
+      if (!object.Equals(Type, other.Type)) return false;
+      if(!directives_.Equals(other.directives_)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (meta_ != null) hash ^= Meta.GetHashCode();
+      if (type_ != null) hash ^= Type.GetHashCode();
+      hash ^= directives_.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (meta_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Meta);
+      }
+      if (type_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Type);
+      }
+      directives_.WriteTo(output, _repeated_directives_codec);
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (meta_ != null) {
+        output.WriteRawTag(10);
+        output.WriteMessage(Meta);
+      }
+      if (type_ != null) {
+        output.WriteRawTag(18);
+        output.WriteMessage(Type);
+      }
+      directives_.WriteTo(ref output, _repeated_directives_codec);
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (meta_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Meta);
+      }
+      if (type_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Type);
+      }
+      size += directives_.CalculateSize(_repeated_directives_codec);
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(FuncParam other) {
+      if (other == null) {
+        return;
+      }
+      if (other.meta_ != null) {
+        if (meta_ == null) {
+          Meta = new global::Tdl.Ir.V1.Meta();
+        }
+        Meta.MergeFrom(other.Meta);
+      }
+      if (other.type_ != null) {
+        if (type_ == null) {
+          Type = new global::Tdl.Ir.V1.ID();
+        }
+        Type.MergeFrom(other.Type);
+      }
+      directives_.Add(other.directives_);
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            if (meta_ == null) {
+              Meta = new global::Tdl.Ir.V1.Meta();
+            }
+            input.ReadMessage(Meta);
+            break;
+          }
+          case 18: {
+            if (type_ == null) {
+              Type = new global::Tdl.Ir.V1.ID();
+            }
+            input.ReadMessage(Type);
+            break;
+          }
+          case 26: {
+            directives_.AddEntriesFrom(input, _repeated_directives_codec);
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            if (meta_ == null) {
+              Meta = new global::Tdl.Ir.V1.Meta();
+            }
+            input.ReadMessage(Meta);
+            break;
+          }
+          case 18: {
+            if (type_ == null) {
+              Type = new global::Tdl.Ir.V1.ID();
+            }
+            input.ReadMessage(Type);
+            break;
+          }
+          case 26: {
+            directives_.AddEntriesFrom(ref input, _repeated_directives_codec);
+            break;
+          }
         }
       }
     }
@@ -11097,7 +11685,7 @@ namespace Tdl.Ir.V1 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Tdl.Ir.V1.IrReflection.Descriptor.MessageTypes[33]; }
+      get { return global::Tdl.Ir.V1.IrReflection.Descriptor.MessageTypes[35]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

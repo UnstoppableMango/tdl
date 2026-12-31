@@ -101,6 +101,9 @@ func (l *lowerer) sameType(got, want *ir.ID) bool {
 	if ta.GetParam() != nil {
 		return false
 	}
+	if fa, fb := ta.GetFunc(), tb.GetFunc(); fa != nil || fb != nil {
+		return l.sameFunc(fa, fb)
+	}
 
 	switch {
 	case ta.GetCtor() != nil || tb.GetCtor() != nil:
@@ -126,6 +129,21 @@ func (l *lowerer) sameType(got, want *ir.ID) bool {
 	return true
 }
 
+// sameFunc compares two function types by their parameters' types and
+// their results. Parameter names take no part.
+func (l *lowerer) sameFunc(got, want *ir.Func) bool {
+	if got == nil || want == nil || len(got.GetParams()) != len(want.GetParams()) ||
+		(got.GetResult() == nil) != (want.GetResult() == nil) {
+		return false
+	}
+	for i, p := range got.GetParams() {
+		if !l.sameType(p.GetType(), want.GetParams()[i].GetType()) {
+			return false
+		}
+	}
+	return got.GetResult() == nil || l.sameType(got.GetResult(), want.GetResult())
+}
+
 // mentionsParam reports whether a type is or contains a type parameter.
 func (l *lowerer) mentionsParam(id *ir.ID) bool {
 	t := l.expandAlias(l.model.Type(id))
@@ -137,7 +155,12 @@ func (l *lowerer) mentionsParam(id *ir.ID) bool {
 			return true
 		}
 	}
-	return false
+	for _, p := range t.GetFunc().GetParams() {
+		if l.mentionsParam(p.GetType()) {
+			return true
+		}
+	}
+	return t.GetFunc().GetResult() != nil && l.mentionsParam(t.GetFunc().GetResult())
 }
 
 // expandAlias follows aliases without parameters to the type they name.
@@ -239,6 +262,8 @@ func (l *lowerer) typeKey(id *ir.ID) (string, bool) {
 		b.WriteString(ext.GetPackage() + "." + ext.GetName())
 	case t.GetUnit() != nil:
 		b.WriteString(l.unitKey(l.model.GetUnits()[t.GetUnit().GetIndex()]))
+	case t.GetFunc() != nil:
+		return l.funcKey(t.GetFunc())
 	}
 
 	if len(t.GetArgs()) > 0 {
@@ -256,6 +281,28 @@ func (l *lowerer) typeKey(id *ir.ID) (string, bool) {
 		b.WriteString(">")
 	}
 	return b.String(), true
+}
+
+// funcKey names a function type by its parameter and result types, as
+// [lowerer.sameFunc] compares them, so parameter names are not part of it.
+func (l *lowerer) funcKey(f *ir.Func) (string, bool) {
+	keys := make([]string, 0, len(f.GetParams()))
+	for _, p := range f.GetParams() {
+		key, ok := l.typeKey(p.GetType())
+		if !ok {
+			return "", false
+		}
+		keys = append(keys, key)
+	}
+	result := "()"
+	if f.GetResult() != nil {
+		key, ok := l.typeKey(f.GetResult())
+		if !ok {
+			return "", false
+		}
+		result = key
+	}
+	return "(" + strings.Join(keys, ",") + ")->" + result, true
 }
 
 // unitKey names a unit by its base dimensions, which is how either model

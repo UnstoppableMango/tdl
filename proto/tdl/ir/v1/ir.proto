@@ -400,6 +400,7 @@ enum SyntacticForm {
   SYNTACTIC_FORM_QUESTION = 5; // T?
   SYNTACTIC_FORM_OR_NULL = 6; // T | null
   SYNTACTIC_FORM_UNION = 7; // A | B
+  SYNTACTIC_FORM_FUNCTION = 8; // (A) -> B, A -> B, or member sugar
 }
 
 // Type is one interned type reference: a constructor applied to arguments,
@@ -407,13 +408,27 @@ enum SyntacticForm {
 //
 // Equal types share an entry, so comparing IDs compares types.
 message Type {
-  ID ctor = 1; // indexes Model.decls; unset when param or extern is set
+  ID ctor = 1; // indexes Model.decls; unset when param, extern, unit, or func is set
   repeated ID args = 2; // indexes Model.types
   SyntacticForm wrote = 3;
   Position position = 4;
   ParamRef param = 5; // set instead of ctor for a type parameter
   ID extern = 6; // set instead of ctor; indexes Model.externs
   ID unit = 7; // set instead of ctor; indexes Model.units
+  Func func = 8; // set instead of ctor for a function type
+}
+
+// Func is a function type: its parameters and its result.
+message Func {
+  repeated FuncParam params = 1;
+  ID result = 2; // indexes Model.types; unset for no result
+}
+
+// FuncParam is one parameter of a function type.
+message FuncParam {
+  Meta meta = 1; // name is empty for an unnamed parameter
+  ID type = 2; // indexes Model.types
+  repeated Directive directives = 3;
 }
 
 // ParamRef is a use of a type parameter.

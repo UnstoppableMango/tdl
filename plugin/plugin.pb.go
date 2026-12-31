@@ -164,6 +164,9 @@ const (
 	Form_FORM_PARAM Form = 9
 	// FORM_UNIT is a unit of measure.
 	Form_FORM_UNIT Form = 10
+	// FORM_FUNCTION is a function type; params and result say what it takes
+	// and returns.
+	Form_FORM_FUNCTION Form = 11
 )
 
 // Enum value maps for Form.
@@ -180,6 +183,7 @@ var (
 		8:  "FORM_EXTERN",
 		9:  "FORM_PARAM",
 		10: "FORM_UNIT",
+		11: "FORM_FUNCTION",
 	}
 	Form_value = map[string]int32{
 		"FORM_UNSPECIFIED": 0,
@@ -193,6 +197,7 @@ var (
 		"FORM_EXTERN":      8,
 		"FORM_PARAM":       9,
 		"FORM_UNIT":        10,
+		"FORM_FUNCTION":    11,
 	}
 )
 
@@ -292,6 +297,9 @@ const (
 	// REASON_MISSING_ARG is a list, set, or map missing a type argument.
 	// The arguments before it are still set.
 	Refusal_REASON_MISSING_ARG Refusal_Reason = 7
+	// REASON_FUNCTION is a function type. A backend that writes one reads
+	// the form and ignores the refusal.
+	Refusal_REASON_FUNCTION Refusal_Reason = 8
 )
 
 // Enum value maps for Refusal_Reason.
@@ -305,6 +313,7 @@ var (
 		5: "REASON_UNIT_DECL",
 		6: "REASON_TYPE_ARGS",
 		7: "REASON_MISSING_ARG",
+		8: "REASON_FUNCTION",
 	}
 	Refusal_Reason_value = map[string]int32{
 		"REASON_UNSPECIFIED": 0,
@@ -315,6 +324,7 @@ var (
 		"REASON_UNIT_DECL":   5,
 		"REASON_TYPE_ARGS":   6,
 		"REASON_MISSING_ARG": 7,
+		"REASON_FUNCTION":    8,
 	}
 )
 
@@ -814,8 +824,11 @@ type Features struct {
 	// later request hashes the same, reuses those files rather than sending
 	// the request.
 	Nondeterministic bool `protobuf:"varint,3,opt,name=nondeterministic" json:"nondeterministic,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// functions says the backend writes function types. tdl otherwise
+	// leaves out every field whose type holds one, warning at the field.
+	Functions     bool `protobuf:"varint,4,opt,name=functions" json:"functions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Features) Reset() {
@@ -865,6 +878,13 @@ func (x *Features) GetReverse() bool {
 func (x *Features) GetNondeterministic() bool {
 	if x != nil {
 		return x.Nondeterministic
+	}
+	return false
+}
+
+func (x *Features) GetFunctions() bool {
+	if x != nil {
+		return x.Functions
 	}
 	return false
 }
@@ -1264,13 +1284,19 @@ type TypeView struct {
 	// refusal of an element or a key is on that entry, not this one.
 	Refusal *Refusal `protobuf:"bytes,8,opt,name=refusal" json:"refusal,omitempty"`
 	// references are the declarations this type names, through its
-	// arguments, with aliases expanded, in the order they are first named.
+	// arguments and a function's parameters and result, with aliases
+	// expanded, in the order they are first named.
 	References []*ir.ID `protobuf:"bytes,9,rep,name=references" json:"references,omitempty"`
 	// dimensions spells a unit's base dimensions, for FORM_UNIT: each base
 	// unit's name, sorted by name and joined by `*`, with an exponent other
 	// than 1 written after `^`, so N and kg*m/s^2 are both `kg*m*s^-2`. A
 	// dimensionless unit is `1`.
-	Dimensions    string `protobuf:"bytes,10,opt,name=dimensions" json:"dimensions,omitempty"`
+	Dimensions string `protobuf:"bytes,10,opt,name=dimensions" json:"dimensions,omitempty"`
+	// params are a function's parameter types, for FORM_FUNCTION, expanded
+	// like elem. The parameters' names are on the model's Type.func.
+	Params []*ir.ID `protobuf:"bytes,11,rep,name=params" json:"params,omitempty"` // indexes Model.types
+	// result is a function's result, unset for no result.
+	Result        *ir.ID `protobuf:"bytes,12,opt,name=result" json:"result,omitempty"` // indexes Model.types
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1373,6 +1399,20 @@ func (x *TypeView) GetDimensions() string {
 		return x.Dimensions
 	}
 	return ""
+}
+
+func (x *TypeView) GetParams() []*ir.ID {
+	if x != nil {
+		return x.Params
+	}
+	return nil
+}
+
+func (x *TypeView) GetResult() *ir.ID {
+	if x != nil {
+		return x.Result
+	}
+	return nil
 }
 
 // Refusal says why a type is one no schema backend writes. Each backend
@@ -2321,11 +2361,12 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\n" +
 	"placements\x18\x06 \x03(\x0e2\x18.tdl.plugin.v1.PlacementR\n" +
 	"placements\x12\x16\n" +
-	"\x06values\x18\a \x03(\tR\x06values\"f\n" +
+	"\x06values\x18\a \x03(\tR\x06values\"\x84\x01\n" +
 	"\bFeatures\x12\x14\n" +
 	"\x05reuse\x18\x01 \x01(\bR\x05reuse\x12\x18\n" +
 	"\areverse\x18\x02 \x01(\bR\areverse\x12*\n" +
-	"\x10nondeterministic\x18\x03 \x01(\bR\x10nondeterministic\"\xec\x01\n" +
+	"\x10nondeterministic\x18\x03 \x01(\bR\x10nondeterministic\x12\x1c\n" +
+	"\tfunctions\x18\x04 \x01(\bR\tfunctions\"\xec\x01\n" +
 	"\aRequest\x12\x16\n" +
 	"\x06target\x18\x01 \x01(\tR\x06target\x12&\n" +
 	"\x05model\x18\x02 \x01(\v2\x10.tdl.ir.v1.ModelR\x05model\x12\x10\n" +
@@ -2348,7 +2389,7 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x04Item\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
-	"\bconforms\x18\x03 \x01(\tR\bconforms\"\xf5\x02\n" +
+	"\bconforms\x18\x03 \x01(\tR\bconforms\"\xc3\x03\n" +
 	"\bTypeView\x12'\n" +
 	"\x04form\x18\x01 \x01(\x0e2\x13.tdl.plugin.v1.FormR\x04form\x12\x1d\n" +
 	"\x02id\x18\x02 \x01(\v2\r.tdl.ir.v1.IDR\x02id\x12\x12\n" +
@@ -2364,11 +2405,13 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\n" +
 	"dimensions\x18\n" +
 	" \x01(\tR\n" +
-	"dimensions\"\xbe\x02\n" +
+	"dimensions\x12%\n" +
+	"\x06params\x18\v \x03(\v2\r.tdl.ir.v1.IDR\x06params\x12%\n" +
+	"\x06result\x18\f \x01(\v2\r.tdl.ir.v1.IDR\x06result\"\xd3\x02\n" +
 	"\aRefusal\x125\n" +
 	"\x06reason\x18\x01 \x01(\x0e2\x1d.tdl.plugin.v1.Refusal.ReasonR\x06reason\x12\x18\n" +
 	"\asubject\x18\x02 \x01(\tR\asubject\x12/\n" +
-	"\bposition\x18\x03 \x01(\v2\x13.tdl.ir.v1.PositionR\bposition\"\xb0\x01\n" +
+	"\bposition\x18\x03 \x01(\v2\x13.tdl.ir.v1.PositionR\bposition\"\xc5\x01\n" +
 	"\x06Reason\x12\x16\n" +
 	"\x12REASON_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11REASON_UNRESOLVED\x10\x01\x12\x10\n" +
@@ -2377,7 +2420,8 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\fREASON_CLASS\x10\x04\x12\x14\n" +
 	"\x10REASON_UNIT_DECL\x10\x05\x12\x14\n" +
 	"\x10REASON_TYPE_ARGS\x10\x06\x12\x16\n" +
-	"\x12REASON_MISSING_ARG\x10\a\"\xf9\x02\n" +
+	"\x12REASON_MISSING_ARG\x10\a\x12\x13\n" +
+	"\x0fREASON_FUNCTION\x10\b\"\xf9\x02\n" +
 	"\bDeclView\x12\x10\n" +
 	"\x03own\x18\x01 \x01(\bR\x03own\x12-\n" +
 	"\n" +
@@ -2451,7 +2495,7 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\x0ePLACEMENT_DECL\x10\x02\x12\x13\n" +
 	"\x0fPLACEMENT_FIELD\x10\x03\x12\x15\n" +
 	"\x11PLACEMENT_VARIANT\x10\x04\x12\x14\n" +
-	"\x10PLACEMENT_EXTERN\x10\x05*\xbf\x01\n" +
+	"\x10PLACEMENT_EXTERN\x10\x05*\xd2\x01\n" +
 	"\x04Form\x12\x14\n" +
 	"\x10FORM_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eFORM_PRIMITIVE\x10\x01\x12\r\n" +
@@ -2466,7 +2510,8 @@ const file_tdl_plugin_v1_plugin_proto_rawDesc = "" +
 	"\n" +
 	"FORM_PARAM\x10\t\x12\r\n" +
 	"\tFORM_UNIT\x10\n" +
-	"*N\n" +
+	"\x12\x11\n" +
+	"\rFORM_FUNCTION\x10\v*N\n" +
 	"\bSeverity\x12\x18\n" +
 	"\x14SEVERITY_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eSEVERITY_ERROR\x10\x01\x12\x14\n" +
@@ -2549,33 +2594,35 @@ var file_tdl_plugin_v1_plugin_proto_depIdxs = []int32{
 	32, // 22: tdl.plugin.v1.TypeView.extern:type_name -> tdl.ir.v1.ID
 	17, // 23: tdl.plugin.v1.TypeView.refusal:type_name -> tdl.plugin.v1.Refusal
 	32, // 24: tdl.plugin.v1.TypeView.references:type_name -> tdl.ir.v1.ID
-	4,  // 25: tdl.plugin.v1.Refusal.reason:type_name -> tdl.plugin.v1.Refusal.Reason
-	33, // 26: tdl.plugin.v1.Refusal.position:type_name -> tdl.ir.v1.Position
-	32, // 27: tdl.plugin.v1.DeclView.references:type_name -> tdl.ir.v1.ID
-	32, // 28: tdl.plugin.v1.DeclView.underlying:type_name -> tdl.ir.v1.ID
-	19, // 29: tdl.plugin.v1.DeclView.fields:type_name -> tdl.plugin.v1.MemberView
-	19, // 30: tdl.plugin.v1.DeclView.variants:type_name -> tdl.plugin.v1.MemberView
-	20, // 31: tdl.plugin.v1.DeclView.constraints:type_name -> tdl.plugin.v1.ConstraintView
-	19, // 32: tdl.plugin.v1.MemberView.fields:type_name -> tdl.plugin.v1.MemberView
-	20, // 33: tdl.plugin.v1.MemberView.constraints:type_name -> tdl.plugin.v1.ConstraintView
-	32, // 34: tdl.plugin.v1.MemberView.references:type_name -> tdl.ir.v1.ID
-	29, // 35: tdl.plugin.v1.ConstraintView.length:type_name -> tdl.ir.v1.Range
-	22, // 36: tdl.plugin.v1.Response.files:type_name -> tdl.plugin.v1.File
-	25, // 37: tdl.plugin.v1.Response.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
-	22, // 38: tdl.plugin.v1.ImportRequest.files:type_name -> tdl.plugin.v1.File
-	22, // 39: tdl.plugin.v1.ImportRequest.imports:type_name -> tdl.plugin.v1.File
-	31, // 40: tdl.plugin.v1.ImportResponse.model:type_name -> tdl.ir.v1.Model
-	25, // 41: tdl.plugin.v1.ImportResponse.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
-	3,  // 42: tdl.plugin.v1.Diagnostic.severity:type_name -> tdl.plugin.v1.Severity
-	33, // 43: tdl.plugin.v1.Diagnostic.position:type_name -> tdl.ir.v1.Position
-	11, // 44: tdl.plugin.v1.RequestSet.requests:type_name -> tdl.plugin.v1.Request
-	25, // 45: tdl.plugin.v1.RequestSet.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
-	28, // 46: tdl.plugin.v1.Overlay.files:type_name -> tdl.plugin.v1.OverlayFile
-	47, // [47:47] is the sub-list for method output_type
-	47, // [47:47] is the sub-list for method input_type
-	47, // [47:47] is the sub-list for extension type_name
-	47, // [47:47] is the sub-list for extension extendee
-	0,  // [0:47] is the sub-list for field type_name
+	32, // 25: tdl.plugin.v1.TypeView.params:type_name -> tdl.ir.v1.ID
+	32, // 26: tdl.plugin.v1.TypeView.result:type_name -> tdl.ir.v1.ID
+	4,  // 27: tdl.plugin.v1.Refusal.reason:type_name -> tdl.plugin.v1.Refusal.Reason
+	33, // 28: tdl.plugin.v1.Refusal.position:type_name -> tdl.ir.v1.Position
+	32, // 29: tdl.plugin.v1.DeclView.references:type_name -> tdl.ir.v1.ID
+	32, // 30: tdl.plugin.v1.DeclView.underlying:type_name -> tdl.ir.v1.ID
+	19, // 31: tdl.plugin.v1.DeclView.fields:type_name -> tdl.plugin.v1.MemberView
+	19, // 32: tdl.plugin.v1.DeclView.variants:type_name -> tdl.plugin.v1.MemberView
+	20, // 33: tdl.plugin.v1.DeclView.constraints:type_name -> tdl.plugin.v1.ConstraintView
+	19, // 34: tdl.plugin.v1.MemberView.fields:type_name -> tdl.plugin.v1.MemberView
+	20, // 35: tdl.plugin.v1.MemberView.constraints:type_name -> tdl.plugin.v1.ConstraintView
+	32, // 36: tdl.plugin.v1.MemberView.references:type_name -> tdl.ir.v1.ID
+	29, // 37: tdl.plugin.v1.ConstraintView.length:type_name -> tdl.ir.v1.Range
+	22, // 38: tdl.plugin.v1.Response.files:type_name -> tdl.plugin.v1.File
+	25, // 39: tdl.plugin.v1.Response.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
+	22, // 40: tdl.plugin.v1.ImportRequest.files:type_name -> tdl.plugin.v1.File
+	22, // 41: tdl.plugin.v1.ImportRequest.imports:type_name -> tdl.plugin.v1.File
+	31, // 42: tdl.plugin.v1.ImportResponse.model:type_name -> tdl.ir.v1.Model
+	25, // 43: tdl.plugin.v1.ImportResponse.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
+	3,  // 44: tdl.plugin.v1.Diagnostic.severity:type_name -> tdl.plugin.v1.Severity
+	33, // 45: tdl.plugin.v1.Diagnostic.position:type_name -> tdl.ir.v1.Position
+	11, // 46: tdl.plugin.v1.RequestSet.requests:type_name -> tdl.plugin.v1.Request
+	25, // 47: tdl.plugin.v1.RequestSet.diagnostics:type_name -> tdl.plugin.v1.Diagnostic
+	28, // 48: tdl.plugin.v1.Overlay.files:type_name -> tdl.plugin.v1.OverlayFile
+	49, // [49:49] is the sub-list for method output_type
+	49, // [49:49] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_tdl_plugin_v1_plugin_proto_init() }

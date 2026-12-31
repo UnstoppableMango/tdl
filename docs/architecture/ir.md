@@ -118,6 +118,18 @@ An alternative declared in another package takes its shape from that dependency,
 `ir.Dump` prints a union's reference as its alternatives and its enum as `enum BankOrCard  union`.
 `internal/unlower` writes no declaration for the enum and prints each reference as `A | B`, in variant order.
 
+### Functions
+
+A function type is a type table entry with `Func` set instead of `Ctor`: each parameter's `Meta` (an empty name for an unnamed one), type, and directives, and a result that is unset for no result.
+`Wrote` is the function form whichever spelling was used, so `(A) -> B`, `A -> B`, and member sugar share an entry.
+Parameter names are part of the interning key, so two signatures differing only in names are two entries; class conformance compares parameter types and results only.
+A function type is not a union alternative.
+
+The analysis gives it `FORM_FUNCTION` with each parameter and the result expanded like an element, and refuses it with `REASON_FUNCTION`.
+A backend that writes function types sets `Features.functions` and reads the form; for any other, `analysis.Request` drops every field whose type holds a function type, through arguments and aliases, and warns at the field under `lossy.unsupported`.
+
+`ir.Dump` and `tdl ir` print a function as `(id: string) -> Widget`, and `-> ()` for no result.
+
 ## Parameters and classes
 
 Type parameters survive: `Box<T>` reaches a backend with `T`'s kind and constraints attached, not as one entry per instantiation.

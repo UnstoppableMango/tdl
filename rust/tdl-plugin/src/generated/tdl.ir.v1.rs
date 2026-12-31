@@ -278,6 +278,8 @@ pub enum SyntacticForm {
     SYNTACTIC_FORM_OR_NULL = 6i32,
     /// A | B
     SYNTACTIC_FORM_UNION = 7i32,
+    /// (A) -\> B, A -\> B, or member sugar
+    SYNTACTIC_FORM_FUNCTION = 8i32,
 }
 impl SyntacticForm {
     ///Idiomatic alias for [`Self::SYNTACTIC_FORM_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -304,6 +306,9 @@ impl SyntacticForm {
     ///Idiomatic alias for [`Self::SYNTACTIC_FORM_UNION`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Union: Self = Self::SYNTACTIC_FORM_UNION;
+    ///Idiomatic alias for [`Self::SYNTACTIC_FORM_FUNCTION`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Function: Self = Self::SYNTACTIC_FORM_FUNCTION;
 }
 impl ::core::default::Default for SyntacticForm {
     fn default() -> Self {
@@ -321,6 +326,7 @@ impl ::buffa::Enumeration for SyntacticForm {
             5i32 => ::core::option::Option::Some(Self::SYNTACTIC_FORM_QUESTION),
             6i32 => ::core::option::Option::Some(Self::SYNTACTIC_FORM_OR_NULL),
             7i32 => ::core::option::Option::Some(Self::SYNTACTIC_FORM_UNION),
+            8i32 => ::core::option::Option::Some(Self::SYNTACTIC_FORM_FUNCTION),
             _ => ::core::option::Option::None,
         }
     }
@@ -337,6 +343,7 @@ impl ::buffa::Enumeration for SyntacticForm {
             Self::SYNTACTIC_FORM_QUESTION => "SYNTACTIC_FORM_QUESTION",
             Self::SYNTACTIC_FORM_OR_NULL => "SYNTACTIC_FORM_OR_NULL",
             Self::SYNTACTIC_FORM_UNION => "SYNTACTIC_FORM_UNION",
+            Self::SYNTACTIC_FORM_FUNCTION => "SYNTACTIC_FORM_FUNCTION",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -365,6 +372,9 @@ impl ::buffa::Enumeration for SyntacticForm {
             "SYNTACTIC_FORM_UNION" => {
                 ::core::option::Option::Some(Self::SYNTACTIC_FORM_UNION)
             }
+            "SYNTACTIC_FORM_FUNCTION" => {
+                ::core::option::Option::Some(Self::SYNTACTIC_FORM_FUNCTION)
+            }
             _ => ::core::option::Option::None,
         }
     }
@@ -378,6 +388,7 @@ impl ::buffa::Enumeration for SyntacticForm {
             Self::SYNTACTIC_FORM_QUESTION,
             Self::SYNTACTIC_FORM_OR_NULL,
             Self::SYNTACTIC_FORM_UNION,
+            Self::SYNTACTIC_FORM_FUNCTION,
         ]
     }
 }
@@ -6835,7 +6846,7 @@ impl ::buffa::ExtensionSet for Kind {
 /// Equal types share an entry, so comparing IDs compares types.
 #[derive(Clone, PartialEq, Default)]
 pub struct Type {
-    /// indexes Model.decls; unset when param or extern is set
+    /// indexes Model.decls; unset when param, extern, unit, or func is set
     ///
     /// Field 1: `ctor`
     pub ctor: ::buffa::MessageField<ID, ::buffa::Inline<ID>>,
@@ -6859,6 +6870,10 @@ pub struct Type {
     ///
     /// Field 7: `unit`
     pub unit: ::buffa::MessageField<ID, ::buffa::Inline<ID>>,
+    /// set instead of ctor for a function type
+    ///
+    /// Field 8: `func`
+    pub func: ::buffa::MessageField<Func, ::buffa::Inline<Func>>,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -6872,6 +6887,7 @@ impl ::core::fmt::Debug for Type {
             .field("param", &self.param)
             .field("extern", &self.r#extern)
             .field("unit", &self.unit)
+            .field("func", &self.func)
             .finish()
     }
 }
@@ -6956,6 +6972,14 @@ impl ::buffa::Message for Type {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.func.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.func.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -7019,6 +7043,14 @@ impl ::buffa::Message for Type {
                 buf,
             );
             self.unit.write_to(__cache, buf);
+        }
+        if self.func.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                8u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.func.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -7109,6 +7141,17 @@ impl ::buffa::Message for Type {
                     ctx,
                 )?;
             }
+            8u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.func.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -7124,11 +7167,339 @@ impl ::buffa::Message for Type {
         self.param = ::buffa::MessageField::none();
         self.r#extern = ::buffa::MessageField::none();
         self.unit = ::buffa::MessageField::none();
+        self.func = ::buffa::MessageField::none();
         self.__buffa_unknown_fields.clear();
     }
 }
 impl ::buffa::ExtensionSet for Type {
     const PROTO_FQN: &'static str = "tdl.ir.v1.Type";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// Func is a function type: its parameters and its result.
+#[derive(Clone, PartialEq, Default)]
+pub struct Func {
+    /// Field 1: `params`
+    pub params: ::buffa::alloc::vec::Vec<FuncParam>,
+    /// indexes Model.types; unset for no result
+    ///
+    /// Field 2: `result`
+    pub result: ::buffa::MessageField<ID, ::buffa::Inline<ID>>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for Func {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("Func")
+            .field("params", &self.params)
+            .field("result", &self.result)
+            .finish()
+    }
+}
+impl Func {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/tdl.ir.v1.Func";
+}
+::buffa::impl_default_instance!(Func);
+impl ::buffa::MessageName for Func {
+    const PACKAGE: &'static str = "tdl.ir.v1";
+    const NAME: &'static str = "Func";
+    const FULL_NAME: &'static str = "tdl.ir.v1.Func";
+    const TYPE_URL: &'static str = "type.googleapis.com/tdl.ir.v1.Func";
+}
+impl ::buffa::Message for Func {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        for v in &self.params {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.result.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.result.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        for v in &self.params {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if self.result.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                2u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.result.write_to(__cache, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.params.push(elem);
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.result.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.params.clear();
+        self.result = ::buffa::MessageField::none();
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for Func {
+    const PROTO_FQN: &'static str = "tdl.ir.v1.Func";
+    fn unknown_fields(&self) -> &::buffa::UnknownFields {
+        &self.__buffa_unknown_fields
+    }
+    fn unknown_fields_mut(&mut self) -> &mut ::buffa::UnknownFields {
+        &mut self.__buffa_unknown_fields
+    }
+}
+/// FuncParam is one parameter of a function type.
+#[derive(Clone, PartialEq, Default)]
+pub struct FuncParam {
+    /// name is empty for an unnamed parameter
+    ///
+    /// Field 1: `meta`
+    pub meta: ::buffa::MessageField<Meta, ::buffa::Inline<Meta>>,
+    /// indexes Model.types
+    ///
+    /// Field 2: `type`
+    pub r#type: ::buffa::MessageField<ID, ::buffa::Inline<ID>>,
+    /// Field 3: `directives`
+    pub directives: ::buffa::alloc::vec::Vec<Directive>,
+    #[doc(hidden)]
+    pub __buffa_unknown_fields: ::buffa::UnknownFields,
+}
+impl ::core::fmt::Debug for FuncParam {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        f.debug_struct("FuncParam")
+            .field("meta", &self.meta)
+            .field("type", &self.r#type)
+            .field("directives", &self.directives)
+            .finish()
+    }
+}
+impl FuncParam {
+    /// Protobuf type URL for this message, for use with `Any::pack` and
+    /// `Any::unpack_if`.
+    ///
+    /// Format: `type.googleapis.com/<fully.qualified.TypeName>`
+    pub const TYPE_URL: &'static str = "type.googleapis.com/tdl.ir.v1.FuncParam";
+}
+::buffa::impl_default_instance!(FuncParam);
+impl ::buffa::MessageName for FuncParam {
+    const PACKAGE: &'static str = "tdl.ir.v1";
+    const NAME: &'static str = "FuncParam";
+    const FULL_NAME: &'static str = "tdl.ir.v1.FuncParam";
+    const TYPE_URL: &'static str = "type.googleapis.com/tdl.ir.v1.FuncParam";
+}
+impl ::buffa::Message for FuncParam {
+    /// Returns the total encoded size in bytes.
+    ///
+    /// Accumulates in `u64` (which cannot overflow for in-memory
+    /// data) and saturates to `u32` at return, so a message whose
+    /// encoded size exceeds the 2 GiB protobuf limit yields a value
+    /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
+    /// points reject, never a silently wrapped size.
+    #[allow(clippy::let_and_return)]
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        let mut size = 0u64;
+        if self.meta.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.meta.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.r#type.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.r#type.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        for v in &self.directives {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        size += self.__buffa_unknown_fields.encoded_len() as u64;
+        ::buffa::saturate_size(size)
+    }
+    fn write_to(
+        &self,
+        __cache: &mut ::buffa::SizeCache,
+        buf: &mut impl ::buffa::EncodeSink,
+    ) {
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        if self.meta.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                1u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.meta.write_to(__cache, buf);
+        }
+        if self.r#type.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                2u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.r#type.write_to(__cache, buf);
+        }
+        for v in &self.directives {
+            ::buffa::types::put_len_delimited_header(
+                3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        self.__buffa_unknown_fields.write_to(buf);
+    }
+    fn merge_field(
+        &mut self,
+        tag: ::buffa::encoding::Tag,
+        buf: &mut impl ::buffa::bytes::Buf,
+        ctx: ::buffa::DecodeContext<'_>,
+    ) -> ::core::result::Result<(), ::buffa::DecodeError> {
+        #[allow(unused_imports)]
+        use ::buffa::bytes::Buf as _;
+        #[allow(unused_imports)]
+        use ::buffa::Enumeration as _;
+        match tag.field_number() {
+            1u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.meta.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            2u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.r#type.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.directives.push(elem);
+            }
+            _ => {
+                self.__buffa_unknown_fields
+                    .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
+            }
+        }
+        ::core::result::Result::Ok(())
+    }
+    fn clear(&mut self) {
+        self.meta = ::buffa::MessageField::none();
+        self.r#type = ::buffa::MessageField::none();
+        self.directives.clear();
+        self.__buffa_unknown_fields.clear();
+    }
+}
+impl ::buffa::ExtensionSet for FuncParam {
+    const PROTO_FQN: &'static str = "tdl.ir.v1.FuncParam";
     fn unknown_fields(&self) -> &::buffa::UnknownFields {
         &self.__buffa_unknown_fields
     }

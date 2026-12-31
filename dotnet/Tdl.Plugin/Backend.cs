@@ -57,6 +57,12 @@ public sealed record Description(string Name, string Version)
 	/// </summary>
 	public bool Nondeterministic { get; init; }
 
+	/// <summary>
+	/// Says the backend writes function types; the host leaves out every field
+	/// holding one for a backend that does not.
+	/// </summary>
+	public bool Functions { get; init; }
+
 	/// <summary>The handshake reply carrying this description.</summary>
 	public HandshakeReply Reply()
 	{
@@ -65,7 +71,7 @@ public sealed record Description(string Name, string Version)
 			Accepted = true,
 			Name = Name,
 			Version = Version,
-			Features = new Features { Reuse = Reuse, Reverse = Reverse, Nondeterministic = Nondeterministic },
+			Features = new Features { Reuse = Reuse, Reverse = Reverse, Nondeterministic = Nondeterministic, Functions = Functions },
 			Numbering = Numbering,
 		};
 		reply.Directives.AddRange(Directives);

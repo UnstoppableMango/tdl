@@ -3,6 +3,7 @@ package gen_test
 import (
 	"context"
 	"slices"
+	"strings"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
@@ -63,6 +64,13 @@ func TestHostCarriesSourceAsTheBackendWould(t *testing.T) {
 		for path, model := range corpora(t) {
 			req, problems := analysis.Request(withAnnotate(model, name), backend.Describe(), name, "out")
 			if host.Fatal(problems) {
+				continue
+			}
+			// The host's source keeps the fields it left out of the
+			// model, which the backend cannot print from what it got.
+			if slices.ContainsFunc(problems, func(d *plugin.Diagnostic) bool {
+				return strings.Contains(d.GetMessage(), "holds a function type")
+			}) {
 				continue
 			}
 			if req.GetAnalysis().GetSource() == nil {

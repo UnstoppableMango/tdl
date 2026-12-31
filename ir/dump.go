@@ -307,6 +307,8 @@ func (d *dumper) typeLine(index int, t *Type) string {
 		origin = "-> externs[" + strconv.Itoa(int(t.GetExtern().GetIndex())) + "]"
 	case t.GetUnit() != nil:
 		origin = "-> units[" + strconv.Itoa(int(t.GetUnit().GetIndex())) + "]"
+	case t.GetFunc() != nil:
+		origin = "-> function"
 	case !t.GetCtor().Resolved():
 		origin = "-> unresolved"
 	}
@@ -352,6 +354,9 @@ func (d *dumper) render(t *Type) string {
 	}
 	if u := t.GetUnit(); u != nil {
 		name = dimsText(d.model.Unit(u))
+	}
+	if f := t.GetFunc(); f != nil {
+		return FuncText(f, func(id *ID) string { return d.render(d.model.Type(id)) })
 	}
 	if name == "" {
 		name = "?"
@@ -410,6 +415,8 @@ func form(f SyntacticForm) string {
 		return "T | null"
 	case SyntacticForm_SYNTACTIC_FORM_UNION:
 		return "A | B"
+	case SyntacticForm_SYNTACTIC_FORM_FUNCTION:
+		return "(A) -> B"
 	}
 	return "unspecified"
 }

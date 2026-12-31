@@ -168,6 +168,9 @@ pub enum Form {
     FORM_PARAM = 9i32,
     /// FORM_UNIT is a unit of measure.
     FORM_UNIT = 10i32,
+    /// FORM_FUNCTION is a function type; params and result say what it takes
+    /// and returns.
+    FORM_FUNCTION = 11i32,
 }
 impl Form {
     ///Idiomatic alias for [`Self::FORM_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -203,6 +206,9 @@ impl Form {
     ///Idiomatic alias for [`Self::FORM_UNIT`]; `Debug` prints the variant name.
     #[allow(non_upper_case_globals)]
     pub const Unit: Self = Self::FORM_UNIT;
+    ///Idiomatic alias for [`Self::FORM_FUNCTION`]; `Debug` prints the variant name.
+    #[allow(non_upper_case_globals)]
+    pub const Function: Self = Self::FORM_FUNCTION;
 }
 impl ::core::default::Default for Form {
     fn default() -> Self {
@@ -223,6 +229,7 @@ impl ::buffa::Enumeration for Form {
             8i32 => ::core::option::Option::Some(Self::FORM_EXTERN),
             9i32 => ::core::option::Option::Some(Self::FORM_PARAM),
             10i32 => ::core::option::Option::Some(Self::FORM_UNIT),
+            11i32 => ::core::option::Option::Some(Self::FORM_FUNCTION),
             _ => ::core::option::Option::None,
         }
     }
@@ -242,6 +249,7 @@ impl ::buffa::Enumeration for Form {
             Self::FORM_EXTERN => "FORM_EXTERN",
             Self::FORM_PARAM => "FORM_PARAM",
             Self::FORM_UNIT => "FORM_UNIT",
+            Self::FORM_FUNCTION => "FORM_FUNCTION",
         }
     }
     fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -257,6 +265,7 @@ impl ::buffa::Enumeration for Form {
             "FORM_EXTERN" => ::core::option::Option::Some(Self::FORM_EXTERN),
             "FORM_PARAM" => ::core::option::Option::Some(Self::FORM_PARAM),
             "FORM_UNIT" => ::core::option::Option::Some(Self::FORM_UNIT),
+            "FORM_FUNCTION" => ::core::option::Option::Some(Self::FORM_FUNCTION),
             _ => ::core::option::Option::None,
         }
     }
@@ -273,6 +282,7 @@ impl ::buffa::Enumeration for Form {
             Self::FORM_EXTERN,
             Self::FORM_PARAM,
             Self::FORM_UNIT,
+            Self::FORM_FUNCTION,
         ]
     }
 }
@@ -1480,6 +1490,11 @@ pub struct Features {
     ///
     /// Field 3: `nondeterministic`
     pub nondeterministic: bool,
+    /// functions says the backend writes function types. tdl otherwise
+    /// leaves out every field whose type holds one, warning at the field.
+    ///
+    /// Field 4: `functions`
+    pub functions: bool,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -1489,6 +1504,7 @@ impl ::core::fmt::Debug for Features {
             .field("reuse", &self.reuse)
             .field("reverse", &self.reverse)
             .field("nondeterministic", &self.nondeterministic)
+            .field("functions", &self.functions)
             .finish()
     }
 }
@@ -1528,6 +1544,9 @@ impl ::buffa::Message for Features {
         if self.nondeterministic {
             size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
         }
+        if self.functions {
+            size += 1u64 + ::buffa::types::BOOL_ENCODED_LEN as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1546,6 +1565,9 @@ impl ::buffa::Message for Features {
         }
         if self.nondeterministic {
             ::buffa::types::put_bool_field(3u32, self.nondeterministic, buf);
+        }
+        if self.functions {
+            ::buffa::types::put_bool_field(4u32, self.functions, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1581,6 +1603,13 @@ impl ::buffa::Message for Features {
                 )?;
                 self.nondeterministic = ::buffa::types::decode_bool(buf)?;
             }
+            4u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::Varint,
+                )?;
+                self.functions = ::buffa::types::decode_bool(buf)?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1592,6 +1621,7 @@ impl ::buffa::Message for Features {
         self.reuse = false;
         self.reverse = false;
         self.nondeterministic = false;
+        self.functions = false;
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -2559,7 +2589,8 @@ pub struct TypeView {
     /// Field 8: `refusal`
     pub refusal: ::buffa::MessageField<Refusal, ::buffa::Inline<Refusal>>,
     /// references are the declarations this type names, through its
-    /// arguments, with aliases expanded, in the order they are first named.
+    /// arguments and a function's parameters and result, with aliases
+    /// expanded, in the order they are first named.
     ///
     /// Field 9: `references`
     pub references: ::buffa::alloc::vec::Vec<super::super::ir::v1::ID>,
@@ -2570,6 +2601,22 @@ pub struct TypeView {
     ///
     /// Field 10: `dimensions`
     pub dimensions: ::buffa::alloc::string::String,
+    /// params are a function's parameter types, for FORM_FUNCTION, expanded
+    /// like elem. The parameters' names are on the model's Type.func.
+    ///
+    /// indexes Model.types
+    ///
+    /// Field 11: `params`
+    pub params: ::buffa::alloc::vec::Vec<super::super::ir::v1::ID>,
+    /// result is a function's result, unset for no result.
+    ///
+    /// indexes Model.types
+    ///
+    /// Field 12: `result`
+    pub result: ::buffa::MessageField<
+        super::super::ir::v1::ID,
+        ::buffa::Inline<super::super::ir::v1::ID>,
+    >,
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
 }
@@ -2586,6 +2633,8 @@ impl ::core::fmt::Debug for TypeView {
             .field("refusal", &self.refusal)
             .field("references", &self.references)
             .field("dimensions", &self.dimensions)
+            .field("params", &self.params)
+            .field("result", &self.result)
             .finish()
     }
 }
@@ -2684,6 +2733,22 @@ impl ::buffa::Message for TypeView {
         if !self.dimensions.is_empty() {
             size += 1u64 + ::buffa::types::string_encoded_len(&self.dimensions) as u64;
         }
+        for v in &self.params {
+            let __slot = __cache.reserve();
+            let inner_size = v.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.result.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.result.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -2761,6 +2826,22 @@ impl ::buffa::Message for TypeView {
         }
         if !self.dimensions.is_empty() {
             ::buffa::types::put_string_field(10u32, &self.dimensions, buf);
+        }
+        for v in &self.params {
+            ::buffa::types::put_len_delimited_header(
+                11u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            v.write_to(__cache, buf);
+        }
+        if self.result.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                12u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.result.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -2874,6 +2955,29 @@ impl ::buffa::Message for TypeView {
                 )?;
                 ::buffa::types::merge_string(&mut self.dimensions, buf)?;
             }
+            11u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let mut elem = ::core::default::Default::default();
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&elem),
+                )?;
+                ::buffa::Message::merge_length_delimited(&mut elem, buf, ctx)?;
+                self.params.push(elem);
+            }
+            12u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.result.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -2892,6 +2996,8 @@ impl ::buffa::Message for TypeView {
         self.refusal = ::buffa::MessageField::none();
         self.references.clear();
         self.dimensions.clear();
+        self.params.clear();
+        self.result = ::buffa::MessageField::none();
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -3089,6 +3195,9 @@ pub mod refusal {
         /// REASON_MISSING_ARG is a list, set, or map missing a type argument.
         /// The arguments before it are still set.
         REASON_MISSING_ARG = 7i32,
+        /// REASON_FUNCTION is a function type. A backend that writes one reads
+        /// the form and ignores the refusal.
+        REASON_FUNCTION = 8i32,
     }
     impl Reason {
         ///Idiomatic alias for [`Self::REASON_UNSPECIFIED`]; `Debug` prints the variant name.
@@ -3115,6 +3224,9 @@ pub mod refusal {
         ///Idiomatic alias for [`Self::REASON_MISSING_ARG`]; `Debug` prints the variant name.
         #[allow(non_upper_case_globals)]
         pub const MissingArg: Self = Self::REASON_MISSING_ARG;
+        ///Idiomatic alias for [`Self::REASON_FUNCTION`]; `Debug` prints the variant name.
+        #[allow(non_upper_case_globals)]
+        pub const Function: Self = Self::REASON_FUNCTION;
     }
     impl ::core::default::Default for Reason {
         fn default() -> Self {
@@ -3132,6 +3244,7 @@ pub mod refusal {
                 5i32 => ::core::option::Option::Some(Self::REASON_UNIT_DECL),
                 6i32 => ::core::option::Option::Some(Self::REASON_TYPE_ARGS),
                 7i32 => ::core::option::Option::Some(Self::REASON_MISSING_ARG),
+                8i32 => ::core::option::Option::Some(Self::REASON_FUNCTION),
                 _ => ::core::option::Option::None,
             }
         }
@@ -3148,6 +3261,7 @@ pub mod refusal {
                 Self::REASON_UNIT_DECL => "REASON_UNIT_DECL",
                 Self::REASON_TYPE_ARGS => "REASON_TYPE_ARGS",
                 Self::REASON_MISSING_ARG => "REASON_MISSING_ARG",
+                Self::REASON_FUNCTION => "REASON_FUNCTION",
             }
         }
         fn from_proto_name(name: &str) -> ::core::option::Option<Self> {
@@ -3170,6 +3284,7 @@ pub mod refusal {
                 "REASON_MISSING_ARG" => {
                     ::core::option::Option::Some(Self::REASON_MISSING_ARG)
                 }
+                "REASON_FUNCTION" => ::core::option::Option::Some(Self::REASON_FUNCTION),
                 _ => ::core::option::Option::None,
             }
         }
@@ -3183,6 +3298,7 @@ pub mod refusal {
                 Self::REASON_UNIT_DECL,
                 Self::REASON_TYPE_ARGS,
                 Self::REASON_MISSING_ARG,
+                Self::REASON_FUNCTION,
             ]
         }
     }

@@ -50,6 +50,10 @@ type Description struct {
 	// files, so tdl keeps what it wrote while the request is unchanged.
 	Nondeterministic bool
 
+	// Functions says the backend writes function types; tdl leaves out
+	// every field holding one for a backend that does not.
+	Functions bool
+
 	// ImportPatterns name the files an importer reads, for a directory
 	// argument to `tdl import`: base-name globs, with a leading `!`
 	// excluding what it matches. See [MatchImport].
@@ -63,7 +67,7 @@ func (d Description) Reply() *HandshakeReply {
 		Name:       d.Name,
 		Version:    d.Version,
 		Directives: d.Directives,
-		Features:   &Features{Reuse: d.Reuse, Reverse: d.Reverse, Nondeterministic: d.Nondeterministic},
+		Features:   &Features{Reuse: d.Reuse, Reverse: d.Reverse, Nondeterministic: d.Nondeterministic, Functions: d.Functions},
 		Numbering:  d.Numbering,
 
 		ImportPatterns: d.ImportPatterns,

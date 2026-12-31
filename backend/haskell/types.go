@@ -95,6 +95,8 @@ func (g *generator) render(b bound) (hsType, error) {
 		return g.apply(hsType{text: tyvar(t.GetParam().GetName()), atom: true}, args)
 	case t.GetUnit() != nil:
 		return hsType{}, emit.Lost(emit.LossUnit, pos, "a unit-typed field has no Haskell type yet")
+	case t.GetFunc() != nil:
+		return hsType{}, emit.Lost(emit.LossUnsupported, pos, "a function type has no Haskell type yet")
 	case t.GetExtern() != nil:
 		f, ok := g.extern(t)
 		if !ok {

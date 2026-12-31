@@ -49,8 +49,7 @@ func (l *lowerer) coreType(t *ast.TypeRef) *ir.ID {
 		return l.union(t)
 
 	case t.Func != nil:
-		l.diags.add(t, "function types are not lowered yet")
-		return &ir.ID{Index: ir.Unresolved}
+		return l.function(t.Func, t)
 
 	case t.List != nil:
 		return l.intern(&ir.Type{
@@ -121,6 +120,26 @@ func (l *lowerer) coreType(t *ast.TypeRef) *ir.ID {
 		Args:     l.typeArgs(t.Args),
 		Wrote:    ir.SyntacticForm_SYNTACTIC_FORM_NAMED,
 		Position: position(t),
+	})
+}
+
+// function interns a function type. Parameter names are part of it, so
+// two signatures differing only in names are two entries.
+func (l *lowerer) function(f *ast.FuncType, at ast.Node) *ir.ID {
+	fn := &ir.Func{}
+	for _, p := range f.Params {
+		fn.Params = append(fn.Params, &ir.FuncParam{
+			Meta: &ir.Meta{Name: p.N, Position: position(p)},
+			Type: l.typeRef(p.Type),
+		})
+	}
+	if f.Result != nil {
+		fn.Result = l.typeRef(f.Result)
+	}
+	return l.intern(&ir.Type{
+		Func:     fn,
+		Wrote:    ir.SyntacticForm_SYNTACTIC_FORM_FUNCTION,
+		Position: position(at),
 	})
 }
 
@@ -245,6 +264,9 @@ func typeName(t *ir.Type) string {
 	if u := t.GetUnit(); u != nil {
 		name = u.GetName()
 	}
+	if f := t.GetFunc(); f != nil {
+		return ir.FuncText(f, (*ir.ID).GetName)
+	}
 	if len(t.GetArgs()) == 0 {
 		return name
 	}
@@ -281,6 +303,9 @@ func internKey(t *ir.Type) string {
 		// The index, not the spelling, so `decimal<N>` and
 		// `decimal<kg*m/s^2>` are one type.
 		b.WriteString("unit:" + strconv.Itoa(int(u.GetIndex())))
+	}
+	if f := t.GetFunc(); f != nil {
+		b.WriteString(ir.FuncText(f, func(id *ir.ID) string { return strconv.Itoa(int(id.GetIndex())) }))
 	}
 	if len(t.GetArgs()) > 0 {
 		b.WriteByte('<')

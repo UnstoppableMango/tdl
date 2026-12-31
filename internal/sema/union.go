@@ -174,6 +174,9 @@ func (l *lowerer) alternative(id *ir.ID, at *ast.TypeRef, alts *[]alternative) b
 			l.alternative(v.GetFields()[0].GetType(), at, alts)
 		}
 		return true
+	case t.GetFunc() != nil:
+		l.diags.add(at, "a function type is not a union alternative")
+		return false
 	case decl.GetClass() != nil:
 		return false // checkTypePositions reports it
 	case decl.GetUnit() != nil:

@@ -28,6 +28,8 @@ type Order {
   note: Email?
   shipOn: WorkEmail | null
   pay: Payment
+  charge(tags: Tags) -> PayRef
+  onDone: Payment -> ()
 }
 
 enum Payment {
@@ -187,6 +189,36 @@ func TestTypeRefusals(t *testing.T) {
 	}
 }
 
+// A function is refused, so a backend opts in, and its parts are expanded
+// like an element.
+func TestFunctionView(t *testing.T) {
+	m, a := analyze(t, "go")
+	charge := field(t, m, a, "charge")
+	if charge.GetForm() != plugin.Form_FORM_FUNCTION || charge.GetRefusal().GetReason() != plugin.Refusal_REASON_FUNCTION {
+		t.Fatalf("charge = %v, want a refused function", charge)
+	}
+	if r := charge.GetRefusal().GetPosition(); r != m.Type(charge.GetId()).GetPosition() {
+		t.Errorf("refusal at %v, want the type's position", r)
+	}
+	params := charge.GetParams()
+	if len(params) != 1 || a.GetTypes()[params[0].GetIndex()].GetForm() != plugin.Form_FORM_SET {
+		t.Errorf("params = %v, want the alias Tags expanded to a set", params)
+	}
+	if res := charge.GetResult(); res == nil || declName(m, a.GetTypes()[res.GetIndex()].GetDecl()) != "PayRef" {
+		t.Errorf("result = %v, want PayRef", res)
+	}
+	var refs []string
+	for _, id := range charge.GetReferences() {
+		refs = append(refs, declName(m, id))
+	}
+	if !slices.Equal(refs, []string{"string", "Set", "PayRef"}) {
+		t.Errorf("references = %v", refs)
+	}
+	if done := field(t, m, a, "onDone"); done.GetResult() != nil || len(done.GetParams()) != 1 {
+		t.Errorf("onDone = %v, want one parameter and no result", done)
+	}
+}
+
 func TestDeclViews(t *testing.T) {
 	m, a := analyze(t, "go")
 	view := func(name string) *plugin.DeclView {
@@ -209,7 +241,7 @@ func TestDeclViews(t *testing.T) {
 	for _, id := range order.GetReferences() {
 		refs = append(refs, declName(m, id))
 	}
-	want := []string{"string", "int", "Set", "Email", "Map", "Option", "WorkEmail", "Nullable", "Payment"}
+	want := []string{"string", "int", "Set", "Email", "Map", "Option", "WorkEmail", "Nullable", "Payment", "PayRef"}
 	if !slices.Equal(refs, want) {
 		t.Errorf("Order references %v, want %v", refs, want)
 	}
@@ -218,7 +250,7 @@ func TestDeclViews(t *testing.T) {
 	for _, f := range order.GetFields() {
 		words = append(words, f.GetWords())
 	}
-	if !slices.Equal(words[1], []string{"user", "ID"}) || len(words) != 7 {
+	if !slices.Equal(words[1], []string{"user", "ID"}) || len(words) != 9 {
 		t.Errorf("Order's field words = %v", words)
 	}
 
