@@ -364,7 +364,7 @@
           "named": true
         },
         {
-          "type": "params",
+          "type": "paren_type",
           "named": true
         },
         {
@@ -721,7 +721,7 @@
     }
   },
   {
-    "type": "params",
+    "type": "paren_type",
     "named": true,
     "fields": {},
     "children": {
@@ -810,10 +810,22 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
-          "type": "union_type",
+          "type": "list_type",
+          "named": true
+        },
+        {
+          "type": "named_type",
+          "named": true
+        },
+        {
+          "type": "paren_type",
+          "named": true
+        },
+        {
+          "type": "set_or_map_type",
           "named": true
         }
       ]
@@ -963,26 +975,7 @@
     "fields": {},
     "children": {
       "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "type_ref",
-          "named": true
-        },
-        {
-          "type": "union_type",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "union_type",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "list_type",
@@ -993,11 +986,15 @@
           "named": true
         },
         {
-          "type": "params",
+          "type": "paren_type",
           "named": true
         },
         {
           "type": "set_or_map_type",
+          "named": true
+        },
+        {
+          "type": "type_ref",
           "named": true
         }
       ]

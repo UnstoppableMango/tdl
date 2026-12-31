@@ -921,7 +921,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "params"
+                  "name": "paren_type"
                 },
                 {
                   "type": "CHOICE",
@@ -1320,7 +1320,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "union_type"
+          "name": "_union_type"
         },
         {
           "type": "CHOICE",
@@ -1345,7 +1345,7 @@
         }
       ]
     },
-    "union_type": {
+    "_union_type": {
       "type": "SEQ",
       "members": [
         {
@@ -1434,7 +1434,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "params"
+          "name": "paren_type"
         },
         {
           "type": "SYMBOL",
@@ -1468,7 +1468,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "union_type"
+          "name": "_union_type"
         },
         {
           "type": "CHOICE",
@@ -1482,7 +1482,7 @@
                 },
                 {
                   "type": "SYMBOL",
-                  "name": "union_type"
+                  "name": "_union_type"
                 }
               ]
             },
@@ -1497,7 +1497,7 @@
         }
       ]
     },
-    "params": {
+    "paren_type": {
       "type": "SEQ",
       "members": [
         {

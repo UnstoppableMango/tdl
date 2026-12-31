@@ -87,7 +87,7 @@ Include = "include" NamedType .
 
 Variant = [ Deprecated ] identifier [ "{" { Field } "}" ] .
 
-Field    = [ Deprecated ] ( Name ":" TypeRef | identifier Params [ "->" TypeRef ] )
+Field    = [ Deprecated ] ( Name ":" TypeRef | identifier ParenType [ "->" TypeRef ] )
            { FieldRel } [ ConstraintBlock ] [ "=" Literal ] .
 /* `name(params) -> R` is member sugar for the field `name: (params) -> R`;
    without `-> R` the function has no result. */
@@ -117,13 +117,14 @@ AssocTypeBind = "type" identifier "=" TypeRef .
 /* ---- type references ---------------------------------------------------- */
 
 TypeRef   = UnionType [ "->" TypeRef ] .
+/*@ hidden */
 UnionType = CoreType ( [ "?" ] | "|" CoreType { "|" CoreType } )
             [ "|" "null" ] .
 /*@ hidden */
-CoreType  = ListType | SetOrMapType | Params | NamedType .
+CoreType  = ListType | SetOrMapType | ParenType | NamedType .
 ListType  = "[" TypeRef "]" .
 SetOrMapType = "{" UnionType [ "->" UnionType ] "}" .
-Params    = "(" [ Param { "," Param } ] ")" .
+ParenType = "(" [ Param { "," Param } ] ")" .
 Param     = [ Name ":" ] TypeRef .
 NamedType = DottedIdent [ TypeArgs ] .
 /* Collection forms are sugar: [T] is List<T>, {T} is Set<T>,
@@ -131,7 +132,7 @@ NamedType = DottedIdent [ TypeArgs ] .
    Two or more alternatives are an anonymous union, whose alternatives
    take no `?`: an optional union is `(A | B)?`.
    One unnamed parameter in parentheses is a parenthesized type; any other
-   Params is a parameter list, which "->" must follow.  The parameters of
+   ParenType is a parameter list, which "->" must follow.  The parameters of
    one list are all named or all unnamed.  `T -> R` is `(T) -> R`, and the
    arrow associates to the right, so `A -> B -> C` returns a function.
    A result of `()` is no result. */
