@@ -171,92 +171,126 @@ namespace Tdl.Plugin.V1 {
 
   }
   #region Enums
-  /// <summary>
-  /// Mode is the direction of a connection.
-  /// </summary>
+  /**
+   * <summary>
+   *  Mode is the direction of a connection.
+   * </summary>
+   */
   public enum Mode {
-    /// <summary>
-    /// MODE_UNSPECIFIED generates: it reads a model and writes the target
-    /// language. It is what a host sent before import mode existed.
-    /// </summary>
+    /**
+     * <summary>
+     *  MODE_UNSPECIFIED generates: it reads a model and writes the target
+     *  language. It is what a host sent before import mode existed.
+     * </summary>
+     */
     [pbr::OriginalName("MODE_UNSPECIFIED")] Unspecified = 0,
-    /// <summary>
-    /// MODE_IMPORT reads the target language and writes a model. The host
-    /// sends it only to a plugin whose reply declared Features.reverse.
-    /// </summary>
+    /**
+     * <summary>
+     *  MODE_IMPORT reads the target language and writes a model. The host
+     *  sends it only to a plugin whose reply declared Features.reverse.
+     * </summary>
+     */
     [pbr::OriginalName("MODE_IMPORT")] Import = 1,
   }
 
-  /// <summary>
-  /// Placement is a kind of node a directive lands on.
-  /// </summary>
+  /**
+   * <summary>
+   *  Placement is a kind of node a directive lands on.
+   * </summary>
+   */
   public enum Placement {
     [pbr::OriginalName("PLACEMENT_UNSPECIFIED")] Unspecified = 0,
-    /// <summary>
-    /// The target block itself.
-    /// </summary>
+    /**
+     * <summary>
+     *  The target block itself.
+     * </summary>
+     */
     [pbr::OriginalName("PLACEMENT_BLOCK")] Block = 1,
     [pbr::OriginalName("PLACEMENT_DECL")] Decl = 2,
-    /// <summary>
-    /// A field of a declaration or of a variant.
-    /// </summary>
+    /**
+     * <summary>
+     *  A field of a declaration or of a variant.
+     * </summary>
+     */
     [pbr::OriginalName("PLACEMENT_FIELD")] Field = 3,
     [pbr::OriginalName("PLACEMENT_VARIANT")] Variant = 4,
     [pbr::OriginalName("PLACEMENT_EXTERN")] Extern = 5,
   }
 
-  /// <summary>
-  /// Form is which of the prelude's shapes a type resolves to. The shapes are
-  /// matched by the prelude's spellings, as lowering matches them, so a
-  /// replaced prelude reaches every plugin the same way.
-  /// </summary>
+  /**
+   * <summary>
+   *  Form is which of the prelude's shapes a type resolves to. The shapes are
+   *  matched by the prelude's spellings, as lowering matches them, so a
+   *  replaced prelude reaches every plugin the same way.
+   * </summary>
+   */
   public enum Form {
     [pbr::OriginalName("FORM_UNSPECIFIED")] Unspecified = 0,
-    /// <summary>
-    /// FORM_PRIMITIVE is a primitive that is not a collection; name says which.
-    /// </summary>
+    /**
+     * <summary>
+     *  FORM_PRIMITIVE is a primitive that is not a collection; name says which.
+     * </summary>
+     */
     [pbr::OriginalName("FORM_PRIMITIVE")] Primitive = 1,
     [pbr::OriginalName("FORM_LIST")] List = 2,
     [pbr::OriginalName("FORM_SET")] Set = 3,
-    /// <summary>
-    /// FORM_MAP has a key and a value; elem is the value.
-    /// </summary>
+    /**
+     * <summary>
+     *  FORM_MAP has a key and a value; elem is the value.
+     * </summary>
+     */
     [pbr::OriginalName("FORM_MAP")] Map = 4,
-    /// <summary>
-    /// FORM_OPTION is `T?`.
-    /// </summary>
+    /**
+     * <summary>
+     *  FORM_OPTION is `T?`.
+     * </summary>
+     */
     [pbr::OriginalName("FORM_OPTION")] Option = 5,
-    /// <summary>
-    /// FORM_NULLABLE is `T | null`.
-    /// </summary>
+    /**
+     * <summary>
+     *  FORM_NULLABLE is `T | null`.
+     * </summary>
+     */
     [pbr::OriginalName("FORM_NULLABLE")] Nullable = 6,
-    /// <summary>
-    /// FORM_NAMED is a declaration: a struct, an enum, a newtype, a class, or
-    /// a unit.
-    /// </summary>
+    /**
+     * <summary>
+     *  FORM_NAMED is a declaration: a struct, an enum, a newtype, a class, or
+     *  a unit.
+     * </summary>
+     */
     [pbr::OriginalName("FORM_NAMED")] Named = 7,
-    /// <summary>
-    /// FORM_EXTERN is a declaration in another package.
-    /// </summary>
+    /**
+     * <summary>
+     *  FORM_EXTERN is a declaration in another package.
+     * </summary>
+     */
     [pbr::OriginalName("FORM_EXTERN")] Extern = 8,
-    /// <summary>
-    /// FORM_PARAM is a use of a type parameter; name is the parameter's.
-    /// </summary>
+    /**
+     * <summary>
+     *  FORM_PARAM is a use of a type parameter; name is the parameter's.
+     * </summary>
+     */
     [pbr::OriginalName("FORM_PARAM")] Param = 9,
-    /// <summary>
-    /// FORM_UNIT is a unit of measure.
-    /// </summary>
+    /**
+     * <summary>
+     *  FORM_UNIT is a unit of measure.
+     * </summary>
+     */
     [pbr::OriginalName("FORM_UNIT")] Unit = 10,
-    /// <summary>
-    /// FORM_FUNCTION is a function type; params and result say what it takes
-    /// and returns.
-    /// </summary>
+    /**
+     * <summary>
+     *  FORM_FUNCTION is a function type; params and result say what it takes
+     *  and returns.
+     * </summary>
+     */
     [pbr::OriginalName("FORM_FUNCTION")] Function = 11,
   }
 
-  /// <summary>
-  /// Severity is how much a diagnostic matters.
-  /// </summary>
+  /**
+   * <summary>
+   *  Severity is how much a diagnostic matters.
+   * </summary>
+   */
   public enum Severity {
     [pbr::OriginalName("SEVERITY_UNSPECIFIED")] Unspecified = 0,
     [pbr::OriginalName("SEVERITY_ERROR")] Error = 1,
@@ -266,12 +300,14 @@ namespace Tdl.Plugin.V1 {
   #endregion
 
   #region Messages
-  /// <summary>
-  /// Handshake is what tdl sends first, before any request.
-  ///
-  /// A plugin that cannot read what is coming refuses here instead of
-  /// ignoring fields it does not know and emitting wrong code.
-  /// </summary>
+  /**
+   * <summary>
+   *  Handshake is what tdl sends first, before any request.
+   * 
+   *  A plugin that cannot read what is coming refuses here instead of
+   *  ignoring fields it does not know and emitting wrong code.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Handshake : pb::IMessage<Handshake>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -324,11 +360,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "framing_version" field.</summary>
     public const int FramingVersionFieldNumber = 1;
     private int framingVersion_;
-    /// <summary>
-    /// framing_version is the wire framing this connection uses. Version 1 is
-    /// a varint length prefix followed by an encoded message, in both
-    /// directions.
-    /// </summary>
+    /**
+     * <summary>
+     *  framing_version is the wire framing this connection uses. Version 1 is
+     *  a varint length prefix followed by an encoded message, in both
+     *  directions.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int FramingVersion {
@@ -341,11 +379,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "ir_version" field.</summary>
     public const int IrVersionFieldNumber = 2;
     private string irVersion_ = "";
-    /// <summary>
-    /// ir_version is the protobuf package the model is encoded with, such as
-    /// "tdl.ir.v1". Within a version, field numbers are never reused and new
-    /// fields are additive.
-    /// </summary>
+    /**
+     * <summary>
+     *  ir_version is the protobuf package the model is encoded with, such as
+     *  "tdl.ir.v1". Within a version, field numbers are never reused and new
+     *  fields are additive.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string IrVersion {
@@ -358,9 +398,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "watch" field.</summary>
     public const int WatchFieldNumber = 3;
     private bool watch_;
-    /// <summary>
-    /// watch says this connection may serve more than one request.
-    /// </summary>
+    /**
+     * <summary>
+     *  watch says this connection may serve more than one request.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Watch {
@@ -373,10 +415,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "mode" field.</summary>
     public const int ModeFieldNumber = 4;
     private global::Tdl.Plugin.V1.Mode mode_ = global::Tdl.Plugin.V1.Mode.Unspecified;
-    /// <summary>
-    /// mode says which requests follow: Request, or ImportRequest under
-    /// MODE_IMPORT.
-    /// </summary>
+    /**
+     * <summary>
+     *  mode says which requests follow: Request, or ImportRequest under
+     *  MODE_IMPORT.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Plugin.V1.Mode Mode {
@@ -389,12 +433,14 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "target" field.</summary>
     public const int TargetFieldNumber = 5;
     private string target_ = "";
-    /// <summary>
-    /// target is the target the host wants served, as Request.target names
-    /// it. A plugin answers for this target alone, and should refuse one it
-    /// does not serve, naming those it does. A host built before this field
-    /// sends none.
-    /// </summary>
+    /**
+     * <summary>
+     *  target is the target the host wants served, as Request.target names
+     *  it. A plugin answers for this target alone, and should refuse one it
+     *  does not serve, naming those it does. A host built before this field
+     *  sends none.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Target {
@@ -641,9 +687,11 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// HandshakeReply is the plugin's answer.
-  /// </summary>
+  /**
+   * <summary>
+   *  HandshakeReply is the plugin's answer.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class HandshakeReply : pb::IMessage<HandshakeReply>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -711,11 +759,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "refusal" field.</summary>
     public const int RefusalFieldNumber = 2;
     private string refusal_ = "";
-    /// <summary>
-    /// refusal says what the plugin needed, when accepted is false: both
-    /// versions, or the target asked for and the targets it serves. The host
-    /// shows it after the plugin's name.
-    /// </summary>
+    /**
+     * <summary>
+     *  refusal says what the plugin needed, when accepted is false: both
+     *  versions, or the target asked for and the targets it serves. The host
+     *  shows it after the plugin's name.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Refusal {
@@ -728,9 +778,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "name" field.</summary>
     public const int NameFieldNumber = 3;
     private string name_ = "";
-    /// <summary>
-    /// name is the target served, and version the executable's version.
-    /// </summary>
+    /**
+     * <summary>
+     *  name is the target served, and version the executable's version.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Name {
@@ -757,10 +809,12 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.DirectiveSpec> _repeated_directives_codec
         = pb::FieldCodec.ForMessage(42, global::Tdl.Plugin.V1.DirectiveSpec.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.DirectiveSpec> directives_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.DirectiveSpec>();
-    /// <summary>
-    /// directives are what this backend understands. tdl checks the target
-    /// block against them before generating.
-    /// </summary>
+    /**
+     * <summary>
+     *  directives are what this backend understands. tdl checks the target
+     *  block against them before generating.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.DirectiveSpec> Directives {
@@ -782,12 +836,14 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "numbering" field.</summary>
     public const int NumberingFieldNumber = 7;
     private global::Tdl.Plugin.V1.Numbering numbering_;
-    /// <summary>
-    /// numbering is how this backend numbers fields and variants, for a wire
-    /// format that identifies them by number. tdl numbers every member and
-    /// reports a pin the rules refuse before generating. A backend that does
-    /// not number leaves it unset and receives no numbers.
-    /// </summary>
+    /**
+     * <summary>
+     *  numbering is how this backend numbers fields and variants, for a wire
+     *  format that identifies them by number. tdl numbers every member and
+     *  reports a pin the rules refuse before generating. A backend that does
+     *  not number leaves it unset and receives no numbers.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Plugin.V1.Numbering Numbering {
@@ -802,14 +858,16 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<string> _repeated_importPatterns_codec
         = pb::FieldCodec.ForString(66);
     private readonly pbc::RepeatedField<string> importPatterns_ = new pbc::RepeatedField<string>();
-    /// <summary>
-    /// import_patterns name the files this backend's importer reads, for a
-    /// directory argument to `tdl import`, which tdl walks for the files they
-    /// match. Each is a glob matched against a file's base name, as Go's
-    /// path.Match reads one; one starting with `!` excludes what it matches.
-    /// A file is read when an include matches it and no exclude does. A
-    /// backend that imports nothing, or declares none, is given only files.
-    /// </summary>
+    /**
+     * <summary>
+     *  import_patterns name the files this backend's importer reads, for a
+     *  directory argument to `tdl import`, which tdl walks for the files they
+     *  match. Each is a glob matched against a file's base name, as Go's
+     *  path.Match reads one; one starting with `!` excludes what it matches.
+     *  A file is read when an include matches it and no exclude does. A
+     *  backend that imports nothing, or declares none, is given only files.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<string> ImportPatterns {
@@ -1123,12 +1181,14 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Numbering is the rules a backend numbers members by. Numbers start at 1;
-  /// a `number` directive pins one, and each other member, in declaration
-  /// order, takes the lowest number no pin or earlier member holds and the
-  /// rules allow.
-  /// </summary>
+  /**
+   * <summary>
+   *  Numbering is the rules a backend numbers members by. Numbers start at 1;
+   *  a `number` directive pins one, and each other member, in declaration
+   *  order, takes the lowest number no pin or earlier member holds and the
+   *  rules allow.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Numbering : pb::IMessage<Numbering>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1180,10 +1240,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "fields" field.</summary>
     public const int FieldsFieldNumber = 1;
     private global::Tdl.Plugin.V1.NumberRule fields_;
-    /// <summary>
-    /// fields covers a structure's fields, a fielded enum's variants, and a
-    /// variant's fields.
-    /// </summary>
+    /**
+     * <summary>
+     *  fields covers a structure's fields, a fielded enum's variants, and a
+     *  variant's fields.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Plugin.V1.NumberRule Fields {
@@ -1196,9 +1258,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "values" field.</summary>
     public const int ValuesFieldNumber = 2;
     private global::Tdl.Plugin.V1.NumberRule values_;
-    /// <summary>
-    /// values covers the variants of an enum whose variants carry no fields.
-    /// </summary>
+    /**
+     * <summary>
+     *  values covers the variants of an enum whose variants carry no fields.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Plugin.V1.NumberRule Values {
@@ -1211,11 +1275,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "reserve" field.</summary>
     public const int ReserveFieldNumber = 3;
     private string reserve_ = "";
-    /// <summary>
-    /// reserve names a declaration directive whose integer arguments are
-    /// numbers the structure's fields may not take: allocation passes over
-    /// them, and a pin on one is refused. Its other arguments are ignored.
-    /// </summary>
+    /**
+     * <summary>
+     *  reserve names a declaration directive whose integer arguments are
+     *  numbers the structure's fields may not take: allocation passes over
+     *  them, and a pin on one is refused. Its other arguments are ignored.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Reserve {
@@ -1228,10 +1294,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "inline" field.</summary>
     public const int InlineFieldNumber = 4;
     private string inline_ = "";
-    /// <summary>
-    /// inline names a field directive that numbers the variants of the
-    /// field's enum in the field's own space, in place of the field.
-    /// </summary>
+    /**
+     * <summary>
+     *  inline names a field directive that numbers the variants of the
+     *  field's enum in the field's own space, in place of the field.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Inline {
@@ -1472,9 +1540,11 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// NumberRule is what one number space allows.
-  /// </summary>
+  /**
+   * <summary>
+   *  NumberRule is what one number space allows.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class NumberRule : pb::IMessage<NumberRule>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1524,9 +1594,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "max" field.</summary>
     public const int MaxFieldNumber = 1;
     private long max_;
-    /// <summary>
-    /// max is the largest number.
-    /// </summary>
+    /**
+     * <summary>
+     *  max is the largest number.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public long Max {
@@ -1541,9 +1613,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.Range> _repeated_reserved_codec
         = pb::FieldCodec.ForMessage(18, global::Tdl.Ir.V1.Range.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.Range> reserved_ = new pbc::RepeatedField<global::Tdl.Ir.V1.Range>();
-    /// <summary>
-    /// reserved are inclusive ranges no member may take.
-    /// </summary>
+    /**
+     * <summary>
+     *  reserved are inclusive ranges no member may take.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.Range> Reserved {
@@ -1705,12 +1779,14 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// DirectiveSpec is the shape of one directive a backend accepts.
-  ///
-  /// A directive in a target block that no spec declares is a warning and is
-  /// passed through anyway.
-  /// </summary>
+  /**
+   * <summary>
+   *  DirectiveSpec is the shape of one directive a backend accepts.
+   * 
+   *  A directive in a target block that no spec declares is a warning and is
+   *  passed through anyway.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class DirectiveSpec : pb::IMessage<DirectiveSpec>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1789,10 +1865,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "max_args" field.</summary>
     public const int MaxArgsFieldNumber = 3;
     private int maxArgs_;
-    /// <summary>
-    /// max_args is the largest number of arguments accepted, or -1 for any
-    /// number.
-    /// </summary>
+    /**
+     * <summary>
+     *  max_args is the largest number of arguments accepted, or -1 for any
+     *  number.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int MaxArgs {
@@ -1807,11 +1885,13 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.LiteralKind> _repeated_argKinds_codec
         = pb::FieldCodec.ForEnum(34, x => (int) x, x => (global::Tdl.Ir.V1.LiteralKind) x);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.LiteralKind> argKinds_ = new pbc::RepeatedField<global::Tdl.Ir.V1.LiteralKind>();
-    /// <summary>
-    /// arg_kinds constrains each argument by position. An empty list accepts
-    /// any kind, and a list shorter than the argument count constrains only
-    /// the arguments it covers.
-    /// </summary>
+    /**
+     * <summary>
+     *  arg_kinds constrains each argument by position. An empty list accepts
+     *  any kind, and a list shorter than the argument count constrains only
+     *  the arguments it covers.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.LiteralKind> ArgKinds {
@@ -1821,11 +1901,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "repeatable" field.</summary>
     public const int RepeatableFieldNumber = 5;
     private bool repeatable_;
-    /// <summary>
-    /// repeatable says several entries of this directive at the same
-    /// specificity all reach the backend in source order. Otherwise they are
-    /// an error.
-    /// </summary>
+    /**
+     * <summary>
+     *  repeatable says several entries of this directive at the same
+     *  specificity all reach the backend in source order. Otherwise they are
+     *  an error.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Repeatable {
@@ -1840,11 +1922,13 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.Placement> _repeated_placements_codec
         = pb::FieldCodec.ForEnum(50, x => (int) x, x => (global::Tdl.Plugin.V1.Placement) x);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.Placement> placements_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.Placement>();
-    /// <summary>
-    /// placements are where the directive may be written. An empty list
-    /// accepts it anywhere. A directive accepted on a declaration is also
-    /// accepted on an extern, which is a declaration another package owns.
-    /// </summary>
+    /**
+     * <summary>
+     *  placements are where the directive may be written. An empty list
+     *  accepts it anywhere. A directive accepted on a declaration is also
+     *  accepted on an extern, which is a declaration another package owns.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.Placement> Placements {
@@ -1856,10 +1940,12 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<string> _repeated_values_codec
         = pb::FieldCodec.ForString(58);
     private readonly pbc::RepeatedField<string> values_ = new pbc::RepeatedField<string>();
-    /// <summary>
-    /// values are what the first argument may be. An empty list accepts any
-    /// value.
-    /// </summary>
+    /**
+     * <summary>
+     *  values are what the first argument may be. An empty list accepts any
+     *  value.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<string> Values {
@@ -2125,9 +2211,11 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Features are the optional parts of the protocol a backend supports.
-  /// </summary>
+  /**
+   * <summary>
+   *  Features are the optional parts of the protocol a backend supports.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Features : pb::IMessage<Features>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2179,10 +2267,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "reuse" field.</summary>
     public const int ReuseFieldNumber = 1;
     private bool reuse_;
-    /// <summary>
-    /// reuse says the plugin can serve more than one request on a
-    /// connection. It must treat each as independent.
-    /// </summary>
+    /**
+     * <summary>
+     *  reuse says the plugin can serve more than one request on a
+     *  connection. It must treat each as independent.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Reuse {
@@ -2195,10 +2285,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "reverse" field.</summary>
     public const int ReverseFieldNumber = 2;
     private bool reverse_;
-    /// <summary>
-    /// reverse says the plugin answers MODE_IMPORT, reading its target
-    /// language back into a model.
-    /// </summary>
+    /**
+     * <summary>
+     *  reverse says the plugin answers MODE_IMPORT, reading its target
+     *  language back into a model.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Reverse {
@@ -2211,13 +2303,15 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "nondeterministic" field.</summary>
     public const int NondeterministicFieldNumber = 3;
     private bool nondeterministic_;
-    /// <summary>
-    /// nondeterministic says the same request may not produce the same files,
-    /// as from a backend that hands the mapping to a language model. tdl then
-    /// records a hash of each request beside the files it writes and, while a
-    /// later request hashes the same, reuses those files rather than sending
-    /// the request.
-    /// </summary>
+    /**
+     * <summary>
+     *  nondeterministic says the same request may not produce the same files,
+     *  as from a backend that hands the mapping to a language model. tdl then
+     *  records a hash of each request beside the files it writes and, while a
+     *  later request hashes the same, reuses those files rather than sending
+     *  the request.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Nondeterministic {
@@ -2230,10 +2324,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "functions" field.</summary>
     public const int FunctionsFieldNumber = 4;
     private bool functions_;
-    /// <summary>
-    /// functions says the backend writes function types. tdl otherwise
-    /// leaves out every field whose type holds one, warning at the field.
-    /// </summary>
+    /**
+     * <summary>
+     *  functions says the backend writes function types. tdl otherwise
+     *  leaves out every field whose type holds one, warning at the field.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Functions {
@@ -2456,10 +2552,12 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Request is everything a backend needs for one generation. Nothing
-  /// travels in argv or environment variables.
-  /// </summary>
+  /**
+   * <summary>
+   *  Request is everything a backend needs for one generation. Nothing
+   *  travels in argv or environment variables.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Request : pb::IMessage<Request>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2513,10 +2611,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "target" field.</summary>
     public const int TargetFieldNumber = 1;
     private string target_ = "";
-    /// <summary>
-    /// target names the block being served. A backend keeps the directives
-    /// tagged with this name.
-    /// </summary>
+    /**
+     * <summary>
+     *  target names the block being served. A backend keeps the directives
+     *  tagged with this name.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Target {
@@ -2529,9 +2629,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "model" field.</summary>
     public const int ModelFieldNumber = 2;
     private global::Tdl.Ir.V1.Model model_;
-    /// <summary>
-    /// model is one package, with the prelude's declarations merged into it.
-    /// </summary>
+    /**
+     * <summary>
+     *  model is one package, with the prelude's declarations merged into it.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Model Model {
@@ -2544,9 +2646,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "out" field.</summary>
     public const int OutFieldNumber = 3;
     private string out_ = "";
-    /// <summary>
-    /// out is the directory the response's paths are relative to.
-    /// </summary>
+    /**
+     * <summary>
+     *  out is the directory the response's paths are relative to.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Out {
@@ -2559,11 +2663,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "dry_run" field.</summary>
     public const int DryRunFieldNumber = 4;
     private bool dryRun_;
-    /// <summary>
-    /// dry_run says tdl will diff the response against disk rather than
-    /// write it. A backend may skip work that cannot affect the files; ignoring
-    /// the flag is correct.
-    /// </summary>
+    /**
+     * <summary>
+     *  dry_run says tdl will diff the response against disk rather than
+     *  write it. A backend may skip work that cannot affect the files; ignoring
+     *  the flag is correct.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool DryRun {
@@ -2576,10 +2682,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "analysis" field.</summary>
     public const int AnalysisFieldNumber = 5;
     private global::Tdl.Plugin.V1.Analysis analysis_;
-    /// <summary>
-    /// analysis is what tdl derives from the model for this target, so a
-    /// plugin in any language reads it rather than computing it.
-    /// </summary>
+    /**
+     * <summary>
+     *  analysis is what tdl derives from the model for this target, so a
+     *  plugin in any language reads it rather than computing it.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Plugin.V1.Analysis Analysis {
@@ -2594,13 +2702,15 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.DependencyFile> _repeated_dependencies_codec
         = pb::FieldCodec.ForMessage(50, global::Tdl.Plugin.V1.DependencyFile.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.DependencyFile> dependencies_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.DependencyFile>();
-    /// <summary>
-    /// dependencies are the files each import's dependency already generated
-    /// for this target, sent only to a backend that declares itself
-    /// nondeterministic, so it can refer to what they declare. A dependency
-    /// with no block for this target, no out directive, or no output yet
-    /// sends nothing.
-    /// </summary>
+    /**
+     * <summary>
+     *  dependencies are the files each import's dependency already generated
+     *  for this target, sent only to a backend that declares itself
+     *  nondeterministic, so it can refer to what they declare. A dependency
+     *  with no block for this target, no out directive, or no output yet
+     *  sends nothing.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.DependencyFile> Dependencies {
@@ -2876,9 +2986,11 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// DependencyFile is one file a dependency's own target block generated.
-  /// </summary>
+  /**
+   * <summary>
+   *  DependencyFile is one file a dependency's own target block generated.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class DependencyFile : pb::IMessage<DependencyFile>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2929,9 +3041,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "package" field.</summary>
     public const int PackageFieldNumber = 1;
     private string package_ = "";
-    /// <summary>
-    /// package is the dependency's package.
-    /// </summary>
+    /**
+     * <summary>
+     *  package is the dependency's package.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Package {
@@ -2944,10 +3058,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "path" field.</summary>
     public const int PathFieldNumber = 2;
     private string path_ = "";
-    /// <summary>
-    /// path is the file's path relative to the request's out, with forward
-    /// slashes; it may begin with "..".
-    /// </summary>
+    /**
+     * <summary>
+     *  path is the file's path relative to the request's out, with forward
+     *  slashes; it may begin with "..".
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Path {
@@ -3158,11 +3274,13 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Analysis holds facts about a model that are the same for every backend
-  /// serving one target: each type reference resolved to the prelude's shapes,
-  /// and what each declaration names.
-  /// </summary>
+  /**
+   * <summary>
+   *  Analysis holds facts about a model that are the same for every backend
+   *  serving one target: each type reference resolved to the prelude's shapes,
+   *  and what each declaration names.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Analysis : pb::IMessage<Analysis>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3215,9 +3333,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.TypeView> _repeated_types_codec
         = pb::FieldCodec.ForMessage(10, global::Tdl.Plugin.V1.TypeView.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.TypeView> types_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.TypeView>();
-    /// <summary>
-    /// indexed like Model.types
-    /// </summary>
+    /**
+     * <summary>
+     *  indexed like Model.types
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.TypeView> Types_ {
@@ -3229,9 +3349,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.DeclView> _repeated_decls_codec
         = pb::FieldCodec.ForMessage(18, global::Tdl.Plugin.V1.DeclView.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.DeclView> decls_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.DeclView>();
-    /// <summary>
-    /// indexed like Model.decls
-    /// </summary>
+    /**
+     * <summary>
+     *  indexed like Model.decls
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.DeclView> Decls {
@@ -3241,10 +3363,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "source" field.</summary>
     public const int SourceFieldNumber = 3;
     private global::Tdl.Plugin.V1.Source source_;
-    /// <summary>
-    /// source is the model as TDL, set when the target block carries the
-    /// annotate directive or the backend declares itself nondeterministic.
-    /// </summary>
+    /**
+     * <summary>
+     *  source is the model as TDL, set when the target block carries the
+     *  annotate directive or the backend declares itself nondeterministic.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Plugin.V1.Source Source {
@@ -3432,11 +3556,13 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Source is the model as TDL, for a backend writing annotations that carry
-  /// what its target cannot express, so a plugin copies text rather than
-  /// printing TDL. A field's source is in its MemberView.
-  /// </summary>
+  /**
+   * <summary>
+   *  Source is the model as TDL, for a backend writing annotations that carry
+   *  what its target cannot express, so a plugin copies text rather than
+   *  printing TDL. A field's source is in its MemberView.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Source : pb::IMessage<Source>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3489,10 +3615,12 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.Item> _repeated_items_codec
         = pb::FieldCodec.ForMessage(10, global::Tdl.Plugin.V1.Item.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.Item> items_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.Item>();
-    /// <summary>
-    /// items are the model's top-level items in order: its declarations,
-    /// instances, and target block, each as `tdl fmt` prints it.
-    /// </summary>
+    /**
+     * <summary>
+     *  items are the model's top-level items in order: its declarations,
+     *  instances, and target block, each as `tdl fmt` prints it.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.Item> Items {
@@ -3504,9 +3632,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<string> _repeated_imports_codec
         = pb::FieldCodec.ForString(18);
     private readonly pbc::RepeatedField<string> imports_ = new pbc::RepeatedField<string>();
-    /// <summary>
-    /// imports are the model's imports, each as `tdl fmt` prints it.
-    /// </summary>
+    /**
+     * <summary>
+     *  imports are the model's imports, each as `tdl fmt` prints it.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<string> Imports {
@@ -3518,13 +3648,15 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.Item> _repeated_externs_codec
         = pb::FieldCodec.ForMessage(26, global::Tdl.Plugin.V1.Item.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.Item> externs_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.Item>();
-    /// <summary>
-    /// externs are the declarations the model's externs name, as `tdl fmt`
-    /// prints them in their own file, indexed like Model.externs, for a
-    /// backend that declares itself nondeterministic. An extern whose file
-    /// tdl could not read has an empty item. Empty when the host read no
-    /// dependency.
-    /// </summary>
+    /**
+     * <summary>
+     *  externs are the declarations the model's externs name, as `tdl fmt`
+     *  prints them in their own file, indexed like Model.externs, for a
+     *  backend that declares itself nondeterministic. An extern whose file
+     *  tdl could not read has an empty item. Empty when the host read no
+     *  dependency.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.Item> Externs {
@@ -3690,9 +3822,11 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Item is one top-level item of the model as TDL.
-  /// </summary>
+  /**
+   * <summary>
+   *  Item is one top-level item of the model as TDL.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Item : pb::IMessage<Item>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3743,11 +3877,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "source" field.</summary>
     public const int SourceFieldNumber = 1;
     private string source_ = "";
-    /// <summary>
-    /// source is the item, doc comment included. The target block is written
-    /// without its annotate directive, and is empty when it holds nothing
-    /// else.
-    /// </summary>
+    /**
+     * <summary>
+     *  source is the item, doc comment included. The target block is written
+     *  without its annotate directive, and is empty when it holds nothing
+     *  else.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Source {
@@ -3760,10 +3896,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "name" field.</summary>
     public const int NameFieldNumber = 2;
     private string name_ = "";
-    /// <summary>
-    /// name is a declaration's name, or empty for an instance or the target
-    /// block.
-    /// </summary>
+    /**
+     * <summary>
+     *  name is a declaration's name, or empty for an instance or the target
+     *  block.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Name {
@@ -3776,10 +3914,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "conforms" field.</summary>
     public const int ConformsFieldNumber = 3;
     private string conforms_ = "";
-    /// <summary>
-    /// conforms is a struct's or an enum's conformance list:
-    /// `Entity, Auditable`.
-    /// </summary>
+    /**
+     * <summary>
+     *  conforms is a struct's or an enum's conformance list:
+     *  `Entity, Auditable`.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Conforms {
@@ -3978,13 +4118,15 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// TypeView is one entry of the type table, resolved.
-  ///
-  /// An entry whose constructor is an alias is described as the type the
-  /// alias expands to, and id names that entry. elem and key are expanded the
-  /// same way.
-  /// </summary>
+  /**
+   * <summary>
+   *  TypeView is one entry of the type table, resolved.
+   * 
+   *  An entry whose constructor is an alias is described as the type the
+   *  alias expands to, and id names that entry. elem and key are expanded the
+   *  same way.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class TypeView : pb::IMessage<TypeView>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -4056,10 +4198,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "id" field.</summary>
     public const int IdFieldNumber = 2;
     private global::Tdl.Ir.V1.ID id_;
-    /// <summary>
-    /// id is this entry after alias expansion: the entry itself unless its
-    /// constructor is an alias.
-    /// </summary>
+    /**
+     * <summary>
+     *  id is this entry after alias expansion: the entry itself unless its
+     *  constructor is an alias.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Id {
@@ -4072,9 +4216,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "name" field.</summary>
     public const int NameFieldNumber = 3;
     private string name_ = "";
-    /// <summary>
-    /// name is the primitive's name, or the type parameter's.
-    /// </summary>
+    /**
+     * <summary>
+     *  name is the primitive's name, or the type parameter's.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Name {
@@ -4087,10 +4233,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "elem" field.</summary>
     public const int ElemFieldNumber = 4;
     private global::Tdl.Ir.V1.ID elem_;
-    /// <summary>
-    /// elem is the element of a list or a set, the value of a map, and what
-    /// an option or a nullable wraps.
-    /// </summary>
+    /**
+     * <summary>
+     *  elem is the element of a list or a set, the value of a map, and what
+     *  an option or a nullable wraps.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Elem {
@@ -4103,9 +4251,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "key" field.</summary>
     public const int KeyFieldNumber = 5;
     private global::Tdl.Ir.V1.ID key_;
-    /// <summary>
-    /// key is the key of a map.
-    /// </summary>
+    /**
+     * <summary>
+     *  key is the key of a map.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Key {
@@ -4118,9 +4268,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "decl" field.</summary>
     public const int DeclFieldNumber = 6;
     private global::Tdl.Ir.V1.ID decl_;
-    /// <summary>
-    /// decl is the declaration, for FORM_NAMED; it indexes Model.decls.
-    /// </summary>
+    /**
+     * <summary>
+     *  decl is the declaration, for FORM_NAMED; it indexes Model.decls.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Decl {
@@ -4133,9 +4285,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "extern" field.</summary>
     public const int ExternFieldNumber = 7;
     private global::Tdl.Ir.V1.ID extern_;
-    /// <summary>
-    /// extern indexes Model.externs, for FORM_EXTERN.
-    /// </summary>
+    /**
+     * <summary>
+     *  extern indexes Model.externs, for FORM_EXTERN.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Extern {
@@ -4148,11 +4302,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "refusal" field.</summary>
     public const int RefusalFieldNumber = 8;
     private global::Tdl.Plugin.V1.Refusal refusal_;
-    /// <summary>
-    /// refusal is set when this type is one no schema backend writes. A
-    /// backend with generics or units reads the form and may ignore it. A
-    /// refusal of an element or a key is on that entry, not this one.
-    /// </summary>
+    /**
+     * <summary>
+     *  refusal is set when this type is one no schema backend writes. A
+     *  backend with generics or units reads the form and may ignore it. A
+     *  refusal of an element or a key is on that entry, not this one.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Plugin.V1.Refusal Refusal {
@@ -4167,11 +4323,13 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ID> _repeated_references_codec
         = pb::FieldCodec.ForMessage(74, global::Tdl.Ir.V1.ID.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ID> references_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ID>();
-    /// <summary>
-    /// references are the declarations this type names, through its
-    /// arguments and a function's parameters and result, with aliases
-    /// expanded, in the order they are first named.
-    /// </summary>
+    /**
+     * <summary>
+     *  references are the declarations this type names, through its
+     *  arguments and a function's parameters and result, with aliases
+     *  expanded, in the order they are first named.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ID> References {
@@ -4181,12 +4339,14 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "dimensions" field.</summary>
     public const int DimensionsFieldNumber = 10;
     private string dimensions_ = "";
-    /// <summary>
-    /// dimensions spells a unit's base dimensions, for FORM_UNIT: each base
-    /// unit's name, sorted by name and joined by `*`, with an exponent other
-    /// than 1 written after `^`, so N and kg*m/s^2 are both `kg*m*s^-2`. A
-    /// dimensionless unit is `1`.
-    /// </summary>
+    /**
+     * <summary>
+     *  dimensions spells a unit's base dimensions, for FORM_UNIT: each base
+     *  unit's name, sorted by name and joined by `*`, with an exponent other
+     *  than 1 written after `^`, so N and kg*m/s^2 are both `kg*m*s^-2`. A
+     *  dimensionless unit is `1`.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Dimensions {
@@ -4201,10 +4361,12 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ID> _repeated_params_codec
         = pb::FieldCodec.ForMessage(90, global::Tdl.Ir.V1.ID.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ID> params_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ID>();
-    /// <summary>
-    /// params are a function's parameter types, for FORM_FUNCTION, expanded
-    /// like elem. The parameters' names are on the model's Type.func.
-    /// </summary>
+    /**
+     * <summary>
+     *  params are a function's parameter types, for FORM_FUNCTION, expanded
+     *  like elem. The parameters' names are on the model's Type.func.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ID> Params {
@@ -4214,9 +4376,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "result" field.</summary>
     public const int ResultFieldNumber = 12;
     private global::Tdl.Ir.V1.ID result_;
-    /// <summary>
-    /// result is a function's result, unset for no result.
-    /// </summary>
+    /**
+     * <summary>
+     *  result is a function's result, unset for no result.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Result {
@@ -4674,10 +4838,12 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Refusal says why a type is one no schema backend writes. Each backend
-  /// words the message, since some name the target language.
-  /// </summary>
+  /**
+   * <summary>
+   *  Refusal says why a type is one no schema backend writes. Each backend
+   *  words the message, since some name the target language.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Refusal : pb::IMessage<Refusal>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -4740,10 +4906,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "subject" field.</summary>
     public const int SubjectFieldNumber = 2;
     private string subject_ = "";
-    /// <summary>
-    /// subject is the name the message is about: the declaration, the type
-    /// parameter, or the constructor that did not resolve.
-    /// </summary>
+    /**
+     * <summary>
+     *  subject is the name the message is about: the declaration, the type
+     *  parameter, or the constructor that did not resolve.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Subject {
@@ -4968,39 +5136,55 @@ namespace Tdl.Plugin.V1 {
     public static partial class Types {
       public enum Reason {
         [pbr::OriginalName("REASON_UNSPECIFIED")] Unspecified = 0,
-        /// <summary>
-        /// REASON_UNRESOLVED is a constructor naming no declaration.
-        /// </summary>
+        /**
+         * <summary>
+         *  REASON_UNRESOLVED is a constructor naming no declaration.
+         * </summary>
+         */
         [pbr::OriginalName("REASON_UNRESOLVED")] Unresolved = 1,
-        /// <summary>
-        /// REASON_PARAM is a type parameter.
-        /// </summary>
+        /**
+         * <summary>
+         *  REASON_PARAM is a type parameter.
+         * </summary>
+         */
         [pbr::OriginalName("REASON_PARAM")] Param = 2,
-        /// <summary>
-        /// REASON_UNIT is a unit of measure used as a type.
-        /// </summary>
+        /**
+         * <summary>
+         *  REASON_UNIT is a unit of measure used as a type.
+         * </summary>
+         */
         [pbr::OriginalName("REASON_UNIT")] Unit = 3,
-        /// <summary>
-        /// REASON_CLASS is a class used as a type.
-        /// </summary>
+        /**
+         * <summary>
+         *  REASON_CLASS is a class used as a type.
+         * </summary>
+         */
         [pbr::OriginalName("REASON_CLASS")] Class = 4,
-        /// <summary>
-        /// REASON_UNIT_DECL is a declared unit used as a type.
-        /// </summary>
+        /**
+         * <summary>
+         *  REASON_UNIT_DECL is a declared unit used as a type.
+         * </summary>
+         */
         [pbr::OriginalName("REASON_UNIT_DECL")] UnitDecl = 5,
-        /// <summary>
-        /// REASON_TYPE_ARGS is a declaration applied to type arguments.
-        /// </summary>
+        /**
+         * <summary>
+         *  REASON_TYPE_ARGS is a declaration applied to type arguments.
+         * </summary>
+         */
         [pbr::OriginalName("REASON_TYPE_ARGS")] TypeArgs = 6,
-        /// <summary>
-        /// REASON_MISSING_ARG is a list, set, or map missing a type argument.
-        /// The arguments before it are still set.
-        /// </summary>
+        /**
+         * <summary>
+         *  REASON_MISSING_ARG is a list, set, or map missing a type argument.
+         *  The arguments before it are still set.
+         * </summary>
+         */
         [pbr::OriginalName("REASON_MISSING_ARG")] MissingArg = 7,
-        /// <summary>
-        /// REASON_FUNCTION is a function type. A backend that writes one reads
-        /// the form and ignores the refusal.
-        /// </summary>
+        /**
+         * <summary>
+         *  REASON_FUNCTION is a function type. A backend that writes one reads
+         *  the form and ignores the refusal.
+         * </summary>
+         */
         [pbr::OriginalName("REASON_FUNCTION")] Function = 8,
       }
 
@@ -5009,9 +5193,11 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// DeclView is one entry of the declaration table, as one target sees it.
-  /// </summary>
+  /**
+   * <summary>
+   *  DeclView is one entry of the declaration table, as one target sees it.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class DeclView : pb::IMessage<DeclView>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -5068,9 +5254,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "own" field.</summary>
     public const int OwnFieldNumber = 1;
     private bool own_;
-    /// <summary>
-    /// own is false for a declaration the embedded prelude supplies.
-    /// </summary>
+    /**
+     * <summary>
+     *  own is false for a declaration the embedded prelude supplies.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Own {
@@ -5085,12 +5273,14 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ID> _repeated_references_codec
         = pb::FieldCodec.ForMessage(18, global::Tdl.Ir.V1.ID.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ID> references_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ID>();
-    /// <summary>
-    /// references are the declarations this one names through its fields,
-    /// its variants' fields, a newtype's base, an alias's target, and their
-    /// type arguments, with aliases expanded, in the order they are first
-    /// named. A declaration naming itself is included.
-    /// </summary>
+    /**
+     * <summary>
+     *  references are the declarations this one names through its fields,
+     *  its variants' fields, a newtype's base, an alias's target, and their
+     *  type arguments, with aliases expanded, in the order they are first
+     *  named. A declaration naming itself is included.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ID> References {
@@ -5100,10 +5290,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "fielded" field.</summary>
     public const int FieldedFieldNumber = 3;
     private bool fielded_;
-    /// <summary>
-    /// fielded is set on an enum with a variant carrying fields, making it a
-    /// sum type rather than a plain enum.
-    /// </summary>
+    /**
+     * <summary>
+     *  fielded is set on an enum with a variant carrying fields, making it a
+     *  sum type rather than a plain enum.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Fielded {
@@ -5116,11 +5308,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "discriminant" field.</summary>
     public const int DiscriminantFieldNumber = 4;
     private string discriminant_ = "";
-    /// <summary>
-    /// discriminant is the property naming an enum's variant on the JSON
-    /// wire: the enum's `discriminant` directive, else the target block's,
-    /// else "kind".
-    /// </summary>
+    /**
+     * <summary>
+     *  discriminant is the property naming an enum's variant on the JSON
+     *  wire: the enum's `discriminant` directive, else the target block's,
+     *  else "kind".
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Discriminant {
@@ -5133,10 +5327,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "underlying" field.</summary>
     public const int UnderlyingFieldNumber = 5;
     private global::Tdl.Ir.V1.ID underlying_;
-    /// <summary>
-    /// underlying is the type at the end of a newtype's chain of newtypes,
-    /// unset when the chain wraps itself or reaches a refused type.
-    /// </summary>
+    /**
+     * <summary>
+     *  underlying is the type at the end of a newtype's chain of newtypes,
+     *  unset when the chain wraps itself or reaches a refused type.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Underlying {
@@ -5151,10 +5347,12 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<string> _repeated_words_codec
         = pb::FieldCodec.ForString(50);
     private readonly pbc::RepeatedField<string> words_ = new pbc::RepeatedField<string>();
-    /// <summary>
-    /// words are the last segment of the name split into the words a case
-    /// style joins: `userID` is user and ID, `HTTPServer` is HTTP and Server.
-    /// </summary>
+    /**
+     * <summary>
+     *  words are the last segment of the name split into the words a case
+     *  style joins: `userID` is user and ID, `HTTPServer` is HTTP and Server.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<string> Words {
@@ -5166,9 +5364,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.MemberView> _repeated_fields_codec
         = pb::FieldCodec.ForMessage(58, global::Tdl.Plugin.V1.MemberView.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.MemberView> fields_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.MemberView>();
-    /// <summary>
-    /// fields are a structure's fields, in the order Structure.fields lists them.
-    /// </summary>
+    /**
+     * <summary>
+     *  fields are a structure's fields, in the order Structure.fields lists them.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.MemberView> Fields {
@@ -5180,9 +5380,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.MemberView> _repeated_variants_codec
         = pb::FieldCodec.ForMessage(66, global::Tdl.Plugin.V1.MemberView.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.MemberView> variants_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.MemberView>();
-    /// <summary>
-    /// variants are an enum's variants, in the order Enum.variants lists them.
-    /// </summary>
+    /**
+     * <summary>
+     *  variants are an enum's variants, in the order Enum.variants lists them.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.MemberView> Variants {
@@ -5194,10 +5396,12 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.ConstraintView> _repeated_constraints_codec
         = pb::FieldCodec.ForMessage(74, global::Tdl.Plugin.V1.ConstraintView.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.ConstraintView> constraints_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.ConstraintView>();
-    /// <summary>
-    /// constraints are a newtype's, in the order Newtype.value_constraints
-    /// lists them.
-    /// </summary>
+    /**
+     * <summary>
+     *  constraints are a newtype's, in the order Newtype.value_constraints
+     *  lists them.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.ConstraintView> Constraints {
@@ -5496,9 +5700,11 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// MemberView is a field or a variant.
-  /// </summary>
+  /**
+   * <summary>
+   *  MemberView is a field or a variant.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class MemberView : pb::IMessage<MemberView>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -5556,9 +5762,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<string> _repeated_words_codec
         = pb::FieldCodec.ForString(10);
     private readonly pbc::RepeatedField<string> words_ = new pbc::RepeatedField<string>();
-    /// <summary>
-    /// words are the name split as DeclView.words splits it.
-    /// </summary>
+    /**
+     * <summary>
+     *  words are the name split as DeclView.words splits it.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<string> Words {
@@ -5570,9 +5778,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.MemberView> _repeated_fields_codec
         = pb::FieldCodec.ForMessage(18, global::Tdl.Plugin.V1.MemberView.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.MemberView> fields_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.MemberView>();
-    /// <summary>
-    /// fields are a variant's fields.
-    /// </summary>
+    /**
+     * <summary>
+     *  fields are a variant's fields.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.MemberView> Fields {
@@ -5582,11 +5792,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "number" field.</summary>
     public const int NumberFieldNumber = 3;
     private long number_;
-    /// <summary>
-    /// number is the member's wire number under the backend's Numbering, or
-    /// 0 when the backend declares none. A field carrying the inline
-    /// directive takes no number.
-    /// </summary>
+    /**
+     * <summary>
+     *  number is the member's wire number under the backend's Numbering, or
+     *  0 when the backend declares none. A field carrying the inline
+     *  directive takes no number.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public long Number {
@@ -5601,10 +5813,12 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<long> _repeated_inlined_codec
         = pb::FieldCodec.ForInt64(34);
     private readonly pbc::RepeatedField<long> inlined_ = new pbc::RepeatedField<long>();
-    /// <summary>
-    /// inlined are the numbers of the variants an inlined field's enum
-    /// contributes to this space, in the order Enum.variants lists them.
-    /// </summary>
+    /**
+     * <summary>
+     *  inlined are the numbers of the variants an inlined field's enum
+     *  contributes to this space, in the order Enum.variants lists them.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<long> Inlined {
@@ -5616,9 +5830,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.ConstraintView> _repeated_constraints_codec
         = pb::FieldCodec.ForMessage(42, global::Tdl.Plugin.V1.ConstraintView.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.ConstraintView> constraints_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.ConstraintView>();
-    /// <summary>
-    /// constraints are a field's, in the order Field.constraints lists them.
-    /// </summary>
+    /**
+     * <summary>
+     *  constraints are a field's, in the order Field.constraints lists them.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.ConstraintView> Constraints {
@@ -5628,10 +5844,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "source" field.</summary>
     public const int SourceFieldNumber = 6;
     private string source_ = "";
-    /// <summary>
-    /// source is a field as TDL, without its doc comment or deprecation:
-    /// `name: string where { length(1..64) }`. Set with Analysis.source.
-    /// </summary>
+    /**
+     * <summary>
+     *  source is a field as TDL, without its doc comment or deprecation:
+     *  `name: string where { length(1..64) }`. Set with Analysis.source.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Source {
@@ -5644,11 +5862,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "deprecation" field.</summary>
     public const int DeprecationFieldNumber = 7;
     private string deprecation_ = "";
-    /// <summary>
-    /// deprecation is a deprecated field's `deprecated` or
-    /// `deprecated("reason")`, which precedes source when the field is
-    /// written whole.
-    /// </summary>
+    /**
+     * <summary>
+     *  deprecation is a deprecated field's `deprecated` or
+     *  `deprecated("reason")`, which precedes source when the field is
+     *  written whole.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Deprecation {
@@ -5663,13 +5883,15 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ID> _repeated_references_codec
         = pb::FieldCodec.ForMessage(66, global::Tdl.Ir.V1.ID.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ID> references_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ID>();
-    /// <summary>
-    /// references are the declarations a structure's or variant's field
-    /// names through its type and its type arguments, walked as
-    /// DeclView.references walks a body, with aliases expanded, each once. A
-    /// field naming its own declaration includes it, and prelude declarations
-    /// stay in the list. Unset on a variant, whose fields carry their own.
-    /// </summary>
+    /**
+     * <summary>
+     *  references are the declarations a structure's or variant's field
+     *  names through its type and its type arguments, walked as
+     *  DeclView.references walks a body, with aliases expanded, each once. A
+     *  field naming its own declaration includes it, and prelude declarations
+     *  stay in the list. Unset on a variant, whose fields carry their own.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ID> References {
@@ -5937,9 +6159,11 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// ConstraintView is what tdl reads from one constraint.
-  /// </summary>
+  /**
+   * <summary>
+   *  ConstraintView is what tdl reads from one constraint.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ConstraintView : pb::IMessage<ConstraintView>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -5991,9 +6215,11 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "source" field.</summary>
     public const int SourceFieldNumber = 1;
     private string source_ = "";
-    /// <summary>
-    /// source is the constraint as TDL writes it: `length(1..64)`.
-    /// </summary>
+    /**
+     * <summary>
+     *  source is the constraint as TDL writes it: `length(1..64)`.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Source {
@@ -6006,11 +6232,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "length" field.</summary>
     public const int LengthFieldNumber = 2;
     private global::Tdl.Ir.V1.Range length_;
-    /// <summary>
-    /// length is a `length` constraint's bounds, inclusive. An integer
-    /// argument is both ends, and a range leaves an open end unset. It is
-    /// unset when problem is.
-    /// </summary>
+    /**
+     * <summary>
+     *  length is a `length` constraint's bounds, inclusive. An integer
+     *  argument is both ends, and a range leaves an open end unset. It is
+     *  unset when problem is.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Range Length {
@@ -6023,12 +6251,14 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "re2" field.</summary>
     public const int Re2FieldNumber = 3;
     private bool re2_;
-    /// <summary>
-    /// re2 is set on a `matches` constraint whose pattern RE2 reads, which a
-    /// target whose engine accepts every RE2 pattern with the same meaning
-    /// reads too. A pattern RE2 refuses may still suit a target with another
-    /// engine, so it is not a problem.
-    /// </summary>
+    /**
+     * <summary>
+     *  re2 is set on a `matches` constraint whose pattern RE2 reads, which a
+     *  target whose engine accepts every RE2 pattern with the same meaning
+     *  reads too. A pattern RE2 refuses may still suit a target with another
+     *  engine, so it is not a problem.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Re2 {
@@ -6041,10 +6271,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "problem" field.</summary>
     public const int ProblemFieldNumber = 4;
     private string problem_ = "";
-    /// <summary>
-    /// problem says why tdl could not read the constraint, such as a length
-    /// that can never hold. tdl reports it as an error before generating.
-    /// </summary>
+    /**
+     * <summary>
+     *  problem says why tdl could not read the constraint, such as a length
+     *  that can never hold. tdl reports it as an error before generating.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Problem {
@@ -6276,10 +6508,12 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Response is what a backend returns: file contents, which tdl writes, so
-  /// tdl enforces path confinement, --verify, and --clean.
-  /// </summary>
+  /**
+   * <summary>
+   *  Response is what a backend returns: file contents, which tdl writes, so
+   *  tdl enforces path confinement, --verify, and --clean.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Response : pb::IMessage<Response>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -6343,11 +6577,13 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<string> _repeated_post_codec
         = pb::FieldCodec.ForString(18);
     private readonly pbc::RepeatedField<string> post_ = new pbc::RepeatedField<string>();
-    /// <summary>
-    /// post is deprecated and ignored; never renumber or reuse it. A target
-    /// block's post directive and the post table in tdl.toml choose the
-    /// commands run over generated files.
-    /// </summary>
+    /**
+     * <summary>
+     *  post is deprecated and ignored; never renumber or reuse it. A target
+     *  block's post directive and the post table in tdl.toml choose the
+     *  commands run over generated files.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<string> Post {
@@ -6524,11 +6760,13 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// File is one generated file, with a path relative to Request.out. An
-  /// absolute path, or one containing "..", is an error and nothing is
-  /// written.
-  /// </summary>
+  /**
+   * <summary>
+   *  File is one generated file, with a path relative to Request.out. An
+   *  absolute path, or one containing "..", is an error and nothing is
+   *  written.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class File : pb::IMessage<File>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -6764,10 +7002,12 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// ImportRequest is everything a reverse backend needs to read one set of
-  /// source files back into a model.
-  /// </summary>
+  /**
+   * <summary>
+   *  ImportRequest is everything a reverse backend needs to read one set of
+   *  source files back into a model.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ImportRequest : pb::IMessage<ImportRequest>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -6820,10 +7060,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "target" field.</summary>
     public const int TargetFieldNumber = 1;
     private string target_ = "";
-    /// <summary>
-    /// target names the backend's language, as in Request.target. Directives
-    /// the backend writes into the model's target blocks name it.
-    /// </summary>
+    /**
+     * <summary>
+     *  target names the backend's language, as in Request.target. Directives
+     *  the backend writes into the model's target blocks name it.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Target {
@@ -6838,9 +7080,11 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.File> _repeated_files_codec
         = pb::FieldCodec.ForMessage(18, global::Tdl.Plugin.V1.File.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.File> files_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.File>();
-    /// <summary>
-    /// files are the source files to read, with the paths the user gave.
-    /// </summary>
+    /**
+     * <summary>
+     *  files are the source files to read, with the paths the user gave.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.File> Files {
@@ -6852,11 +7096,13 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<string> _repeated_allowLossy_codec
         = pb::FieldCodec.ForString(26);
     private readonly pbc::RepeatedField<string> allowLossy_ = new pbc::RepeatedField<string>();
-    /// <summary>
-    /// allow_lossy are the loss codes the user allowed. tdl drops warnings
-    /// carrying them, so a backend may skip the work of finding them; ignoring
-    /// the list is correct.
-    /// </summary>
+    /**
+     * <summary>
+     *  allow_lossy are the loss codes the user allowed. tdl drops warnings
+     *  carrying them, so a backend may skip the work of finding them; ignoring
+     *  the list is correct.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<string> AllowLossy {
@@ -6866,12 +7112,14 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "readback" field.</summary>
     public const int ReadbackFieldNumber = 4;
     private bool readback_;
-    /// <summary>
-    /// readback asks for read-back loss too: what the files say that the TDL
-    /// keeps but generating from it writes differently, such as a name or a
-    /// file layout. Without it a backend reports only what the TDL cannot
-    /// hold. tdl import --readback sets it.
-    /// </summary>
+    /**
+     * <summary>
+     *  readback asks for read-back loss too: what the files say that the TDL
+     *  keeps but generating from it writes differently, such as a name or a
+     *  file layout. Without it a backend reports only what the TDL cannot
+     *  hold. tdl import --readback sets it.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Readback {
@@ -6886,11 +7134,13 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.File> _repeated_imports_codec
         = pb::FieldCodec.ForMessage(42, global::Tdl.Plugin.V1.File.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.File> imports_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.File>();
-    /// <summary>
-    /// imports are the files the source files import, each by the path an
-    /// import names it by, for resolving the names the files take from them.
-    /// None is read into the model.
-    /// </summary>
+    /**
+     * <summary>
+     *  imports are the files the source files import, each by the path an
+     *  import names it by, for resolving the names the files take from them.
+     *  None is read into the model.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.File> Imports {
@@ -7104,10 +7354,12 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// ImportResponse is what a reverse backend returns: a model, or TDL
-  /// source, which tdl lowers, prints, and lowers again before writing it.
-  /// </summary>
+  /**
+   * <summary>
+   *  ImportResponse is what a reverse backend returns: a model, or TDL
+   *  source, which tdl lowers, prints, and lowers again before writing it.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ImportResponse : pb::IMessage<ImportResponse>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -7158,10 +7410,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "model" field.</summary>
     public const int ModelFieldNumber = 1;
     private global::Tdl.Ir.V1.Model model_;
-    /// <summary>
-    /// model holds the declarations read, in the shape lowering produces.
-    /// tdl prints only the declarations not positioned in the prelude.
-    /// </summary>
+    /**
+     * <summary>
+     *  model holds the declarations read, in the shape lowering produces.
+     *  tdl prints only the declarations not positioned in the prelude.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Model Model {
@@ -7185,11 +7439,13 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "source" field.</summary>
     public const int SourceFieldNumber = 3;
     private string source_ = "";
-    /// <summary>
-    /// source is the declarations read as TDL, for a backend that writes TDL
-    /// rather than building a model. tdl reads it when model is unset, and
-    /// reports it as an error when it does not lower.
-    /// </summary>
+    /**
+     * <summary>
+     *  source is the declarations read as TDL, for a backend that writes TDL
+     *  rather than building a model. tdl reads it when model is unset, and
+     *  reports it as an error when it does not lower.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Source {
@@ -7387,12 +7643,14 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Diagnostic is a problem a backend found.
-  ///
-  /// It carries a position rather than a node ID, because an ID alone does not
-  /// say which table it indexes.
-  /// </summary>
+  /**
+   * <summary>
+   *  Diagnostic is a problem a backend found.
+   * 
+   *  It carries a position rather than a node ID, because an ID alone does not
+   *  say which table it indexes.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Diagnostic : pb::IMessage<Diagnostic>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -7480,10 +7738,12 @@ namespace Tdl.Plugin.V1 {
     /// <summary>Field number for the "code" field.</summary>
     public const int CodeFieldNumber = 4;
     private string code_ = "";
-    /// <summary>
-    /// code names the kind of problem, such as "lossy.collection". A warning
-    /// a user can silence carries one.
-    /// </summary>
+    /**
+     * <summary>
+     *  code names the kind of problem, such as "lossy.collection". A warning
+     *  a user can silence carries one.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Code {
@@ -7715,11 +7975,13 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// RequestSet is what `tdl request` writes after its Handshake: every
-  /// request `tdl gen` would send one target for the files given, and what
-  /// stopped the others.
-  /// </summary>
+  /**
+   * <summary>
+   *  RequestSet is what `tdl request` writes after its Handshake: every
+   *  request `tdl gen` would send one target for the files given, and what
+   *  stopped the others.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class RequestSet : pb::IMessage<RequestSet>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -7771,11 +8033,13 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.Request> _repeated_requests_codec
         = pb::FieldCodec.ForMessage(10, global::Tdl.Plugin.V1.Request.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.Request> requests_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.Request>();
-    /// <summary>
-    /// requests holds one request per target block, for each file whose model
-    /// lowered and has a block for the target, in the order the files were
-    /// given.
-    /// </summary>
+    /**
+     * <summary>
+     *  requests holds one request per target block, for each file whose model
+     *  lowered and has a block for the target, in the order the files were
+     *  given.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.Request> Requests {
@@ -7787,11 +8051,13 @@ namespace Tdl.Plugin.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Plugin.V1.Diagnostic> _repeated_diagnostics_codec
         = pb::FieldCodec.ForMessage(18, global::Tdl.Plugin.V1.Diagnostic.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Plugin.V1.Diagnostic> diagnostics_ = new pbc::RepeatedField<global::Tdl.Plugin.V1.Diagnostic>();
-    /// <summary>
-    /// diagnostics are parse and lowering errors, directive check failures,
-    /// and the problems the analysis found, less the warnings whose loss code
-    /// the project allows. A file with an error yields no request.
-    /// </summary>
+    /**
+     * <summary>
+     *  diagnostics are parse and lowering errors, directive check failures,
+     *  and the problems the analysis found, less the warnings whose loss code
+     *  the project allows. A file with an error yields no request.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Plugin.V1.Diagnostic> Diagnostics {
@@ -7943,12 +8209,14 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// Overlay is what `tdl request --overlay` reads from standard input: the
-  /// text of files that may differ from disk, such as an editor's unsaved
-  /// buffers. A file it holds is read from here, as given or as imported, and
-  /// every other file from disk.
-  /// </summary>
+  /**
+   * <summary>
+   *  Overlay is what `tdl request --overlay` reads from standard input: the
+   *  text of files that may differ from disk, such as an editor's unsaved
+   *  buffers. A file it holds is read from here, as given or as imported, and
+   *  every other file from disk.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Overlay : pb::IMessage<Overlay>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -8136,9 +8404,11 @@ namespace Tdl.Plugin.V1 {
 
   }
 
-  /// <summary>
-  /// OverlayFile is one file's text.
-  /// </summary>
+  /**
+   * <summary>
+   *  OverlayFile is one file's text.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class OverlayFile : pb::IMessage<OverlayFile>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE

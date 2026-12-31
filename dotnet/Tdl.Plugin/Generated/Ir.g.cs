@@ -225,111 +225,145 @@ namespace Tdl.Ir.V1 {
 
   }
   #region Enums
-  /// <summary>
-  /// LiteralKind identifies which form a Literal takes.
-  /// </summary>
+  /**
+   * <summary>
+   *  LiteralKind identifies which form a Literal takes.
+   * </summary>
+   */
   public enum LiteralKind {
     [pbr::OriginalName("LITERAL_KIND_UNSPECIFIED")] Unspecified = 0,
     [pbr::OriginalName("LITERAL_KIND_STRING")] String = 1,
     [pbr::OriginalName("LITERAL_KIND_INT")] Int = 2,
     [pbr::OriginalName("LITERAL_KIND_FLOAT")] Float = 3,
     [pbr::OriginalName("LITERAL_KIND_BOOL")] Bool = 4,
-    /// <summary>
-    /// a name denoting an enum variant
-    /// </summary>
+    /**
+     * <summary>
+     *  a name denoting an enum variant
+     * </summary>
+     */
     [pbr::OriginalName("LITERAL_KIND_NAME")] Name = 5,
     [pbr::OriginalName("LITERAL_KIND_REGEX")] Regex = 6,
     [pbr::OriginalName("LITERAL_KIND_LIST")] List = 7,
     [pbr::OriginalName("LITERAL_KIND_RANGE")] Range = 8,
   }
 
-  /// <summary>
-  /// StructKind distinguishes the three declarations that share a body. The
-  /// compiler computes it: MIXIN for a mixin, ENTITY for any other struct
-  /// satisfying std.Entity, and VALUE for the rest.
-  /// </summary>
+  /**
+   * <summary>
+   *  StructKind distinguishes the three declarations that share a body. The
+   *  compiler computes it: MIXIN for a mixin, ENTITY for any other struct
+   *  satisfying std.Entity, and VALUE for the rest.
+   * </summary>
+   */
   public enum StructKind {
     [pbr::OriginalName("STRUCT_KIND_UNSPECIFIED")] Unspecified = 0,
-    /// <summary>
-    /// identity that survives changes to its contents
-    /// </summary>
+    /**
+     * <summary>
+     *  identity that survives changes to its contents
+     * </summary>
+     */
     [pbr::OriginalName("STRUCT_KIND_ENTITY")] Entity = 1,
-    /// <summary>
-    /// defined entirely by its contents
-    /// </summary>
+    /**
+     * <summary>
+     *  defined entirely by its contents
+     * </summary>
+     */
     [pbr::OriginalName("STRUCT_KIND_VALUE")] Value = 2,
-    /// <summary>
-    /// reuse, copied into the including declaration
-    /// </summary>
+    /**
+     * <summary>
+     *  reuse, copied into the including declaration
+     * </summary>
+     */
     [pbr::OriginalName("STRUCT_KIND_MIXIN")] Mixin = 3,
   }
 
-  /// <summary>
-  /// KindAtom is a base kind.
-  /// </summary>
+  /**
+   * <summary>
+   *  KindAtom is a base kind.
+   * </summary>
+   */
   public enum KindAtom {
     [pbr::OriginalName("KIND_ATOM_UNSPECIFIED")] Unspecified = 0,
     [pbr::OriginalName("KIND_ATOM_TYPE")] Type = 1,
     [pbr::OriginalName("KIND_ATOM_UNIT")] Unit = 2,
   }
 
-  /// <summary>
-  /// SyntacticForm records how a type reference was written.
-  ///
-  /// The form is advisory: `[T]` is `List&lt;T>` and `T?` is `Option&lt;T>`
-  /// regardless. A backend may use it to emit `*T` for `T?` and a wrapper for
-  /// an explicit `Option&lt;T>`.
-  /// </summary>
+  /**
+   * <summary>
+   *  SyntacticForm records how a type reference was written.
+   * 
+   *  The form is advisory: `[T]` is `List&lt;T>` and `T?` is `Option&lt;T>`
+   *  regardless. A backend may use it to emit `*T` for `T?` and a wrapper for
+   *  an explicit `Option&lt;T>`.
+   * </summary>
+   */
   public enum SyntacticForm {
     [pbr::OriginalName("SYNTACTIC_FORM_UNSPECIFIED")] Unspecified = 0,
-    /// <summary>
-    /// User, List&lt;T>
-    /// </summary>
+    /**
+     * <summary>
+     *  User, List&lt;T>
+     * </summary>
+     */
     [pbr::OriginalName("SYNTACTIC_FORM_NAMED")] Named = 1,
-    /// <summary>
-    /// [T]
-    /// </summary>
+    /**
+     * <summary>
+     *  [T]
+     * </summary>
+     */
     [pbr::OriginalName("SYNTACTIC_FORM_BRACKETS")] Brackets = 2,
-    /// <summary>
-    /// {T}
-    /// </summary>
+    /**
+     * <summary>
+     *  {T}
+     * </summary>
+     */
     [pbr::OriginalName("SYNTACTIC_FORM_BRACES")] Braces = 3,
-    /// <summary>
-    /// {K -> V}
-    /// </summary>
+    /**
+     * <summary>
+     *  {K -> V}
+     * </summary>
+     */
     [pbr::OriginalName("SYNTACTIC_FORM_ARROW")] Arrow = 4,
-    /// <summary>
-    /// T?
-    /// </summary>
+    /**
+     * <summary>
+     *  T?
+     * </summary>
+     */
     [pbr::OriginalName("SYNTACTIC_FORM_QUESTION")] Question = 5,
-    /// <summary>
-    /// T | null
-    /// </summary>
+    /**
+     * <summary>
+     *  T | null
+     * </summary>
+     */
     [pbr::OriginalName("SYNTACTIC_FORM_OR_NULL")] OrNull = 6,
-    /// <summary>
-    /// A | B
-    /// </summary>
+    /**
+     * <summary>
+     *  A | B
+     * </summary>
+     */
     [pbr::OriginalName("SYNTACTIC_FORM_UNION")] Union = 7,
-    /// <summary>
-    /// (A) -> B, A -> B, or member sugar
-    /// </summary>
+    /**
+     * <summary>
+     *  (A) -> B, A -> B, or member sugar
+     * </summary>
+     */
     [pbr::OriginalName("SYNTACTIC_FORM_FUNCTION")] Function = 8,
   }
 
   #endregion
 
   #region Messages
-  /// <summary>
-  /// ID references a node by its index into a table and by its fully qualified
-  /// name.
-  ///
-  /// Lookups use the index. Diagnostics, dumps, and target paths use the name,
-  /// which is stable across edits. The field holding an ID fixes which table it
-  /// indexes.
-  ///
-  /// An index of -1 means the name did not resolve; lowering reports it, and
-  /// the name records what was written.
-  /// </summary>
+  /**
+   * <summary>
+   *  ID references a node by its index into a table and by its fully qualified
+   *  name.
+   * 
+   *  Lookups use the index. Diagnostics, dumps, and target paths use the name,
+   *  which is stable across edits. The field holding an ID fixes which table it
+   *  indexes.
+   * 
+   *  An index of -1 means the name did not resolve; lowering reports it, and
+   *  the name records what was written.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ID : pb::IMessage<ID>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -565,14 +599,16 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Position is where a node was written in a source file.
-  ///
-  /// line and column are where it starts. end_line and end_column are just
-  /// past its last character, as in unist, so the two bound its text; both are
-  /// zero when only the start is known. Lines and columns count from 1, and a
-  /// column counts bytes.
-  /// </summary>
+  /**
+   * <summary>
+   *  Position is where a node was written in a source file.
+   * 
+   *  line and column are where it starts. end_line and end_column are just
+   *  past its last character, as in unist, so the two bound its text; both are
+   *  zero when only the start is known. Lines and columns count from 1, and a
+   *  column counts bytes.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Position : pb::IMessage<Position>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -919,9 +955,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Deprecation marks a node as on its way out.
-  /// </summary>
+  /**
+   * <summary>
+   *  Deprecation marks a node as on its way out.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Deprecation : pb::IMessage<Deprecation>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -971,9 +1009,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "reason" field.</summary>
     public const int ReasonFieldNumber = 1;
     private string reason_ = "";
-    /// <summary>
-    /// empty when written without one
-    /// </summary>
+    /**
+     * <summary>
+     *  empty when written without one
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Reason {
@@ -1169,11 +1209,13 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Meta is the source information every node carries.
-  ///
-  /// order is the position among siblings, so generated output is stable.
-  /// </summary>
+  /**
+   * <summary>
+   *  Meta is the source information every node carries.
+   * 
+   *  order is the position among siblings, so generated output is stable.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Meta : pb::IMessage<Meta>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1226,9 +1268,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "name" field.</summary>
     public const int NameFieldNumber = 1;
     private string name_ = "";
-    /// <summary>
-    /// fully qualified for a declaration, bare for a member
-    /// </summary>
+    /**
+     * <summary>
+     *  fully qualified for a declaration, bare for a member
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Name {
@@ -1264,9 +1308,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "deprecated" field.</summary>
     public const int DeprecatedFieldNumber = 4;
     private global::Tdl.Ir.V1.Deprecation deprecated_;
-    /// <summary>
-    /// unset when not deprecated
-    /// </summary>
+    /**
+     * <summary>
+     *  unset when not deprecated
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Deprecation Deprecated {
@@ -1533,14 +1579,16 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Model is one package: every declaration in it, and every type reference
-  /// those declarations use.
-  ///
-  /// Each table is its own ID space. Declarations from imported packages are
-  /// not inlined; a reference into a dependency is an ID whose name carries
-  /// that package.
-  /// </summary>
+  /**
+   * <summary>
+   *  Model is one package: every declaration in it, and every type reference
+   *  those declarations use.
+   * 
+   *  Each table is its own ID space. Declarations from imported packages are
+   *  not inlined; a reference into a dependency is an ID whose name carries
+   *  that package.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Model : pb::IMessage<Model>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -1689,9 +1737,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.Unit> _repeated_units_codec
         = pb::FieldCodec.ForMessage(74, global::Tdl.Ir.V1.Unit.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.Unit> units_ = new pbc::RepeatedField<global::Tdl.Ir.V1.Unit>();
-    /// <summary>
-    /// the interned unit table
-    /// </summary>
+    /**
+     * <summary>
+     *  the interned unit table
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.Unit> Units {
@@ -1703,9 +1753,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<string> _repeated_doc_codec
         = pb::FieldCodec.ForString(82);
     private readonly pbc::RepeatedField<string> doc_ = new pbc::RepeatedField<string>();
-    /// <summary>
-    /// the doc comment above `package`
-    /// </summary>
+    /**
+     * <summary>
+     *  the doc comment above `package`
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<string> Doc {
@@ -1979,12 +2031,14 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// TargetBlock is one `target go for billing { ... }` block.
-  ///
-  /// Resolved directives are attached to the nodes they apply to. This holds
-  /// only the directives that apply to the package as a whole.
-  /// </summary>
+  /**
+   * <summary>
+   *  TargetBlock is one `target go for billing { ... }` block.
+   * 
+   *  Resolved directives are attached to the nodes they apply to. This holds
+   *  only the directives that apply to the package as a whole.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class TargetBlock : pb::IMessage<TargetBlock>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2035,9 +2089,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "meta" field.</summary>
     public const int MetaFieldNumber = 1;
     private global::Tdl.Ir.V1.Meta meta_;
-    /// <summary>
-    /// name is the target name, such as "go"
-    /// </summary>
+    /**
+     * <summary>
+     *  name is the target name, such as "go"
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Meta Meta {
@@ -2258,10 +2314,12 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Directive is an opaque instruction to a backend. The compiler checks its
-  /// shape and resolves its path; the backend decides what it means.
-  /// </summary>
+  /**
+   * <summary>
+   *  Directive is an opaque instruction to a backend. The compiler checks its
+   *  shape and resolves its path; the backend decides what it means.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Directive : pb::IMessage<Directive>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2349,9 +2407,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "target" field.</summary>
     public const int TargetFieldNumber = 4;
     private string target_ = "";
-    /// <summary>
-    /// target names the block this came from.
-    /// </summary>
+    /**
+     * <summary>
+     *  target names the block this came from.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Target {
@@ -2364,10 +2424,12 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "from_class" field.</summary>
     public const int FromClassFieldNumber = 5;
     private global::Tdl.Ir.V1.ID fromClass_;
-    /// <summary>
-    /// from_class is set when the directive was written against a class and
-    /// expanded onto everything satisfying it.
-    /// </summary>
+    /**
+     * <summary>
+     *  from_class is set when the directive was written against a class and
+     *  expanded onto everything satisfying it.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID FromClass {
@@ -2622,12 +2684,14 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Instance declares that a type satisfies a class.
-  ///
-  /// `instance C for T` is lowered to `instance C&lt;T>`. An instance is not a
-  /// type name, so it has its own table.
-  /// </summary>
+  /**
+   * <summary>
+   *  Instance declares that a type satisfies a class.
+   * 
+   *  `instance C for T` is lowered to `instance C&lt;T>`. An instance is not a
+   *  type name, so it has its own table.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Instance : pb::IMessage<Instance>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2717,9 +2781,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ClassRef> _repeated_requires_codec
         = pb::FieldCodec.ForMessage(34, global::Tdl.Ir.V1.ClassRef.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> requires_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef>();
-    /// <summary>
-    /// conditions on this instance
-    /// </summary>
+    /**
+     * <summary>
+     *  conditions on this instance
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> Requires {
@@ -2962,10 +3028,12 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// AssocBind supplies a type for one of a class's associated type
-  /// requirements.
-  /// </summary>
+  /**
+   * <summary>
+   *  AssocBind supplies a type for one of a class's associated type
+   *  requirements.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class AssocBind : pb::IMessage<AssocBind>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3028,9 +3096,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "type" field.</summary>
     public const int TypeFieldNumber = 2;
     private global::Tdl.Ir.V1.ID type_;
-    /// <summary>
-    /// indexes Model.types
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.types
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Type {
@@ -3259,9 +3329,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// ClassRef names a class, applied to arguments.
-  /// </summary>
+  /**
+   * <summary>
+   *  ClassRef names a class, applied to arguments.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ClassRef : pb::IMessage<ClassRef>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3313,9 +3385,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "class" field.</summary>
     public const int ClassFieldNumber = 1;
     private global::Tdl.Ir.V1.ID class_;
-    /// <summary>
-    /// indexes Model.decls; unset when extern is set
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.decls; unset when extern is set
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Class {
@@ -3328,9 +3402,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "extern" field.</summary>
     public const int ExternFieldNumber = 2;
     private global::Tdl.Ir.V1.ID extern_;
-    /// <summary>
-    /// indexes Model.externs
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.externs
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Extern {
@@ -3345,9 +3421,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ID> _repeated_args_codec
         = pb::FieldCodec.ForMessage(26, global::Tdl.Ir.V1.ID.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ID> args_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ID>();
-    /// <summary>
-    /// indexes Model.types
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.types
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ID> Args {
@@ -3596,13 +3674,15 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Satisfaction is the computed answer to "what satisfies this class",
-  /// closed over the classes a class requires.
-  ///
-  /// A backend applying a class-scoped target directive reads this instead
-  /// of reasoning about instances.
-  /// </summary>
+  /**
+   * <summary>
+   *  Satisfaction is the computed answer to "what satisfies this class",
+   *  closed over the classes a class requires.
+   * 
+   *  A backend applying a class-scoped target directive reads this instead
+   *  of reasoning about instances.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Satisfaction : pb::IMessage<Satisfaction>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3653,9 +3733,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "class" field.</summary>
     public const int ClassFieldNumber = 1;
     private global::Tdl.Ir.V1.ID class_;
-    /// <summary>
-    /// indexes Model.decls
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.decls
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Class {
@@ -3670,9 +3752,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ID> _repeated_decls_codec
         = pb::FieldCodec.ForMessage(18, global::Tdl.Ir.V1.ID.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ID> decls_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ID>();
-    /// <summary>
-    /// indexes Model.decls
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.decls
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ID> Decls {
@@ -3684,13 +3768,15 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ID> _repeated_types_codec
         = pb::FieldCodec.ForMessage(26, global::Tdl.Ir.V1.ID.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ID> types_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ID>();
-    /// <summary>
-    /// types lists instantiated types that satisfy the class through a
-    /// conditional instance, as in `Page&lt;Order>` given
-    /// `instance &lt;T> Auditable&lt;Page&lt;T>> requires Auditable&lt;T>`.
-    ///
-    /// `Page` alone satisfies nothing, so these cannot be listed in decls.
-    /// </summary>
+    /**
+     * <summary>
+     *  types lists instantiated types that satisfy the class through a
+     *  conditional instance, as in `Page&lt;Order>` given
+     *  `instance &lt;T> Auditable&lt;Page&lt;T>> requires Auditable&lt;T>`.
+     * 
+     *  `Page` alone satisfies nothing, so these cannot be listed in decls.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ID> Types_ {
@@ -3875,9 +3961,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Import is one `import "path" as alias` in the file.
-  /// </summary>
+  /**
+   * <summary>
+   *  Import is one `import "path" as alias` in the file.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Import : pb::IMessage<Import>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -3930,9 +4018,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "path" field.</summary>
     public const int PathFieldNumber = 1;
     private string path_ = "";
-    /// <summary>
-    /// as written
-    /// </summary>
+    /**
+     * <summary>
+     *  as written
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Path {
@@ -3945,9 +4035,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "alias" field.</summary>
     public const int AliasFieldNumber = 2;
     private string alias_ = "";
-    /// <summary>
-    /// "_" merges the imported names into this scope
-    /// </summary>
+    /**
+     * <summary>
+     *  "_" merges the imported names into this scope
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Alias {
@@ -3960,9 +4052,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "package" field.</summary>
     public const int PackageFieldNumber = 3;
     private string package_ = "";
-    /// <summary>
-    /// the package the imported file declares
-    /// </summary>
+    /**
+     * <summary>
+     *  the package the imported file declares
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Package {
@@ -3989,10 +4083,12 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.Directive> _repeated_directives_codec
         = pb::FieldCodec.ForMessage(42, global::Tdl.Ir.V1.Directive.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.Directive> directives_ = new pbc::RepeatedField<global::Tdl.Ir.V1.Directive>();
-    /// <summary>
-    /// directives are the block-scope directives of the dependency's target
-    /// blocks, so a backend can refer to the dependency as it is generated.
-    /// </summary>
+    /**
+     * <summary>
+     *  directives are the block-scope directives of the dependency's target
+     *  blocks, so a backend can refer to the dependency as it is generated.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.Directive> Directives {
@@ -4235,12 +4331,14 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Extern is a declaration in another package that this one refers to.
-  ///
-  /// A backend either resolves an extern through the import table and
-  /// generates a reference, or maps it with a target directive.
-  /// </summary>
+  /**
+   * <summary>
+   *  Extern is a declaration in another package that this one refers to.
+   * 
+   *  A backend either resolves an extern through the import table and
+   *  generates a reference, or maps it with a target directive.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Extern : pb::IMessage<Extern>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -4293,9 +4391,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "package" field.</summary>
     public const int PackageFieldNumber = 1;
     private string package_ = "";
-    /// <summary>
-    /// the declaring package
-    /// </summary>
+    /**
+     * <summary>
+     *  the declaring package
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Package {
@@ -4308,9 +4408,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "name" field.</summary>
     public const int NameFieldNumber = 2;
     private string name_ = "";
-    /// <summary>
-    /// the declaration's name within it
-    /// </summary>
+    /**
+     * <summary>
+     *  the declaration's name within it
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Name {
@@ -4323,9 +4425,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "position" field.</summary>
     public const int PositionFieldNumber = 3;
     private global::Tdl.Ir.V1.Position position_;
-    /// <summary>
-    /// where this model first referred to it
-    /// </summary>
+    /**
+     * <summary>
+     *  where this model first referred to it
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Position Position {
@@ -4340,9 +4444,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.Directive> _repeated_directives_codec
         = pb::FieldCodec.ForMessage(34, global::Tdl.Ir.V1.Directive.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.Directive> directives_ = new pbc::RepeatedField<global::Tdl.Ir.V1.Directive>();
-    /// <summary>
-    /// resolved target directives whose path names this extern
-    /// </summary>
+    /**
+     * <summary>
+     *  resolved target directives whose path names this extern
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.Directive> Directives {
@@ -4352,10 +4458,12 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "fielded" field.</summary>
     public const int FieldedFieldNumber = 5;
     private bool fielded_;
-    /// <summary>
-    /// fielded is whether the declaration is an enum with a variant carrying
-    /// fields, which a backend may decode unlike the struct it otherwise is.
-    /// </summary>
+    /**
+     * <summary>
+     *  fielded is whether the declaration is an enum with a variant carrying
+     *  fields, which a backend may decode unlike the struct it otherwise is.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Fielded {
@@ -4601,10 +4709,12 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Decl is one declaration. Entities, values, and mixins share Struct; each
-  /// other form has its own message.
-  /// </summary>
+  /**
+   * <summary>
+   *  Decl is one declaration. Entities, values, and mixins share Struct; each
+   *  other form has its own message.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Decl : pb::IMessage<Decl>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -5236,9 +5346,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Class is a contract. Conformance is nominal and always declared.
-  /// </summary>
+  /**
+   * <summary>
+   *  Class is a contract. Conformance is nominal and always declared.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Class : pb::IMessage<Class>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -5316,9 +5428,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ClassRef> _repeated_requiresClasses_codec
         = pb::FieldCodec.ForMessage(26, global::Tdl.Ir.V1.ClassRef.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> requiresClasses_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef>();
-    /// <summary>
-    /// classes an implementor must also satisfy
-    /// </summary>
+    /**
+     * <summary>
+     *  classes an implementor must also satisfy
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> RequiresClasses {
@@ -5330,9 +5444,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ClassRef> _repeated_constraints_codec
         = pb::FieldCodec.ForMessage(34, global::Tdl.Ir.V1.ClassRef.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> constraints_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef>();
-    /// <summary>
-    /// the `requires` clause on this class's parameters
-    /// </summary>
+    /**
+     * <summary>
+     *  the `requires` clause on this class's parameters
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> Constraints {
@@ -5562,9 +5678,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// FunDep states that some parameters determine others.
-  /// </summary>
+  /**
+   * <summary>
+   *  FunDep states that some parameters determine others.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class FunDep : pb::IMessage<FunDep>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -5824,9 +5942,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// AssocType is a type an implementor must supply and an instance binds.
-  /// </summary>
+  /**
+   * <summary>
+   *  AssocType is a type an implementor must supply and an instance binds.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class AssocType : pb::IMessage<AssocType>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -6080,9 +6200,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Primitive is an opaque, irreducible root type.
-  /// </summary>
+  /**
+   * <summary>
+   *  Primitive is an opaque, irreducible root type.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Primitive : pb::IMessage<Primitive>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -6131,9 +6253,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "kind" field.</summary>
     public const int KindFieldNumber = 1;
     private global::Tdl.Ir.V1.Kind kind_;
-    /// <summary>
-    /// unset when the kind is left to inference
-    /// </summary>
+    /**
+     * <summary>
+     *  unset when the kind is left to inference
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Kind Kind {
@@ -6293,12 +6417,14 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// UnitDef is a `unit kg` or `unit N = kg*m/s^2` declaration.
-  ///
-  /// This is the name the source gave; `unit` points at the entry in
-  /// Model.units that says what it measures.
-  /// </summary>
+  /**
+   * <summary>
+   *  UnitDef is a `unit kg` or `unit N = kg*m/s^2` declaration.
+   * 
+   *  This is the name the source gave; `unit` points at the entry in
+   *  Model.units that says what it measures.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class UnitDef : pb::IMessage<UnitDef>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -6348,9 +6474,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "unit" field.</summary>
     public const int UnitFieldNumber = 1;
     private global::Tdl.Ir.V1.ID unit_;
-    /// <summary>
-    /// indexes Model.units
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.units
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Unit {
@@ -6363,9 +6491,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "base" field.</summary>
     public const int BaseFieldNumber = 2;
     private bool base_;
-    /// <summary>
-    /// written without an expression
-    /// </summary>
+    /**
+     * <summary>
+     *  written without an expression
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Base {
@@ -6549,9 +6679,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Dimension is one base unit raised to a power.
-  /// </summary>
+  /**
+   * <summary>
+   *  Dimension is one base unit raised to a power.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Dimension : pb::IMessage<Dimension>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -6601,9 +6733,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "base" field.</summary>
     public const int BaseFieldNumber = 1;
     private global::Tdl.Ir.V1.ID base_;
-    /// <summary>
-    /// indexes Model.decls at a base UnitDef
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.decls at a base UnitDef
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Base {
@@ -6616,9 +6750,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "exponent" field.</summary>
     public const int ExponentFieldNumber = 2;
     private int exponent_;
-    /// <summary>
-    /// never zero; a cancelled dimension is dropped
-    /// </summary>
+    /**
+     * <summary>
+     *  never zero; a cancelled dimension is dropped
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int Exponent {
@@ -6802,15 +6938,17 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Unit is a quantity reduced to base dimensions.
-  ///
-  /// A unit is interned on `dims` alone, so decimal&lt;N> and decimal&lt;kg*m/s^2>
-  /// reach one entry. `decl` and `wrote` record the first spelling and take no
-  /// part in identity.
-  ///
-  /// `dims` is sorted by base index with zero exponents removed.
-  /// </summary>
+  /**
+   * <summary>
+   *  Unit is a quantity reduced to base dimensions.
+   * 
+   *  A unit is interned on `dims` alone, so decimal&lt;N> and decimal&lt;kg*m/s^2>
+   *  reach one entry. `decl` and `wrote` record the first spelling and take no
+   *  part in identity.
+   * 
+   *  `dims` is sorted by base index with zero exponents removed.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Unit : pb::IMessage<Unit>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -6873,9 +7011,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "decl" field.</summary>
     public const int DeclFieldNumber = 2;
     private global::Tdl.Ir.V1.ID decl_;
-    /// <summary>
-    /// the UnitDef first naming this quantity; unset for a bare expression
-    /// </summary>
+    /**
+     * <summary>
+     *  the UnitDef first naming this quantity; unset for a bare expression
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Decl {
@@ -6888,9 +7028,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "wrote" field.</summary>
     public const int WroteFieldNumber = 3;
     private string wrote_ = "";
-    /// <summary>
-    /// the source text, as written
-    /// </summary>
+    /**
+     * <summary>
+     *  the source text, as written
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Wrote {
@@ -7133,9 +7275,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Alias is a transparent abbreviation, expanded rather than referenced.
-  /// </summary>
+  /**
+   * <summary>
+   *  Alias is a transparent abbreviation, expanded rather than referenced.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Alias : pb::IMessage<Alias>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -7196,9 +7340,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "target" field.</summary>
     public const int TargetFieldNumber = 2;
     private global::Tdl.Ir.V1.ID target_;
-    /// <summary>
-    /// indexes Model.types
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.types
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Target {
@@ -7372,9 +7518,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Newtype is a distinct type over another, not interchangeable with it.
-  /// </summary>
+  /**
+   * <summary>
+   *  Newtype is a distinct type over another, not interchangeable with it.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Newtype : pb::IMessage<Newtype>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -7437,9 +7585,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "base" field.</summary>
     public const int BaseFieldNumber = 2;
     private global::Tdl.Ir.V1.ID base_;
-    /// <summary>
-    /// indexes Model.types
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.types
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Base {
@@ -7454,9 +7604,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ClassRef> _repeated_constraints_codec
         = pb::FieldCodec.ForMessage(26, global::Tdl.Ir.V1.ClassRef.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> constraints_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef>();
-    /// <summary>
-    /// the `requires` clause on its parameters
-    /// </summary>
+    /**
+     * <summary>
+     *  the `requires` clause on its parameters
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> Constraints {
@@ -7468,9 +7620,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.Constraint> _repeated_valueConstraints_codec
         = pb::FieldCodec.ForMessage(34, global::Tdl.Ir.V1.Constraint.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.Constraint> valueConstraints_ = new pbc::RepeatedField<global::Tdl.Ir.V1.Constraint>();
-    /// <summary>
-    /// the `where` block, accumulated down the chain
-    /// </summary>
+    /**
+     * <summary>
+     *  the `where` block, accumulated down the chain
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.Constraint> ValueConstraints {
@@ -7669,10 +7823,12 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Literal is a value written in the source: a field default, a constraint
-  /// argument, or a directive argument.
-  /// </summary>
+  /**
+   * <summary>
+   *  Literal is a value written in the source: a field default, a constraint
+   *  argument, or a directive argument.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Literal : pb::IMessage<Literal>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -7738,9 +7894,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "text" field.</summary>
     public const int TextFieldNumber = 2;
     private string text_ = "";
-    /// <summary>
-    /// decoded for STRING, the pattern for REGEX, the name for NAME
-    /// </summary>
+    /**
+     * <summary>
+     *  decoded for STRING, the pattern for REGEX, the name for NAME
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Text {
@@ -7755,9 +7913,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.Literal> _repeated_items_codec
         = pb::FieldCodec.ForMessage(26, global::Tdl.Ir.V1.Literal.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.Literal> items_ = new pbc::RepeatedField<global::Tdl.Ir.V1.Literal>();
-    /// <summary>
-    /// set for LIST
-    /// </summary>
+    /**
+     * <summary>
+     *  set for LIST
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.Literal> Items {
@@ -7767,9 +7927,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "range" field.</summary>
     public const int RangeFieldNumber = 4;
     private global::Tdl.Ir.V1.Range range_;
-    /// <summary>
-    /// set for RANGE
-    /// </summary>
+    /**
+     * <summary>
+     *  set for RANGE
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Range Range {
@@ -7794,11 +7956,13 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "variant" field.</summary>
     public const int VariantFieldNumber = 6;
     private global::Tdl.Ir.V1.ID variant_;
-    /// <summary>
-    /// variant names the enum variant a NAME literal resolves to, checked
-    /// against the type it constrains, through an alias, a newtype, and
-    /// optionality. Unset when it did not resolve.
-    /// </summary>
+    /**
+     * <summary>
+     *  variant names the enum variant a NAME literal resolves to, checked
+     *  against the type it constrains, through an alias, a newtype, and
+     *  optionality. Unset when it did not resolve.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Variant {
@@ -8086,9 +8250,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Range is a bound with either end optional: `3..254`, `1..`, `..64`.
-  /// </summary>
+  /**
+   * <summary>
+   *  Range is a bound with either end optional: `3..254`, `1..`, `..64`.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Range : pb::IMessage<Range>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -8356,12 +8522,14 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Constraint is one entry in a `where { ... }` block.
-  ///
-  /// The set of names is open. The compiler checks the arity and argument
-  /// kinds of the standard names and passes everything else through.
-  /// </summary>
+  /**
+   * <summary>
+   *  Constraint is one entry in a `where { ... }` block.
+   * 
+   *  The set of names is open. The compiler checks the arity and argument
+   *  kinds of the standard names and passes everything else through.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Constraint : pb::IMessage<Constraint>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -8448,10 +8616,12 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "from" field.</summary>
     public const int FromFieldNumber = 4;
     private global::Tdl.Ir.V1.ID from_;
-    /// <summary>
-    /// from names the newtype a constraint was inherited from, unset for one
-    /// written on this declaration.
-    /// </summary>
+    /**
+     * <summary>
+     *  from names the newtype a constraint was inherited from, unset for one
+     *  written on this declaration.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID From {
@@ -8682,9 +8852,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Struct is an entity, a value, or a mixin.
-  /// </summary>
+  /**
+   * <summary>
+   *  Struct is an entity, a value, or a mixin.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Struct : pb::IMessage<Struct>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -8773,9 +8945,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ClassRef> _repeated_conforms_codec
         = pb::FieldCodec.ForMessage(34, global::Tdl.Ir.V1.ClassRef.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> conforms_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef>();
-    /// <summary>
-    /// classes this declaration says it satisfies
-    /// </summary>
+    /**
+     * <summary>
+     *  classes this declaration says it satisfies
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> Conforms {
@@ -8787,9 +8961,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ClassRef> _repeated_constraints_codec
         = pb::FieldCodec.ForMessage(42, global::Tdl.Ir.V1.ClassRef.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> constraints_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef>();
-    /// <summary>
-    /// the `requires` clause on its parameters
-    /// </summary>
+    /**
+     * <summary>
+     *  the `requires` clause on its parameters
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ClassRef> Constraints {
@@ -8993,10 +9169,12 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Enum is a closed set of variants. A variant may carry fields, which makes
-  /// enum the language's sum type.
-  /// </summary>
+  /**
+   * <summary>
+   *  Enum is a closed set of variants. A variant may carry fields, which makes
+   *  enum the language's sum type.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Enum : pb::IMessage<Enum>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -9093,9 +9271,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "union" field.</summary>
     public const int UnionFieldNumber = 5;
     private bool union_;
-    /// <summary>
-    /// synthesized from `A | B`; each variant holds one field named value
-    /// </summary>
+    /**
+     * <summary>
+     *  synthesized from `A | B`; each variant holds one field named value
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Union {
@@ -9302,9 +9482,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Variant is one alternative in an Enum.
-  /// </summary>
+  /**
+   * <summary>
+   *  Variant is one alternative in an Enum.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Variant : pb::IMessage<Variant>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -9380,9 +9562,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.Directive> _repeated_directives_codec
         = pb::FieldCodec.ForMessage(26, global::Tdl.Ir.V1.Directive.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.Directive> directives_ = new pbc::RepeatedField<global::Tdl.Ir.V1.Directive>();
-    /// <summary>
-    /// resolved from every target block, tagged with the block
-    /// </summary>
+    /**
+     * <summary>
+     *  resolved from every target block, tagged with the block
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.Directive> Directives {
@@ -9567,9 +9751,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Field is a named, typed member.
-  /// </summary>
+  /**
+   * <summary>
+   *  Field is a named, typed member.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Field : pb::IMessage<Field>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -9636,9 +9822,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "type" field.</summary>
     public const int TypeFieldNumber = 2;
     private global::Tdl.Ir.V1.ID type_;
-    /// <summary>
-    /// indexes Model.types
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.types
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Type {
@@ -9651,9 +9839,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "owned" field.</summary>
     public const int OwnedFieldNumber = 4;
     private bool owned_;
-    /// <summary>
-    /// composition rather than reference
-    /// </summary>
+    /**
+     * <summary>
+     *  composition rather than reference
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public bool Owned {
@@ -9677,9 +9867,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "default_value" field.</summary>
     public const int DefaultValueFieldNumber = 7;
     private global::Tdl.Ir.V1.Literal defaultValue_;
-    /// <summary>
-    /// unset when the field has no default
-    /// </summary>
+    /**
+     * <summary>
+     *  unset when the field has no default
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Literal DefaultValue {
@@ -9703,10 +9895,12 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "included_from" field.</summary>
     public const int IncludedFromFieldNumber = 5;
     private global::Tdl.Ir.V1.ID includedFrom_;
-    /// <summary>
-    /// included_from names the mixin a field was copied from, unset for a
-    /// field the declaration wrote itself.
-    /// </summary>
+    /**
+     * <summary>
+     *  included_from names the mixin a field was copied from, unset for a
+     *  field the declaration wrote itself.
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID IncludedFrom {
@@ -10017,9 +10211,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Param is one type parameter.
-  /// </summary>
+  /**
+   * <summary>
+   *  Param is one type parameter.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Param : pb::IMessage<Param>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -10082,9 +10278,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "kind" field.</summary>
     public const int KindFieldNumber = 2;
     private global::Tdl.Ir.V1.Kind kind_;
-    /// <summary>
-    /// unset when inferred from use
-    /// </summary>
+    /**
+     * <summary>
+     *  unset when inferred from use
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Kind Kind {
@@ -10313,10 +10511,12 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Kind is a kind expression: an atom, a parenthesized kind, or either of
-  /// those followed by an arrow. Arrows associate to the right.
-  /// </summary>
+  /**
+   * <summary>
+   *  Kind is a kind expression: an atom, a parenthesized kind, or either of
+   *  those followed by an arrow. Arrows associate to the right.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Kind : pb::IMessage<Kind>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -10367,9 +10567,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "atom" field.</summary>
     public const int AtomFieldNumber = 1;
     private global::Tdl.Ir.V1.KindAtom atom_ = global::Tdl.Ir.V1.KindAtom.Unspecified;
-    /// <summary>
-    /// unset when paren is set
-    /// </summary>
+    /**
+     * <summary>
+     *  unset when paren is set
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.KindAtom Atom {
@@ -10394,9 +10596,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "arrow" field.</summary>
     public const int ArrowFieldNumber = 3;
     private global::Tdl.Ir.V1.Kind arrow_;
-    /// <summary>
-    /// unset for a bare atom
-    /// </summary>
+    /**
+     * <summary>
+     *  unset for a bare atom
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Kind Arrow {
@@ -10613,12 +10817,14 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Type is one interned type reference: a constructor applied to arguments,
-  /// or a reference to a type parameter.
-  ///
-  /// Equal types share an entry, so comparing IDs compares types.
-  /// </summary>
+  /**
+   * <summary>
+   *  Type is one interned type reference: a constructor applied to arguments,
+   *  or a reference to a type parameter.
+   * 
+   *  Equal types share an entry, so comparing IDs compares types.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Type : pb::IMessage<Type>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -10674,9 +10880,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "ctor" field.</summary>
     public const int CtorFieldNumber = 1;
     private global::Tdl.Ir.V1.ID ctor_;
-    /// <summary>
-    /// indexes Model.decls; unset when param, extern, unit, or func is set
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.decls; unset when param, extern, unit, or func is set
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Ctor {
@@ -10691,9 +10899,11 @@ namespace Tdl.Ir.V1 {
     private static readonly pb::FieldCodec<global::Tdl.Ir.V1.ID> _repeated_args_codec
         = pb::FieldCodec.ForMessage(18, global::Tdl.Ir.V1.ID.Parser);
     private readonly pbc::RepeatedField<global::Tdl.Ir.V1.ID> args_ = new pbc::RepeatedField<global::Tdl.Ir.V1.ID>();
-    /// <summary>
-    /// indexes Model.types
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.types
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<global::Tdl.Ir.V1.ID> Args {
@@ -10727,9 +10937,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "param" field.</summary>
     public const int ParamFieldNumber = 5;
     private global::Tdl.Ir.V1.ParamRef param_;
-    /// <summary>
-    /// set instead of ctor for a type parameter
-    /// </summary>
+    /**
+     * <summary>
+     *  set instead of ctor for a type parameter
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ParamRef Param {
@@ -10742,9 +10954,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "extern" field.</summary>
     public const int ExternFieldNumber = 6;
     private global::Tdl.Ir.V1.ID extern_;
-    /// <summary>
-    /// set instead of ctor; indexes Model.externs
-    /// </summary>
+    /**
+     * <summary>
+     *  set instead of ctor; indexes Model.externs
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Extern {
@@ -10757,9 +10971,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "unit" field.</summary>
     public const int UnitFieldNumber = 7;
     private global::Tdl.Ir.V1.ID unit_;
-    /// <summary>
-    /// set instead of ctor; indexes Model.units
-    /// </summary>
+    /**
+     * <summary>
+     *  set instead of ctor; indexes Model.units
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Unit {
@@ -10772,9 +10988,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "func" field.</summary>
     public const int FuncFieldNumber = 8;
     private global::Tdl.Ir.V1.Func func_;
-    /// <summary>
-    /// set instead of ctor for a function type
-    /// </summary>
+    /**
+     * <summary>
+     *  set instead of ctor for a function type
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Func Func {
@@ -11137,9 +11355,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// Func is a function type: its parameters and its result.
-  /// </summary>
+  /**
+   * <summary>
+   *  Func is a function type: its parameters and its result.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class Func : pb::IMessage<Func>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -11200,9 +11420,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "result" field.</summary>
     public const int ResultFieldNumber = 2;
     private global::Tdl.Ir.V1.ID result_;
-    /// <summary>
-    /// indexes Model.types; unset for no result
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.types; unset for no result
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Result {
@@ -11376,9 +11598,11 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// FuncParam is one parameter of a function type.
-  /// </summary>
+  /**
+   * <summary>
+   *  FuncParam is one parameter of a function type.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class FuncParam : pb::IMessage<FuncParam>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -11429,9 +11653,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "meta" field.</summary>
     public const int MetaFieldNumber = 1;
     private global::Tdl.Ir.V1.Meta meta_;
-    /// <summary>
-    /// name is empty for an unnamed parameter
-    /// </summary>
+    /**
+     * <summary>
+     *  name is empty for an unnamed parameter
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.Meta Meta {
@@ -11444,9 +11670,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "type" field.</summary>
     public const int TypeFieldNumber = 2;
     private global::Tdl.Ir.V1.ID type_;
-    /// <summary>
-    /// indexes Model.types
-    /// </summary>
+    /**
+     * <summary>
+     *  indexes Model.types
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Type {
@@ -11664,12 +11892,14 @@ namespace Tdl.Ir.V1 {
 
   }
 
-  /// <summary>
-  /// ParamRef is a use of a type parameter.
-  ///
-  /// Parameters are not monomorphized; a backend without generics
-  /// instantiates them itself.
-  /// </summary>
+  /**
+   * <summary>
+   *  ParamRef is a use of a type parameter.
+   * 
+   *  Parameters are not monomorphized; a backend without generics
+   *  instantiates them itself.
+   * </summary>
+   */
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class ParamRef : pb::IMessage<ParamRef>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -11732,9 +11962,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "index" field.</summary>
     public const int IndexFieldNumber = 2;
     private int index_;
-    /// <summary>
-    /// into the declaring node's params
-    /// </summary>
+    /**
+     * <summary>
+     *  into the declaring node's params
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int Index {
@@ -11747,9 +11979,11 @@ namespace Tdl.Ir.V1 {
     /// <summary>Field number for the "owner" field.</summary>
     public const int OwnerFieldNumber = 3;
     private global::Tdl.Ir.V1.ID owner_;
-    /// <summary>
-    /// the declaration that declares it
-    /// </summary>
+    /**
+     * <summary>
+     *  the declaration that declares it
+     * </summary>
+     */
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public global::Tdl.Ir.V1.ID Owner {
