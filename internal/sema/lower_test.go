@@ -2042,3 +2042,73 @@ func TestParenthesesLowerToTheirType(t *testing.T) {
 		t.Errorf("diagnostics = %v", diags)
 	}
 }
+
+// Member sugar is a field, so a target path reaches it as any other.
+func TestFunctionMemberTargetPath(t *testing.T) {
+	model := lower(t, `
+type Widget { id: string }
+
+type WidgetService {
+  getWidget(id: string, locale: string) -> Widget
+  notify(w: Widget)
+}
+
+target protobuf for p {
+  WidgetService.getWidget => rpc
+}
+`)
+
+	svc, _, _ := model.FindDecl("WidgetService")
+	get := svc.Fields()[0]
+	if got := get.GetDirectives(); len(got) != 1 || got[0].GetName() != "rpc" {
+		t.Errorf("getWidget directives = %+v", got)
+	}
+	f := model.Type(get.GetType()).GetFunc()
+	if len(f.GetParams()) != 2 || f.GetParams()[1].GetMeta().GetName() != "locale" || f.GetResult().GetName() != "Widget" {
+		t.Errorf("getWidget = %v", f)
+	}
+	if model.Type(svc.Fields()[1].GetType()).GetFunc().GetResult() != nil {
+		t.Errorf("notify has a result")
+	}
+}
+
+// Parameter names are part of a signature's entry, but not of whether a
+// field satisfies a class's method.
+func TestFunctionSignatures(t *testing.T) {
+	model := lower(t, `
+type A {
+  f: (x: string) -> string
+  g: (y: string) -> string
+  h: string -> string
+}
+`)
+	a, _, _ := model.FindDecl("A")
+	f, g, h := a.Fields()[0].GetType(), a.Fields()[1].GetType(), a.Fields()[2].GetType()
+	if f.GetIndex() == g.GetIndex() || g.GetIndex() == h.GetIndex() {
+		t.Errorf("f, g, h share entries: %d %d %d", f.GetIndex(), g.GetIndex(), h.GetIndex())
+	}
+	if f.GetName() != "(x: string) -> string" || h.GetName() != "(string) -> string" {
+		t.Errorf("names %q, %q", f.GetName(), h.GetName())
+	}
+
+	lower(t, `
+class Store { get(id: string) -> string }
+type S: Store { get(key: string) -> string }
+`)
+	if diags := lowerDiags(t, `
+class Store { get(id: string) -> string }
+type S: Store { get(key: int) -> string }
+`); !strings.Contains(diags.Error(), "S.get is (key: int) -> string, but Store requires (id: string) -> string") {
+		t.Errorf("diags = %v", diags)
+	}
+
+	if diags := lowerDiags(t, `
+type A { id: string }
+type B { id: string }
+type C {
+  u: A | ((x: A) -> B)
+}
+`); !strings.Contains(diags.Error(), "a function type is not a union alternative") {
+		t.Errorf("diags = %v", diags)
+	}
+}

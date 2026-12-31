@@ -102,14 +102,15 @@ func TestConformanceComesBack(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// A union comes back once the targets read their native unions.
-		union := false
+		// A union or a function comes back once the targets read their
+		// native forms.
+		unread := false
 		ast.Inspect(file, func(n ast.Node) bool {
 			ref, ok := n.(*ast.TypeRef)
-			union = union || ok && ref.Union != nil
-			return !union
+			unread = unread || ok && (ref.Union != nil || ref.Func != nil)
+			return !unread
 		})
-		if len(file.Imports) == 0 && !union {
+		if len(file.Imports) == 0 && !unread {
 			standalone = append(standalone, path)
 		}
 	}

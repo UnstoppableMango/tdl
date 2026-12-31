@@ -214,6 +214,7 @@ const (
 	SyntacticForm_SYNTACTIC_FORM_QUESTION    SyntacticForm = 5 // T?
 	SyntacticForm_SYNTACTIC_FORM_OR_NULL     SyntacticForm = 6 // T | null
 	SyntacticForm_SYNTACTIC_FORM_UNION       SyntacticForm = 7 // A | B
+	SyntacticForm_SYNTACTIC_FORM_FUNCTION    SyntacticForm = 8 // (A) -> B, A -> B, or member sugar
 )
 
 // Enum value maps for SyntacticForm.
@@ -227,6 +228,7 @@ var (
 		5: "SYNTACTIC_FORM_QUESTION",
 		6: "SYNTACTIC_FORM_OR_NULL",
 		7: "SYNTACTIC_FORM_UNION",
+		8: "SYNTACTIC_FORM_FUNCTION",
 	}
 	SyntacticForm_value = map[string]int32{
 		"SYNTACTIC_FORM_UNSPECIFIED": 0,
@@ -237,6 +239,7 @@ var (
 		"SYNTACTIC_FORM_QUESTION":    5,
 		"SYNTACTIC_FORM_OR_NULL":     6,
 		"SYNTACTIC_FORM_UNION":       7,
+		"SYNTACTIC_FORM_FUNCTION":    8,
 	}
 )
 
@@ -2637,13 +2640,14 @@ func (x *Kind) GetArrow() *Kind {
 // Equal types share an entry, so comparing IDs compares types.
 type Type struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Ctor          *ID                    `protobuf:"bytes,1,opt,name=ctor" json:"ctor,omitempty"` // indexes Model.decls; unset when param or extern is set
+	Ctor          *ID                    `protobuf:"bytes,1,opt,name=ctor" json:"ctor,omitempty"` // indexes Model.decls; unset when param, extern, unit, or func is set
 	Args          []*ID                  `protobuf:"bytes,2,rep,name=args" json:"args,omitempty"` // indexes Model.types
 	Wrote         SyntacticForm          `protobuf:"varint,3,opt,name=wrote,enum=tdl.ir.v1.SyntacticForm" json:"wrote,omitempty"`
 	Position      *Position              `protobuf:"bytes,4,opt,name=position" json:"position,omitempty"`
 	Param         *ParamRef              `protobuf:"bytes,5,opt,name=param" json:"param,omitempty"`   // set instead of ctor for a type parameter
 	Extern        *ID                    `protobuf:"bytes,6,opt,name=extern" json:"extern,omitempty"` // set instead of ctor; indexes Model.externs
 	Unit          *ID                    `protobuf:"bytes,7,opt,name=unit" json:"unit,omitempty"`     // set instead of ctor; indexes Model.units
+	Func          *Func                  `protobuf:"bytes,8,opt,name=func" json:"func,omitempty"`     // set instead of ctor for a function type
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2727,6 +2731,127 @@ func (x *Type) GetUnit() *ID {
 	return nil
 }
 
+func (x *Type) GetFunc() *Func {
+	if x != nil {
+		return x.Func
+	}
+	return nil
+}
+
+// Func is a function type: its parameters and its result.
+type Func struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Params        []*FuncParam           `protobuf:"bytes,1,rep,name=params" json:"params,omitempty"`
+	Result        *ID                    `protobuf:"bytes,2,opt,name=result" json:"result,omitempty"` // indexes Model.types; unset for no result
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Func) Reset() {
+	*x = Func{}
+	mi := &file_tdl_ir_v1_ir_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Func) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Func) ProtoMessage() {}
+
+func (x *Func) ProtoReflect() protoreflect.Message {
+	mi := &file_tdl_ir_v1_ir_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Func.ProtoReflect.Descriptor instead.
+func (*Func) Descriptor() ([]byte, []int) {
+	return file_tdl_ir_v1_ir_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *Func) GetParams() []*FuncParam {
+	if x != nil {
+		return x.Params
+	}
+	return nil
+}
+
+func (x *Func) GetResult() *ID {
+	if x != nil {
+		return x.Result
+	}
+	return nil
+}
+
+// FuncParam is one parameter of a function type.
+type FuncParam struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Meta          *Meta                  `protobuf:"bytes,1,opt,name=meta" json:"meta,omitempty"` // name is empty for an unnamed parameter
+	Type          *ID                    `protobuf:"bytes,2,opt,name=type" json:"type,omitempty"` // indexes Model.types
+	Directives    []*Directive           `protobuf:"bytes,3,rep,name=directives" json:"directives,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FuncParam) Reset() {
+	*x = FuncParam{}
+	mi := &file_tdl_ir_v1_ir_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FuncParam) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FuncParam) ProtoMessage() {}
+
+func (x *FuncParam) ProtoReflect() protoreflect.Message {
+	mi := &file_tdl_ir_v1_ir_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FuncParam.ProtoReflect.Descriptor instead.
+func (*FuncParam) Descriptor() ([]byte, []int) {
+	return file_tdl_ir_v1_ir_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *FuncParam) GetMeta() *Meta {
+	if x != nil {
+		return x.Meta
+	}
+	return nil
+}
+
+func (x *FuncParam) GetType() *ID {
+	if x != nil {
+		return x.Type
+	}
+	return nil
+}
+
+func (x *FuncParam) GetDirectives() []*Directive {
+	if x != nil {
+		return x.Directives
+	}
+	return nil
+}
+
 // ParamRef is a use of a type parameter.
 //
 // Parameters are not monomorphized; a backend without generics
@@ -2742,7 +2867,7 @@ type ParamRef struct {
 
 func (x *ParamRef) Reset() {
 	*x = ParamRef{}
-	mi := &file_tdl_ir_v1_ir_proto_msgTypes[33]
+	mi := &file_tdl_ir_v1_ir_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2754,7 +2879,7 @@ func (x *ParamRef) String() string {
 func (*ParamRef) ProtoMessage() {}
 
 func (x *ParamRef) ProtoReflect() protoreflect.Message {
-	mi := &file_tdl_ir_v1_ir_proto_msgTypes[33]
+	mi := &file_tdl_ir_v1_ir_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2767,7 +2892,7 @@ func (x *ParamRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ParamRef.ProtoReflect.Descriptor instead.
 func (*ParamRef) Descriptor() ([]byte, []int) {
-	return file_tdl_ir_v1_ir_proto_rawDescGZIP(), []int{33}
+	return file_tdl_ir_v1_ir_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ParamRef) GetName() string {
@@ -2978,7 +3103,7 @@ const file_tdl_ir_v1_ir_proto_rawDesc = "" +
 	"\x04Kind\x12'\n" +
 	"\x04atom\x18\x01 \x01(\x0e2\x13.tdl.ir.v1.KindAtomR\x04atom\x12%\n" +
 	"\x05paren\x18\x02 \x01(\v2\x0f.tdl.ir.v1.KindR\x05paren\x12%\n" +
-	"\x05arrow\x18\x03 \x01(\v2\x0f.tdl.ir.v1.KindR\x05arrow\"\xa2\x02\n" +
+	"\x05arrow\x18\x03 \x01(\v2\x0f.tdl.ir.v1.KindR\x05arrow\"\xc7\x02\n" +
 	"\x04Type\x12!\n" +
 	"\x04ctor\x18\x01 \x01(\v2\r.tdl.ir.v1.IDR\x04ctor\x12!\n" +
 	"\x04args\x18\x02 \x03(\v2\r.tdl.ir.v1.IDR\x04args\x12.\n" +
@@ -2986,7 +3111,17 @@ const file_tdl_ir_v1_ir_proto_rawDesc = "" +
 	"\bposition\x18\x04 \x01(\v2\x13.tdl.ir.v1.PositionR\bposition\x12)\n" +
 	"\x05param\x18\x05 \x01(\v2\x13.tdl.ir.v1.ParamRefR\x05param\x12%\n" +
 	"\x06extern\x18\x06 \x01(\v2\r.tdl.ir.v1.IDR\x06extern\x12!\n" +
-	"\x04unit\x18\a \x01(\v2\r.tdl.ir.v1.IDR\x04unit\"Y\n" +
+	"\x04unit\x18\a \x01(\v2\r.tdl.ir.v1.IDR\x04unit\x12#\n" +
+	"\x04func\x18\b \x01(\v2\x0f.tdl.ir.v1.FuncR\x04func\"[\n" +
+	"\x04Func\x12,\n" +
+	"\x06params\x18\x01 \x03(\v2\x14.tdl.ir.v1.FuncParamR\x06params\x12%\n" +
+	"\x06result\x18\x02 \x01(\v2\r.tdl.ir.v1.IDR\x06result\"\x89\x01\n" +
+	"\tFuncParam\x12#\n" +
+	"\x04meta\x18\x01 \x01(\v2\x0f.tdl.ir.v1.MetaR\x04meta\x12!\n" +
+	"\x04type\x18\x02 \x01(\v2\r.tdl.ir.v1.IDR\x04type\x124\n" +
+	"\n" +
+	"directives\x18\x03 \x03(\v2\x14.tdl.ir.v1.DirectiveR\n" +
+	"directives\"Y\n" +
 	"\bParamRef\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05index\x18\x02 \x01(\x05R\x05index\x12#\n" +
@@ -3010,7 +3145,7 @@ const file_tdl_ir_v1_ir_proto_rawDesc = "" +
 	"\bKindAtom\x12\x19\n" +
 	"\x15KIND_ATOM_UNSPECIFIED\x10\x00\x12\x12\n" +
 	"\x0eKIND_ATOM_TYPE\x10\x01\x12\x12\n" +
-	"\x0eKIND_ATOM_UNIT\x10\x02*\xee\x01\n" +
+	"\x0eKIND_ATOM_UNIT\x10\x02*\x8b\x02\n" +
 	"\rSyntacticForm\x12\x1e\n" +
 	"\x1aSYNTACTIC_FORM_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14SYNTACTIC_FORM_NAMED\x10\x01\x12\x1b\n" +
@@ -3019,7 +3154,8 @@ const file_tdl_ir_v1_ir_proto_rawDesc = "" +
 	"\x14SYNTACTIC_FORM_ARROW\x10\x04\x12\x1b\n" +
 	"\x17SYNTACTIC_FORM_QUESTION\x10\x05\x12\x1a\n" +
 	"\x16SYNTACTIC_FORM_OR_NULL\x10\x06\x12\x18\n" +
-	"\x14SYNTACTIC_FORM_UNION\x10\aB\x8a\x01\n" +
+	"\x14SYNTACTIC_FORM_UNION\x10\a\x12\x1b\n" +
+	"\x17SYNTACTIC_FORM_FUNCTION\x10\bB\x8a\x01\n" +
 	"\rcom.tdl.ir.v1B\aIrProtoZ\"github.com/unstoppablemango/tdl/ir\xa2\x02\x03TIX\xaa\x02\tTdl.Ir.V1\xca\x02\tTdl\\Ir\\V1\xe2\x02\x15Tdl\\Ir\\V1\\GPBMetadata\xea\x02\vTdl::Ir::V1\x92\x03\a\xd2>\x02\x10\x01\b\x02b\beditionsp\xe9\a"
 
 var (
@@ -3035,7 +3171,7 @@ func file_tdl_ir_v1_ir_proto_rawDescGZIP() []byte {
 }
 
 var file_tdl_ir_v1_ir_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_tdl_ir_v1_ir_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_tdl_ir_v1_ir_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_tdl_ir_v1_ir_proto_goTypes = []any{
 	(LiteralKind)(0),     // 0: tdl.ir.v1.LiteralKind
 	(StructKind)(0),      // 1: tdl.ir.v1.StructKind
@@ -3074,7 +3210,9 @@ var file_tdl_ir_v1_ir_proto_goTypes = []any{
 	(*Param)(nil),        // 34: tdl.ir.v1.Param
 	(*Kind)(nil),         // 35: tdl.ir.v1.Kind
 	(*Type)(nil),         // 36: tdl.ir.v1.Type
-	(*ParamRef)(nil),     // 37: tdl.ir.v1.ParamRef
+	(*Func)(nil),         // 37: tdl.ir.v1.Func
+	(*FuncParam)(nil),    // 38: tdl.ir.v1.FuncParam
+	(*ParamRef)(nil),     // 39: tdl.ir.v1.ParamRef
 }
 var file_tdl_ir_v1_ir_proto_depIdxs = []int32{
 	5,   // 0: tdl.ir.v1.Deprecation.position:type_name -> tdl.ir.v1.Position
@@ -3176,15 +3314,21 @@ var file_tdl_ir_v1_ir_proto_depIdxs = []int32{
 	4,   // 96: tdl.ir.v1.Type.args:type_name -> tdl.ir.v1.ID
 	3,   // 97: tdl.ir.v1.Type.wrote:type_name -> tdl.ir.v1.SyntacticForm
 	5,   // 98: tdl.ir.v1.Type.position:type_name -> tdl.ir.v1.Position
-	37,  // 99: tdl.ir.v1.Type.param:type_name -> tdl.ir.v1.ParamRef
+	39,  // 99: tdl.ir.v1.Type.param:type_name -> tdl.ir.v1.ParamRef
 	4,   // 100: tdl.ir.v1.Type.extern:type_name -> tdl.ir.v1.ID
 	4,   // 101: tdl.ir.v1.Type.unit:type_name -> tdl.ir.v1.ID
-	4,   // 102: tdl.ir.v1.ParamRef.owner:type_name -> tdl.ir.v1.ID
-	103, // [103:103] is the sub-list for method output_type
-	103, // [103:103] is the sub-list for method input_type
-	103, // [103:103] is the sub-list for extension type_name
-	103, // [103:103] is the sub-list for extension extendee
-	0,   // [0:103] is the sub-list for field type_name
+	37,  // 102: tdl.ir.v1.Type.func:type_name -> tdl.ir.v1.Func
+	38,  // 103: tdl.ir.v1.Func.params:type_name -> tdl.ir.v1.FuncParam
+	4,   // 104: tdl.ir.v1.Func.result:type_name -> tdl.ir.v1.ID
+	7,   // 105: tdl.ir.v1.FuncParam.meta:type_name -> tdl.ir.v1.Meta
+	4,   // 106: tdl.ir.v1.FuncParam.type:type_name -> tdl.ir.v1.ID
+	10,  // 107: tdl.ir.v1.FuncParam.directives:type_name -> tdl.ir.v1.Directive
+	4,   // 108: tdl.ir.v1.ParamRef.owner:type_name -> tdl.ir.v1.ID
+	109, // [109:109] is the sub-list for method output_type
+	109, // [109:109] is the sub-list for method input_type
+	109, // [109:109] is the sub-list for extension type_name
+	109, // [109:109] is the sub-list for extension extendee
+	0,   // [0:109] is the sub-list for field type_name
 }
 
 func init() { file_tdl_ir_v1_ir_proto_init() }
@@ -3207,7 +3351,7 @@ func file_tdl_ir_v1_ir_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tdl_ir_v1_ir_proto_rawDesc), len(file_tdl_ir_v1_ir_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   34,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

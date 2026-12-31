@@ -153,6 +153,8 @@ func walkResolve(m *ir.Model, lang string, externs bool, id *ir.ID) (*emit.Ref, 
 		return nil, emit.Unsupported(pos, "type parameter %s: generics are not generated yet", t.GetParam().GetName())
 	case t.GetUnit() != nil:
 		return nil, emit.Unsupported(pos, "a unit-typed field has no %s type yet", lang)
+	case t.GetFunc() != nil:
+		return nil, emit.Unsupported(pos, "a function type has no %s type yet", lang)
 	case t.GetExtern() != nil:
 		ext := t.GetExtern()
 		if i := int(ext.GetIndex()); externs && i >= 0 && i < len(m.GetExterns()) {
@@ -241,6 +243,10 @@ func walkReferences(m *ir.Model, ids ...*ir.ID) []*ir.Decl {
 		for _, arg := range t.GetArgs() {
 			walk(arg)
 		}
+		for _, p := range t.GetFunc().GetParams() {
+			walk(p.GetType())
+		}
+		walk(t.GetFunc().GetResult())
 		decl := m.Decl(t.GetCtor())
 		if decl == nil || seen[decl] {
 			return

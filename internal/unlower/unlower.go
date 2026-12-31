@@ -323,6 +323,17 @@ func (u *unlowerer) typeRef(id *ir.ID) *ast.TypeRef {
 		return &ast.TypeRef{N: id.GetName()}
 	}
 
+	if f := t.GetFunc(); f != nil {
+		out := &ast.TypeRef{Func: &ast.FuncType{}}
+		for _, p := range f.GetParams() {
+			out.Func.Params = append(out.Func.Params, &ast.Param{N: p.GetMeta().GetName(), Type: u.typeRef(p.GetType())})
+		}
+		if f.GetResult() != nil {
+			out.Func.Result = u.typeRef(f.GetResult())
+		}
+		return out
+	}
+
 	args := t.GetArgs()
 	switch t.GetWrote() {
 	case ir.SyntacticForm_SYNTACTIC_FORM_BRACKETS:

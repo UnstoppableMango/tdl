@@ -65,6 +65,8 @@ func (g *generator) typeIn(id *ir.ID, fr *frame) (string, error) {
 		return g.typeIn(fr.args[ref.GetIndex()], fr.outer)
 	case t.GetUnit() != nil:
 		return "", emit.Lost(emit.LossUnit, pos, "a unit-typed field has no Go type yet")
+	case t.GetFunc() != nil:
+		return "", emit.Lost(emit.LossUnsupported, pos, "a function type has no Go type yet")
 	case t.GetExtern() != nil:
 		ext := t.GetExtern()
 		if f, ok := g.externForeign(t); ok {

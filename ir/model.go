@@ -191,3 +191,20 @@ func (l *Literal) Source() string {
 	}
 	return l.GetText()
 }
+
+// FuncText renders a function type as TDL spells it, with text rendering
+// each type: `(id: string) -> Widget`, and `-> ()` for no result.
+func FuncText(f *Func, text func(*ID) string) string {
+	params := make([]string, len(f.GetParams()))
+	for i, p := range f.GetParams() {
+		params[i] = text(p.GetType())
+		if n := p.GetMeta().GetName(); n != "" {
+			params[i] = n + ": " + params[i]
+		}
+	}
+	result := "()"
+	if f.GetResult() != nil {
+		result = text(f.GetResult())
+	}
+	return "(" + strings.Join(params, ", ") + ") -> " + result
+}

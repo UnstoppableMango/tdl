@@ -177,6 +177,10 @@ message Features {
   // later request hashes the same, reuses those files rather than sending
   // the request.
   bool nondeterministic = 3;
+
+  // functions says the backend writes function types. tdl otherwise
+  // leaves out every field whose type holds one, warning at the field.
+  bool functions = 4;
 }
 
 // Request is everything a backend needs for one generation. Nothing
@@ -286,6 +290,9 @@ enum Form {
   FORM_PARAM = 9;
   // FORM_UNIT is a unit of measure.
   FORM_UNIT = 10;
+  // FORM_FUNCTION is a function type; params and result say what it takes
+  // and returns.
+  FORM_FUNCTION = 11;
 }
 
 // TypeView is one entry of the type table, resolved.
@@ -320,7 +327,8 @@ message TypeView {
   Refusal refusal = 8;
 
   // references are the declarations this type names, through its
-  // arguments, with aliases expanded, in the order they are first named.
+  // arguments and a function's parameters and result, with aliases
+  // expanded, in the order they are first named.
   repeated tdl.ir.v1.ID references = 9;
 
   // dimensions spells a unit's base dimensions, for FORM_UNIT: each base
@@ -328,6 +336,12 @@ message TypeView {
   // than 1 written after `^`, so N and kg*m/s^2 are both `kg*m*s^-2`. A
   // dimensionless unit is `1`.
   string dimensions = 10;
+
+  // params are a function's parameter types, for FORM_FUNCTION, expanded
+  // like elem. The parameters' names are on the model's Type.func.
+  repeated tdl.ir.v1.ID params = 11; // indexes Model.types
+  // result is a function's result, unset for no result.
+  tdl.ir.v1.ID result = 12; // indexes Model.types
 }
 
 // Refusal says why a type is one no schema backend writes. Each backend
@@ -358,6 +372,9 @@ message Refusal {
     // REASON_MISSING_ARG is a list, set, or map missing a type argument.
     // The arguments before it are still set.
     REASON_MISSING_ARG = 7;
+    // REASON_FUNCTION is a function type. A backend that writes one reads
+    // the form and ignores the refusal.
+    REASON_FUNCTION = 8;
   }
 }
 

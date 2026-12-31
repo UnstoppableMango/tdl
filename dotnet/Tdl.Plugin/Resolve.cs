@@ -126,6 +126,7 @@ public sealed partial class Session
 			Refusal.Types.Reason.UnitDecl => $"{subject} is a unit, and units are not generated yet",
 			Refusal.Types.Reason.TypeArgs => $"{subject} is applied to type arguments, and generics are not generated yet",
 			Refusal.Types.Reason.MissingArg => $"{subject} is missing a type argument",
+			Refusal.Types.Reason.Function => $"a function type has no {Lang} type yet",
 			_ => $"type {subject} did not resolve",
 		}, pos);
 	}

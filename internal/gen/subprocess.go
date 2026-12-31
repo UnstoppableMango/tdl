@@ -126,6 +126,7 @@ func description(reply *plugin.HandshakeReply) plugin.Description {
 		Numbering:  reply.GetNumbering(),
 
 		Nondeterministic: reply.GetFeatures().GetNondeterministic(),
+		Functions:        reply.GetFeatures().GetFunctions(),
 		ImportPatterns:   reply.GetImportPatterns(),
 	}
 }

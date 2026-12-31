@@ -90,6 +90,16 @@ func (r *resolver) resolve(i int32) *plugin.TypeView {
 		v.Dimensions = Dimensions(r.m, r.m.Unit(t.GetUnit()))
 		v.Refusal = refusal(plugin.Refusal_REASON_UNIT, "", t)
 		return v
+	case t.GetFunc() != nil:
+		v.Form = plugin.Form_FORM_FUNCTION
+		for _, p := range t.GetFunc().GetParams() {
+			v.Params = append(v.Params, r.expand(p.GetType()))
+		}
+		if res := t.GetFunc().GetResult(); res != nil {
+			v.Result = r.expand(res)
+		}
+		v.Refusal = refusal(plugin.Refusal_REASON_FUNCTION, "", t)
+		return v
 	case t.GetExtern() != nil:
 		v.Form = plugin.Form_FORM_EXTERN
 		if j := int(t.GetExtern().GetIndex()); j >= 0 && j < len(r.m.GetExterns()) {
@@ -119,6 +129,8 @@ func (r *resolver) resolve(i int32) *plugin.TypeView {
 			Key:     target.GetKey(),
 			Decl:    target.GetDecl(),
 			Extern:  target.GetExtern(),
+			Params:  target.GetParams(),
+			Result:  target.GetResult(),
 			Refusal: target.GetRefusal(),
 		}
 	}
@@ -180,7 +192,8 @@ func refusal(reason plugin.Refusal_Reason, subject string, t *ir.Type) *plugin.R
 }
 
 // references returns the declarations the type references ids name: each
-// argument's before its constructor's, with aliases expanded, each once.
+// argument's, then a function's parameters' and result's, before its
+// constructor's, with aliases expanded, each once.
 func references(m *ir.Model, ids ...*ir.ID) []*ir.ID {
 	var out []*ir.ID
 	seen := map[int32]bool{}
@@ -193,6 +206,10 @@ func references(m *ir.Model, ids ...*ir.ID) []*ir.ID {
 		for _, arg := range t.GetArgs() {
 			walk(arg)
 		}
+		for _, p := range t.GetFunc().GetParams() {
+			walk(p.GetType())
+		}
+		walk(t.GetFunc().GetResult())
 		decl := m.Decl(t.GetCtor())
 		if decl == nil || seen[t.GetCtor().GetIndex()] {
 			return

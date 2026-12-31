@@ -178,6 +178,8 @@ func (s *Session) refuse(r *plugin.Refusal) error {
 		return Unsupported(pos, "%s is applied to type arguments, and generics are not generated yet", subject)
 	case plugin.Refusal_REASON_MISSING_ARG:
 		return Unsupported(pos, "%s is missing a type argument", subject)
+	case plugin.Refusal_REASON_FUNCTION:
+		return Lost(LossUnsupported, pos, "a function type has no %s type yet", s.Lang)
 	default:
 		return Unsupported(pos, "type %s did not resolve", subject)
 	}

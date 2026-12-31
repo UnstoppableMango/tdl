@@ -101,6 +101,9 @@ func (l *lowerer) sameType(got, want *ir.ID) bool {
 	if ta.GetParam() != nil {
 		return false
 	}
+	if fa, fb := ta.GetFunc(), tb.GetFunc(); fa != nil || fb != nil {
+		return l.sameFunc(fa, fb)
+	}
 
 	switch {
 	case ta.GetCtor() != nil || tb.GetCtor() != nil:
@@ -126,6 +129,21 @@ func (l *lowerer) sameType(got, want *ir.ID) bool {
 	return true
 }
 
+// sameFunc compares two function types by their parameters' types and
+// their results. Parameter names take no part.
+func (l *lowerer) sameFunc(got, want *ir.Func) bool {
+	if got == nil || want == nil || len(got.GetParams()) != len(want.GetParams()) ||
+		(got.GetResult() == nil) != (want.GetResult() == nil) {
+		return false
+	}
+	for i, p := range got.GetParams() {
+		if !l.sameType(p.GetType(), want.GetParams()[i].GetType()) {
+			return false
+		}
+	}
+	return got.GetResult() == nil || l.sameType(got.GetResult(), want.GetResult())
+}
+
 // mentionsParam reports whether a type is or contains a type parameter.
 func (l *lowerer) mentionsParam(id *ir.ID) bool {
 	t := l.expandAlias(l.model.Type(id))
@@ -137,7 +155,12 @@ func (l *lowerer) mentionsParam(id *ir.ID) bool {
 			return true
 		}
 	}
-	return false
+	for _, p := range t.GetFunc().GetParams() {
+		if l.mentionsParam(p.GetType()) {
+			return true
+		}
+	}
+	return t.GetFunc().GetResult() != nil && l.mentionsParam(t.GetFunc().GetResult())
 }
 
 // expandAlias follows aliases without parameters to the type they name.
