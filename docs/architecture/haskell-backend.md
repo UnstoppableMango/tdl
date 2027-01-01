@@ -264,7 +264,8 @@ Each primitive's mapping has all four instances, and so does every collection ov
 It is repeatable, and on the target block it applies to every declaration.
 
 A declaration holding a function type, in a field, a newtype's base, a type argument, or another declaration that holds one, derives only `Generic`, since GHC derives `Eq`, `Ord`, and `Show` for no function.
-It leaves out its `derive` classes too, and warns with `lossy.unsupported`, naming every class it left out.
+It leaves out its `derive` classes too, and warns with `lossy.unsupported`.
+A key record over a field holding a function is left out with `lossy.key`, since it derives `Eq` and `Ord`; a key function of one such field is kept.
 
 A foreign type is assumed to have the four instances, as Go assumes a foreign type is comparable; a mapping that is wrong about it fails at the consumer's build.
 

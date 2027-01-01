@@ -12,8 +12,6 @@ func TestFunctionsDescribed(t *testing.T) {
 	}
 }
 
-// A function type is curried, no result is (), and a record holding one,
-// directly or through another declaration, derives only Generic.
 func TestFunctions(t *testing.T) {
 	m := lowerSource(t, "shop.tdl", `package shop
 
@@ -83,5 +81,33 @@ type Hooks { onSave: (id: string) -> () }
 	absent(t, src, "NFData", "DeriveAnyClass")
 	if !warned(resp, "Hooks", "Eq, Ord, Show, NFData") {
 		t.Errorf("no warning naming NFData: %+v", resp.GetDiagnostics())
+	}
+}
+
+// A key record derives Eq and Ord, so a key over a field holding a function
+// is left out, and a key function of one such field is kept.
+func TestFunctionsInKeys(t *testing.T) {
+	m := lowerSource(t, "shop.tdl", `package shop
+
+target haskell for shop {
+  Doc => key(id, on)
+  Hook => key(on)
+}
+
+type Doc: Entity {
+  id: string
+  on: (x: string) -> ()
+}
+
+type Hook: Entity {
+  on: (x: string) -> ()
+}
+`, nil)
+	resp := generate(t, m)
+	src := check(t, resp)
+	contains(t, src, "hookKey :: Hook -> Text -> ()\n")
+	absent(t, src, "DocKey")
+	if !warned(resp, "key", "function") {
+		t.Errorf("no warning that Doc's key is left out: %+v", resp.GetDiagnostics())
 	}
 }

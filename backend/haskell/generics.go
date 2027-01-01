@@ -439,7 +439,9 @@ func (g *generator) derivings(b *strings.Builder, d *ir.Decl, typ string, classe
 	derived := g.derived(d)
 	if g.functional[d] {
 		var left []string
-		for _, c := range slices.Concat(classes, fft, derived) {
+		// Functor, Foldable, and Traversable go unnamed, since a function
+		// taking the parameter could not derive them anyway.
+		for _, c := range slices.Concat(classes, derived) {
 			left = append(left, c.name)
 		}
 		g.Warn(emit.Lost(emit.LossUnsupported, d.GetMeta().GetPosition(),

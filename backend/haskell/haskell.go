@@ -114,8 +114,7 @@ type generator struct {
 	// Traversable.
 	functors map[*ir.Decl]bool
 
-	// functional holds each declaration holding a function type, which
-	// derives only Generic.
+	// functional holds each declaration holding a function type.
 	functional map[*ir.Decl]bool
 }
 

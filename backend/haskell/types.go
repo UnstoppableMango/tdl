@@ -204,10 +204,7 @@ func (g *generator) function(f *ir.Func, fr *frame) (hsType, error) {
 			return hsType{}, err
 		}
 	}
-	params := []string{"()"}
-	if len(f.GetParams()) > 0 {
-		params = params[:0]
-	}
+	var params []string
 	for _, p := range f.GetParams() {
 		t, err := g.render(bound{p.GetType(), fr})
 		if err != nil {
@@ -217,6 +214,9 @@ func (g *generator) function(f *ir.Func, fr *frame) (hsType, error) {
 			t.text = "(" + t.text + ")"
 		}
 		params = append(params, t.text)
+	}
+	if len(params) == 0 {
+		params = []string{"()"}
 	}
 	return hsType{text: strings.Join(append(params, result.text), " -> "), arrow: true}, nil
 }
