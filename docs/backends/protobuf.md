@@ -36,7 +36,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Type parameters | No | No | | Protobuf has no generics, so `Page` is skipped, and so is every declaration naming it. |
 | Class | Warns (`lossy.class`) | Yes | | The class is not generated, and a conformance to it is dropped. |
 | Unit | Warns (`lossy.unit`) | Yes | | The unit is dropped, and `decimal<kg>` is written as a `string`. |
-| Function type | Warns (`lossy.unsupported`) | No | | |
+| Function type | Warns (`lossy.unsupported`) | Yes | | |
 | Import and extern | Yes | No | an `import` of the dependency's file | Reading back is given only this package's files, so the dependency's `.proto` is missing and the import does not compile. |
 
 <!-- /tdl:features -->

@@ -14,9 +14,11 @@ import (
 	"strings"
 
 	"github.com/unstoppablemango/tdl/backend/internal/emit"
+	"github.com/unstoppablemango/tdl/internal/analysis"
 	"github.com/unstoppablemango/tdl/internal/unlower"
 	"github.com/unstoppablemango/tdl/ir"
 	"github.com/unstoppablemango/tdl/plugin"
+	"google.golang.org/protobuf/proto"
 )
 
 // Name names this backend in a target block and as tdl-gen-protobuf.
@@ -71,6 +73,8 @@ func (Backend) Describe() plugin.Description {
 			{Name: "readback", Placements: plugin.On(plugin.OnBlock)},
 		},
 		Reverse: true,
+		// A service's function fields are its rpcs.
+		Functions: true,
 		// The files a directory argument to `tdl import` yields.
 		ImportPatterns: []string{"*.proto"},
 		Numbering: &plugin.Numbering{
@@ -163,12 +167,23 @@ type rendered struct {
 
 // Generate returns one .proto file per file the declarations are placed in.
 func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Response, error) {
+	// Function fields outside a service are dropped from a copy, leaving
+	// the caller's request as it was.
+	req = proto.CloneOf(req)
 	g := &generator{
 		Session: emit.NewSession(req, "protobuf"),
 		pkg:     req.GetModel().GetPackage(),
 		names:   map[string]string{},
 	}
 	g.Externs = true
+	g.Annotate = g.Bare("annotate")
+	if g.Annotate {
+		// Take the model's TDL before the drop below, as the host does.
+		g.Items()
+	}
+	g.Diags = analysis.DropFunctions(g.Model, g.Analysis, func(d *ir.Decl) bool {
+		return g.Tagged(d.GetDirectives(), "service")
+	}, "and protobuf writes one only as a service's rpc")
 
 	var pkgPos *ir.Position
 	if d, ok := g.Block("package"); ok {
@@ -193,7 +208,6 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 		}
 	}
 
-	g.Annotate = g.Bare("annotate")
 	g.Readback = g.Bare("readback")
 	if g.pkg != req.GetModel().GetPackage() {
 		g.Lose(emit.LossName, pkgPos, "package %s is written %s, which reads back as the package", req.GetModel().GetPackage(), g.pkg)
@@ -525,44 +539,96 @@ func (g *generator) checkReserved(owner string, slots []slot, numbers map[int64]
 }
 
 // service renders a structure tagged `service`: each field is an rpc,
-// typed by a primitive tagged `rpc` applied to the request and response.
+// typed by a function type or by a primitive tagged `rpc` applied to the
+// request and response. A function's parameters other than one message
+// are wrapped in a request message declared before the service.
 func (g *generator) service(b *strings.Builder, d *ir.Decl) ([]string, error) {
 	name, err := g.declName(d)
 	if err != nil {
 		return nil, err
 	}
-	comment(b, "", d.GetMeta())
-	fmt.Fprintf(b, "service %s {\n", name)
-	g.declOptions(b, d.GetMeta(), d.GetDirectives(), g.serviceAnnotation(d))
+	declared := []string{name}
+	var body strings.Builder
 	for _, f := range d.Fields() {
+		rpc := f.GetMeta().GetName()
 		t := g.Model.Type(f.GetType())
-		if !g.ctorTagged(t, "rpc") || len(t.GetArgs()) != 2 {
-			return nil, emit.Unsupported(f.GetMeta().GetPosition(), "%s is a service, and its field %s is not an rpc", name, f.GetMeta().GetName())
+		var req, res string
+		switch fn := t.GetFunc(); {
+		case fn != nil:
+			var wrapped bool
+			req, wrapped, err = g.request(b, f, fn.GetParams())
+			if wrapped {
+				declared = append(declared, req)
+			}
+			if err == nil && fn.GetResult() == nil {
+				g.imports["google/protobuf/empty.proto"] = true
+				res = "google.protobuf.Empty"
+			} else if err == nil {
+				res, err = g.rpcArg(f, fn.GetResult())
+			}
+		case g.ctorTagged(t, "rpc") && len(t.GetArgs()) == 2:
+			req, err = g.rpcArg(f, t.GetArgs()[0])
+			if err == nil {
+				res, err = g.rpcArg(f, t.GetArgs()[1])
+			}
+		default:
+			err = emit.Unsupported(f.GetMeta().GetPosition(), "%s is a service, and its field %s is not an rpc", name, rpc)
 		}
-		req, err := g.rpcArg(f, t.GetArgs()[0])
 		if err != nil {
 			return nil, err
 		}
-		res, err := g.rpcArg(f, t.GetArgs()[1])
-		if err != nil {
-			return nil, err
-		}
-		comment(b, "  ", f.GetMeta())
+		comment(&body, "  ", f.GetMeta())
 		end := ";"
 		if opts := g.options(f.GetMeta(), f.GetDirectives()); len(opts) > 0 {
 			end = " { option " + strings.Join(opts, "; option ") + "; }"
 		}
-		fmt.Fprintf(b, "  rpc %s(%s) returns (%s)%s\n", f.GetMeta().GetName(), req, res, end)
+		fmt.Fprintf(&body, "  rpc %s(%s) returns (%s)%s\n", rpc, req, res, end)
+	}
+	if len(declared) > 1 {
+		b.WriteString("\n")
+	}
+	comment(b, "", d.GetMeta())
+	fmt.Fprintf(b, "service %s {\n", name)
+	g.declOptions(b, d.GetMeta(), d.GetDirectives(), g.serviceAnnotation(d))
+	b.WriteString(body.String())
+	b.WriteString("}\n")
+	return declared, nil
+}
+
+// request renders a function's request: its one parameter when that is a
+// message or a stream of one, else a message named for the rpc holding
+// each parameter as a field, numbered in order, which it writes to b.
+func (g *generator) request(b *strings.Builder, f *ir.Field, params []*ir.FuncParam) (string, bool, error) {
+	if len(params) == 1 {
+		if req, err := g.rpcArg(f, params[0].GetType()); err == nil {
+			return req, false, nil
+		}
+	}
+	name := emit.Pascal(f.GetMeta().GetName()) + "Request"
+	fields := make([]*ir.Field, len(params))
+	for i, p := range params {
+		if p.GetMeta().GetName() == "" {
+			return "", false, emit.Unsupported(f.GetMeta().GetPosition(), "parameter %d of %s has no name, which %s needs as a field", i+1, f.GetMeta().GetName(), name)
+		}
+		fields[i] = &ir.Field{Meta: p.GetMeta(), Type: p.GetType(), Directives: p.GetDirectives()}
+	}
+	if b.Len() > 0 {
+		b.WriteString("\n")
+	}
+	fmt.Fprintf(b, "message %s {\n", name)
+	if _, err := g.fields(b, "  ", emit.FieldSpace(&ir.Decl{}), name, fields, nil, nil); err != nil {
+		return "", false, err
 	}
 	b.WriteString("}\n")
-	return []string{name}, nil
+	return name, true, nil
 }
 
 // rpcArg renders an rpc's request or response: a message, prefixed
-// `stream ` when a primitive tagged `stream` wraps it.
+// `stream ` when the prelude's Stream or a primitive tagged `stream` wraps
+// it.
 func (g *generator) rpcArg(f *ir.Field, arg *ir.ID) (string, error) {
 	prefix := ""
-	if t := g.Model.Type(arg); len(t.GetArgs()) == 1 && g.ctorTagged(t, "stream") {
+	if t := g.Model.Type(arg); len(t.GetArgs()) == 1 && g.streamed(t) {
 		prefix, arg = "stream ", t.GetArgs()[0]
 	}
 	ref, err := g.Resolve(arg)
@@ -577,6 +643,14 @@ func (g *generator) rpcArg(f *ir.Field, arg *ir.ID) (string, error) {
 	}
 	typ, err := g.single(ref, nil)
 	return prefix + typ, err
+}
+
+// streamed reports whether t applies the prelude's Stream or a primitive
+// tagged `stream`.
+func (g *generator) streamed(t *ir.Type) bool {
+	c := g.Model.Decl(t.GetCtor())
+	prelude := c.GetPrimitive() != nil && !emit.IsOwn(c) && c.GetMeta().GetName() == "Stream"
+	return prelude || g.ctorTagged(t, "stream")
 }
 
 // ctorTagged reports whether t applies a primitive tagged name, declared
