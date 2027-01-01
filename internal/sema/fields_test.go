@@ -124,6 +124,55 @@ type Parcel: Weighed { weight: decimal }
 `,
 			want: "Parcel.weight is decimal, but Weighed requires decimal<kg>",
 		},
+		{
+			name: "missing method",
+			src: `
+class Store<T> { get(id: string) -> Option<T> }
+type Widgets: Store<string> { count: int }
+`,
+			want: "Widgets has no field get, required by Store",
+		},
+		{
+			name: "method with another parameter type",
+			src: `
+class Store<T> { get(id: string) -> Option<T> }
+type Widgets: Store<string> { get(id: int) -> Option<string> }
+`,
+			want: "Widgets.get is (id: int) -> Option<string>, but Store requires (id: string) -> Option<T>",
+		},
+		{
+			name: "method with another arity",
+			src: `
+class Store<T> { get(id: string) -> Option<T> }
+type Widgets: Store<string> { get(id: string, locale: string) -> Option<string> }
+`,
+			want: "but Store requires (id: string) -> Option<T>",
+		},
+		{
+			name: "method with another result",
+			src: `
+class Store<T> { get(id: string) -> Option<T> }
+type Widgets: Store<string> { get(id: string) -> string }
+`,
+			want: "but Store requires (id: string) -> Option<T>",
+		},
+		{
+			name: "method with no result",
+			src: `
+class Store<T> { get(id: string) -> Option<T> }
+type Widgets: Store<string> { get(id: string) }
+`,
+			want: "but Store requires (id: string) -> Option<T>",
+		},
+		{
+			name: "method through an instance",
+			src: `
+class Lookup { get(id: string) -> string }
+type Widgets { count: int }
+instance Lookup for Widgets
+`,
+			want: "Widgets has no field get, required by Lookup",
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -171,6 +220,27 @@ type Box<B>: Holding<B> { value: B }
 `,
 		},
 		{
+			name: "a method whatever its parameter names",
+			src: `
+class Store<T> { get(id: string) -> Option<T> }
+type Widgets: Store<string> { get(key: string) -> Option<string> }
+`,
+		},
+		{
+			name: "a method spelled as a field",
+			src: `
+class Store<T> { get(id: string) -> Option<T> }
+type Widgets: Store<string> { get: (string) -> Option<string> }
+`,
+		},
+		{
+			name: "a method with no result",
+			src: `
+class Sink { put(id: string) }
+type Log: Sink { put(line: string) }
+`,
+		},
+		{
 			name: "a conditional instance of a class with no fields",
 			src: `
 class Archived { }
@@ -201,6 +271,7 @@ type Crate { width: decimal<m> }
 type Push { force: decimal<kg*m/s^2> }
 type Labelled { tags: [string]  owner: Address }
 type Stamped<T> { createdAt: T }
+type Finder { find(key: string) -> Address }
 `,
 	}
 
@@ -216,6 +287,23 @@ import "dep/shipping.tdl" as shipping
 class Auditable { createdAt: instant }
 instance Auditable for shipping.Address
 `,
+		},
+		{
+			name: "has the method, whatever its parameter names",
+			src: `
+import "dep/shipping.tdl" as shipping
+class Lookup { find(id: string) -> shipping.Address }
+instance Lookup for shipping.Finder
+`,
+		},
+		{
+			name: "method with another result",
+			src: `
+import "dep/shipping.tdl" as shipping
+class Lookup { find(id: string) -> string }
+instance Lookup for shipping.Finder
+`,
+			want: "shop.shipping.Finder.find is (key: string) -> Address, but Lookup requires (id: string) -> string",
 		},
 		{
 			name: "missing field",
