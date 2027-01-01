@@ -1,5 +1,34 @@
 {
   "nodes": {
+    "blood": {
+      "inputs": {
+        "flake-parts": [
+          "flake-parts"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "systems": [
+          "systems"
+        ],
+        "treefmt-nix": [
+          "treefmt-nix"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798753858,
+        "narHash": "sha256-HuVcVFKNodZh48IMkx9KUq8lrYRGVn4/fln3n0tlNos=",
+        "ref": "refs/heads/main",
+        "rev": "3877437b77403e32c3dafbb273ecc4600ee0cc0b",
+        "revCount": 2,
+        "type": "git",
+        "url": "https://gitea.thecluster.io/nix/blood"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://gitea.thecluster.io/nix/blood"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -253,6 +282,7 @@
     },
     "root": {
       "inputs": {
+        "blood": "blood",
         "flake-parts": "flake-parts",
         "gomod2nix": "gomod2nix",
         "home-manager": "home-manager",

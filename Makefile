@@ -2,6 +2,7 @@ PROTO_GO  := ir/ir.pb.go plugin/plugin.pb.go
 PROTO_CS  := $(addprefix dotnet/Tdl.Plugin/Generated/,Ir.g.cs Plugin.g.cs)
 PROTO_RS  := $(addprefix rust/tdl-plugin/src/generated/,tdl.ir.v1.rs tdl.plugin.v1.rs)
 PROTO_JS  := $(addprefix js/tdl-plugin/src/generated/tdl/,ir/v1/ir_pb.ts plugin/v1/plugin_pb.ts)
+PROTO_BL  := $(addprefix blood/plugin/generated/tdl/,ir/v1/ir.pb.blood plugin/v1/plugin.pb.blood)
 PROTO_SRC ?= $(shell git ls-files proto)
 GO_SRC    ?= $(filter-out ${PROTO_GO},$(shell git ls-files '*.go'))
 TEST_DATA ?= $(shell git ls-files testdata prelude)
@@ -40,11 +41,14 @@ demo:
 	nix build .#demo -o result-demo
 	install -m 644 result-demo/demo.gif docs/demo/demo.gif
 
-generate: ${PROTO_GO} ${PROTO_CS} ${PROTO_RS} ${PROTO_JS}
+generate: ${PROTO_GO} ${PROTO_CS} ${PROTO_RS} ${PROTO_JS} ${PROTO_BL}
 
 # protoc-gen-es runs from js/node_modules, so js/ is installed first.
 ${PROTO_GO} ${PROTO_CS} ${PROTO_RS} ${PROTO_JS} &: ${PROTO_SRC} buf.gen.yaml buf.yaml js/package-lock.json | js/node_modules/.package-lock.json
 	buf generate
+
+${PROTO_BL} &: ${PROTO_SRC} blood/generate.sh
+	blood/generate.sh
 
 js/node_modules/.package-lock.json: js/package.json js/package-lock.json
 	${MAKE} -C js node_modules/.package-lock.json

@@ -9,6 +9,7 @@ Review the generator and its input, never the output.
 | `dotnet/Tdl.Plugin/Generated/` | `make generate` | `proto/` |
 | `rust/tdl-plugin/src/generated/` | `make generate` | `proto/` |
 | `js/tdl-plugin/src/generated/` | `make generate` | `proto/` |
+| `blood/plugin/generated/` | `make generate` | `proto/` |
 | `tree-sitter/grammar.js` | `make treesitter` | `docs/grammar.ebnf` |
 | `tree-sitter/src/` | `tree-sitter generate` | `tree-sitter/grammar.js` |
 | `editors/vscode/syntaxes/tdl.tmLanguage.json` | `make textmate` | `docs/grammar.ebnf` |

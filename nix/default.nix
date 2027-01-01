@@ -8,7 +8,7 @@ let
   overlay = import ./overlay.nix {
     inherit version;
     inherit (inputs.nixpkgs) lib;
-    inherit (inputs) gomod2nix;
+    inherit (inputs) gomod2nix blood;
   };
 in
 {
@@ -55,6 +55,7 @@ in
           tdl-js
           tdl-gen-mermaid
           protoc-gen-buffa
+          bproto
           ;
         default = pkgs.tdl;
         # The npm tarballs the release publishes.

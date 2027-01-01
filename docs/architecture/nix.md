@@ -38,6 +38,7 @@ How the flake packages, checks, and exports TDL.
   The linux ones need the system's glibc, unlike the Go binaries; `dontFixup` keeps strip and patchelf off them, since the bundle is a section of the executable and bun signs the darwin ones.
   `checks.tdl-gen-mermaid` runs the shipped one and this system's portable one, its loader pointed into the store, through `tdl gen` over the smoke model.
 - `protoc-gen-buffa.nix`: buffa's protoc plugin, which nixpkgs lacks, fetched from crates.io by hash, for `make generate` and `checks.generate`.
+- `bproto.nix`: Blood's protobuf generator, which Blood's release leaves out, built from the compiler's tag, for `make generate` and `checks.generate`.
 - `tree-sitter-tdl.nix`: the grammar's Python binding in `tree-sitter/bindings/python/`, for graphify (see `docs/architecture/graphify.md`); the overlay adds it to every Python package set, and `checks.tree-sitter-tdl` runs its tests, which parse the prelude.
   The binding, `pyproject.toml`, and `setup.py` are `tree-sitter init` output with the highlights query exposed, the tests extended, and `scanner.c` listed with the sources so a source distribution carries it.
 - `tree-sitter-tdl-wasm.nix`: `tree-sitter-tdl-wasm`, the grammar as `tree-sitter-tdl.wasm` for web-tree-sitter, built by `tree-sitter build --wasm` with nixpkgs' wasi32 clang as the wasi-sdk and nixpkgs' binaryen, so it never downloads either.

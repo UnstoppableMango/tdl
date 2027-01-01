@@ -1,6 +1,6 @@
-# make generate leaves no diff: buf regenerates every language's
-# types from proto/ with the devShell's plugins, offline, and the
-# result must be what is committed.
+# make generate leaves no diff: buf and blood/generate.sh regenerate
+# every language's types from proto/ with the devShell's plugins,
+# offline, and the result must be what is committed.
 { pkgs }:
 let
   # protoc-gen-es, as js/'s lock pins it.
@@ -17,6 +17,7 @@ pkgs.runCommand "tdl-generate"
       pkgs.protobuf
       pkgs.protoc-gen-go
       pkgs.protoc-gen-buffa
+      pkgs.bproto
     ];
     src = pkgs.lib.fileset.toSource {
       root = ../../.;
@@ -29,6 +30,8 @@ pkgs.runCommand "tdl-generate"
         ../../dotnet/Tdl.Plugin/Generated
         ../../rust/tdl-plugin/src/generated
         ../../js/tdl-plugin/src/generated
+        ../../blood/generate.sh
+        ../../blood/plugin/generated
       ];
     };
   }
@@ -41,6 +44,7 @@ pkgs.runCommand "tdl-generate"
     ln -s ${jsModules}/node_modules js/node_modules
     buf generate
     rm js/node_modules
+    blood/generate.sh
     diff -r ../committed .
     touch $out
   ''
