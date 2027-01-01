@@ -1,0 +1,42 @@
+namespace tdl.plugin.debug
+
+priv const EXCHANGES: [str; 2] = ["catalog", "shop"]
+
+priv fn recorded(name: str) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let data = std.bytes.Bytes.with_capacity(0)
+    std.sys.Fs.read_into("../testdata/plugin/$name", mut data)?
+    data.into_vec()
+}
+
+test "answers byte for byte" {
+    provide { std.sys.Host } {
+        for name in EXCHANGES {
+            let req = tdl.plugin.v1.Request.decode(recorded("$name.request.binpb")?, tdl.plugin.options())?
+            let got = tdl.plugin.v1.Response.encode(Debug {}.generate(req)?)
+            assert got == recorded("$name.response.binpb")?
+        }
+    }
+}
+
+test "answers over a connection" {
+    let hello = tdl.plugin.v1.Handshake { framing_version: tdl.plugin.FRAMING_VERSION, ir_version: tdl.plugin.IR_VERSION, watch: true }
+    let (req, want) = provide { std.sys.Host } {
+        (recorded("catalog.request.binpb")?, recorded("catalog.response.binpb")?)
+    }
+    let (input, reply) = provide { std.sys.Stdio.Capture } {
+        tdl.plugin.send(tdl.plugin.v1.Handshake.encode(hello))?
+        tdl.plugin.send(req)?
+        tdl.plugin.send(req)?
+        let input = std.sys.Stdio.Capture.stdout_bytes()
+        std.sys.Stdio.Capture.clear_stdout()
+        tdl.plugin.send(tdl.plugin.v1.HandshakeReply.encode(Debug {}.describe().reply()))?
+        tdl.plugin.send(want)?
+        tdl.plugin.send(want)?
+        (input, std.sys.Stdio.Capture.stdout_bytes())
+    }
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed(input)
+        tdl.plugin.serve(Debug {})?
+        assert std.sys.Stdio.Capture.stdout_bytes() == reply
+    }
+}

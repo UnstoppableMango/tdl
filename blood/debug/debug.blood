@@ -1,0 +1,62 @@
+/// A port of the Go debug backend, which describes the model it was given.
+/// It exercises the SDK and the protocol without generating code, and
+/// answers a request with the bytes the Go backend answers it with.
+namespace tdl.plugin.debug
+
+/// The debug backend. Its name is `blood_debug`, in a target block and as
+/// `tdl-gen-blood_debug` on PATH: the Go backend holds `debug`, and tdl
+/// never looks a built-in name up on PATH.
+pub struct Debug {}
+
+impl tdl.plugin.Backend for Debug {
+    fn describe(b: Self) -> tdl.plugin.Description {
+        let _ = b
+        tdl.plugin.Description {
+            name: "blood_debug",
+            version: "0.1.0",
+            // note("...") exists to exercise directive plumbing.
+            directives: [tdl.plugin.v1.DirectiveSpec { name: "note", min_args: 1, max_args: 1, arg_kinds: [.r#String] }],
+            // Requests share no state.
+            reuse: true,
+        }
+    }
+
+    fn generate(b: Self, request: tdl.plugin.v1.Request) -> tdl.plugin.v1.Response fails { tdl.plugin.Error } {
+        let _ = b
+        let s = tdl.plugin.Session.new(request)?
+        let own = s.own()
+        let m = s.model
+        let out = "package ${m.package}\ntarget ${s.target}\n\n"
+        out.push("declarations: ${own.len()} own, ${m.decls.len() - own.len()} from the prelude\n")
+        out.push("types: ${m.types.len()}\nexterns: ${m.externs.len()}\ninstances: ${m.instances.len()}\n")
+        for i in own {
+            let d = m.decls[i]
+            out.push("\n${name(d.meta)}\n")
+            for dir in tdl.plugin.directives_for(s.target, d.directives) {
+                out.push("  directive ${dir.name}\n")
+            }
+            for f in tdl.plugin.fields(d) {
+                let t = if f.r#type is .Some(id) { id.name.clone() } else { "" }
+                out.push("  field ${name(f.meta)}: $t\n")
+            }
+        }
+
+        // Each fieldless declaration warns, to exercise the diagnostic path.
+        for i in own {
+            let d = m.decls[i]
+            if tdl.plugin.fields(d).len() != 0 || d.node is .Some(.Enumeration(_)) { continue }
+            let meta = d.meta.clone() ?? tdl.ir.v1.Meta {}
+            s.warn("${meta.name} has no fields, so there is nothing to generate for it", meta.position, "")
+        }
+
+        s.response([tdl.plugin.v1.File { path: "model.txt", content: std.bytes.of_str(out) }])
+    }
+}
+
+priv fn name(meta: Option<tdl.ir.v1.Meta>) -> str {
+    if meta is .Some(m) { m.name.clone() } else { "" }
+}
+
+pub fn main() -> u8 needs { std.sys.Stdio } {
+    tdl.plugin.run(Debug {})
+}

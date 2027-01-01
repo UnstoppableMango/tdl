@@ -1,6 +1,7 @@
 /// The TDL plugin SDK: what a backend written in Blood builds on. It holds
-/// the wire framing, the handshake and the request loop. A plugin's `main`
-/// is `run` over its `Backend`.
+/// the wire framing, the handshake and the request loop, and a `Session`
+/// collecting positioned diagnostics. A plugin's `main` is `run` over its
+/// `Backend`.
 namespace tdl.plugin
 
 pub const FRAMING_VERSION: i32 = 1
@@ -165,4 +166,65 @@ pub fn run<B: Backend>(b: B) -> u8 needs { std.sys.Stdio } {
             1u8
         }
     }
+}
+
+/// One request's model, the analysis tdl sent with it, and the diagnostics
+/// the backend collects. A backend makes a fresh one per request.
+pub struct Session {
+    pub target: str
+    pub model: tdl.ir.v1.Model
+    pub analysis: tdl.plugin.v1.Analysis
+    pub diagnostics: Vec<tdl.plugin.v1.Diagnostic> = []
+}
+
+/// Starts a session for a request. It fails when the request carries no
+/// analysis describing its model, which tdl sends with every request.
+pub fn Session.new(request: tdl.plugin.v1.Request) -> Session fails { Error } {
+    let model = request.model.clone() ?? tdl.ir.v1.Model {}
+    let .Some(analysis) = request.analysis.clone() else {
+        fail Error { message: "the request carries no analysis; tdl sends one with every request" }
+    }
+    if analysis.decls.len() != model.decls.len() || analysis.types.len() != model.types.len() {
+        fail Error { message: "the request's analysis does not describe its model" }
+    }
+    Session { target: request.target.clone(), model, analysis }
+}
+
+/// The indexes of the declarations that did not come from the prelude.
+pub fn Session.own(s: Session) -> Vec<u64> {
+    let own = Vec.new<u64>()
+    for i in 0..s.analysis.decls.len() {
+        if s.analysis.decls[i].own { own.push(i) }
+    }
+    own
+}
+
+/// Warns about a shape the backend cannot express, carrying a loss code
+/// when the user may choose to allow it, or an empty code otherwise.
+pub fn Session.warn(mut s: Session, message: str, position: Option<tdl.ir.v1.Position>, code: str) {
+    s.diagnostics.push(tdl.plugin.v1.Diagnostic { severity: .Warning, message: message.clone(), position: position.clone(), code: code.clone() })
+}
+
+/// Reports a problem that makes the output unusable; the host writes
+/// nothing when a response carries one.
+pub fn Session.error(mut s: Session, message: str, position: Option<tdl.ir.v1.Position>) {
+    s.diagnostics.push(tdl.plugin.v1.Diagnostic { severity: .Error, message: message.clone(), position: position.clone() })
+}
+
+/// The response holding files and every diagnostic collected.
+pub fn Session.response(move s: Session, move files: Vec<tdl.plugin.v1.File>) -> tdl.plugin.v1.Response {
+    tdl.plugin.v1.Response { files, diagnostics: s.diagnostics }
+}
+
+/// A struct declaration's fields, or none.
+pub fn fields(d: tdl.ir.v1.Decl) -> Vec<tdl.ir.v1.Field> {
+    match d.node {
+        .Some(.Structure(s)) => s.fields.clone(),
+        _ => [],
+    }
+}
+
+/// The directives in `all` that belong to `target`.
+pub fn directives_for(target: str, all: Vec<tdl.ir.v1.Directive>) -> Vec<tdl.ir.v1.Directive> {
+    all.filter { d => d.target == target }
 }

@@ -1,0 +1,8 @@
+/// `tdl.plugin.debug`: the debug backend, served as `tdl-gen-blood_debug`.
+Package {
+    name: "tdl.plugin.debug"
+    entry: "tdl.plugin.debug.main"
+    caps: [.Stdio]
+    test_caps: [.Fs]
+    deps: [Dep { name: "tdl.plugin", caps: [.Stdio] }]
+}
