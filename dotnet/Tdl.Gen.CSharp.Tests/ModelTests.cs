@@ -129,7 +129,6 @@ public class ModelTests
 			"    public required Callback Callback { get; init; }\n",
 			"    public bool Equals(WidgetService? other) =>\n");
 		Contains(File(resp, "Callback.g.cs"), $"public readonly partial record struct Callback({act}<Widget> Value);\n");
-		// .NET's delegates take at most 16 parameters.
 		Warned(resp, "17 parameters");
 		Assert.DoesNotContain("Wide.g.cs", Paths(resp));
 	}

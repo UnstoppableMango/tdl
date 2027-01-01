@@ -91,7 +91,7 @@ public sealed partial class Session
 	public Ref Resolve(ID? id)
 	{
 		var v = View(id) ?? throw Refused(new Unsupported($"type {id?.Name} did not resolve", null));
-		if (v.Refusal is { Reason: not Refusal.Types.Reason.MissingArg } r && !(Functions && v.Form == Form.Function))
+		if (v.Refusal is { Reason: not Refusal.Types.Reason.MissingArg } r && !(Functions && r.Reason == Refusal.Types.Reason.Function))
 		{
 			throw Refused(Refuse(r));
 		}
