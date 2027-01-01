@@ -31,6 +31,7 @@ command make vscode-test      # in `nix develop .#vscode`: the extension in a he
 command make dotnet-test      # dotnet test --solution dotnet/Tdl.slnx: the .NET plugin SDK and the csharp backend
 command make dotnet-deps      # restore dotnet/ and rewrite dotnet/deps.json, the NuGet lock Nix builds from
 command make rust-test        # cargo test over rust/: the Rust plugin SDK and its debug port
+command make blood-test       # blood test over blood/: the Blood plugin SDK and its debug port
 command make js-test          # npm ci, then js/'s tests under node --test and bun test
 command make js-check         # npm ci, then build js/ (typecheck) and biome check it
 command make mutate           # in the devShell: gremlins over the core packages; PKG=./lex for one
