@@ -437,6 +437,16 @@ func (g *generator) derivings(b *strings.Builder, d *ir.Decl, typ string, classe
 		fft = []imported{functor, foldable, traversable}
 	}
 	derived := g.derived(d)
+	if g.functional[d] {
+		var left []string
+		for _, c := range slices.Concat(classes, fft, derived) {
+			left = append(left, c.name)
+		}
+		g.Warn(emit.Lost(emit.LossUnsupported, d.GetMeta().GetPosition(),
+			"%s holds a function type, so it derives only Generic and leaves out %s", d.GetMeta().GetName(), strings.Join(left, ", ")))
+		b.WriteString(g.deriving(generic))
+		return nil
+	}
 	if !slices.ContainsFunc(ctx, func(c constraint) bool { return !c.simple }) {
 		b.WriteString(g.deriving(append(append(classes, generic), fft...)...))
 		b.WriteString(g.anyclass(derived))

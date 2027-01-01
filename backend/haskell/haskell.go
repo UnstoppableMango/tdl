@@ -27,7 +27,8 @@ func (Backend) Describe() plugin.Description {
 		Name:    Name,
 		Version: "0.1.0",
 		// Each request stands alone.
-		Reuse: true,
+		Reuse:     true,
+		Functions: true,
 		Directives: []*plugin.DirectiveSpec{
 			// The module name, and so the file's path, on the target block.
 			{Name: "module", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnBlock)},
@@ -112,6 +113,10 @@ type generator struct {
 	// functors holds each declaration deriving Functor, Foldable, and
 	// Traversable.
 	functors map[*ir.Decl]bool
+
+	// functional holds each declaration holding a function type, which
+	// derives only Generic.
+	functional map[*ir.Decl]bool
 }
 
 // rendered is one declaration's output.
@@ -158,6 +163,7 @@ func (Backend) Generate(_ context.Context, req *plugin.Request) (*plugin.Respons
 
 	own := g.Own()
 	g.planFunctors(own)
+	g.planFunctional()
 	for _, d := range own {
 		g.claim(d)
 	}

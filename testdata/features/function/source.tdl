@@ -1,0 +1,9 @@
+package shop
+
+type Widget {
+  name: string
+}
+
+type Widgets {
+  find(id: string, locale: string) -> Widget
+}

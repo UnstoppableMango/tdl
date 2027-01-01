@@ -65,3 +65,36 @@ func (g *generator) anyclass(classes []imported) string {
 	}
 	return "  deriving anyclass (" + strings.Join(names, ", ") + ")\n"
 }
+
+// planFunctional finds every declaration holding a function type, directly
+// or through another declaration, since GHC derives Eq, Ord, or Show for
+// none of them.
+func (g *generator) planFunctional() {
+	g.functional = map[*ir.Decl]bool{}
+	var holds func(id *ir.ID) bool
+	holds = func(id *ir.ID) bool {
+		t := g.Model.Type(id)
+		return t.GetFunc() != nil || g.functional[g.Model.Decl(t.GetCtor())] || slices.ContainsFunc(t.GetArgs(), holds)
+	}
+	for changed := true; changed; {
+		changed = false
+		for _, d := range g.Model.GetDecls() {
+			if g.functional[d] || g.foreign[d] != (imported{}) {
+				continue
+			}
+			ids := []*ir.ID{d.GetAlias().GetTarget(), d.GetNewtype().GetBase()}
+			for _, f := range d.Fields() {
+				ids = append(ids, f.GetType())
+			}
+			for _, v := range d.GetEnumeration().GetVariants() {
+				for _, f := range v.GetFields() {
+					ids = append(ids, f.GetType())
+				}
+			}
+			if slices.ContainsFunc(ids, func(id *ir.ID) bool { return id != nil && holds(id) }) {
+				g.functional[d] = true
+				changed = true
+			}
+		}
+	}
+}
