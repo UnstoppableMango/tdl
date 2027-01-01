@@ -265,6 +265,7 @@ It is repeatable, and on the target block it applies to every declaration.
 
 A declaration holding a function type, in a field, a newtype's base, a type argument, or another declaration that holds one, derives only `Generic`, since GHC derives `Eq`, `Ord`, and `Show` for no function.
 It leaves out its `derive` classes too, and warns with `lossy.unsupported`.
+A type from another package is not seen to hold a function, since an extern does not say what its declaration holds, so a record naming one that does still derives `Eq`, `Ord`, and `Show` and fails to compile.
 A key record over a field holding a function is left out with `lossy.key`, since it derives `Eq` and `Ord`; a key function of one such field is kept.
 
 A foreign type is assumed to have the four instances, as Go assumes a foreign type is comparable; a mapping that is wrong about it fails at the consumer's build.

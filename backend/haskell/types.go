@@ -98,7 +98,7 @@ func (g *generator) render(b bound) (hsType, error) {
 	case t.GetUnit() != nil:
 		return hsType{}, emit.Lost(emit.LossUnit, pos, "a unit-typed field has no Haskell type yet")
 	case t.GetFunc() != nil:
-		return g.function(t.GetFunc(), b.fr)
+		return g.function(t.GetFunc(), a.fr)
 	case t.GetExtern() != nil:
 		f, ok := g.extern(t)
 		if !ok {
