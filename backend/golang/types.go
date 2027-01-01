@@ -1,6 +1,7 @@
 package golang
 
 import (
+	"go/token"
 	"strings"
 	"unicode"
 
@@ -66,7 +67,7 @@ func (g *generator) typeIn(id *ir.ID, fr *frame) (string, error) {
 	case t.GetUnit() != nil:
 		return "", emit.Lost(emit.LossUnit, pos, "a unit-typed field has no Go type yet")
 	case t.GetFunc() != nil:
-		return "", emit.Lost(emit.LossUnsupported, pos, "a function type has no Go type yet")
+		return g.funcType(t.GetFunc(), fr)
 	case t.GetExtern() != nil:
 		ext := t.GetExtern()
 		if f, ok := g.externForeign(t); ok {
@@ -461,4 +462,38 @@ func (g *generator) typeArgsIn(t *ir.Type, fr *frame) (string, error) {
 		rendered[i] = s
 	}
 	return "[" + strings.Join(rendered, ", ") + "]", nil
+}
+
+// funcType renders a function type as a Go func type. A Go keyword can't
+// name a parameter, so it takes underscores until it names no other.
+func (g *generator) funcType(fn *ir.Func, fr *frame) (string, error) {
+	params := make([]string, len(fn.GetParams()))
+	taken := map[string]bool{}
+	for _, p := range fn.GetParams() {
+		taken[p.GetMeta().GetName()] = true
+	}
+	for i, p := range fn.GetParams() {
+		s, err := g.typeIn(p.GetType(), fr)
+		if err != nil {
+			return "", err
+		}
+		if name := p.GetMeta().GetName(); name != "" {
+			if token.IsKeyword(name) {
+				for name += "_"; taken[name]; name += "_" {
+				}
+				taken[name] = true
+			}
+			s = name + " " + s
+		}
+		params[i] = s
+	}
+	out := "func(" + strings.Join(params, ", ") + ")"
+	if fn.GetResult() == nil {
+		return out, nil
+	}
+	r, err := g.typeIn(fn.GetResult(), fr)
+	if err != nil {
+		return "", err
+	}
+	return out + " " + r, nil
 }

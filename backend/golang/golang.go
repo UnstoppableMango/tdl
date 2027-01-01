@@ -35,7 +35,8 @@ func (Backend) Describe() plugin.Description {
 		Name:    Name,
 		Version: "0.1.0",
 		// Requests share no state.
-		Reuse: true,
+		Reuse:     true,
+		Functions: true,
 		Directives: []*plugin.DirectiveSpec{
 			// The package clause, written as an import path.
 			{Name: "package", MinArgs: 1, MaxArgs: 1, ArgKinds: str, Placements: plugin.On(plugin.OnBlock)},
