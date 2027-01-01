@@ -51,6 +51,7 @@ No importer is planned, so every Import cell is No.
 | Type parameters | Yes | No | a function from a type per parameter, applied by a call | A `requires` clause, and a parameter applied to arguments, warn; a parameterized alias is not generated. |
 | Class | Warns (`lossy.class`) | No | | Conformance checks nothing at evaluation. |
 | Unit | Warns (`lossy.unit`) | No | | A unit-typed field is its base type. |
+| Function type | Warns (`lossy.unsupported`) | No | | |
 | Import and extern | Yes | No | the dependency's file, imported by a path relative to this one | Both files are placed by their blocks' `out` directives. |
 
 <!-- /tdl:features -->

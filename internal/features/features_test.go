@@ -82,10 +82,14 @@ func TestMeasureEcho(t *testing.T) {
 	}
 	for _, r := range features.Rows {
 		m := measured[r.Dir]
-		// echo declares no directives, so the rows using one are No.
+		// echo declares no directives, so the rows using one are No, and
+		// no function types, so tdl leaves out the field holding one.
 		want := features.Yes
-		if r.Dir == "key" || r.Dir == "name" || r.Dir == "number" {
+		switch r.Dir {
+		case "key", "name", "number":
 			want = features.No
+		case "function":
+			want = features.Warns
 		}
 		if m.Generate.Support != want {
 			t.Errorf("%s generates %v (%s), want %v", r.Dir, m.Generate.Support, m.Generate.Why, want)

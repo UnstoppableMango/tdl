@@ -36,6 +36,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Type parameters | No | No | | Smithy has no generics, so `Page` is skipped, and so is every declaration naming it. |
 | Class | Warns (`lossy.class`) | Yes | | The class is not generated, and a conformance to it is dropped. |
 | Unit | Warns (`lossy.unit`) | Yes | | The unit is dropped, and `decimal<kg>` is written as a `BigDecimal`. |
+| Function type | Warns (`lossy.unsupported`) | No | | |
 | Import and extern | No | No | | Externs are not generated yet, so a declaration naming one is skipped. |
 
 <!-- /tdl:features -->

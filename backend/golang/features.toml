@@ -80,3 +80,7 @@ notes = "Go has no units, so the struct holding a unit-typed field is skipped wi
 [import]
 spelling = "an import of the dependency's package"
 notes = "Generating needs the dependency's `go` block to name its `package`; import reads the extern back as a local placeholder with a `foreign` directive, and no loss code says so."
+
+[function]
+spelling = "a func type, such as `func(id string, locale string) Widget`"
+notes = "Parameter names are kept, a Go keyword taking a trailing underscore. Under `json` a field reaching a function is tagged `json:\"-\"` with a warning, since encoding/json cannot encode one. Import does not read a func type back."

@@ -40,6 +40,7 @@ No importer is planned, so every Import cell is No.
 | Type parameters | Yes | No | `class Page~T~`, and `Page~T~` where applied | |
 | Class | Yes | No | an `<<interface>>` class | A conforming declaration draws a dotted realization edge to each of the model's classes. |
 | Unit | Yes | No | the unit as an argument, `decimal~kg~` | A unit has no class. |
+| Function type | Warns (`lossy.unsupported`) | No | | |
 | Import and extern | Yes | No | the extern's name | A field naming an extern draws it as a memberless class in its package's namespace, `namespace acme_money { }`. |
 
 <!-- /tdl:features -->

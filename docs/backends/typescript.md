@@ -37,6 +37,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Type parameters | No | No | | Type parameters are not generated yet, so a parameterized declaration and every one applying it are skipped. |
 | Class | Warns (`lossy.class`) | Yes | | A class is not generated yet, and a conformance to one is dropped. |
 | Unit | Warns (`lossy.unit`) | Yes | | A unit is not generated yet, and a quantity is written as its primitive. |
+| Function type | Warns (`lossy.unsupported`) | No | | |
 | Import and extern | Yes | Yes | `import type` | From a `foreign` module, or from the dependency's file when both target blocks set `out`. |
 
 <!-- /tdl:features -->

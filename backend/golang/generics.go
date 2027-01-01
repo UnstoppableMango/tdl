@@ -214,6 +214,13 @@ func (g *generator) positions(id *ir.ID, fr *frame, mark func(int32)) {
 		}
 		return
 	}
+	if fn := t.GetFunc(); fn != nil {
+		for _, p := range fn.GetParams() {
+			g.positions(p.GetType(), fr, mark)
+		}
+		g.positions(fn.GetResult(), fr, mark)
+		return
+	}
 
 	decl := g.Model.Decl(t.GetCtor())
 	if decl == nil {

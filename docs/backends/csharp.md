@@ -44,6 +44,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Type parameters | Planned (phase 3) | No | | `Page` is skipped with a warning, and `Carts`, which applies it, with a warning that carries no loss code. |
 | Class | Planned (phase 3) | No | | The class is not generated yet, and a conformance to it is dropped. |
 | Unit | Warns (`lossy.unit`) | No | | C# has no units of measure, so `decimal<kg>` is written as `decimal`. |
+| Function type | Warns (`lossy.unsupported`) | No | | |
 | Import and extern | Yes | No | the dependency's type, `global::`-qualified | Its namespace is the dependency block's `namespace` directive, or else the one its package derives. |
 
 <!-- /tdl:features -->
