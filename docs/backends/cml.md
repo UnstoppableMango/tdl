@@ -37,6 +37,7 @@ Once the backend is built, `make features` measures this table like every other.
 | Type parameters | No | No | | CML has no type parameters. |
 | Class | No | No | | CML's `Trait` cannot hold one. |
 | Unit | No | No | | |
+| Function type | No | No | | |
 | Import and extern | Planned (phase 3) | No | | |
 
 <!-- /tdl:features -->

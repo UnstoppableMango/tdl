@@ -37,6 +37,7 @@ Once the backend is built, `make features` measures this table like every other.
 | Type parameters | Planned (phase 7) | No | | |
 | Class | Planned (phase 7) | No | | |
 | Unit | Planned (phase 7) | No | | |
+| Function type | No | No | | |
 | Import and extern | Planned (phase 7) | No | | |
 
 <!-- /tdl:features -->

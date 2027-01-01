@@ -69,6 +69,7 @@ A backend that imports nothing has no column.
 | Type parameters | Yes | No | No | No | No | No | No |
 | Class | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
 | Unit | No | Yes | Yes | Yes | Yes | Yes | Yes |
+| Function type | Yes | No | No | No | No | No | Warns |
 | Import and extern | No | No | No | No | No | No | Yes |
 
 <!-- /tdl:features -->

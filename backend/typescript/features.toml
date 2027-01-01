@@ -77,3 +77,7 @@ notes = "A unit is not generated yet, and a quantity is written as its primitive
 [import]
 spelling = "`import type`"
 notes = "From a `foreign` module, or from the dependency's file when both target blocks set `out`."
+
+[function]
+spelling = "`(id: string) => R`"
+notes = "A parameter keeps its name; an unnamed one is `arg0`, `arg1`, and so on, and a keyword such as `class` takes a trailing `_`. No result is `void`. Import reads one back only under `annotate`."

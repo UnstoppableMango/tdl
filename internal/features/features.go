@@ -78,6 +78,7 @@ var Rows = []Row{
 	{"generic", "Type parameters", []string{"lossy.generic"}},
 	{"class", "Class", []string{"lossy.class"}},
 	{"unit", "Unit", []string{"lossy.unit"}},
+	{"function", "Function type", []string{"lossy.unsupported"}},
 	{"import", "Import and extern", nil},
 }
 

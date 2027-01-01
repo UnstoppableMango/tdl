@@ -1,0 +1,9 @@
+package shop
+
+type Item {
+  id: string
+}
+
+type Catalog {
+  find(query: string, limit: int) -> [Item]
+}

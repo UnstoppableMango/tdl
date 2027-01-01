@@ -65,7 +65,8 @@ func (Backend) Describe() plugin.Description {
 			{Name: "annotate", Placements: plugin.On(plugin.OnBlock)},
 			{Name: "readback", Placements: plugin.On(plugin.OnBlock)},
 		},
-		Reverse: true,
+		Reverse:   true,
+		Functions: true,
 		// The files a directory argument to `tdl import` yields.
 		ImportPatterns: []string{"*.ts", "!*.d.ts"},
 	}
@@ -118,7 +119,7 @@ func generate(req *plugin.Request, mapped bool) *plugin.Response {
 		checked:   map[*ir.Constraint]bool{},
 		unchecked: map[*ir.Constraint]bool{},
 	}
-	g.Externs = true
+	g.Externs, g.Functions = true, true
 
 	// A mapped module is read by tsc, never imported back, and a
 	// round trip would hide what it skips.
@@ -570,7 +571,7 @@ func (g *generator) property(name string, r *emit.Ref, cs []*ir.Constraint) (str
 		}
 	}
 	if nullable {
-		typ += " | null"
+		typ = grouped(typ, false) + " | null"
 	}
 	q := ""
 	if optional {
@@ -594,10 +595,7 @@ func (g *generator) typ(r *emit.Ref) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if strings.Contains(elem, " | ") {
-			elem = "(" + elem + ")"
-		}
-		return elem + "[]", nil
+		return grouped(elem, true) + "[]", nil
 	case emit.Map:
 		return g.record(r)
 	case emit.Option, emit.Nullable:
@@ -608,14 +606,53 @@ func (g *generator) typ(r *emit.Ref) (string, error) {
 		if strings.HasSuffix(inner, " | null") {
 			return inner, nil
 		}
-		return inner + " | null", nil
+		return grouped(inner, false) + " | null", nil
 	case emit.Extern:
 		return g.externType(r)
+	case emit.Func:
+		return g.function(r)
 	}
 	if alts := g.Union(r.Decl); alts != nil {
 		return g.alternatives(r, alts)
 	}
 	return g.DeclName(r.Decl, emit.Pascal), nil
+}
+
+// function is a function type, naming an unnamed parameter by its
+// position, and a keyword with a trailing underscore.
+func (g *generator) function(r *emit.Ref) (string, error) {
+	g.Lose(emit.LossUnsupported, r.Pos, "a function type does not read back yet")
+	params := make([]string, len(r.Params))
+	for i, p := range r.Params {
+		typ, err := g.typ(p.Type)
+		if err != nil {
+			return "", err
+		}
+		name := p.Name
+		if name == "" {
+			name = "arg" + strconv.Itoa(i)
+		} else if ts.Keyword(name) {
+			name += "_"
+		}
+		params[i] = name + ": " + typ
+	}
+	result := "void"
+	if r.Result != nil {
+		var err error
+		if result, err = g.typ(r.Result); err != nil {
+			return "", err
+		}
+	}
+	return "(" + strings.Join(params, ", ") + ") => " + result, nil
+}
+
+// grouped parenthesizes a function type, and a union when union is set,
+// so that it reads as one type beside `[]` or `| null`.
+func grouped(typ string, union bool) string {
+	if strings.Contains(typ, " => ") || union && strings.Contains(typ, " | ") {
+		return "(" + typ + ")"
+	}
+	return typ
 }
 
 // alternatives is a union: a struct alternative intersected with its

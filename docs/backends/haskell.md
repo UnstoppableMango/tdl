@@ -36,6 +36,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Type parameters | Yes | No | type variables | `Functor`, `Foldable`, and `Traversable` are derived where they apply. |
 | Class | Yes | No | a type class with a `HasField` superclass per field | Each conformance is an instance. |
 | Unit | Planned (phase 6) | No | | `decimal<kg>` is refused until units are generated, so `Parcel` is skipped with a warning that carries no loss code. |
+| Function type | Warns (`lossy.unsupported`) | No | | |
 | Import and extern | Yes | No | an import of the dependency's module | The module is the dependency block's `module` directive, or else its package. |
 
 <!-- /tdl:features -->

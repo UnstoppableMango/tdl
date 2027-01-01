@@ -38,24 +38,29 @@ var Scalars = map[string]string{
 	"duration": "string",
 }
 
-// reserved is the words TypeScript refuses as a type name, `await`
-// included, since an emitted file is a module.
-var reserved = map[string]bool{}
+// keywords is the words a module refuses as a parameter name, and
+// reserved those and the words TypeScript refuses as a type name.
+var keywords, reserved = map[string]bool{}, map[string]bool{}
 
 func init() {
 	for name := range emit.Numerics {
 		Scalars[name] = "number"
 	}
 	for _, w := range strings.Fields(`
-		any as await boolean break case catch class const continue debugger default
+		await break case catch class const continue debugger default
 		delete do else enum export extends false finally for function if
-		implements import in instanceof interface let never new null number
-		object package private protected public return static string super
-		switch symbol this throw true try type typeof undefined unknown var
-		void while with yield`) {
+		implements import in instanceof interface let new null package
+		private protected public return static super switch this throw true
+		try typeof var void while with yield`) {
+		keywords[w], reserved[w] = true, true
+	}
+	for _, w := range strings.Fields("any as boolean never number object string symbol type undefined unknown") {
 		reserved[w] = true
 	}
 }
+
+// Keyword reports whether a module refuses name as a parameter name.
+func Keyword(name string) bool { return keywords[name] }
 
 var ident = regexp.MustCompile(`^[A-Za-z_$][A-Za-z0-9_$]*$`)
 
