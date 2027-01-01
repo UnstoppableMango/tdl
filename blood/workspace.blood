@@ -1,4 +1,4 @@
 Workspace {
-    members: ["plugin", "debug"]
+    members: ["plugin", "debug", "tdl"]
     toolchain: "0.0.28"
 }

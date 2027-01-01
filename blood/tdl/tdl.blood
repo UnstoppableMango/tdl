@@ -1,0 +1,40 @@
+/// Each wrapper's `value` is the std type it wraps: the orphan rule forbids
+/// a `std.Json` impl on the std type itself.
+namespace tdl
+
+/// A `uuid`, written as its canonical lowercase text and read in either
+/// case.
+@derive(Copy, Eq, Hash, Show)
+pub struct Uuid {
+    pub value: std.Uuid
+}
+
+impl std.Json for Uuid {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) { std.json.put_str(mut out, mut at, x.value.text()) }
+    fn from_json(bytes: [u8], mut at: u64) -> Uuid fails { std.json.Bad } {
+        Uuid { value: parse_text(bytes, mut at, "a UUID") { s => (try std.Uuid.parse(s)).ok() }? }
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, _depth: u64) -> Uuid fails { std.json.Bad } {
+        std.Json.from_json<Uuid>(bytes, mut at)?
+    }
+    fn absent() -> Uuid fails { std.json.Bad } { fail missing("a UUID") }
+}
+
+/// A `bytes`, written as standard padded base64, so empty bytes are `""`.
+@derive(Eq, Hash, Show)
+pub struct Bytes {
+    pub value: Vec<u8> = []
+}
+
+impl std.Json for Bytes {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        std.json.put_str(mut out, mut at, std.enc.base64_str(x.value, .Standard))
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> Bytes fails { std.json.Bad } {
+        Bytes { value: parse_text(bytes, mut at, "base64") { s => (try std.enc.base64_decode_vec(s, .Standard)).ok() }? }
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, _depth: u64) -> Bytes fails { std.json.Bad } {
+        std.Json.from_json<Bytes>(bytes, mut at)?
+    }
+    fn absent() -> Bytes fails { std.json.Bad } { fail missing("base64") }
+}

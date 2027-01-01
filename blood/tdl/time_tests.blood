@@ -1,0 +1,50 @@
+namespace tdl
+
+priv fn seconds(n: i64) -> Duration fails { std.Malformed } {
+    Duration.from_std(std.time.seconds(n))?
+}
+
+test "a duration is ISO 8601 with no year or month part" {
+    assert std.json.encode(seconds(90)?) == "\"PT1M30S\""
+    assert std.json.encode(seconds(91_800)?) == "\"P1DT1H30M\""
+    assert std.json.encode(seconds(0)?) == "\"PT0S\""
+    assert std.json.encode(seconds(86_400)?) == "\"P1D\""
+    assert std.json.encode(Duration.from_std(std.time.millis(1_500))?) == "\"PT1.5S\""
+}
+
+test "a negative duration is refused" {
+    let got = try Duration.from_std(std.time.seconds(-1))
+    assert got.is_err()
+    assert (try std.json.decode<Duration>("\"-PT1S\"")).is_err()
+}
+
+test "a duration reads back" {
+    assert std.json.decode<Duration>("\"P1DT1H30M\"")? == seconds(91_800)?
+    assert std.json.decode<Duration>("\"PT0.25S\"")?.to_std() == std.time.millis(250)
+    assert std.json.decode<Duration>("\"P2W\"")? == seconds(1_209_600)?
+}
+
+test "a duration with a year or month part is refused" {
+    for s in ["\"P1Y\"", "\"P1M\"", "\"P\"", "\"PT\"", "\"PT1H1H\"", "\"PT1M1H\"", "\"P1W1D\"", "\"PT1.5M\"", "\"1S\""] {
+        assert (try std.json.decode<Duration>(s)).is_err()
+    }
+}
+
+test "a date is YYYY-MM-DD" {
+    let d = Date { value: std.time.parse_date("2026-11-06")? }
+    assert std.json.encode(d) == "\"2026-11-06\""
+    assert std.json.decode<Date>("\"2026-11-06\"")? == d
+    for s in ["\"2026-11-6\"", "\"2026-02-30\"", "\"2026-11-06T00:00:00Z\"", "20261106"] {
+        assert (try std.json.decode<Date>(s)).is_err()
+    }
+}
+
+test "an instant is RFC 3339 with an offset" {
+    let t = Instant { value: std.time.Timestamp { ns: 1_500_000_000 } }
+    assert std.json.encode(t) == "\"1970-01-01T00:00:01.5Z\""
+    assert std.json.decode<Instant>("\"1970-01-01T00:00:01.5Z\"")? == t
+    assert std.json.decode<Instant>("\"1970-01-01T01:00:01.5+01:00\"")? == t
+    for s in ["\"1970-01-01T00:00:01\"", "\"1970-01-01\"", "0"] {
+        assert (try std.json.decode<Instant>(s)).is_err()
+    }
+}

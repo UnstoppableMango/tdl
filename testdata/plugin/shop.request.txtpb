@@ -218,16 +218,39 @@ model:  {
   }
   decls:  {
     meta:  {
+      name:  "Stream"
+      doc:  "A sequence of values delivered over time, such as a streamed rpc"
+      doc:  "request or response."
+      position:  {
+        filename:  "std.tdl"
+        line:  39
+        column:  1
+        end_line:  39
+        end_column:  31
+      }
+      order:  13
+    }
+    primitive:  {
+      kind:  {
+        atom:  KIND_ATOM_TYPE
+        arrow:  {
+          atom:  KIND_ATOM_TYPE
+        }
+      }
+    }
+  }
+  decls:  {
+    meta:  {
       name:  "decimal"
       doc:  "Arbitrary-precision decimal."
       position:  {
         filename:  "std.tdl"
-        line:  38
+        line:  42
         column:  1
-        end_line:  38
+        end_line:  42
         end_column:  18
       }
-      order:  13
+      order:  14
     }
     primitive:  {}
   }
@@ -236,12 +259,12 @@ model:  {
       name:  "uuid"
       position:  {
         filename:  "std.tdl"
-        line:  40
+        line:  44
         column:  1
-        end_line:  40
+        end_line:  44
         end_column:  15
       }
-      order:  14
+      order:  15
     }
     primitive:  {}
   }
@@ -250,12 +273,12 @@ model:  {
       name:  "instant"
       position:  {
         filename:  "std.tdl"
-        line:  41
+        line:  45
         column:  1
-        end_line:  41
+        end_line:  45
         end_column:  18
       }
-      order:  15
+      order:  16
     }
     primitive:  {}
   }
@@ -264,12 +287,12 @@ model:  {
       name:  "date"
       position:  {
         filename:  "std.tdl"
-        line:  42
+        line:  46
         column:  1
-        end_line:  42
+        end_line:  46
         end_column:  15
       }
-      order:  16
+      order:  17
     }
     primitive:  {}
   }
@@ -278,12 +301,12 @@ model:  {
       name:  "duration"
       position:  {
         filename:  "std.tdl"
-        line:  43
+        line:  47
         column:  1
-        end_line:  43
+        end_line:  47
         end_column:  19
       }
-      order:  17
+      order:  18
     }
     primitive:  {}
   }
@@ -293,12 +316,12 @@ model:  {
       doc:  "Base units of the SI system. A project may declare its own."
       position:  {
         filename:  "std.tdl"
-        line:  46
+        line:  50
         column:  1
-        end_line:  46
+        end_line:  50
         end_column:  7
       }
-      order:  18
+      order:  19
     }
     unit:  {
       unit:  {
@@ -312,12 +335,12 @@ model:  {
       name:  "m"
       position:  {
         filename:  "std.tdl"
-        line:  48
+        line:  52
         column:  1
-        end_line:  48
+        end_line:  52
         end_column:  7
       }
-      order:  19
+      order:  20
     }
     unit:  {
       unit:  {
@@ -332,12 +355,12 @@ model:  {
       name:  "kg"
       position:  {
         filename:  "std.tdl"
-        line:  49
+        line:  53
         column:  1
-        end_line:  49
+        end_line:  53
         end_column:  8
       }
-      order:  20
+      order:  21
     }
     unit:  {
       unit:  {
@@ -353,21 +376,21 @@ model:  {
       doc:  "Absence. `T?` is sugar for `Option<T>`."
       position:  {
         filename:  "std.tdl"
-        line:  52
+        line:  56
         column:  1
-        end_line:  55
+        end_line:  59
         end_column:  2
       }
-      order:  21
+      order:  22
     }
     enumeration:  {
       params:  {
         name:  "T"
         position:  {
           filename:  "std.tdl"
-          line:  52
+          line:  56
           column:  13
-          end_line:  52
+          end_line:  56
           end_column:  14
         }
       }
@@ -376,9 +399,9 @@ model:  {
           name:  "Some"
           position:  {
             filename:  "std.tdl"
-            line:  53
+            line:  57
             column:  3
-            end_line:  53
+            end_line:  57
             end_column:  20
           }
         }
@@ -387,9 +410,9 @@ model:  {
             name:  "value"
             position:  {
               filename:  "std.tdl"
-              line:  53
+              line:  57
               column:  10
-              end_line:  53
+              end_line:  57
               end_column:  18
             }
           }
@@ -403,9 +426,9 @@ model:  {
           name:  "None"
           position:  {
             filename:  "std.tdl"
-            line:  54
+            line:  58
             column:  3
-            end_line:  54
+            end_line:  58
             end_column:  7
           }
           order:  1
@@ -419,21 +442,21 @@ model:  {
       doc:  "Presence with a null value. `T | null` is sugar for `Nullable<T>`."
       position:  {
         filename:  "std.tdl"
-        line:  58
+        line:  62
         column:  1
-        end_line:  61
+        end_line:  65
         end_column:  2
       }
-      order:  22
+      order:  23
     }
     enumeration:  {
       params:  {
         name:  "T"
         position:  {
           filename:  "std.tdl"
-          line:  58
+          line:  62
           column:  15
-          end_line:  58
+          end_line:  62
           end_column:  16
         }
       }
@@ -442,9 +465,9 @@ model:  {
           name:  "Present"
           position:  {
             filename:  "std.tdl"
-            line:  59
+            line:  63
             column:  3
-            end_line:  59
+            end_line:  63
             end_column:  23
           }
         }
@@ -453,9 +476,9 @@ model:  {
             name:  "value"
             position:  {
               filename:  "std.tdl"
-              line:  59
+              line:  63
               column:  13
-              end_line:  59
+              end_line:  63
               end_column:  21
             }
           }
@@ -470,9 +493,9 @@ model:  {
           name:  "Null"
           position:  {
             filename:  "std.tdl"
-            line:  60
+            line:  64
             column:  3
-            end_line:  60
+            end_line:  64
             end_column:  7
           }
           order:  1
@@ -486,12 +509,12 @@ model:  {
       doc:  "Anything with identity that survives changes to its contents."
       position:  {
         filename:  "std.tdl"
-        line:  64
+        line:  68
         column:  1
-        end_line:  64
+        end_line:  68
         end_column:  17
       }
-      order:  23
+      order:  24
     }
     class:  {}
   }
@@ -565,7 +588,7 @@ model:  {
       }
       conforms:  {
         class:  {
-          index:  23
+          index:  24
           name:  "Entity"
         }
         position:  {
@@ -582,15 +605,15 @@ model:  {
     wrote:  SYNTACTIC_FORM_NAMED
     position:  {
       filename:  "std.tdl"
-      line:  53
+      line:  57
       column:  17
-      end_line:  53
+      end_line:  57
       end_column:  18
     }
     param:  {
       name:  "T"
       owner:  {
-        index:  21
+        index:  22
         name:  "Option"
       }
     }
@@ -599,15 +622,15 @@ model:  {
     wrote:  SYNTACTIC_FORM_NAMED
     position:  {
       filename:  "std.tdl"
-      line:  59
+      line:  63
       column:  20
-      end_line:  59
+      end_line:  63
       end_column:  21
     }
     param:  {
       name:  "T"
       owner:  {
-        index:  22
+        index:  23
         name:  "Nullable"
       }
     }
@@ -641,11 +664,11 @@ model:  {
   }
   satisfies:  {
     class:  {
-      index:  23
+      index:  24
       name:  "Entity"
     }
     decls:  {
-      index:  24
+      index:  25
       name:  "Order"
     }
   }
@@ -687,7 +710,7 @@ model:  {
   units:  {
     dims:  {
       base:  {
-        index:  18
+        index:  19
         name:  "s"
       }
       exponent:  1
@@ -695,26 +718,9 @@ model:  {
     wrote:  "s"
     position:  {
       filename:  "std.tdl"
-      line:  46
+      line:  50
       column:  1
-      end_line:  46
-      end_column:  7
-    }
-  }
-  units:  {
-    dims:  {
-      base:  {
-        index:  19
-        name:  "m"
-      }
-      exponent:  1
-    }
-    wrote:  "m"
-    position:  {
-      filename:  "std.tdl"
-      line:  48
-      column:  1
-      end_line:  48
+      end_line:  50
       end_column:  7
     }
   }
@@ -722,6 +728,23 @@ model:  {
     dims:  {
       base:  {
         index:  20
+        name:  "m"
+      }
+      exponent:  1
+    }
+    wrote:  "m"
+    position:  {
+      filename:  "std.tdl"
+      line:  52
+      column:  1
+      end_line:  52
+      end_column:  7
+    }
+  }
+  units:  {
+    dims:  {
+      base:  {
+        index:  21
         name:  "kg"
       }
       exponent:  1
@@ -729,9 +752,9 @@ model:  {
     wrote:  "kg"
     position:  {
       filename:  "std.tdl"
-      line:  49
+      line:  53
       column:  1
-      end_line:  49
+      end_line:  53
       end_column:  8
     }
   }
@@ -747,9 +770,9 @@ analysis:  {
       subject:  "T"
       position:  {
         filename:  "std.tdl"
-        line:  53
+        line:  57
         column:  17
-        end_line:  53
+        end_line:  57
         end_column:  18
       }
     }
@@ -765,9 +788,9 @@ analysis:  {
       subject:  "T"
       position:  {
         filename:  "std.tdl"
-        line:  59
+        line:  63
         column:  20
-        end_line:  59
+        end_line:  63
         end_column:  21
       }
     }
@@ -831,6 +854,9 @@ analysis:  {
   }
   decls:  {
     words:  "Map"
+  }
+  decls:  {
+    words:  "Stream"
   }
   decls:  {
     words:  "decimal"

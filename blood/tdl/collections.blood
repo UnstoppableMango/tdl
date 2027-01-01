@@ -1,0 +1,145 @@
+namespace tdl
+
+/// Spreads a hash's bits, so that adding hashes, as the order-free hashes
+/// below do, does not cancel them.
+@overflow(wrap)
+priv fn mix(h: u64) -> u64 {
+    let x = (h ^ (h >> 30)) * 0xbf58476d1ce4e5b9u64
+    let y = (x ^ (x >> 27)) * 0x94d049bb133111ebu64
+    y ^ (y >> 31)
+}
+
+/// A `{T}`, written as a list. Reading one keeps the first of repeated
+/// elements.
+@derive(Show)
+pub struct Set<T> {
+    pub value: std.Set<T>
+}
+
+impl<T: Eq + Hash> Eq for Set<T> {
+    fn eq(a: Self, b: Self) -> bool { a.value == b.value }
+}
+
+impl<T: Eq + Hash> Hash for Set<T> {
+    @overflow(wrap)
+    fn hash(v: Self) -> u64 {
+        let h: u64 = 0
+        for x in v.value.items_view() { h += mix(std.Hash.hash(x)) }
+        h
+    }
+}
+
+impl<T: Eq + Hash + std.Json> std.Json for Set<T> {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        std.json.put(mut out, mut at, "[")
+        let items = x.value.items_view()
+        for i in 0..items.len() {
+            if i > 0 { std.json.put(mut out, mut at, ",") }
+            std.Json.to_json(items[i], mut out, mut at)
+        }
+        std.json.put(mut out, mut at, "]")
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> Set<T> fails { std.json.Bad } {
+        std.Json.from_json_at<Set<T>>(bytes, mut at, 0)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Set<T> fails { std.json.Bad } {
+        let s = std.Set.new<T>()
+        for x in move std.Json.from_json_at<Vec<T>>(bytes, mut at, depth)? { s.insert(move x) }
+        Set { value: s }
+    }
+    fn absent() -> Set<T> fails { std.json.Bad } { fail missing("a list") }
+}
+
+/// A `{K -> V}` whose keys are not strings, written as an object keyed by
+/// each key's JSON text, with the quotes taken off a string's.
+@derive(Show)
+pub struct KeyMap<K, V> {
+    pub value: std.Map<K, V>
+}
+
+impl<K: Eq + Hash, V: Eq> Eq for KeyMap<K, V> {
+    fn eq(a: Self, b: Self) -> bool { a.value == b.value }
+}
+
+impl<K: Eq + Hash, V: Hash> Hash for KeyMap<K, V> {
+    @overflow(wrap)
+    fn hash(v: Self) -> u64 {
+        let ks = v.value.keys_view()
+        let vs = v.value.values_view()
+        let h: u64 = 0
+        for i in 0..ks.len() { h += mix(std.Hash.hash(ks[i]) ^ mix(std.Hash.hash(vs[i]))) }
+        h
+    }
+}
+
+priv fn key_text<K: std.Json>(k: K) -> str {
+    let t = std.json.encode(k)
+    if t.byte(0) == '"' { std.json.decode<str>(t) ?? t } else { t }
+}
+
+/// The key a key's text names, read as JSON and, failing that, as a
+/// string. Text the key would not write, such as `01` or ` 1`, is refused.
+priv fn key_from_text<K: std.Json>(t: str) -> K fails { std.json.Bad } {
+    let k = std.json.decode<K>(t) ?? std.json.decode<K>(std.json.encode(t))?
+    if key_text(k) != t { fail bad_text(0, "a key as it is written") }
+    k
+}
+
+impl<K: Eq + Hash + std.Json, V: std.Json> std.Json for KeyMap<K, V> {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        let ks = x.value.keys_view()
+        let vs = x.value.values_view()
+        std.json.put(mut out, mut at, "{")
+        for i in 0..ks.len() {
+            if i > 0 { std.json.put(mut out, mut at, ",") }
+            std.json.put_str(mut out, mut at, key_text(ks[i]))
+            std.json.put(mut out, mut at, ":")
+            std.Json.to_json(vs[i], mut out, mut at)
+        }
+        std.json.put(mut out, mut at, "}")
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> KeyMap<K, V> fails { std.json.Bad } {
+        std.Json.from_json_at<KeyMap<K, V>>(bytes, mut at, 0)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> KeyMap<K, V> fails { std.json.Bad } {
+        let start = std.json.skip_ws(bytes, at)
+        let texts = std.Json.from_json_at<std.Map<str, V>>(bytes, mut at, depth)?
+        let m = std.Map.new<K, V>()
+        for t in texts.keys_view().to_vec() {
+            let k = key_from_text<K>(t) catch { _ => fail bad_text(start, "a key") }
+            let .Some(v) = texts.remove(t) else { continue }
+            m.insert(move k, move v)
+        }
+        KeyMap { value: m }
+    }
+    fn absent() -> KeyMap<K, V> fails { std.json.Bad } { fail missing("an object") }
+}
+
+/// A field a struct would otherwise hold inline, written as what it holds.
+@derive(Eq, Hash, Show)
+pub struct Box<T> {
+    pub value: std.Box<T>
+}
+
+impl<T: std.Json> std.Json for Box<T> {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) { std.Json.to_json<T>(x.value.view(), mut out, mut at) }
+    fn from_json(bytes: [u8], mut at: u64) -> Box<T> fails { std.json.Bad } {
+        std.Json.from_json_at<Box<T>>(bytes, mut at, 0)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Box<T> fails { std.json.Bad } {
+        Box { value: std.Box.new(std.Json.from_json_at<T>(bytes, mut at, depth)?) }
+    }
+    fn absent() -> Box<T> fails { std.json.Bad } { Box { value: std.Box.new(std.Json.absent<T>()?) } }
+}
+
+/// Whether no element of `xs` repeats: the `unique` constraint. A `where`
+/// rule cannot call a generic function, so the rule calls a function
+/// without type parameters that calls this one.
+pub fn unique<T: Eq>(xs: [T]) -> bool {
+    for i in 0..xs.len() {
+        for j in 0..i {
+            if xs[i] == xs[j] { return false }
+        }
+    }
+    true
+}

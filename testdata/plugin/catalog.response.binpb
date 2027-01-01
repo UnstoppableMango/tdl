@@ -3,7 +3,7 @@
 	model.txtûpackage catalog
 target debug
 
-declarations: 3 own, 24 from the prelude
+declarations: 3 own, 25 from the prelude
 types: 5
 externs: 0
 instances: 0
