@@ -44,9 +44,23 @@ An extern without `foreign`, whose dependency has a typescript target block, is 
 It is imported from the dependency's file by a path relative to this one, ending in `.js` as Node's module resolution requires; the path comes from both blocks' `out` directives, each relative to the file declaring the block.
 Without both `out` directives, or with neither mapping, the extern warns; so does an import whose name another import or a declaration already takes.
 
-Protobuf declares services with three argument-less directives.
-A structure tagged `service` is emitted as a `service`, and each of its fields is typed by a primitive tagged `rpc` taking the request and response: the field becomes `rpc <Field>(<Request>) returns (<Response>);`.
-A primitive tagged `stream` wraps a request or response, as in `rpc Chat(stream Chunk) returns (stream Widget);`.
+Protobuf declares a service from a structure tagged `service`, and each of its function-typed fields becomes an rpc:
+
+```tdl
+type WidgetService {
+  GetWidget(req: GetWidgetRequest) -> Widget
+  ListWidgets(parent: string, pageSize: int32) -> Stream<Widget>
+  Delete(w: Widget)
+}
+```
+
+A function with one message parameter takes that message as its request; any other parameter list becomes a `<Name>Request` message declared before the service, its fields numbered in parameter order.
+A function with no result returns `google.protobuf.Empty`.
+The prelude's `Stream<T>` on a parameter or result is `stream T`, as in `rpc Chat(stream Chunk) returns (stream Widget);`.
+A streamed parameter beside others, an unnamed parameter in a synthesized request, and a synthesized name another declaration takes each warn and skip the service.
+A function field outside a service warns and is left out of its message.
+
+A service field may instead be typed by a primitive tagged `rpc`, taking the request and response, with a primitive tagged `stream` wrapping either.
 Either primitive may be declared in the file or imported.
 The request and response must be message references, and a service field that is not an rpc warns and skips the service.
 
