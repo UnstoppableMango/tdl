@@ -34,6 +34,10 @@ primitive Set: type -> type
 /// A mapping from keys to values. `{K -> V}` is sugar for `Map<K, V>`.
 primitive Map: type -> type -> type
 
+/// A sequence of values delivered over time, such as a streamed rpc
+/// request or response.
+primitive Stream: type -> type
+
 /// Arbitrary-precision decimal.
 primitive decimal
 

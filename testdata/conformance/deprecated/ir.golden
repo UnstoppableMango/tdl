@@ -13,46 +13,47 @@ Model example.deprecation
 │   ├── [10] primitive List: type -> type  std.tdl:29:1
 │   ├── [11] primitive Set: type -> type  std.tdl:32:1
 │   ├── [12] primitive Map: type -> type -> type  std.tdl:35:1
-│   ├── [13] primitive decimal  std.tdl:38:1
-│   ├── [14] primitive uuid  std.tdl:40:1
-│   ├── [15] primitive instant  std.tdl:41:1
-│   ├── [16] primitive date  std.tdl:42:1
-│   ├── [17] primitive duration  std.tdl:43:1
-│   ├── [18] unit s  std.tdl:46:1
+│   ├── [13] primitive Stream: type -> type  std.tdl:39:1
+│   ├── [14] primitive decimal  std.tdl:42:1
+│   ├── [15] primitive uuid  std.tdl:44:1
+│   ├── [16] primitive instant  std.tdl:45:1
+│   ├── [17] primitive date  std.tdl:46:1
+│   ├── [18] primitive duration  std.tdl:47:1
+│   ├── [19] unit s  std.tdl:50:1
 │   │   └── measures units[0] s
-│   ├── [19] unit m  std.tdl:48:1
+│   ├── [20] unit m  std.tdl:52:1
 │   │   └── measures units[1] m
-│   ├── [20] unit kg  std.tdl:49:1
+│   ├── [21] unit kg  std.tdl:53:1
 │   │   └── measures units[2] kg
-│   ├── [21] enum Option  std.tdl:52:1
-│   │   ├── param T  std.tdl:52:13
-│   │   ├── variant Some  std.tdl:53:3
-│   │   │   └── field value: types[0] T  std.tdl:53:10
-│   │   └── variant None  std.tdl:54:3
-│   ├── [22] enum Nullable  std.tdl:58:1
-│   │   ├── param T  std.tdl:58:15
-│   │   ├── variant Present  std.tdl:59:3
-│   │   │   └── field value: types[1] T  std.tdl:59:13
-│   │   └── variant Null  std.tdl:60:3
-│   ├── [23] class Entity  std.tdl:64:1
-│   ├── [24] entity LegacyContact  deprecated(use billingEmail)  source.tdl:4:1
+│   ├── [22] enum Option  std.tdl:56:1
+│   │   ├── param T  std.tdl:56:13
+│   │   ├── variant Some  std.tdl:57:3
+│   │   │   └── field value: types[0] T  std.tdl:57:10
+│   │   └── variant None  std.tdl:58:3
+│   ├── [23] enum Nullable  std.tdl:62:1
+│   │   ├── param T  std.tdl:62:15
+│   │   ├── variant Present  std.tdl:63:3
+│   │   │   └── field value: types[1] T  std.tdl:63:13
+│   │   └── variant Null  std.tdl:64:3
+│   ├── [24] class Entity  std.tdl:68:1
+│   ├── [25] entity LegacyContact  deprecated(use billingEmail)  source.tdl:4:1
 │   │   ├── conforms Entity  source.tdl:4:21
 │   │   └── field id: types[2] string  source.tdl:5:3
-│   ├── [25] entity User  source.tdl:8:1
+│   ├── [26] entity User  source.tdl:8:1
 │   │   ├── conforms Entity  source.tdl:8:12
 │   │   ├── field id: types[2] string  source.tdl:9:3
 │   │   ├── field email: types[2] string  deprecated  source.tdl:10:14
 │   │   └── field billingEmail: types[2] string  source.tdl:11:3
-│   └── [26] enum Status  source.tdl:14:1
+│   └── [27] enum Status  source.tdl:14:1
 │       ├── variant Active  source.tdl:15:3
 │       └── variant Provisional  deprecated(no longer issued)  source.tdl:16:34
 ├── Satisfies
 │   └── Entity: LegacyContact, User
 ├── Units
-│   ├── [0] s  std.tdl:46:1
-│   ├── [1] m  std.tdl:48:1
-│   └── [2] kg  std.tdl:49:1
+│   ├── [0] s  std.tdl:50:1
+│   ├── [1] m  std.tdl:52:1
+│   └── [2] kg  std.tdl:53:1
 └── Types
-    ├── [0] T  named  -> param Option.T  std.tdl:53:17
-    ├── [1] T  named  -> param Nullable.T  std.tdl:59:20
+    ├── [0] T  named  -> param Option.T  std.tdl:57:17
+    ├── [1] T  named  -> param Nullable.T  std.tdl:63:20
     └── [2] string  named  -> decls[0]  source.tdl:5:7
