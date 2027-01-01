@@ -226,8 +226,10 @@ The SDK's tests check the loss codes against `reverse.md` and the session, the f
 `blood/` is a Blood workspace holding `tdl.plugin`, the SDK a backend written in [Blood](https://github.com/anomalyco/blood) builds on, and `tdl.plugin.debug`, a port of `backend/debug` served as `tdl-gen-blood_debug`.
 The `blood` backend (#1892) will join them; the SDK and the debug port are not published.
 The workspace also holds `tdl`, the runtime package the backend's output will depend on by `.Git { url, tag, path: "blood/tdl" }` at the release tag release-please cuts, since a tag is how Blood publishes a package.
-It holds wrappers for the types whose JSON `std.Json` does not write as the wire convention does, since Blood's orphan rule forbids an impl on a std type: `Uuid`, `Date`, `Instant` and `Duration` as strings, and `Bytes` as padded base64.
+It holds wrappers for the types whose JSON `std.Json` does not write as the wire convention does, since Blood's orphan rule forbids an impl on a std type: `Uuid`, `Date`, `Instant` and `Duration` as strings, `Bytes` as padded base64, `Set<T>` as a list, `KeyMap<K, V>` as an object keyed by each key's JSON text, and `Box<T>` as what it holds.
 Each wrapper's `value` is the std type it wraps, except `Duration`'s, which `Duration.from_std` fills and refuses when negative, because ISO 8601 cannot write it.
+`Set` and `KeyMap` hash without regard to order, so a generated struct holding one can derive `Hash`.
+It also holds `unique`, the `unique` constraint's check; a `where` rule cannot call a generic function, and Blood 0.0.28 refuses any rule over a `Vec` ("aggregate checks are not built"), so a list's constraints need a home other than a refined alias.
 The SDK holds framing (`Conn` over `std.sys.Stdio`, and `send`), the handshake answered from a `Description` (`serve`, `run`), and a `Session` over the request and its analysis, collecting positioned warnings and errors.
 It serves one backend: a handshake naming another target, or asking to import, is refused.
 Like the other SDKs it computes no fact the analysis carries, and `Session.new` fails for a request without one.
