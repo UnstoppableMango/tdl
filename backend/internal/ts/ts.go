@@ -38,8 +38,9 @@ var Scalars = map[string]string{
 	"duration": "string",
 }
 
-// keywords is the words a module refuses as a parameter name, and
-// reserved those and the words TypeScript refuses as a type name.
+// keywords is the words TypeScript refuses as a parameter name in a
+// module, which is in strict mode; reserved adds the words it refuses as
+// a type name.
 var keywords, reserved = map[string]bool{}, map[string]bool{}
 
 func init() {
@@ -54,6 +55,7 @@ func init() {
 		try typeof var void while with yield`) {
 		keywords[w], reserved[w] = true, true
 	}
+	keywords["eval"], keywords["arguments"] = true, true
 	for _, w := range strings.Fields("any as boolean never number object string symbol type undefined unknown") {
 		reserved[w] = true
 	}

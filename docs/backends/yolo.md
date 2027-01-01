@@ -118,7 +118,7 @@ It does not import, so every Import cell is No.
 | Type parameters | Depends on the model | No | | |
 | Class | Depends on the model | No | | |
 | Unit | Depends on the model | No | | |
-| Function type | Depends on the model | No | | |
+| Function type | Depends on the model | No | | tdl leaves out a field holding a function type, since the backend does not say it writes them. |
 | Import and extern | Depends on the model | No | | Each extern warns `lossy.unsupported`, since the model is not shown what its dependency generates ([#1521](https://github.com/UnstoppableMango/tdl/issues/1521)). |
 
 <!-- /tdl:features -->

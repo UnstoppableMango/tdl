@@ -603,10 +603,10 @@ func (g *generator) typ(r *emit.Ref) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if strings.HasSuffix(inner, " | null") {
-			return inner, nil
+		if g := grouped(inner, false); g != inner || !strings.HasSuffix(inner, " | null") {
+			return g + " | null", nil
 		}
-		return grouped(inner, false) + " | null", nil
+		return inner, nil
 	case emit.Extern:
 		return g.externType(r)
 	case emit.Func:
@@ -619,10 +619,15 @@ func (g *generator) typ(r *emit.Ref) (string, error) {
 }
 
 // function is a function type, naming an unnamed parameter by its
-// position, and a keyword with a trailing underscore.
+// position, and a keyword or a name another parameter takes with trailing
+// underscores.
 func (g *generator) function(r *emit.Ref) (string, error) {
 	g.Lose(emit.LossUnsupported, r.Pos, "a function type does not read back yet")
 	params := make([]string, len(r.Params))
+	taken := map[string]bool{}
+	for _, p := range r.Params {
+		taken[p.Name] = true
+	}
 	for i, p := range r.Params {
 		typ, err := g.typ(p.Type)
 		if err != nil {
@@ -631,9 +636,11 @@ func (g *generator) function(r *emit.Ref) (string, error) {
 		name := p.Name
 		if name == "" {
 			name = "arg" + strconv.Itoa(i)
-		} else if ts.Keyword(name) {
+		}
+		for ts.Keyword(name) || name != p.Name && taken[name] {
 			name += "_"
 		}
+		taken[name] = true
 		params[i] = name + ": " + typ
 	}
 	result := "void"

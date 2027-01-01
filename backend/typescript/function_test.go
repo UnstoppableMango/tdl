@@ -34,6 +34,9 @@ type WidgetService {
   handler: Handler
   curried: string -> string -> Widget
   reserved: (class: string, new: int, type: string) -> ()
+  strict: (eval: string, arguments: int) -> ()
+  clash: (class: string, class_: string) -> ()
+  nullableResult: [((string) -> Widget?)?]
 }
 `)
 	for _, d := range resp.GetDiagnostics() {
@@ -50,6 +53,9 @@ type WidgetService {
 		"handler: (req: Widget) => Widget;",
 		"curried: (arg0: string) => (arg0: string) => Widget;",
 		"reserved: (class_: string, new_: number, type: string) => void;",
+		"strict: (eval_: string, arguments_: number) => void;",
+		"clash: (class__: string, class_: string) => void;",
+		"nullableResult: (((arg0: string) => Widget | null) | null)[];",
 	)
 }
 
@@ -59,8 +65,8 @@ func TestDescribeWritesFunctions(t *testing.T) {
 	}
 }
 
-// Import has no form for a TypeScript function type yet, so readback warns
-// at each one.
+// Import reads a TypeScript function type back only under annotate, so
+// readback warns at each one.
 func TestFunctionTypesUnderReadback(t *testing.T) {
 	resp := generateSource(t, `package functions
 

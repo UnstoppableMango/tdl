@@ -1,9 +1,9 @@
 package shop
 
-type Item {
-  id: string
+type Widget {
+  name: string
 }
 
-type Catalog {
-  find(query: string, limit: int) -> [Item]
+type Widgets {
+  find(id: string, locale: string) -> Widget
 }

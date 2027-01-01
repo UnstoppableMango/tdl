@@ -36,7 +36,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Type parameters | Yes | Yes | type parameters, constrained by `any` or `comparable` | |
 | Class | Warns (`lossy.class`) | Yes | an interface with an unexported marker method | The class's fields are not written, since generated code never reads them. |
 | Unit | Planned (phase 6) | No | | Go has no units, so the struct holding a unit-typed field is skipped with a warning, and import has nothing to read back. |
-| Function type | Warns (`lossy.unsupported`) | Yes | | |
+| Function type | Warns (`lossy.unsupported`) | No | | |
 | Import and extern | Yes | No | an import of the dependency's package | Generating needs the dependency's `go` block to name its `package`; import reads the extern back as a local placeholder with a `foreign` directive, and no loss code says so. |
 
 <!-- /tdl:features -->
