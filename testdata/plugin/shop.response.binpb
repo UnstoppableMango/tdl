@@ -3,7 +3,7 @@
 	model.txt£package shop
 target debug
 
-declarations: 1 own, 24 from the prelude
+declarations: 1 own, 25 from the prelude
 types: 4
 externs: 0
 instances: 0

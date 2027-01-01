@@ -15,68 +15,69 @@ Model example.aliases
 │   ├── [10] primitive List: type -> type  std.tdl:29:1
 │   ├── [11] primitive Set: type -> type  std.tdl:32:1
 │   ├── [12] primitive Map: type -> type -> type  std.tdl:35:1
-│   ├── [13] primitive decimal  std.tdl:38:1
-│   ├── [14] primitive uuid  std.tdl:40:1
-│   ├── [15] primitive instant  std.tdl:41:1
-│   ├── [16] primitive date  std.tdl:42:1
-│   ├── [17] primitive duration  std.tdl:43:1
-│   ├── [18] unit s  std.tdl:46:1
+│   ├── [13] primitive Stream: type -> type  std.tdl:39:1
+│   ├── [14] primitive decimal  std.tdl:42:1
+│   ├── [15] primitive uuid  std.tdl:44:1
+│   ├── [16] primitive instant  std.tdl:45:1
+│   ├── [17] primitive date  std.tdl:46:1
+│   ├── [18] primitive duration  std.tdl:47:1
+│   ├── [19] unit s  std.tdl:50:1
 │   │   └── measures units[0] s
-│   ├── [19] unit m  std.tdl:48:1
+│   ├── [20] unit m  std.tdl:52:1
 │   │   └── measures units[1] m
-│   ├── [20] unit kg  std.tdl:49:1
+│   ├── [21] unit kg  std.tdl:53:1
 │   │   └── measures units[2] kg
-│   ├── [21] enum Option  std.tdl:52:1
-│   │   ├── param T  std.tdl:52:13
-│   │   ├── variant Some  std.tdl:53:3
-│   │   │   └── field value: types[0] T  std.tdl:53:10
-│   │   └── variant None  std.tdl:54:3
-│   ├── [22] enum Nullable  std.tdl:58:1
-│   │   ├── param T  std.tdl:58:15
-│   │   ├── variant Present  std.tdl:59:3
-│   │   │   └── field value: types[1] T  std.tdl:59:13
-│   │   └── variant Null  std.tdl:60:3
-│   ├── [23] class Entity  std.tdl:64:1
-│   ├── [24] alias Handler  source.tdl:6:1
+│   ├── [22] enum Option  std.tdl:56:1
+│   │   ├── param T  std.tdl:56:13
+│   │   ├── variant Some  std.tdl:57:3
+│   │   │   └── field value: types[0] T  std.tdl:57:10
+│   │   └── variant None  std.tdl:58:3
+│   ├── [23] enum Nullable  std.tdl:62:1
+│   │   ├── param T  std.tdl:62:15
+│   │   ├── variant Present  std.tdl:63:3
+│   │   │   └── field value: types[1] T  std.tdl:63:13
+│   │   └── variant Null  std.tdl:64:3
+│   ├── [24] class Entity  std.tdl:68:1
+│   ├── [25] alias Handler  source.tdl:6:1
 │   │   └── target types[5] Map<string, List<Event>>
-│   ├── [25] alias Pair  source.tdl:8:1
+│   ├── [26] alias Pair  source.tdl:8:1
 │   │   ├── param T  source.tdl:8:12
 │   │   └── target types[7] Map<string, T>
-│   ├── [26] alias Maybe  source.tdl:9:1
+│   ├── [27] alias Maybe  source.tdl:9:1
 │   │   ├── param T  source.tdl:9:13
 │   │   └── target types[9] Option<T>
-│   ├── [27] alias Nullable2  source.tdl:10:1
+│   ├── [28] alias Nullable2  source.tdl:10:1
 │   │   ├── param T  source.tdl:10:17
 │   │   └── target types[11] Nullable<T>
-│   ├── [28] alias Both  source.tdl:11:1
+│   ├── [29] alias Both  source.tdl:11:1
 │   │   ├── param T  source.tdl:11:12
 │   │   └── target types[14] Nullable<Option<T>>
-│   ├── [29] alias Qualified  source.tdl:12:1
+│   ├── [30] alias Qualified  source.tdl:12:1
 │   │   └── target types[15] example.common.Address
-│   └── [30] value Event  source.tdl:14:1
+│   └── [31] value Event  source.tdl:14:1
 │       └── field name: types[2] string  source.tdl:15:3
 ├── Satisfies
 │   └── Entity: nothing
 ├── Units
-│   ├── [0] s  std.tdl:46:1
-│   ├── [1] m  std.tdl:48:1
-│   └── [2] kg  std.tdl:49:1
+│   ├── [0] s  std.tdl:50:1
+│   ├── [1] m  std.tdl:52:1
+│   └── [2] kg  std.tdl:53:1
 ├── Types
-│   ├── [0] T  named  -> param Option.T  std.tdl:53:17
-│   ├── [1] T  named  -> param Nullable.T  std.tdl:59:20
+│   ├── [0] T  named  -> param Option.T  std.tdl:57:17
+│   ├── [1] T  named  -> param Nullable.T  std.tdl:63:20
 │   ├── [2] string  named  -> decls[0]  source.tdl:6:18
-│   ├── [3] Event  named  -> decls[30]  source.tdl:6:29
+│   ├── [3] Event  named  -> decls[31]  source.tdl:6:29
 │   ├── [4] List<Event>  [T]  -> decls[10]  source.tdl:6:28
 │   ├── [5] Map<string, List<Event>>  {K -> V}  -> decls[12]  source.tdl:6:17
 │   ├── [6] T  named  -> param Pair.T  source.tdl:8:29
 │   ├── [7] Map<string, T>  named  -> decls[12]  source.tdl:8:17
 │   ├── [8] T  named  -> param Maybe.T  source.tdl:9:18
-│   ├── [9] Option<T>  T?  -> decls[21]  source.tdl:9:18
+│   ├── [9] Option<T>  T?  -> decls[22]  source.tdl:9:18
 │   ├── [10] T  named  -> param Nullable2.T  source.tdl:10:22
-│   ├── [11] Nullable<T>  T | null  -> decls[22]  source.tdl:10:22
+│   ├── [11] Nullable<T>  T | null  -> decls[23]  source.tdl:10:22
 │   ├── [12] T  named  -> param Both.T  source.tdl:11:17
-│   ├── [13] Option<T>  T?  -> decls[21]  source.tdl:11:17
-│   ├── [14] Nullable<Option<T>>  T | null  -> decls[22]  source.tdl:11:17
+│   ├── [13] Option<T>  T?  -> decls[22]  source.tdl:11:17
+│   ├── [14] Nullable<Option<T>>  T | null  -> decls[23]  source.tdl:11:17
 │   └── [15] example.common.Address  named  -> externs[0]  source.tdl:12:19
 └── Externs
     └── example.common.Address  source.tdl:12:19
