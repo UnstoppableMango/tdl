@@ -53,6 +53,7 @@ in
           tdl-gen-csharp-tool
           tdl-rust
           tdl-js
+          tdl-blood
           tdl-gen-mermaid
           protoc-gen-buffa
           bproto
@@ -88,5 +89,9 @@ in
       # Building the Rust workspace runs its tests, which replay
       # testdata/plugin through the debug port.
       checks.rust-sdk = pkgs.tdl-rust;
+
+      # Building the Blood workspace runs blood test, whose debug port
+      # replays testdata/plugin.
+      checks.blood-sdk = pkgs.tdl-blood;
     };
 }

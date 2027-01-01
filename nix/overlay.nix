@@ -44,6 +44,8 @@ lib.composeManyExtensions [
 
     tdl-gen-mermaid = final.callPackage ./mermaid.nix { inherit version; };
 
+    tdl-blood = final.callPackage ./blood.nix { inherit version; };
+
     protoc-gen-buffa = final.callPackage ./protoc-gen-buffa.nix { };
 
     bproto = final.callPackage ./bproto.nix { };

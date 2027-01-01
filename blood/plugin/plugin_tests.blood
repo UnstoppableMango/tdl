@@ -96,3 +96,36 @@ test "a reply carries the description" {
     assert reply.version == "0.0.1"
     assert reply.features == .Some(tdl.plugin.v1.Features { reuse: true })
 }
+
+priv fn refused(req: tdl.plugin.v1.Request) -> str {
+    try { let _ = Session.new(req)?; "" } catch { e => e.message }
+}
+
+test "a session refuses a request without an analysis" {
+    assert refused(tdl.plugin.v1.Request {}) == "the request carries no analysis; tdl sends one with every request"
+}
+
+test "a session refuses an analysis of another model" {
+    let req = tdl.plugin.v1.Request {
+        model: .Some(tdl.ir.v1.Model { decls: [tdl.ir.v1.Decl {}] }),
+        analysis: .Some(tdl.plugin.v1.Analysis {}),
+    }
+    assert refused(req) == "the request's analysis does not describe its model"
+}
+
+test "a session answers with its diagnostics" {
+    let req = tdl.plugin.v1.Request {
+        model: .Some(tdl.ir.v1.Model { decls: [tdl.ir.v1.Decl {}, tdl.ir.v1.Decl {}] }),
+        analysis: .Some(tdl.plugin.v1.Analysis { decls: [tdl.plugin.v1.DeclView {}, tdl.plugin.v1.DeclView { own: true }] }),
+    }
+    let s = Session.new(req)?
+    assert s.own() == [1u64]
+    let at = tdl.ir.v1.Position { filename: "a.tdl", line: 2 }
+    s.warn("lost", .Some(at.clone()), "lossy.doc")
+    s.error("wrong", .None)
+    let resp = s.response([])
+    assert resp.diagnostics == [
+        tdl.plugin.v1.Diagnostic { severity: .Warning, message: "lost", position: .Some(at), code: "lossy.doc" },
+        tdl.plugin.v1.Diagnostic { severity: .Error, message: "wrong" },
+    ]
+}

@@ -132,7 +132,7 @@ Its `Server.Run(params IBackend[])` serves several backends from one `Program.cs
 Under Native AOT it reads the executable's name from `Environment.GetCommandLineArgs()[0]`, the name the process was started under, since `Environment.ProcessPath` resolves the link; a framework-dependent build, such as the nuget.org tool, sees its `.dll` there, so it serves several backends only to a host that sends the target.
 The Rust SDK, `tdl-plugin` in `rust/` (#1364), holds the types buffa generates for both protos, the same framing, and the list above but the annotation helpers, which wait for a Rust backend that imports.
 The JS/TS SDK, `@unmango/tdl-plugin` in `js/` (#1480), holds the types protobuf-es generates for both protos, the same framing, and the same list but the annotation helpers, and runs on Node and Bun.
-The Blood SDK, `tdl.plugin` in `blood/` (#1893), holds the types bproto generates for both protos and the same framing; the rest of the list waits for the Blood backend (#1892).
+The Blood SDK, `tdl.plugin` in `blood/` (#1893), holds the types bproto generates for both protos, the same framing, and a session with positioned diagnostics; the rest of the list waits for the Blood backend (#1892).
 A loss code table shared by every SDK is checked against `reverse.md`, as `emit.LossCodes` is today.
 
 ## The C# backend as a .NET plugin
@@ -220,3 +220,18 @@ A session reaches the model through methods only, so a later transport can sit b
 The SDK's tests check the loss codes against `reverse.md` and the session, the framing, and the handshake; the debug port's replay `testdata/plugin/*.binpb` byte for byte, in process and over a connection.
 `checks.js-sdk-node` and `checks.js-sdk-bun` build and test the workspace with no network, and `checks.gen-js-debug` runs the debug port through `tdl gen` beside the Go backend.
 `checks.biome` runs its Biome check, and building `tdl-js` typechecks it.
+
+### Blood SDK
+
+`blood/` is a Blood workspace holding `tdl.plugin`, the SDK a backend written in [Blood](https://github.com/anomalyco/blood) builds on, and `tdl.plugin.debug`, a port of `backend/debug` served as `tdl-gen-blood_debug`.
+The `blood` backend (#1892) will join it; the packages are not published.
+The SDK holds framing (`Conn` over `std.sys.Stdio`, and `send`), the handshake answered from a `Description` (`serve`, `run`), and a `Session` over the request and its analysis, collecting positioned warnings and errors.
+It serves one backend: a handshake naming another target, or asking to import, is refused.
+Like the other SDKs it computes no fact the analysis carries, and `Session.new` fails for a request without one.
+`plugin/generated/` is `bproto` output, written by `blood/generate.sh`, which `make generate` runs.
+`bproto` reads proto3 alone, so the script first rewrites `proto/` as proto3, which the wire cannot tell apart from Editions 2024 with implicit presence: fields with explicit presence become `optional`, and the `pb` options go.
+The Blood compiler comes from the `blood` flake input (`git+https://gitea.thecluster.io/nix/blood`), pinned in `flake.lock` to one release, and `workspace.blood` names that release as its `toolchain`.
+Blood's release leaves `bproto` out, so `nix/bproto.nix` builds it from the same tag, and the devShell carries both.
+`package.lock` pins Blood's `proto` package, which the generated types need; `nix/blood.nix` fetches it into a package cache in a fixed-output derivation, so update its hash with the lock.
+The SDK's tests check the framing, the handshake, and the session; the debug port's replay `testdata/plugin/*.binpb` byte for byte, in process and over a connection.
+`checks.blood-sdk` builds the workspace and runs `blood test` with no network, `checks.gen-blood-debug` runs the debug port through `tdl gen` beside the Go backend, and `checks.generate` diffs `plugin/generated/` as it does the other SDKs' types.
