@@ -36,6 +36,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Type parameters | Yes | No | the signature, such as `Page<T>`, as `technology` | |
 | Class | Yes | No | a `class` element | Phase 3 adds a `conforms` relationship. |
 | Unit | Yes | No | the TDL type in the description | A unit has no element. |
+| Function type | Warns (`lossy.unsupported`) | No | | |
 | Import and extern | Yes | No | the extern's name in the description | Phase 4 adds a relationship into the dependency. |
 
 <!-- /tdl:features -->

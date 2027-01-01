@@ -36,6 +36,7 @@ Import generates the feature and reads it back, and counts only what reading bac
 | Type parameters | No | No | | Type parameters are not generated yet, so a parameterized declaration and every one applying it are skipped. |
 | Class | Warns (`lossy.class`) | Yes | | A class is not generated yet, so it is skipped with a warning and a conforming type is written without it. |
 | Unit | Warns (`lossy.unit`) | Yes | | A unit is not generated yet, so it is skipped with a warning and a quantity is written as its primitive. |
+| Function type | Warns (`lossy.unsupported`) | No | | |
 | Import and extern | No | No | | An extern is not generated yet, so a declaration naming one is skipped. |
 
 <!-- /tdl:features -->
