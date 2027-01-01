@@ -39,6 +39,18 @@
       inputs.treefmt-nix.follows = "treefmt-nix";
     };
 
+    # The Blood compiler, for blood/ and the Blood packages in nix/. The
+    # flake has no tags, so the lock pins a commit holding one release;
+    # bumping it moves blood/workspace.blood's toolchain and the hashes in
+    # nix/bproto.nix and nix/blood.nix with it.
+    blood = {
+      url = "git+https://gitea.thecluster.io/nix/blood";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.systems.follows = "systems";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.treefmt-nix.follows = "treefmt-nix";
+    };
+
     # Only checks.hm-module evaluates this; the module itself takes no input.
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -92,6 +104,7 @@
               protobuf # protoc, for buf's C# generator
               protoc-gen-go
               protoc-gen-buffa # for rust/, from nix/protoc-gen-buffa.nix
+              bproto # for blood/, from nix/bproto.nix
             ];
           };
 
@@ -110,6 +123,7 @@
               rustc
               clippy
               rustfmt
+              blood
               smithy-cli
               # The tools the tests run without -short beside these, as
               # checks.go-test has them (nix/gate.nix): tsc 7.1 for the content

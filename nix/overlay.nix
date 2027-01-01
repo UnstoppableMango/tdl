@@ -1,10 +1,13 @@
 {
   lib,
   gomod2nix,
+  blood,
   version,
 }:
-lib.composeExtensions gomod2nix.overlays.default (
-  final: prev: {
+lib.composeManyExtensions [
+  gomod2nix.overlays.default
+  blood.overlays.default
+  (final: prev: {
     tdl = final.callPackage ./cmd.nix {
       inherit version;
       go = final.go_1_27; # TODO: consolidate with flake.nix; optionally go.mod too
@@ -43,6 +46,8 @@ lib.composeExtensions gomod2nix.overlays.default (
 
     protoc-gen-buffa = final.callPackage ./protoc-gen-buffa.nix { };
 
+    bproto = final.callPackage ./bproto.nix { };
+
     tree-sitter-tdl-wasm = final.callPackage ./tree-sitter-tdl-wasm.nix { };
 
     pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
@@ -50,5 +55,5 @@ lib.composeExtensions gomod2nix.overlays.default (
         tree-sitter-tdl = pyFinal.callPackage ./tree-sitter-tdl.nix { };
       })
     ];
-  }
-)
+  })
+]
