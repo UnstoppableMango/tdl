@@ -110,6 +110,31 @@ public class ModelTests
 	}
 
 	[Fact]
+	public void Functions()
+	{
+		Assert.True(new CSharpBackend().Describe().Functions);
+		var resp = Generate("functions/source");
+		Compile(resp);
+		const string fn = "global::System.Func";
+		const string act = "global::System.Action";
+		Contains(File(resp, "WidgetService.g.cs"),
+			$"    public required {fn}<string, string, Widget> GetWidget {{ get; init; }}\n",
+			$"    public required {act}<Widget> Notify {{ get; init; }}\n",
+			$"    public required {act} Tick {{ get; init; }}\n",
+			$"    public required {fn}<Widget> Make {{ get; init; }}\n",
+			$"    public required {fn}<string, {fn}<string, Widget>> Curried {{ get; init; }}\n",
+			$"IImmutableList<{fn}<Widget, bool>> Filters {{ get; init; }}\n",
+			$"    public {fn}<string, Widget>? Fallback {{ get; init; }}\n",
+			$"    public required {fn}<Widget, Widget> Handler {{ get; init; }}\n",
+			"    public required Callback Callback { get; init; }\n",
+			"    public bool Equals(WidgetService? other) =>\n");
+		Contains(File(resp, "Callback.g.cs"), $"public readonly partial record struct Callback({act}<Widget> Value);\n");
+		// .NET's delegates take at most 16 parameters.
+		Warned(resp, "17 parameters");
+		Assert.DoesNotContain("Wide.g.cs", Paths(resp));
+	}
+
+	[Fact]
 	public void DeprecationAndDocs()
 	{
 		var resp = Generate("docs/source");

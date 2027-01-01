@@ -59,6 +59,7 @@ sealed partial class Generator(Session s)
 			return s.Response([]);
 		}
 		s.Externs = true;
+		s.Functions = true;
 		PlanForeign();
 		attributes = AttributesOf(BlockDirectives());
 

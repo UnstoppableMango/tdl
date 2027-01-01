@@ -128,6 +128,19 @@ sealed partial class Generator
 					throw Unsupported(r.Position, $"{r.Decl?.Meta?.Name} is not generated");
 				}
 				return new CsType(shadow?.Contains(name) == true ? $"global::{ns}.{name}" : name);
+
+			case Shape.Function:
+				if (r.Params.Count > 16)
+				{
+					throw Unsupported(r.Position, $"a function of {r.Params.Count} parameters has no C# type, since Func and Action take at most 16", LossCodes.Unsupported);
+				}
+				List<string> types = [.. r.Params.Select(p => Render(p, shadow).Text)];
+				if (r.Result is { } result)
+				{
+					types.Add(Render(result, shadow).Text);
+				}
+				var args = types.Count > 0 ? $"<{string.Join(", ", types)}>" : "";
+				return new CsType((r.Result is null ? "global::System.Action" : "global::System.Func") + args);
 		}
 		throw Unsupported(r.Position, $"type {r.Id.Name} has no C# type");
 	}

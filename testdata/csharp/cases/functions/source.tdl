@@ -1,0 +1,25 @@
+package shop
+
+type Widget {
+  id: string
+}
+
+alias Handler = (req: Widget) -> Widget
+
+type Callback: Widget -> ()
+
+type WidgetService {
+  getWidget(id: string, locale: string) -> Widget
+  notify(w: Widget)
+  tick: () -> ()
+  make: () -> Widget
+  curried: string -> string -> Widget
+  filters: [(Widget) -> bool]
+  fallback: ((string) -> Widget)?
+  handler: Handler
+  callback: Callback
+}
+
+type Wide {
+  call: (int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int, int) -> ()
+}

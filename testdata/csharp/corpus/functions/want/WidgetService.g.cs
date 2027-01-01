@@ -6,4 +6,39 @@
 
 namespace Example.Functions;
 
-public sealed partial record WidgetService;
+public sealed partial record WidgetService
+{
+    private static readonly global::System.Collections.Generic.IEqualityComparer<global::System.Collections.Immutable.IImmutableList<global::System.Func<Widget, bool>>> _filters = global::Example.Functions.TdlEquality.List<global::System.Func<Widget, bool>>(global::System.Collections.Generic.EqualityComparer<global::System.Func<Widget, bool>>.Default);
+
+    public required global::System.Func<string, string, Widget> GetWidget { get; init; }
+    public required global::System.Action<Widget> Notify { get; init; }
+    public required global::System.Func<string, long, global::System.Collections.Immutable.IImmutableList<Widget>> Find { get; init; }
+    public required global::System.Action<Widget> OnChange { get; init; }
+    public required global::System.Collections.Immutable.IImmutableList<global::System.Func<Widget, bool>> Filters { get; init; }
+    public global::System.Func<string, Widget>? Fallback { get; init; }
+    public required global::System.Func<Widget, Widget> Handler { get; init; }
+
+    public bool Equals(WidgetService? other) =>
+        object.ReferenceEquals(this, other)
+        || other is not null
+        && global::System.Collections.Generic.EqualityComparer<global::System.Func<string, string, Widget>>.Default.Equals(this.GetWidget, other.GetWidget)
+        && global::System.Collections.Generic.EqualityComparer<global::System.Action<Widget>>.Default.Equals(this.Notify, other.Notify)
+        && global::System.Collections.Generic.EqualityComparer<global::System.Func<string, long, global::System.Collections.Immutable.IImmutableList<Widget>>>.Default.Equals(this.Find, other.Find)
+        && global::System.Collections.Generic.EqualityComparer<global::System.Action<Widget>>.Default.Equals(this.OnChange, other.OnChange)
+        && _filters.Equals(this.Filters, other.Filters)
+        && global::System.Collections.Generic.EqualityComparer<global::System.Func<string, Widget>?>.Default.Equals(this.Fallback, other.Fallback)
+        && global::System.Collections.Generic.EqualityComparer<global::System.Func<Widget, Widget>>.Default.Equals(this.Handler, other.Handler);
+
+    public override int GetHashCode()
+    {
+        var hash = new global::System.HashCode();
+        hash.Add(this.GetWidget);
+        hash.Add(this.Notify);
+        hash.Add(this.Find);
+        hash.Add(this.OnChange);
+        hash.Add(this.Filters, _filters);
+        hash.Add(this.Fallback);
+        hash.Add(this.Handler);
+        return hash.ToHashCode();
+    }
+}

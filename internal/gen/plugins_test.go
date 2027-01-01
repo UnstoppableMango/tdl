@@ -25,6 +25,10 @@ import (
 // files it generates. The C# backend is a .NET plugin, and the Mermaid
 // backend a TypeScript one.
 
+// functions are the plugins that write function types, which tdl would
+// otherwise leave out of their requests.
+var functions = map[string]bool{"csharp": true}
+
 // pluginRequest lowers a file and builds the request tdl sends the target's
 // backend for it, whether or not the file has a block for that target.
 func pluginRequest(t *testing.T, target, path string) *plugin.Request {
@@ -41,7 +45,7 @@ func pluginRequest(t *testing.T, target, path string) *plugin.Request {
 	if len(diags) > 0 {
 		t.Fatalf("lowering %s: %v", path, diags.Error())
 	}
-	req, _ := analysis.Request(model, plugin.Description{Name: target}, target, "")
+	req, _ := analysis.Request(model, plugin.Description{Name: target, Functions: functions[target]}, target, "")
 	return req
 }
 

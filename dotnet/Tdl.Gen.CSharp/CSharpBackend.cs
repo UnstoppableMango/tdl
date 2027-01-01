@@ -23,6 +23,7 @@ public sealed class CSharpBackend : IBackend
 		{
 			// Each request stands alone.
 			Reuse = true,
+			Functions = true,
 			Directives =
 			[
 				// The namespace, on the target block.
