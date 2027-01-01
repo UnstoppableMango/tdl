@@ -1,0 +1,25 @@
+namespace tdl
+
+priv fn text_at(bytes: [u8], mut at: u64) -> (str, u64) fails { std.json.Bad } {
+    let start = std.json.skip_ws(bytes, at)
+    let s = std.json.get_str(bytes, mut at)?
+    (s, start)
+}
+
+/// A string at `start` that does not spell the `expected` value.
+priv fn bad_text(start: u64, expected: str) -> std.json.Bad {
+    std.json.Bad { at: start, expected: expected.clone(), found: .Str }
+}
+
+/// A missing key, which no wrapper reads as a value.
+priv fn missing(expected: str) -> std.json.Bad {
+    std.json.Bad { at: 0, expected: expected.clone(), found: .Missing }
+}
+
+/// Reads a JSON string and parses it, failing with what it `expected` when
+/// `parse` answers `.None`.
+priv fn parse_text<T>(bytes: [u8], mut at: u64, expected: str, parse: (str) -> Option<T>) -> T fails { std.json.Bad } {
+    let (s, start) = text_at(bytes, mut at)?
+    let .Some(v) = parse(s) else { fail bad_text(start, expected) }
+    v
+}
