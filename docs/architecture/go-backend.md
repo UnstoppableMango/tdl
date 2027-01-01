@@ -62,6 +62,10 @@ A Go map key must be comparable, so `Set<bytes>` and `Map<[string], string>` can
 A pointer is comparable, so `Set<bytes?>` is legal.
 An interface is comparable by Go's rule, so a sealed enum is a legal key and panics only if a variant holding an incomparable field is used as one.
 
+A function type is a Go func type, keeping its parameter names: `(id: string, locale: string) -> Widget` is `func(id string, locale string) Widget`, `-> ()` has no result, and `A -> B -> C` is `func(A) func(B) C`.
+A parameter named for a Go keyword takes underscores until it names no other parameter, `type_`.
+A func is not comparable, so it is never a set element or map key; a type parameter used as a set element or map key inside a func's parameters or result is still inferred `comparable`.
+
 ## Structs
 
 Entities, values, and mixins all lower to `ir.Struct`, and all three become a Go struct.
@@ -210,6 +214,7 @@ Every field gets a `json` struct tag holding its JSON key, with `omitempty` when
 A `name` directive renames only the Go identifier, so `name("OrgName")` and `wire("orgName")` together give the field `OrgName` the tag `json:"orgName"`.
 A variant's discriminant value is its wire value, the `wire` directive's or else its name; a `wire` on a fielded variant without `json` warns that it has no effect.
 A `tag` directive on a field replaces its tag, and decoding reads the property that tag names; beside a `wire` naming another key, the tag wins and warns.
+A field whose type reaches a function, through a collection, option, alias, newtype, or type argument, is tagged `json:"-"` with a `lossy.unsupported` warning, since `encoding/json` refuses to encode a func.
 
 Each variant of a fielded enum gets a `MarshalJSON` writing the discriminant before its fields, and `Unmarshal<Enum>` decodes one by it:
 

@@ -30,13 +30,54 @@ import (
 var jsonLocals = []string{"plain", "data", "raw", "err", "v"}
 
 // jsonTag is a field's struct tag under the convention: its JSON key,
-// omitted when the field is optional and absent.
+// omitted when the field is optional and absent, or "-" with a warning
+// when it holds a function.
 func (g *generator) jsonTag(f *ir.Field) string {
+	if g.holdsFunc(f.GetType()) {
+		g.Lossy(emit.LossUnsupported, f.GetMeta().GetPosition(),
+			"%s holds a function, which has no JSON form, so its tag leaves it out", f.GetMeta().GetName())
+		return `json:"-"`
+	}
 	name := g.Key(f)
 	if g.optional(f.GetType()) {
 		name += ",omitempty"
 	}
 	return `json:` + strconv.Quote(name)
+}
+
+// holdsFunc reports whether a field's type reaches a function through
+// aliases, newtypes, and type arguments, since encoding/json refuses to
+// marshal a func.
+func (g *generator) holdsFunc(id *ir.ID) bool {
+	return g.funcIn(id, nil, map[int32]bool{})
+}
+
+func (g *generator) funcIn(id *ir.ID, fr *frame, seen map[int32]bool) bool {
+	t := g.Model.Type(id)
+	if ref := t.GetParam(); ref != nil {
+		return fr != nil && int(ref.GetIndex()) < len(fr.args) && g.funcIn(fr.args[ref.GetIndex()], fr.outer, seen)
+	}
+	if t.GetFunc() != nil {
+		return true
+	}
+	for _, a := range t.GetArgs() {
+		if g.funcIn(a, fr, seen) {
+			return true
+		}
+	}
+	decl, index := g.Model.Decl(t.GetCtor()), t.GetCtor().GetIndex()
+	if seen[index] {
+		return false
+	}
+	seen[index] = true
+	defer delete(seen, index)
+	switch {
+	case decl.GetAlias() != nil:
+		return g.funcIn(decl.GetAlias().GetTarget(), bind(t.GetArgs(), fr), seen)
+	case decl.GetNewtype() != nil:
+		return g.funcIn(decl.GetNewtype().GetBase(), bind(t.GetArgs(), fr), seen)
+	}
+	return false
 }
 
 // optional reports whether a type is Option, past aliases.
@@ -57,6 +98,9 @@ func (g *generator) optional(id *ir.ID) bool {
 func (g *generator) wireName(f *ir.Field) string {
 	tag, ok := g.Text(f.GetDirectives(), "tag")
 	if !ok {
+		if g.holdsFunc(f.GetType()) {
+			return ""
+		}
 		return g.Key(f)
 	}
 	if name, ok := tagKey(tag); ok {
