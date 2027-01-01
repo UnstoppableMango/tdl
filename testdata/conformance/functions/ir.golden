@@ -13,35 +13,36 @@ Model example.functions
 │   ├── [10] primitive List: type -> type  std.tdl:29:1
 │   ├── [11] primitive Set: type -> type  std.tdl:32:1
 │   ├── [12] primitive Map: type -> type -> type  std.tdl:35:1
-│   ├── [13] primitive decimal  std.tdl:38:1
-│   ├── [14] primitive uuid  std.tdl:40:1
-│   ├── [15] primitive instant  std.tdl:41:1
-│   ├── [16] primitive date  std.tdl:42:1
-│   ├── [17] primitive duration  std.tdl:43:1
-│   ├── [18] unit s  std.tdl:46:1
+│   ├── [13] primitive Stream: type -> type  std.tdl:39:1
+│   ├── [14] primitive decimal  std.tdl:42:1
+│   ├── [15] primitive uuid  std.tdl:44:1
+│   ├── [16] primitive instant  std.tdl:45:1
+│   ├── [17] primitive date  std.tdl:46:1
+│   ├── [18] primitive duration  std.tdl:47:1
+│   ├── [19] unit s  std.tdl:50:1
 │   │   └── measures units[0] s
-│   ├── [19] unit m  std.tdl:48:1
+│   ├── [20] unit m  std.tdl:52:1
 │   │   └── measures units[1] m
-│   ├── [20] unit kg  std.tdl:49:1
+│   ├── [21] unit kg  std.tdl:53:1
 │   │   └── measures units[2] kg
-│   ├── [21] enum Option  std.tdl:52:1
-│   │   ├── param T  std.tdl:52:13
-│   │   ├── variant Some  std.tdl:53:3
-│   │   │   └── field value: types[0] T  std.tdl:53:10
-│   │   └── variant None  std.tdl:54:3
-│   ├── [22] enum Nullable  std.tdl:58:1
-│   │   ├── param T  std.tdl:58:15
-│   │   ├── variant Present  std.tdl:59:3
-│   │   │   └── field value: types[1] T  std.tdl:59:13
-│   │   └── variant Null  std.tdl:60:3
-│   ├── [23] class Entity  std.tdl:64:1
-│   ├── [24] value Widget  source.tdl:3:1
+│   ├── [22] enum Option  std.tdl:56:1
+│   │   ├── param T  std.tdl:56:13
+│   │   ├── variant Some  std.tdl:57:3
+│   │   │   └── field value: types[0] T  std.tdl:57:10
+│   │   └── variant None  std.tdl:58:3
+│   ├── [23] enum Nullable  std.tdl:62:1
+│   │   ├── param T  std.tdl:62:15
+│   │   ├── variant Present  std.tdl:63:3
+│   │   │   └── field value: types[1] T  std.tdl:63:13
+│   │   └── variant Null  std.tdl:64:3
+│   ├── [24] class Entity  std.tdl:68:1
+│   ├── [25] value Widget  source.tdl:3:1
 │   │   └── field id: types[2] string  source.tdl:4:3
-│   ├── [25] alias Handler  source.tdl:7:1
+│   ├── [26] alias Handler  source.tdl:7:1
 │   │   └── target types[4] (req: Widget) -> Widget
-│   ├── [26] alias Curried  source.tdl:8:1
+│   ├── [27] alias Curried  source.tdl:8:1
 │   │   └── target types[6] (string) -> (string) -> Widget
-│   ├── [27] value WidgetService  source.tdl:10:1
+│   ├── [28] value WidgetService  source.tdl:10:1
 │   │   ├── field getWidget: types[7] (id: string, locale: string) -> Widget  source.tdl:11:3
 │   │   ├── field notify: types[8] (w: Widget) -> ()  source.tdl:12:3
 │   │   ├── field find: types[11] (query: string, limit: int) -> List<Widget>  source.tdl:13:3
@@ -49,21 +50,21 @@ Model example.functions
 │   │   ├── field filters: types[15] List<(Widget) -> bool>  source.tdl:15:3
 │   │   ├── field fallback: types[16] Option<(string) -> Widget>  source.tdl:16:3
 │   │   └── field handler: types[17] Handler  source.tdl:17:3
-│   └── [28] class Store  source.tdl:20:1
+│   └── [29] class Store  source.tdl:20:1
 │       ├── param T  source.tdl:20:13
 │       └── field get: types[20] (id: string) -> Option<T>  source.tdl:21:3
 ├── Satisfies
 │   ├── Entity: nothing
 │   └── Store: nothing
 ├── Units
-│   ├── [0] s  std.tdl:46:1
-│   ├── [1] m  std.tdl:48:1
-│   └── [2] kg  std.tdl:49:1
+│   ├── [0] s  std.tdl:50:1
+│   ├── [1] m  std.tdl:52:1
+│   └── [2] kg  std.tdl:53:1
 └── Types
-    ├── [0] T  named  -> param Option.T  std.tdl:53:17
-    ├── [1] T  named  -> param Nullable.T  std.tdl:59:20
+    ├── [0] T  named  -> param Option.T  std.tdl:57:17
+    ├── [1] T  named  -> param Nullable.T  std.tdl:63:20
     ├── [2] string  named  -> decls[0]  source.tdl:4:7
-    ├── [3] Widget  named  -> decls[24]  source.tdl:7:23
+    ├── [3] Widget  named  -> decls[25]  source.tdl:7:23
     ├── [4] (req: Widget) -> Widget  (A) -> B  -> function  source.tdl:7:17
     ├── [5] (string) -> Widget  (A) -> B  -> function  source.tdl:8:27
     ├── [6] (string) -> (string) -> Widget  (A) -> B  -> function  source.tdl:8:17
@@ -76,8 +77,8 @@ Model example.functions
     ├── [13] bool  named  -> decls[2]  source.tdl:15:25
     ├── [14] (Widget) -> bool  (A) -> B  -> function  source.tdl:15:13
     ├── [15] List<(Widget) -> bool>  [T]  -> decls[10]  source.tdl:15:12
-    ├── [16] Option<(string) -> Widget>  T?  -> decls[21]  source.tdl:16:13
-    ├── [17] Handler  named  -> decls[25]  source.tdl:17:12
+    ├── [16] Option<(string) -> Widget>  T?  -> decls[22]  source.tdl:16:13
+    ├── [17] Handler  named  -> decls[26]  source.tdl:17:12
     ├── [18] T  named  -> param Store.T  source.tdl:21:22
-    ├── [19] Option<T>  T?  -> decls[21]  source.tdl:21:22
+    ├── [19] Option<T>  T?  -> decls[22]  source.tdl:21:22
     └── [20] (id: string) -> Option<T>  (A) -> B  -> function  source.tdl:21:6

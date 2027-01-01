@@ -30,7 +30,7 @@ func Request(m *ir.Model, desc plugin.Description, target, out string) (*plugin.
 		if Annotate(m, target) || desc.Nondeterministic {
 			src = ModelSource(m, target)
 		}
-		dropped = DropFunctions(m, desc.Name)
+		dropped = DropFunctions(m, nil, func(*ir.Decl) bool { return false }, "which the "+desc.Name+" backend does not write yet")
 	}
 	a := Analyze(m, target)
 	Carry(m, target, a)
