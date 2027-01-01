@@ -1,0 +1,98 @@
+namespace tdl.plugin
+
+priv fn hello() -> tdl.plugin.v1.Handshake {
+    tdl.plugin.v1.Handshake { framing_version: FRAMING_VERSION, ir_version: IR_VERSION }
+}
+
+priv fn echo() -> Description {
+    Description { name: "echo", version: "0.0.1" }
+}
+
+priv fn framed(body: [u8]) -> Vec<u8> fails { Error } {
+    provide { std.sys.Stdio.Capture } {
+        send(body)?
+        std.sys.Stdio.Capture.stdout_bytes()
+    }
+}
+
+test "round trips messages" {
+    let h = tdl.plugin.v1.Handshake.encode(hello())
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed(framed(h)?)
+        std.sys.Stdio.Capture.feed(framed([])?)
+        let c = Conn {}
+        assert c.recv()? == .Some(h)
+        assert c.recv()? == .Some([])
+        assert c.recv()? == .None
+    }
+}
+
+test "prefixes the length as a varint" {
+    let body = Vec.new<u8>()
+    for _ in 0..200 { body.push(120u8) }
+    let out = framed(body)?
+    assert out.len() == 202
+    assert out[0] == 0xc8u8
+    assert out[1] == 0x01u8
+}
+
+test "a stream ending inside a prefix fails" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed([0x80u8])
+        let c = Conn {}
+        let got = try c.recv()
+        assert got == .Err(Error { message: "the stream ended inside a length prefix" })
+    }
+}
+
+test "a stream ending inside a body fails" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed([5u8, 1u8])
+        let c = Conn {}
+        let got = try c.recv()
+        assert got == .Err(Error { message: "the stream ended inside a message" })
+    }
+}
+
+test "refuses a length over the maximum" {
+    provide { std.sys.Stdio.Capture } {
+        // 64 MiB + 1 as a varint.
+        std.sys.Stdio.Capture.feed([0x81u8, 0x80u8, 0x80u8, 0x20u8])
+        let c = Conn {}
+        let got = try c.recv()
+        assert got == .Err(Error { message: "message exceeds the maximum size: 67108865 bytes" })
+    }
+}
+
+test "refuses a varint over 64 bits" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed([0xffu8; 10])
+        let c = Conn {}
+        let got = try c.recv()
+        assert got == .Err(Error { message: "reading length: the varint overflows 64 bits" })
+    }
+}
+
+test "accepts a handshake for its target or none" {
+    assert echo().refusal(hello()) == .None
+    assert echo().refusal(tdl.plugin.v1.Handshake { target: "echo", ..hello() }) == .None
+}
+
+test "refuses what it cannot serve" {
+    assert echo().refusal(tdl.plugin.v1.Handshake { framing_version: 2, ..hello() })
+        == .Some("framing version 2 is not supported; this plugin speaks 1")
+    assert echo().refusal(tdl.plugin.v1.Handshake { ir_version: "tdl.ir.v2", ..hello() })
+        == .Some("model version \"tdl.ir.v2\" is not supported; this plugin reads \"tdl.ir.v1\"")
+    assert echo().refusal(tdl.plugin.v1.Handshake { target: "other", ..hello() })
+        == .Some("serves echo; asked for other")
+    assert echo().refusal(tdl.plugin.v1.Handshake { mode: .Import, ..hello() })
+        == .Some("echo does not import; it generates only")
+}
+
+test "a reply carries the description" {
+    let reply = Description { reuse: true, ..echo() }.reply()
+    assert reply.accepted
+    assert reply.name == "echo"
+    assert reply.version == "0.0.1"
+    assert reply.features == .Some(tdl.plugin.v1.Features { reuse: true })
+}

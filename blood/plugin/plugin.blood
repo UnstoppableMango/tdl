@@ -1,0 +1,168 @@
+/// The TDL plugin SDK: what a backend written in Blood builds on. It holds
+/// the wire framing, the handshake and the request loop. A plugin's `main`
+/// is `run` over its `Backend`.
+namespace tdl.plugin
+
+pub const FRAMING_VERSION: i32 = 1
+
+/// The protobuf package the model is encoded with.
+pub const IR_VERSION: str = "tdl.ir.v1"
+
+/// Bounds a single message. A length prefix over it is refused before
+/// anything is read.
+pub const MAX_MESSAGE_SIZE: u64 = 67_108_864
+
+/// Why a connection could not be served.
+@derive(Eq, Show)
+pub struct Error {
+    pub message: str
+}
+
+/// A backend turns a resolved model into files.
+pub trait Backend {
+    /// What the backend is and the directives it understands, answered in
+    /// the handshake.
+    fn describe(b: Self) -> Description;
+    /// The files for one request. It fails only when it cannot answer at
+    /// all; a problem with the model belongs in the response's diagnostics.
+    fn generate(b: Self, request: tdl.plugin.v1.Request) -> tdl.plugin.v1.Response fails { Error };
+}
+
+/// What a backend says about itself.
+@derive(Eq, Show)
+pub struct Description {
+    /// The name in a target block, and `tdl-gen-<name>` on PATH.
+    pub name: str
+    pub version: str
+    pub directives: Vec<tdl.plugin.v1.DirectiveSpec> = []
+    /// Says the backend serves more than one request on a connection.
+    pub reuse: bool = false
+}
+
+/// The handshake reply accepting a connection for this backend.
+pub fn Description.reply(d: Description) -> tdl.plugin.v1.HandshakeReply {
+    tdl.plugin.v1.HandshakeReply {
+        accepted: true,
+        name: d.name.clone(),
+        version: d.version.clone(),
+        directives: d.directives.clone(),
+        features: .Some(tdl.plugin.v1.Features { reuse: d.reuse }),
+    }
+}
+
+/// Why this backend cannot serve a handshake, or `.None` when it can.
+pub fn Description.refusal(d: Description, h: tdl.plugin.v1.Handshake) -> Option<str> {
+    if h.framing_version != FRAMING_VERSION {
+        return .Some("framing version ${h.framing_version} is not supported; this plugin speaks $FRAMING_VERSION")
+    }
+    if h.ir_version != IR_VERSION {
+        return .Some("model version \"${h.ir_version}\" is not supported; this plugin reads \"$IR_VERSION\"")
+    }
+    if h.target.len() != 0 && h.target != d.name {
+        return .Some("serves ${d.name}; asked for ${h.target}")
+    }
+    if h.mode is .Import {
+        return .Some("${d.name} does not import; it generates only")
+    }
+    .None
+}
+
+/// One end of a plugin connection over standard input and output. Each
+/// message is framed as a varint byte count followed by the message.
+pub struct Conn {
+    priv buf: std.bytes.Bytes = std.bytes.Bytes.with_capacity(0)
+}
+
+/// Reads until `n` bytes are buffered, or returns false when the stream
+/// ends first.
+priv fn Conn.fill(mut c: Conn, n: u64) -> bool needs { std.sys.Stdio } fails { Error } {
+    while c.buf.len() < n {
+        let got = std.sys.Stdio.read_in(mut c.buf) catch { e => fail Error { message: "reading: $e" } }
+        if got == 0 { return false }
+    }
+    true
+}
+
+/// Reads one message's bytes, or `.None` when the stream ends between
+/// messages. A stream ending inside one fails.
+pub fn Conn.recv(mut c: Conn) -> Option<Vec<u8>> needs { std.sys.Stdio } fails { Error } {
+    let size: u64 = 0
+    let i: u64 = 0
+    loop {
+        if !c.fill(i + 1)? {
+            if i == 0 { return .None }
+            fail Error { message: "the stream ended inside a length prefix" }
+        }
+        let b = c.buf.view_of()[i]
+        if i == 9 && b > 1 { fail Error { message: "reading length: the varint overflows 64 bits" } }
+        size = size | ((b & 0x7f).to_u64() << (7 * i))
+        i += 1
+        if b < 0x80 { break }
+    }
+    bounded(size)?
+    if !c.fill(i + size)? { fail Error { message: "the stream ended inside a message" } }
+    let body = c.buf.view_of()[i..i + size].to_vec()
+    c.buf.consume(i + size)
+    .Some(body)
+}
+
+priv fn bounded(size: u64) fails { Error } {
+    if size > MAX_MESSAGE_SIZE { fail Error { message: "message exceeds the maximum size: $size bytes" } }
+}
+
+/// Writes a message's bytes with their length prefix.
+pub fn send(body: [u8]) needs { std.sys.Stdio } fails { Error } {
+    bounded(body.len())?
+    let out = Vec.with_capacity<u8>(body.len() + 10)
+    let size = body.len()
+    while size >= 0x80 {
+        out.push((size & 0x7f).to_u8() | 0x80)
+        size = size >> 7
+    }
+    out.push(size.to_u8())
+    out.push_bytes(body)
+    std.sys.Stdio.write_out(out) catch { e => fail Error { message: "writing: $e" } }
+}
+
+/// The decoding bounds, raised to the protocol's message size.
+pub fn options() -> proto.Options {
+    proto.Options { max_message_bytes: MAX_MESSAGE_SIZE, max_unknown_bytes: MAX_MESSAGE_SIZE }
+}
+
+priv fn decoding(e: proto.Error) -> Error {
+    Error { message: "decoding: $e" }
+}
+
+/// Serves one connection over standard input and output: the handshake,
+/// then requests until the stream ends. A refused handshake is answered
+/// and then fails.
+pub fn serve<B: Backend>(b: B) needs { std.sys.Stdio } fails { Error } {
+    let c = Conn {}
+    let .Some(first) = c.recv()? else { fail Error { message: "the stream ended before the handshake" } }
+    let hello = tdl.plugin.v1.Handshake.decode(first, options()) catch { e => fail decoding(e) }
+    let desc = b.describe()
+    if desc.refusal(hello) is .Some(why) {
+        send(tdl.plugin.v1.HandshakeReply.encode(tdl.plugin.v1.HandshakeReply { refusal: why.clone() }))?
+        fail Error { message: why }
+    }
+    send(tdl.plugin.v1.HandshakeReply.encode(desc.reply()))?
+    while c.recv()? is .Some(data) {
+        let req = tdl.plugin.v1.Request.decode(data, options()) catch { e => fail decoding(e) }
+        send(tdl.plugin.v1.Response.encode(b.generate(req)?))?
+    }
+}
+
+/// Runs a backend over standard input and output and returns the process's
+/// exit status. A plugin's `main` is this and nothing else.
+pub fn run<B: Backend>(b: B) -> u8 needs { std.sys.Stdio } {
+    try {
+        serve(b)?
+        0u8
+    } catch {
+        e => {
+            // A backend that fails cannot answer; tdl reports what it wrote.
+            std.sys.Stdio.eprintln("plugin: ${e.message}")
+            1u8
+        }
+    }
+}

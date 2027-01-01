@@ -18,7 +18,7 @@ FEATURES    := $(shell git grep -l '<!-- tdl:features' -- '*.md')
 SKILL_REFS  := $(addprefix skills/tdl-modeling/references/,spec.md grammar.ebnf std.tdl version.md)
 
 .PHONY: build test cover play demo generate apex treesitter textmate features skills vscode-install \
-	vscode-check vscode-test test-treesitter check-treesitter dotnet-test rust-test js-test js-check dotnet-deps mutate update lint check fmt tidy
+	vscode-check vscode-test test-treesitter check-treesitter dotnet-test rust-test blood-test js-test js-check dotnet-deps mutate update lint check fmt tidy
 
 build:
 	nix build .#
@@ -92,6 +92,9 @@ dotnet-test:
 
 rust-test:
 	cargo test --manifest-path rust/Cargo.toml
+
+blood-test:
+	cd blood && blood test
 
 js-test:
 	${MAKE} -C js test

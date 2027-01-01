@@ -132,6 +132,7 @@ Its `Server.Run(params IBackend[])` serves several backends from one `Program.cs
 Under Native AOT it reads the executable's name from `Environment.GetCommandLineArgs()[0]`, the name the process was started under, since `Environment.ProcessPath` resolves the link; a framework-dependent build, such as the nuget.org tool, sees its `.dll` there, so it serves several backends only to a host that sends the target.
 The Rust SDK, `tdl-plugin` in `rust/` (#1364), holds the types buffa generates for both protos, the same framing, and the list above but the annotation helpers, which wait for a Rust backend that imports.
 The JS/TS SDK, `@unmango/tdl-plugin` in `js/` (#1480), holds the types protobuf-es generates for both protos, the same framing, and the same list but the annotation helpers, and runs on Node and Bun.
+The Blood SDK, `tdl.plugin` in `blood/` (#1893), holds the types bproto generates for both protos and the same framing; the rest of the list waits for the Blood backend (#1892).
 A loss code table shared by every SDK is checked against `reverse.md`, as `emit.LossCodes` is today.
 
 ## The C# backend as a .NET plugin

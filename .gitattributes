@@ -26,6 +26,7 @@ flake.lock linguist-generated
 nix/gomod2nix.toml linguist-generated
 dotnet/deps.json linguist-generated
 rust/Cargo.lock linguist-generated
+blood/package.lock linguist-generated
 **/package-lock.json linguist-generated
 
 # Goldens and recorded exchanges

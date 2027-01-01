@@ -1,0 +1,7 @@
+/// `tdl.plugin`: the TDL plugin SDK for backends written in Blood.
+Package {
+    name: "tdl.plugin"
+    caps: [.Stdio]
+    test_caps: [.Fs]
+    deps: [Dep { name: "proto", source: .Blood, caps: [] }]
+}
