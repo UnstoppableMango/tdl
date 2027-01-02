@@ -224,7 +224,12 @@ The SDK's tests check the loss codes against `reverse.md` and the session, the f
 ### Blood SDK
 
 `blood/` is a Blood workspace holding `tdl.plugin`, the SDK a backend written in [Blood](https://github.com/anomalyco/blood) builds on, and `tdl.plugin.debug`, a port of `backend/debug` served as `tdl-gen-blood_debug`.
-The `blood` backend (#1892) will join it; the packages are not published.
+The `blood` backend (#1892) will join them; the SDK and the debug port are not published.
+The workspace also holds `tdl`, the runtime package the backend's output will depend on by `.Git { url, tag, path: "blood/tdl" }` at the release tag release-please cuts, since a tag is how Blood publishes a package.
+It holds wrappers for the types whose JSON `std.Json` does not write as the wire convention does, since Blood's orphan rule forbids an impl on a std type: `Uuid`, `Date`, `Instant` and `Duration` as strings, `Bytes` as padded base64, `Set<T>` as a list, `KeyMap<K, V>` as an object keyed by each key's JSON text, and `Box<T>` as what it holds.
+Each wrapper's `value` is the std type it wraps, except `Duration`'s, which `Duration.from_std` fills and refuses when negative, because ISO 8601 cannot write it.
+`Set` and `KeyMap` hash without regard to order, so a generated struct holding one can derive `Hash`.
+It also holds `unique`, the `unique` constraint's check; a `where` rule cannot call a generic function, and Blood 0.0.28 refuses any rule over a `Vec` ("aggregate checks are not built"), so a list's constraints need a home other than a refined alias.
 The SDK holds framing (`Conn` over `std.sys.Stdio`, and `send`), the handshake answered from a `Description` (`serve`, `run`), and a `Session` over the request and its analysis, collecting positioned warnings and errors.
 It serves one backend: a handshake naming another target, or asking to import, is refused.
 Like the other SDKs it computes no fact the analysis carries, and `Session.new` fails for a request without one.
@@ -233,5 +238,5 @@ Like the other SDKs it computes no fact the analysis carries, and `Session.new` 
 The Blood compiler comes from the `blood` flake input (`git+https://gitea.thecluster.io/nix/blood`), pinned in `flake.lock` to one release, and `workspace.blood` names that release as its `toolchain`.
 Blood's release leaves `bproto` out, so `nix/bproto.nix` builds it from the same tag, and the devShell carries both.
 `package.lock` pins Blood's `proto` package, which the generated types need; `nix/blood.nix` fetches it into a package cache in a fixed-output derivation, so update its hash with the lock.
-The SDK's tests check the framing, the handshake, and the session; the debug port's replay `testdata/plugin/*.binpb` byte for byte, in process and over a connection.
+The SDK's tests check the framing, the handshake, and the session; the runtime package's hold each codec to the wire convention's spellings; the debug port's replay `testdata/plugin/*.binpb` byte for byte, in process and over a connection.
 `checks.blood-sdk` builds the workspace and runs `blood test` with no network, `checks.gen-blood-debug` runs the debug port through `tdl gen` beside the Go backend, and `checks.generate` diffs `plugin/generated/` as it does the other SDKs' types.
