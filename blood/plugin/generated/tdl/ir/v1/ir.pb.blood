@@ -366,41 +366,49 @@ pub fn Meta.merge_reader(move msg: Meta, mut r: proto.Reader, data: [u8]) -> Met
         match f.number() {
             1 if f.wire() is .LengthDelimited => out.name = r.string(data, f)?,
             2 if f.wire() is .LengthDelimited => { let v = r.string(data, f)?; out.doc.push(v) },
-            3 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
-            4 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.deprecated {
-                        .Some(base) => {
-                            let merged = Deprecation.merge_reader(move base, mut sub, data)?
-                            out.deprecated = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Deprecation {}
-                            let merged = Deprecation.merge_reader(move fresh, mut sub, data)?
-                            out.deprecated = .Some(merged)
-                        },
-                    }
-                },
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
             5 if f.wire() is .Varint => out.order = r.int32(data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Meta.merge_f_3(
+    mut out: Meta, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Meta.merge_f_4(
+    mut out: Meta, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.deprecated.take() {
+        .Some(base) => {
+            let merged = Deprecation.merge_reader(move base, mut sub, data)?
+            out.deprecated = .Some(merged)
+        },
+        .None => {
+            let fresh = Deprecation {}
+            let merged = Deprecation.merge_reader(move fresh, mut sub, data)?
+            out.deprecated = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Default)
@@ -464,59 +472,99 @@ pub fn Model.merge_reader(move msg: Model, mut r: proto.Reader, data: [u8]) -> M
     while r.next(data)? is .Some(f) {
         match f.number() {
             1 if f.wire() is .LengthDelimited => out.package = r.string(data, f)?,
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Decl {}
-                let item = Decl.merge_reader(move fresh, mut sub, data)?
-                out.decls.push(item)
-            },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Type {}
-                let item = Type.merge_reader(move fresh, mut sub, data)?
-                out.types.push(item)
-            },
-            4 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Import {}
-                let item = Import.merge_reader(move fresh, mut sub, data)?
-                out.imports.push(item)
-            },
-            5 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Extern {}
-                let item = Extern.merge_reader(move fresh, mut sub, data)?
-                out.externs.push(item)
-            },
-            6 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Instance {}
-                let item = Instance.merge_reader(move fresh, mut sub, data)?
-                out.instances.push(item)
-            },
-            7 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Satisfaction {}
-                let item = Satisfaction.merge_reader(move fresh, mut sub, data)?
-                out.satisfies.push(item)
-            },
-            8 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = TargetBlock {}
-                let item = TargetBlock.merge_reader(move fresh, mut sub, data)?
-                out.targets.push(item)
-            },
-            9 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Unit {}
-                let item = Unit.merge_reader(move fresh, mut sub, data)?
-                out.units.push(item)
-            },
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
+            6 if f.wire() is .LengthDelimited => out.merge_f_6(mut r, data, f)?,
+            7 if f.wire() is .LengthDelimited => out.merge_f_7(mut r, data, f)?,
+            8 if f.wire() is .LengthDelimited => out.merge_f_8(mut r, data, f)?,
+            9 if f.wire() is .LengthDelimited => out.merge_f_9(mut r, data, f)?,
             10 if f.wire() is .LengthDelimited => { let v = r.string(data, f)?; out.doc.push(v) },
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Model.merge_f_2(
+    mut out: Model, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Decl {}
+    let item = Decl.merge_reader(move fresh, mut sub, data)?
+    out.decls.push(item)
+}
+
+@inline(never)
+priv fn Model.merge_f_3(
+    mut out: Model, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Type {}
+    let item = Type.merge_reader(move fresh, mut sub, data)?
+    out.types.push(item)
+}
+
+@inline(never)
+priv fn Model.merge_f_4(
+    mut out: Model, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Import {}
+    let item = Import.merge_reader(move fresh, mut sub, data)?
+    out.imports.push(item)
+}
+
+@inline(never)
+priv fn Model.merge_f_5(
+    mut out: Model, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Extern {}
+    let item = Extern.merge_reader(move fresh, mut sub, data)?
+    out.externs.push(item)
+}
+
+@inline(never)
+priv fn Model.merge_f_6(
+    mut out: Model, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Instance {}
+    let item = Instance.merge_reader(move fresh, mut sub, data)?
+    out.instances.push(item)
+}
+
+@inline(never)
+priv fn Model.merge_f_7(
+    mut out: Model, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Satisfaction {}
+    let item = Satisfaction.merge_reader(move fresh, mut sub, data)?
+    out.satisfies.push(item)
+}
+
+@inline(never)
+priv fn Model.merge_f_8(
+    mut out: Model, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = TargetBlock {}
+    let item = TargetBlock.merge_reader(move fresh, mut sub, data)?
+    out.targets.push(item)
+}
+
+@inline(never)
+priv fn Model.merge_f_9(
+    mut out: Model, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Unit {}
+    let item = Unit.merge_reader(move fresh, mut sub, data)?
+    out.units.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -558,32 +606,41 @@ pub fn TargetBlock.merge_reader(move msg: TargetBlock, mut r: proto.Reader, data
     let out: TargetBlock = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.meta {
-                        .Some(base) => {
-                            let merged = Meta.merge_reader(move base, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Meta {}
-                            let merged = Meta.merge_reader(move fresh, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                    }
-                },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
             2 if f.wire() is .LengthDelimited => out.for_package = r.string(data, f)?,
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Directive {}
-                let item = Directive.merge_reader(move fresh, mut sub, data)?
-                out.directives.push(item)
-            },
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn TargetBlock.merge_f_1(
+    mut out: TargetBlock, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.meta.take() {
+        .Some(base) => {
+            let merged = Meta.merge_reader(move base, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+        .None => {
+            let fresh = Meta {}
+            let merged = Meta.merge_reader(move fresh, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn TargetBlock.merge_f_3(
+    mut out: TargetBlock, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Directive {}
+    let item = Directive.merge_reader(move fresh, mut sub, data)?
+    out.directives.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -632,47 +689,60 @@ pub fn Directive.merge_reader(move msg: Directive, mut r: proto.Reader, data: [u
     while r.next(data)? is .Some(f) {
         match f.number() {
             1 if f.wire() is .LengthDelimited => out.name = r.string(data, f)?,
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Literal {}
-                let item = Literal.merge_reader(move fresh, mut sub, data)?
-                out.args.push(item)
-            },
-            3 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
             4 if f.wire() is .LengthDelimited => out.target = r.string(data, f)?,
-            5 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.from_class {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.from_class = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.from_class = .Some(merged)
-                        },
-                    }
-                },
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Directive.merge_f_2(
+    mut out: Directive, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Literal {}
+    let item = Literal.merge_reader(move fresh, mut sub, data)?
+    out.args.push(item)
+}
+
+@inline(never)
+priv fn Directive.merge_f_3(
+    mut out: Directive, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Directive.merge_f_5(
+    mut out: Directive, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.from_class.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.from_class = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.from_class = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Default)
@@ -720,58 +790,81 @@ pub fn Instance.merge_reader(move msg: Instance, mut r: proto.Reader, data: [u8]
     let out: Instance = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.meta {
-                        .Some(base) => {
-                            let merged = Meta.merge_reader(move base, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Meta {}
-                            let merged = Meta.merge_reader(move fresh, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                    }
-                },
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Param {}
-                let item = Param.merge_reader(move fresh, mut sub, data)?
-                out.params.push(item)
-            },
-            3 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.class {
-                        .Some(base) => {
-                            let merged = ClassRef.merge_reader(move base, mut sub, data)?
-                            out.class = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ClassRef {}
-                            let merged = ClassRef.merge_reader(move fresh, mut sub, data)?
-                            out.class = .Some(merged)
-                        },
-                    }
-                },
-            4 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ClassRef {}
-                let item = ClassRef.merge_reader(move fresh, mut sub, data)?
-                out.r#requires.push(item)
-            },
-            5 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = AssocBind {}
-                let item = AssocBind.merge_reader(move fresh, mut sub, data)?
-                out.binds.push(item)
-            },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Instance.merge_f_1(
+    mut out: Instance, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.meta.take() {
+        .Some(base) => {
+            let merged = Meta.merge_reader(move base, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+        .None => {
+            let fresh = Meta {}
+            let merged = Meta.merge_reader(move fresh, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Instance.merge_f_2(
+    mut out: Instance, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Param {}
+    let item = Param.merge_reader(move fresh, mut sub, data)?
+    out.params.push(item)
+}
+
+@inline(never)
+priv fn Instance.merge_f_3(
+    mut out: Instance, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.class.take() {
+        .Some(base) => {
+            let merged = ClassRef.merge_reader(move base, mut sub, data)?
+            out.class = .Some(merged)
+        },
+        .None => {
+            let fresh = ClassRef {}
+            let merged = ClassRef.merge_reader(move fresh, mut sub, data)?
+            out.class = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Instance.merge_f_4(
+    mut out: Instance, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ClassRef {}
+    let item = ClassRef.merge_reader(move fresh, mut sub, data)?
+    out.r#requires.push(item)
+}
+
+@inline(never)
+priv fn Instance.merge_f_5(
+    mut out: Instance, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = AssocBind {}
+    let item = AssocBind.merge_reader(move fresh, mut sub, data)?
+    out.binds.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -814,40 +907,48 @@ pub fn AssocBind.merge_reader(move msg: AssocBind, mut r: proto.Reader, data: [u
     while r.next(data)? is .Some(f) {
         match f.number() {
             1 if f.wire() is .LengthDelimited => out.name = r.string(data, f)?,
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.r#type {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.r#type = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.r#type = .Some(merged)
-                        },
-                    }
-                },
-            3 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn AssocBind.merge_f_2(
+    mut out: AssocBind, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.r#type.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.r#type = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.r#type = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn AssocBind.merge_f_3(
+    mut out: AssocBind, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -892,61 +993,78 @@ pub fn ClassRef.merge_reader(move msg: ClassRef, mut r: proto.Reader, data: [u8]
     let out: ClassRef = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.class {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.class = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.class = .Some(merged)
-                        },
-                    }
-                },
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.r#extern {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.r#extern = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.r#extern = .Some(merged)
-                        },
-                    }
-                },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ID {}
-                let item = ID.merge_reader(move fresh, mut sub, data)?
-                out.args.push(item)
-            },
-            4 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn ClassRef.merge_f_1(
+    mut out: ClassRef, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.class.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.class = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.class = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn ClassRef.merge_f_2(
+    mut out: ClassRef, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.r#extern.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.r#extern = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.r#extern = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn ClassRef.merge_f_3(
+    mut out: ClassRef, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ID {}
+    let item = ID.merge_reader(move fresh, mut sub, data)?
+    out.args.push(item)
+}
+
+@inline(never)
+priv fn ClassRef.merge_f_4(
+    mut out: ClassRef, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -988,37 +1106,51 @@ pub fn Satisfaction.merge_reader(move msg: Satisfaction, mut r: proto.Reader, da
     let out: Satisfaction = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.class {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.class = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.class = .Some(merged)
-                        },
-                    }
-                },
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ID {}
-                let item = ID.merge_reader(move fresh, mut sub, data)?
-                out.decls.push(item)
-            },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ID {}
-                let item = ID.merge_reader(move fresh, mut sub, data)?
-                out.types.push(item)
-            },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Satisfaction.merge_f_1(
+    mut out: Satisfaction, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.class.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.class = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.class = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Satisfaction.merge_f_2(
+    mut out: Satisfaction, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ID {}
+    let item = ID.merge_reader(move fresh, mut sub, data)?
+    out.decls.push(item)
+}
+
+@inline(never)
+priv fn Satisfaction.merge_f_3(
+    mut out: Satisfaction, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ID {}
+    let item = ID.merge_reader(move fresh, mut sub, data)?
+    out.types.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -1069,31 +1201,40 @@ pub fn Import.merge_reader(move msg: Import, mut r: proto.Reader, data: [u8]) ->
             1 if f.wire() is .LengthDelimited => out.path = r.string(data, f)?,
             2 if f.wire() is .LengthDelimited => out.alias = r.string(data, f)?,
             3 if f.wire() is .LengthDelimited => out.package = r.string(data, f)?,
-            4 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
-            5 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Directive {}
-                let item = Directive.merge_reader(move fresh, mut sub, data)?
-                out.directives.push(item)
-            },
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Import.merge_f_4(
+    mut out: Import, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Import.merge_f_5(
+    mut out: Import, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Directive {}
+    let item = Directive.merge_reader(move fresh, mut sub, data)?
+    out.directives.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -1143,32 +1284,41 @@ pub fn Extern.merge_reader(move msg: Extern, mut r: proto.Reader, data: [u8]) ->
         match f.number() {
             1 if f.wire() is .LengthDelimited => out.package = r.string(data, f)?,
             2 if f.wire() is .LengthDelimited => out.name = r.string(data, f)?,
-            3 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
-            4 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Directive {}
-                let item = Directive.merge_reader(move fresh, mut sub, data)?
-                out.directives.push(item)
-            },
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
             5 if f.wire() is .Varint => out.fielded = r.bool(data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Extern.merge_f_3(
+    mut out: Extern, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Extern.merge_f_4(
+    mut out: Extern, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Directive {}
+    let item = Directive.merge_reader(move fresh, mut sub, data)?
+    out.directives.push(item)
 }
 
 pub enum Decl_Node {
@@ -1258,129 +1408,173 @@ pub fn Decl.merge_reader(move msg: Decl, mut r: proto.Reader, data: [u8]) -> Dec
     let out: Decl = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.meta {
-                        .Some(base) => {
-                            let merged = Meta.merge_reader(move base, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Meta {}
-                            let merged = Meta.merge_reader(move fresh, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                    }
-                },
-            8 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Directive {}
-                let item = Directive.merge_reader(move fresh, mut sub, data)?
-                out.directives.push(item)
-            },
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                match out.node {
-                    .Some(.Primitive(base)) => {
-                        let merged = Primitive.merge_reader(move base, mut sub, data)?
-                        out.node = .Some(.Primitive(merged))
-                    },
-                    _ => {
-                        let fresh = Primitive {}
-                        let merged = Primitive.merge_reader(move fresh, mut sub, data)?
-                        out.node = .Some(.Primitive(merged))
-                    },
-                }
-            },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                match out.node {
-                    .Some(.Alias(base)) => {
-                        let merged = Alias.merge_reader(move base, mut sub, data)?
-                        out.node = .Some(.Alias(merged))
-                    },
-                    _ => {
-                        let fresh = Alias {}
-                        let merged = Alias.merge_reader(move fresh, mut sub, data)?
-                        out.node = .Some(.Alias(merged))
-                    },
-                }
-            },
-            4 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                match out.node {
-                    .Some(.Newtype(base)) => {
-                        let merged = Newtype.merge_reader(move base, mut sub, data)?
-                        out.node = .Some(.Newtype(merged))
-                    },
-                    _ => {
-                        let fresh = Newtype {}
-                        let merged = Newtype.merge_reader(move fresh, mut sub, data)?
-                        out.node = .Some(.Newtype(merged))
-                    },
-                }
-            },
-            5 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                match out.node {
-                    .Some(.Structure(base)) => {
-                        let merged = Struct.merge_reader(move base, mut sub, data)?
-                        out.node = .Some(.Structure(merged))
-                    },
-                    _ => {
-                        let fresh = Struct {}
-                        let merged = Struct.merge_reader(move fresh, mut sub, data)?
-                        out.node = .Some(.Structure(merged))
-                    },
-                }
-            },
-            6 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                match out.node {
-                    .Some(.Enumeration(base)) => {
-                        let merged = Enum.merge_reader(move base, mut sub, data)?
-                        out.node = .Some(.Enumeration(merged))
-                    },
-                    _ => {
-                        let fresh = Enum {}
-                        let merged = Enum.merge_reader(move fresh, mut sub, data)?
-                        out.node = .Some(.Enumeration(merged))
-                    },
-                }
-            },
-            7 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                match out.node {
-                    .Some(.Class(base)) => {
-                        let merged = Class.merge_reader(move base, mut sub, data)?
-                        out.node = .Some(.Class(merged))
-                    },
-                    _ => {
-                        let fresh = Class {}
-                        let merged = Class.merge_reader(move fresh, mut sub, data)?
-                        out.node = .Some(.Class(merged))
-                    },
-                }
-            },
-            9 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                match out.node {
-                    .Some(.Unit(base)) => {
-                        let merged = UnitDef.merge_reader(move base, mut sub, data)?
-                        out.node = .Some(.Unit(merged))
-                    },
-                    _ => {
-                        let fresh = UnitDef {}
-                        let merged = UnitDef.merge_reader(move fresh, mut sub, data)?
-                        out.node = .Some(.Unit(merged))
-                    },
-                }
-            },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            8 if f.wire() is .LengthDelimited => out.merge_f_8(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
+            6 if f.wire() is .LengthDelimited => out.merge_f_6(mut r, data, f)?,
+            7 if f.wire() is .LengthDelimited => out.merge_f_7(mut r, data, f)?,
+            9 if f.wire() is .LengthDelimited => out.merge_f_9(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Decl.merge_f_1(
+    mut out: Decl, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.meta.take() {
+        .Some(base) => {
+            let merged = Meta.merge_reader(move base, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+        .None => {
+            let fresh = Meta {}
+            let merged = Meta.merge_reader(move fresh, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Decl.merge_f_8(
+    mut out: Decl, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Directive {}
+    let item = Directive.merge_reader(move fresh, mut sub, data)?
+    out.directives.push(item)
+}
+
+@inline(never)
+priv fn Decl.merge_f_2(
+    mut out: Decl, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.node.take() {
+        .Some(.Primitive(base)) => {
+            let merged = Primitive.merge_reader(move base, mut sub, data)?
+            out.node = .Some(.Primitive(merged))
+        },
+        _ => {
+            let fresh = Primitive {}
+            let merged = Primitive.merge_reader(move fresh, mut sub, data)?
+            out.node = .Some(.Primitive(merged))
+        },
+    }
+}
+
+@inline(never)
+priv fn Decl.merge_f_3(
+    mut out: Decl, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.node.take() {
+        .Some(.Alias(base)) => {
+            let merged = Alias.merge_reader(move base, mut sub, data)?
+            out.node = .Some(.Alias(merged))
+        },
+        _ => {
+            let fresh = Alias {}
+            let merged = Alias.merge_reader(move fresh, mut sub, data)?
+            out.node = .Some(.Alias(merged))
+        },
+    }
+}
+
+@inline(never)
+priv fn Decl.merge_f_4(
+    mut out: Decl, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.node.take() {
+        .Some(.Newtype(base)) => {
+            let merged = Newtype.merge_reader(move base, mut sub, data)?
+            out.node = .Some(.Newtype(merged))
+        },
+        _ => {
+            let fresh = Newtype {}
+            let merged = Newtype.merge_reader(move fresh, mut sub, data)?
+            out.node = .Some(.Newtype(merged))
+        },
+    }
+}
+
+@inline(never)
+priv fn Decl.merge_f_5(
+    mut out: Decl, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.node.take() {
+        .Some(.Structure(base)) => {
+            let merged = Struct.merge_reader(move base, mut sub, data)?
+            out.node = .Some(.Structure(merged))
+        },
+        _ => {
+            let fresh = Struct {}
+            let merged = Struct.merge_reader(move fresh, mut sub, data)?
+            out.node = .Some(.Structure(merged))
+        },
+    }
+}
+
+@inline(never)
+priv fn Decl.merge_f_6(
+    mut out: Decl, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.node.take() {
+        .Some(.Enumeration(base)) => {
+            let merged = Enum.merge_reader(move base, mut sub, data)?
+            out.node = .Some(.Enumeration(merged))
+        },
+        _ => {
+            let fresh = Enum {}
+            let merged = Enum.merge_reader(move fresh, mut sub, data)?
+            out.node = .Some(.Enumeration(merged))
+        },
+    }
+}
+
+@inline(never)
+priv fn Decl.merge_f_7(
+    mut out: Decl, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.node.take() {
+        .Some(.Class(base)) => {
+            let merged = Class.merge_reader(move base, mut sub, data)?
+            out.node = .Some(.Class(merged))
+        },
+        _ => {
+            let fresh = Class {}
+            let merged = Class.merge_reader(move fresh, mut sub, data)?
+            out.node = .Some(.Class(merged))
+        },
+    }
+}
+
+@inline(never)
+priv fn Decl.merge_f_9(
+    mut out: Decl, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.node.take() {
+        .Some(.Unit(base)) => {
+            let merged = UnitDef.merge_reader(move base, mut sub, data)?
+            out.node = .Some(.Unit(merged))
+        },
+        _ => {
+            let fresh = UnitDef {}
+            let merged = UnitDef.merge_reader(move fresh, mut sub, data)?
+            out.node = .Some(.Unit(merged))
+        },
+    }
 }
 
 @derive(std.Default)
@@ -1431,46 +1625,76 @@ pub fn Class.merge_reader(move msg: Class, mut r: proto.Reader, data: [u8]) -> C
     let out: Class = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Param {}
-                let item = Param.merge_reader(move fresh, mut sub, data)?
-                out.params.push(item)
-            },
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = FunDep {}
-                let item = FunDep.merge_reader(move fresh, mut sub, data)?
-                out.fun_deps.push(item)
-            },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ClassRef {}
-                let item = ClassRef.merge_reader(move fresh, mut sub, data)?
-                out.requires_classes.push(item)
-            },
-            4 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ClassRef {}
-                let item = ClassRef.merge_reader(move fresh, mut sub, data)?
-                out.constraints.push(item)
-            },
-            5 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Field {}
-                let item = Field.merge_reader(move fresh, mut sub, data)?
-                out.fields.push(item)
-            },
-            7 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = AssocType {}
-                let item = AssocType.merge_reader(move fresh, mut sub, data)?
-                out.assoc_types.push(item)
-            },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
+            7 if f.wire() is .LengthDelimited => out.merge_f_7(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Class.merge_f_1(
+    mut out: Class, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Param {}
+    let item = Param.merge_reader(move fresh, mut sub, data)?
+    out.params.push(item)
+}
+
+@inline(never)
+priv fn Class.merge_f_2(
+    mut out: Class, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = FunDep {}
+    let item = FunDep.merge_reader(move fresh, mut sub, data)?
+    out.fun_deps.push(item)
+}
+
+@inline(never)
+priv fn Class.merge_f_3(
+    mut out: Class, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ClassRef {}
+    let item = ClassRef.merge_reader(move fresh, mut sub, data)?
+    out.requires_classes.push(item)
+}
+
+@inline(never)
+priv fn Class.merge_f_4(
+    mut out: Class, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ClassRef {}
+    let item = ClassRef.merge_reader(move fresh, mut sub, data)?
+    out.constraints.push(item)
+}
+
+@inline(never)
+priv fn Class.merge_f_5(
+    mut out: Class, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Field {}
+    let item = Field.merge_reader(move fresh, mut sub, data)?
+    out.fields.push(item)
+}
+
+@inline(never)
+priv fn Class.merge_f_7(
+    mut out: Class, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = AssocType {}
+    let item = AssocType.merge_reader(move fresh, mut sub, data)?
+    out.assoc_types.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -1571,40 +1795,48 @@ pub fn AssocType.merge_reader(move msg: AssocType, mut r: proto.Reader, data: [u
     let out: AssocType = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.meta {
-                        .Some(base) => {
-                            let merged = Meta.merge_reader(move base, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Meta {}
-                            let merged = Meta.merge_reader(move fresh, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                    }
-                },
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.kind {
-                        .Some(base) => {
-                            let merged = Kind.merge_reader(move base, mut sub, data)?
-                            out.kind = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Kind {}
-                            let merged = Kind.merge_reader(move fresh, mut sub, data)?
-                            out.kind = .Some(merged)
-                        },
-                    }
-                },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn AssocType.merge_f_1(
+    mut out: AssocType, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.meta.take() {
+        .Some(base) => {
+            let merged = Meta.merge_reader(move base, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+        .None => {
+            let fresh = Meta {}
+            let merged = Meta.merge_reader(move fresh, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn AssocType.merge_f_2(
+    mut out: AssocType, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.kind.take() {
+        .Some(base) => {
+            let merged = Kind.merge_reader(move base, mut sub, data)?
+            out.kind = .Some(merged)
+        },
+        .None => {
+            let fresh = Kind {}
+            let merged = Kind.merge_reader(move fresh, mut sub, data)?
+            out.kind = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Default)
@@ -1819,47 +2051,60 @@ pub fn Unit.merge_reader(move msg: Unit, mut r: proto.Reader, data: [u8]) -> Uni
     let out: Unit = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Dimension {}
-                let item = Dimension.merge_reader(move fresh, mut sub, data)?
-                out.dims.push(item)
-            },
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.decl {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.decl = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.decl = .Some(merged)
-                        },
-                    }
-                },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
             3 if f.wire() is .LengthDelimited => out.wrote = r.string(data, f)?,
-            4 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Unit.merge_f_1(
+    mut out: Unit, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Dimension {}
+    let item = Dimension.merge_reader(move fresh, mut sub, data)?
+    out.dims.push(item)
+}
+
+@inline(never)
+priv fn Unit.merge_f_2(
+    mut out: Unit, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.decl.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.decl = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.decl = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Unit.merge_f_4(
+    mut out: Unit, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Default)
@@ -1898,31 +2143,40 @@ pub fn Alias.merge_reader(move msg: Alias, mut r: proto.Reader, data: [u8]) -> A
     let out: Alias = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Param {}
-                let item = Param.merge_reader(move fresh, mut sub, data)?
-                out.params.push(item)
-            },
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.target {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.target = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.target = .Some(merged)
-                        },
-                    }
-                },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Alias.merge_f_1(
+    mut out: Alias, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Param {}
+    let item = Param.merge_reader(move fresh, mut sub, data)?
+    out.params.push(item)
+}
+
+@inline(never)
+priv fn Alias.merge_f_2(
+    mut out: Alias, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.target.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.target = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.target = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Default)
@@ -1967,43 +2221,62 @@ pub fn Newtype.merge_reader(move msg: Newtype, mut r: proto.Reader, data: [u8]) 
     let out: Newtype = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Param {}
-                let item = Param.merge_reader(move fresh, mut sub, data)?
-                out.params.push(item)
-            },
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.base {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.base = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.base = .Some(merged)
-                        },
-                    }
-                },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ClassRef {}
-                let item = ClassRef.merge_reader(move fresh, mut sub, data)?
-                out.constraints.push(item)
-            },
-            4 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Constraint {}
-                let item = Constraint.merge_reader(move fresh, mut sub, data)?
-                out.value_constraints.push(item)
-            },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Newtype.merge_f_1(
+    mut out: Newtype, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Param {}
+    let item = Param.merge_reader(move fresh, mut sub, data)?
+    out.params.push(item)
+}
+
+@inline(never)
+priv fn Newtype.merge_f_2(
+    mut out: Newtype, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.base.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.base = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.base = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Newtype.merge_f_3(
+    mut out: Newtype, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ClassRef {}
+    let item = ClassRef.merge_reader(move fresh, mut sub, data)?
+    out.constraints.push(item)
+}
+
+@inline(never)
+priv fn Newtype.merge_f_4(
+    mut out: Newtype, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Constraint {}
+    let item = Constraint.merge_reader(move fresh, mut sub, data)?
+    out.value_constraints.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -2056,61 +2329,78 @@ pub fn Literal.merge_reader(move msg: Literal, mut r: proto.Reader, data: [u8]) 
         match f.number() {
             1 if f.wire() is .Varint => out.kind = LiteralKind.from_i32(r.enum_i32(data, f)?),
             2 if f.wire() is .LengthDelimited => out.text = r.string(data, f)?,
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Literal {}
-                let item = Literal.merge_reader(move fresh, mut sub, data)?
-                out.items.push(item)
-            },
-            4 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.range {
-                        .Some(base) => {
-                            let merged = Range.merge_reader(move base, mut sub, data)?
-                            out.range = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Range {}
-                            let merged = Range.merge_reader(move fresh, mut sub, data)?
-                            out.range = .Some(merged)
-                        },
-                    }
-                },
-            5 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
-            6 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.variant {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.variant = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.variant = .Some(merged)
-                        },
-                    }
-                },
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
+            6 if f.wire() is .LengthDelimited => out.merge_f_6(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Literal.merge_f_3(
+    mut out: Literal, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Literal {}
+    let item = Literal.merge_reader(move fresh, mut sub, data)?
+    out.items.push(item)
+}
+
+@inline(never)
+priv fn Literal.merge_f_4(
+    mut out: Literal, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.range.take() {
+        .Some(base) => {
+            let merged = Range.merge_reader(move base, mut sub, data)?
+            out.range = .Some(merged)
+        },
+        .None => {
+            let fresh = Range {}
+            let merged = Range.merge_reader(move fresh, mut sub, data)?
+            out.range = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Literal.merge_f_5(
+    mut out: Literal, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Literal.merge_f_6(
+    mut out: Literal, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.variant.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.variant = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.variant = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -2200,46 +2490,59 @@ pub fn Constraint.merge_reader(move msg: Constraint, mut r: proto.Reader, data: 
     while r.next(data)? is .Some(f) {
         match f.number() {
             1 if f.wire() is .LengthDelimited => out.name = r.string(data, f)?,
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Literal {}
-                let item = Literal.merge_reader(move fresh, mut sub, data)?
-                out.args.push(item)
-            },
-            3 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
-            4 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.r#from {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.r#from = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.r#from = .Some(merged)
-                        },
-                    }
-                },
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Constraint.merge_f_2(
+    mut out: Constraint, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Literal {}
+    let item = Literal.merge_reader(move fresh, mut sub, data)?
+    out.args.push(item)
+}
+
+@inline(never)
+priv fn Constraint.merge_f_3(
+    mut out: Constraint, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Constraint.merge_f_4(
+    mut out: Constraint, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.r#from.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.r#from = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.r#from = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Default)
@@ -2288,34 +2591,54 @@ pub fn Struct.merge_reader(move msg: Struct, mut r: proto.Reader, data: [u8]) ->
     while r.next(data)? is .Some(f) {
         match f.number() {
             1 if f.wire() is .Varint => out.kind = StructKind.from_i32(r.enum_i32(data, f)?),
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Param {}
-                let item = Param.merge_reader(move fresh, mut sub, data)?
-                out.params.push(item)
-            },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Field {}
-                let item = Field.merge_reader(move fresh, mut sub, data)?
-                out.fields.push(item)
-            },
-            4 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ClassRef {}
-                let item = ClassRef.merge_reader(move fresh, mut sub, data)?
-                out.conforms.push(item)
-            },
-            5 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ClassRef {}
-                let item = ClassRef.merge_reader(move fresh, mut sub, data)?
-                out.constraints.push(item)
-            },
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Struct.merge_f_2(
+    mut out: Struct, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Param {}
+    let item = Param.merge_reader(move fresh, mut sub, data)?
+    out.params.push(item)
+}
+
+@inline(never)
+priv fn Struct.merge_f_3(
+    mut out: Struct, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Field {}
+    let item = Field.merge_reader(move fresh, mut sub, data)?
+    out.fields.push(item)
+}
+
+@inline(never)
+priv fn Struct.merge_f_4(
+    mut out: Struct, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ClassRef {}
+    let item = ClassRef.merge_reader(move fresh, mut sub, data)?
+    out.conforms.push(item)
+}
+
+@inline(never)
+priv fn Struct.merge_f_5(
+    mut out: Struct, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ClassRef {}
+    let item = ClassRef.merge_reader(move fresh, mut sub, data)?
+    out.constraints.push(item)
 }
 
 @derive(std.Default)
@@ -2363,35 +2686,55 @@ pub fn Enum.merge_reader(move msg: Enum, mut r: proto.Reader, data: [u8]) -> Enu
     let out: Enum = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Param {}
-                let item = Param.merge_reader(move fresh, mut sub, data)?
-                out.params.push(item)
-            },
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Variant {}
-                let item = Variant.merge_reader(move fresh, mut sub, data)?
-                out.variants.push(item)
-            },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ClassRef {}
-                let item = ClassRef.merge_reader(move fresh, mut sub, data)?
-                out.conforms.push(item)
-            },
-            4 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ClassRef {}
-                let item = ClassRef.merge_reader(move fresh, mut sub, data)?
-                out.constraints.push(item)
-            },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
             5 if f.wire() is .Varint => out.union = r.bool(data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Enum.merge_f_1(
+    mut out: Enum, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Param {}
+    let item = Param.merge_reader(move fresh, mut sub, data)?
+    out.params.push(item)
+}
+
+@inline(never)
+priv fn Enum.merge_f_2(
+    mut out: Enum, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Variant {}
+    let item = Variant.merge_reader(move fresh, mut sub, data)?
+    out.variants.push(item)
+}
+
+@inline(never)
+priv fn Enum.merge_f_3(
+    mut out: Enum, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ClassRef {}
+    let item = ClassRef.merge_reader(move fresh, mut sub, data)?
+    out.conforms.push(item)
+}
+
+@inline(never)
+priv fn Enum.merge_f_4(
+    mut out: Enum, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ClassRef {}
+    let item = ClassRef.merge_reader(move fresh, mut sub, data)?
+    out.constraints.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -2433,37 +2776,51 @@ pub fn Variant.merge_reader(move msg: Variant, mut r: proto.Reader, data: [u8]) 
     let out: Variant = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.meta {
-                        .Some(base) => {
-                            let merged = Meta.merge_reader(move base, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Meta {}
-                            let merged = Meta.merge_reader(move fresh, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                    }
-                },
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Field {}
-                let item = Field.merge_reader(move fresh, mut sub, data)?
-                out.fields.push(item)
-            },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Directive {}
-                let item = Directive.merge_reader(move fresh, mut sub, data)?
-                out.directives.push(item)
-            },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Variant.merge_f_1(
+    mut out: Variant, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.meta.take() {
+        .Some(base) => {
+            let merged = Meta.merge_reader(move base, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+        .None => {
+            let fresh = Meta {}
+            let merged = Meta.merge_reader(move fresh, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Variant.merge_f_2(
+    mut out: Variant, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Field {}
+    let item = Field.merge_reader(move fresh, mut sub, data)?
+    out.fields.push(item)
+}
+
+@inline(never)
+priv fn Variant.merge_f_3(
+    mut out: Variant, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Directive {}
+    let item = Directive.merge_reader(move fresh, mut sub, data)?
+    out.directives.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -2517,83 +2874,109 @@ pub fn Field.merge_reader(move msg: Field, mut r: proto.Reader, data: [u8]) -> F
     let out: Field = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.meta {
-                        .Some(base) => {
-                            let merged = Meta.merge_reader(move base, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Meta {}
-                            let merged = Meta.merge_reader(move fresh, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                    }
-                },
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.r#type {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.r#type = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.r#type = .Some(merged)
-                        },
-                    }
-                },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
             4 if f.wire() is .Varint => out.owned = r.bool(data, f)?,
-            6 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Constraint {}
-                let item = Constraint.merge_reader(move fresh, mut sub, data)?
-                out.constraints.push(item)
-            },
-            7 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.default_value {
-                        .Some(base) => {
-                            let merged = Literal.merge_reader(move base, mut sub, data)?
-                            out.default_value = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Literal {}
-                            let merged = Literal.merge_reader(move fresh, mut sub, data)?
-                            out.default_value = .Some(merged)
-                        },
-                    }
-                },
-            8 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Directive {}
-                let item = Directive.merge_reader(move fresh, mut sub, data)?
-                out.directives.push(item)
-            },
-            5 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.included_from {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.included_from = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.included_from = .Some(merged)
-                        },
-                    }
-                },
+            6 if f.wire() is .LengthDelimited => out.merge_f_6(mut r, data, f)?,
+            7 if f.wire() is .LengthDelimited => out.merge_f_7(mut r, data, f)?,
+            8 if f.wire() is .LengthDelimited => out.merge_f_8(mut r, data, f)?,
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Field.merge_f_1(
+    mut out: Field, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.meta.take() {
+        .Some(base) => {
+            let merged = Meta.merge_reader(move base, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+        .None => {
+            let fresh = Meta {}
+            let merged = Meta.merge_reader(move fresh, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Field.merge_f_2(
+    mut out: Field, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.r#type.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.r#type = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.r#type = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Field.merge_f_6(
+    mut out: Field, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Constraint {}
+    let item = Constraint.merge_reader(move fresh, mut sub, data)?
+    out.constraints.push(item)
+}
+
+@inline(never)
+priv fn Field.merge_f_7(
+    mut out: Field, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.default_value.take() {
+        .Some(base) => {
+            let merged = Literal.merge_reader(move base, mut sub, data)?
+            out.default_value = .Some(merged)
+        },
+        .None => {
+            let fresh = Literal {}
+            let merged = Literal.merge_reader(move fresh, mut sub, data)?
+            out.default_value = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Field.merge_f_8(
+    mut out: Field, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Directive {}
+    let item = Directive.merge_reader(move fresh, mut sub, data)?
+    out.directives.push(item)
+}
+
+@inline(never)
+priv fn Field.merge_f_5(
+    mut out: Field, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.included_from.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.included_from = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.included_from = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Default)
@@ -2636,40 +3019,48 @@ pub fn Param.merge_reader(move msg: Param, mut r: proto.Reader, data: [u8]) -> P
     while r.next(data)? is .Some(f) {
         match f.number() {
             1 if f.wire() is .LengthDelimited => out.name = r.string(data, f)?,
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.kind {
-                        .Some(base) => {
-                            let merged = Kind.merge_reader(move base, mut sub, data)?
-                            out.kind = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Kind {}
-                            let merged = Kind.merge_reader(move fresh, mut sub, data)?
-                            out.kind = .Some(merged)
-                        },
-                    }
-                },
-            3 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Param.merge_f_2(
+    mut out: Param, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.kind.take() {
+        .Some(base) => {
+            let merged = Kind.merge_reader(move base, mut sub, data)?
+            out.kind = .Some(merged)
+        },
+        .None => {
+            let fresh = Kind {}
+            let merged = Kind.merge_reader(move fresh, mut sub, data)?
+            out.kind = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Param.merge_f_3(
+    mut out: Param, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Default)
@@ -2712,44 +3103,52 @@ pub fn Kind.merge_reader(move msg: Kind, mut r: proto.Reader, data: [u8]) -> Kin
     while r.next(data)? is .Some(f) {
         match f.number() {
             1 if f.wire() is .Varint => out.atom = KindAtom.from_i32(r.enum_i32(data, f)?),
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match move out.paren {
-                        .Some(base) => {
-                            let inner = base.take()
-                            let merged = Kind.merge_reader(move inner, mut sub, data)?
-                            base.set(move merged)
-                            out.paren = .Some(move base)
-                        },
-                        .None => {
-                            let fresh = Kind {}
-                            let merged = Kind.merge_reader(move fresh, mut sub, data)?
-                            out.paren = .Some(std.Box.new(move merged))
-                        },
-                    }
-                },
-            3 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match move out.arrow {
-                        .Some(base) => {
-                            let inner = base.take()
-                            let merged = Kind.merge_reader(move inner, mut sub, data)?
-                            base.set(move merged)
-                            out.arrow = .Some(move base)
-                        },
-                        .None => {
-                            let fresh = Kind {}
-                            let merged = Kind.merge_reader(move fresh, mut sub, data)?
-                            out.arrow = .Some(std.Box.new(move merged))
-                        },
-                    }
-                },
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Kind.merge_f_2(
+    mut out: Kind, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.paren.take() {
+        .Some(base) => {
+            let inner = base.take()
+            let merged = Kind.merge_reader(move inner, mut sub, data)?
+            base.set(move merged)
+            out.paren = .Some(move base)
+        },
+        .None => {
+            let fresh = Kind {}
+            let merged = Kind.merge_reader(move fresh, mut sub, data)?
+            out.paren = .Some(std.Box.new(move merged))
+        },
+    }
+}
+
+@inline(never)
+priv fn Kind.merge_f_3(
+    mut out: Kind, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.arrow.take() {
+        .Some(base) => {
+            let inner = base.take()
+            let merged = Kind.merge_reader(move inner, mut sub, data)?
+            base.set(move merged)
+            out.arrow = .Some(move base)
+        },
+        .None => {
+            let fresh = Kind {}
+            let merged = Kind.merge_reader(move fresh, mut sub, data)?
+            out.arrow = .Some(std.Box.new(move merged))
+        },
+    }
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -2806,107 +3205,136 @@ pub fn Type.merge_reader(move msg: Type, mut r: proto.Reader, data: [u8]) -> Typ
     let out: Type = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.ctor {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.ctor = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.ctor = .Some(merged)
-                        },
-                    }
-                },
-            2 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = ID {}
-                let item = ID.merge_reader(move fresh, mut sub, data)?
-                out.args.push(item)
-            },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
             3 if f.wire() is .Varint => out.wrote = SyntacticForm.from_i32(r.enum_i32(data, f)?),
-            4 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.position {
-                        .Some(base) => {
-                            let merged = Position.merge_reader(move base, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Position {}
-                            let merged = Position.merge_reader(move fresh, mut sub, data)?
-                            out.position = .Some(merged)
-                        },
-                    }
-                },
-            5 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.param {
-                        .Some(base) => {
-                            let merged = ParamRef.merge_reader(move base, mut sub, data)?
-                            out.param = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ParamRef {}
-                            let merged = ParamRef.merge_reader(move fresh, mut sub, data)?
-                            out.param = .Some(merged)
-                        },
-                    }
-                },
-            6 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.r#extern {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.r#extern = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.r#extern = .Some(merged)
-                        },
-                    }
-                },
-            7 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.unit {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.unit = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.unit = .Some(merged)
-                        },
-                    }
-                },
-            8 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.func {
-                        .Some(base) => {
-                            let merged = Func.merge_reader(move base, mut sub, data)?
-                            out.func = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Func {}
-                            let merged = Func.merge_reader(move fresh, mut sub, data)?
-                            out.func = .Some(merged)
-                        },
-                    }
-                },
+            4 if f.wire() is .LengthDelimited => out.merge_f_4(mut r, data, f)?,
+            5 if f.wire() is .LengthDelimited => out.merge_f_5(mut r, data, f)?,
+            6 if f.wire() is .LengthDelimited => out.merge_f_6(mut r, data, f)?,
+            7 if f.wire() is .LengthDelimited => out.merge_f_7(mut r, data, f)?,
+            8 if f.wire() is .LengthDelimited => out.merge_f_8(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Type.merge_f_1(
+    mut out: Type, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.ctor.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.ctor = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.ctor = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Type.merge_f_2(
+    mut out: Type, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = ID {}
+    let item = ID.merge_reader(move fresh, mut sub, data)?
+    out.args.push(item)
+}
+
+@inline(never)
+priv fn Type.merge_f_4(
+    mut out: Type, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.position.take() {
+        .Some(base) => {
+            let merged = Position.merge_reader(move base, mut sub, data)?
+            out.position = .Some(merged)
+        },
+        .None => {
+            let fresh = Position {}
+            let merged = Position.merge_reader(move fresh, mut sub, data)?
+            out.position = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Type.merge_f_5(
+    mut out: Type, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.param.take() {
+        .Some(base) => {
+            let merged = ParamRef.merge_reader(move base, mut sub, data)?
+            out.param = .Some(merged)
+        },
+        .None => {
+            let fresh = ParamRef {}
+            let merged = ParamRef.merge_reader(move fresh, mut sub, data)?
+            out.param = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Type.merge_f_6(
+    mut out: Type, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.r#extern.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.r#extern = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.r#extern = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Type.merge_f_7(
+    mut out: Type, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.unit.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.unit = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.unit = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn Type.merge_f_8(
+    mut out: Type, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.func.take() {
+        .Some(base) => {
+            let merged = Func.merge_reader(move base, mut sub, data)?
+            out.func = .Some(merged)
+        },
+        .None => {
+            let fresh = Func {}
+            let merged = Func.merge_reader(move fresh, mut sub, data)?
+            out.func = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -2945,31 +3373,40 @@ pub fn Func.merge_reader(move msg: Func, mut r: proto.Reader, data: [u8]) -> Fun
     let out: Func = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = FuncParam {}
-                let item = FuncParam.merge_reader(move fresh, mut sub, data)?
-                out.params.push(item)
-            },
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.result {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.result = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.result = .Some(merged)
-                        },
-                    }
-                },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn Func.merge_f_1(
+    mut out: Func, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = FuncParam {}
+    let item = FuncParam.merge_reader(move fresh, mut sub, data)?
+    out.params.push(item)
+}
+
+@inline(never)
+priv fn Func.merge_f_2(
+    mut out: Func, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.result.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.result = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.result = .Some(merged)
+        },
+    }
 }
 
 @derive(std.Eq, std.Show, std.Default)
@@ -3011,46 +3448,59 @@ pub fn FuncParam.merge_reader(move msg: FuncParam, mut r: proto.Reader, data: [u
     let out: FuncParam = msg
     while r.next(data)? is .Some(f) {
         match f.number() {
-            1 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.meta {
-                        .Some(base) => {
-                            let merged = Meta.merge_reader(move base, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = Meta {}
-                            let merged = Meta.merge_reader(move fresh, mut sub, data)?
-                            out.meta = .Some(merged)
-                        },
-                    }
-                },
-            2 if f.wire() is .LengthDelimited =>
-                {
-                    let sub = r.child(data, f)?
-                    match out.r#type {
-                        .Some(base) => {
-                            let merged = ID.merge_reader(move base, mut sub, data)?
-                            out.r#type = .Some(merged)
-                        },
-                        .None => {
-                            let fresh = ID {}
-                            let merged = ID.merge_reader(move fresh, mut sub, data)?
-                            out.r#type = .Some(merged)
-                        },
-                    }
-                },
-            3 if f.wire() is .LengthDelimited => {
-                let sub = r.child(data, f)?
-                let fresh = Directive {}
-                let item = Directive.merge_reader(move fresh, mut sub, data)?
-                out.directives.push(item)
-            },
+            1 if f.wire() is .LengthDelimited => out.merge_f_1(mut r, data, f)?,
+            2 if f.wire() is .LengthDelimited => out.merge_f_2(mut r, data, f)?,
+            3 if f.wire() is .LengthDelimited => out.merge_f_3(mut r, data, f)?,
             _ => r.keep_unknown(data, f, mut out.unknown)?,
         }
     }
     out
+}
+
+@inline(never)
+priv fn FuncParam.merge_f_1(
+    mut out: FuncParam, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.meta.take() {
+        .Some(base) => {
+            let merged = Meta.merge_reader(move base, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+        .None => {
+            let fresh = Meta {}
+            let merged = Meta.merge_reader(move fresh, mut sub, data)?
+            out.meta = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn FuncParam.merge_f_2(
+    mut out: FuncParam, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    match out.r#type.take() {
+        .Some(base) => {
+            let merged = ID.merge_reader(move base, mut sub, data)?
+            out.r#type = .Some(merged)
+        },
+        .None => {
+            let fresh = ID {}
+            let merged = ID.merge_reader(move fresh, mut sub, data)?
+            out.r#type = .Some(merged)
+        },
+    }
+}
+
+@inline(never)
+priv fn FuncParam.merge_f_3(
+    mut out: FuncParam, mut r: proto.Reader, data: [u8], f: proto.Field,
+) fails { proto.Error } {
+    let sub = r.child(data, f)?
+    let fresh = Directive {}
+    let item = Directive.merge_reader(move fresh, mut sub, data)?
+    out.directives.push(item)
 }
 
 @derive(std.Eq, std.Show, std.Default)

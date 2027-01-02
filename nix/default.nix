@@ -56,7 +56,6 @@ in
           tdl-blood
           tdl-gen-mermaid
           protoc-gen-buffa
-          bproto
           ;
         default = pkgs.tdl;
         # The npm tarballs the release publishes.

@@ -41,8 +41,8 @@
 
     # The Blood compiler, for blood/ and the Blood packages in nix/. The
     # flake has no tags, so the lock pins a commit holding one release;
-    # bumping it moves blood/workspace.blood's toolchain and the hashes in
-    # nix/bproto.nix and nix/blood.nix with it.
+    # bumping it moves blood/workspace.blood's toolchain, blood/package.lock,
+    # and the deps hash in nix/blood.nix with it.
     blood = {
       url = "git+https://gitea.thecluster.io/nix/blood";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -104,7 +104,7 @@
               protobuf # protoc, for buf's C# generator
               protoc-gen-go
               protoc-gen-buffa # for rust/, from nix/protoc-gen-buffa.nix
-              bproto # for blood/, from nix/bproto.nix
+              bproto # for blood/, from the blood input
             ];
           };
 
