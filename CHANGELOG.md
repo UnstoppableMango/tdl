@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.7.7](https://github.com/UnstoppableMango/tdl/compare/v0.7.6...v0.7.7) (2027-01-02)
+
+
+### Features
+
+* **blood:** Blood debug plugin and Session ([#1904](https://github.com/UnstoppableMango/tdl/issues/1904)) ([674beeb](https://github.com/UnstoppableMango/tdl/commit/674beeb3d8edec91c97c93c82285d71fddb1ccbe)), closes [#1893](https://github.com/UnstoppableMango/tdl/issues/1893)
+* **blood:** Blood plugin SDK framing and handshake ([#1903](https://github.com/UnstoppableMango/tdl/issues/1903)) ([f208196](https://github.com/UnstoppableMango/tdl/commit/f208196deafa82d5c581faa76d391585cac42970))
+* **blood:** runtime package with the wire-convention scalars ([#1907](https://github.com/UnstoppableMango/tdl/issues/1907)) ([1f55d70](https://github.com/UnstoppableMango/tdl/commit/1f55d70ef1b8b9dd7f44853769247758f185b0e8))
+* **blood:** set, key map and box wrappers, and unique ([#1908](https://github.com/UnstoppableMango/tdl/issues/1908)) ([d6fb840](https://github.com/UnstoppableMango/tdl/commit/d6fb84099ae073ce5215ce1bf1f7836ee271f445)), closes [#1894](https://github.com/UnstoppableMango/tdl/issues/1894)
+* **go:** function types as Go func types ([#1917](https://github.com/UnstoppableMango/tdl/issues/1917)) ([eef3158](https://github.com/UnstoppableMango/tdl/commit/eef3158f224c26b925e06f799d28c20c46c45899)), closes [#1878](https://github.com/UnstoppableMango/tdl/issues/1878)
+* **ir:** lower function types, and drop function fields a backend does not write ([eb81447](https://github.com/UnstoppableMango/tdl/commit/eb8144728f5858c0d1538b78201531e5f04a868b)), closes [#1876](https://github.com/UnstoppableMango/tdl/issues/1876)
+* **ir:** lower function types, and skip function fields a backend does not write ([#1889](https://github.com/UnstoppableMango/tdl/issues/1889)) ([eb81447](https://github.com/UnstoppableMango/tdl/commit/eb8144728f5858c0d1538b78201531e5f04a868b))
+* **parser:** function types and member sugar ([#1888](https://github.com/UnstoppableMango/tdl/issues/1888)) ([e736c99](https://github.com/UnstoppableMango/tdl/commit/e736c99ff04d42e42479a353ec4423b161e5eb58))
+* **prelude:** add Stream&lt;T&gt; ([#1912](https://github.com/UnstoppableMango/tdl/issues/1912)) ([bf6ed6e](https://github.com/UnstoppableMango/tdl/commit/bf6ed6ebc7306b676a80a0eb492caeb5cfaab951))
+* **protobuf:** services from function fields ([#1910](https://github.com/UnstoppableMango/tdl/issues/1910)) ([39ae158](https://github.com/UnstoppableMango/tdl/commit/39ae15888b076023be956c82cfea478d1b07f310)), closes [#1882](https://github.com/UnstoppableMango/tdl/issues/1882)
+* **sema:** classes require methods ([#1906](https://github.com/UnstoppableMango/tdl/issues/1906)) ([67cefc5](https://github.com/UnstoppableMango/tdl/commit/67cefc5bc6bf881fc631f0f49528de4f12c7d6e8)), closes [#1877](https://github.com/UnstoppableMango/tdl/issues/1877)
+* **typescript:** write function types as TypeScript function types ([#1916](https://github.com/UnstoppableMango/tdl/issues/1916)) ([bc26f0c](https://github.com/UnstoppableMango/tdl/commit/bc26f0c75941f7a93208b3335e03b2102e30828c))
+
+
+### Documentation
+
+* **adr:** record target block precedence and convention blocks ([#1887](https://github.com/UnstoppableMango/tdl/issues/1887)) ([bb6650c](https://github.com/UnstoppableMango/tdl/commit/bb6650c6db39f33448ec0f0dd789606bf3e64ad2))
+* **blood:** add the planned Blood backend page ([#1901](https://github.com/UnstoppableMango/tdl/issues/1901)) ([906409d](https://github.com/UnstoppableMango/tdl/commit/906409de6d2f703d2f69e1a4335b88cf9824ba41))
+
+
+### Build System
+
+* **blood:** Blood tooling and the generated protocol types ([#1902](https://github.com/UnstoppableMango/tdl/issues/1902)) ([2439203](https://github.com/UnstoppableMango/tdl/commit/24392037efc85ef9427fb25777e5113075585cb1))
+
 ## [0.7.6](https://github.com/UnstoppableMango/tdl/compare/v0.7.5...v0.7.6) (2026-12-27)
 
 
