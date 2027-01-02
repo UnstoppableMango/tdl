@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.7.8](https://github.com/UnstoppableMango/tdl/compare/v0.7.7...v0.7.8) (2027-01-02)
+
+
+### Features
+
+* **csharp:** function types as Func and Action ([#1914](https://github.com/UnstoppableMango/tdl/issues/1914)) ([8f9ef73](https://github.com/UnstoppableMango/tdl/commit/8f9ef7350ae6c0e510fa25234b2fda4faef3bd47))
+* **haskell:** function types, curried ([#1911](https://github.com/UnstoppableMango/tdl/issues/1911)) ([3aae546](https://github.com/UnstoppableMango/tdl/commit/3aae546cabac662ecdcf7f5b3ae4e303ef5621ec))
+
+
+### Documentation
+
+* **haskell:** clarify deriving for function-holding types ([#1920](https://github.com/UnstoppableMango/tdl/issues/1920)) ([9c18743](https://github.com/UnstoppableMango/tdl/commit/9c1874362b9ba92cfca1de5d34676b9d9ed4edcd))
+* **haskell:** Ord for function-holding keys, and which declarations derive less ([9c18743](https://github.com/UnstoppableMango/tdl/commit/9c1874362b9ba92cfca1de5d34676b9d9ed4edcd))
+
+
+### Build System
+
+* **blood:** take bproto from the blood flake, on Blood 0.0.30 ([#1921](https://github.com/UnstoppableMango/tdl/issues/1921)) ([fff52b4](https://github.com/UnstoppableMango/tdl/commit/fff52b41ddf5340a8555c393cc1947b0efb3f042))
+
 ## [0.7.7](https://github.com/UnstoppableMango/tdl/compare/v0.7.6...v0.7.7) (2027-01-02)
 
 
