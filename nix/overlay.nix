@@ -48,8 +48,6 @@ lib.composeManyExtensions [
 
     protoc-gen-buffa = final.callPackage ./protoc-gen-buffa.nix { };
 
-    bproto = final.callPackage ./bproto.nix { };
-
     tree-sitter-tdl-wasm = final.callPackage ./tree-sitter-tdl-wasm.nix { };
 
     pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [

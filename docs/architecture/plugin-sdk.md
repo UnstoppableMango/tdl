@@ -236,7 +236,7 @@ Like the other SDKs it computes no fact the analysis carries, and `Session.new` 
 `plugin/generated/` is `bproto` output, written by `blood/generate.sh`, which `make generate` runs.
 `bproto` reads proto3 alone, so the script first rewrites `proto/` as proto3, which the wire cannot tell apart from Editions 2024 with implicit presence: fields with explicit presence become `optional`, and the `pb` options go.
 The Blood compiler comes from the `blood` flake input (`git+https://gitea.thecluster.io/nix/blood`), pinned in `flake.lock` to one release, and `workspace.blood` names that release as its `toolchain`.
-Blood's release leaves `bproto` out, so `nix/bproto.nix` builds it from the same tag, and the devShell carries both.
+The same input packages `bproto`, which Blood's release leaves out, and the devShell carries both.
 `package.lock` pins Blood's `proto` package, which the generated types need; `nix/blood.nix` fetches it into a package cache in a fixed-output derivation, so update its hash with the lock.
 The SDK's tests check the framing, the handshake, and the session; the runtime package's hold each codec to the wire convention's spellings; the debug port's replay `testdata/plugin/*.binpb` byte for byte, in process and over a connection.
 `checks.blood-sdk` builds the workspace and runs `blood test` with no network, `checks.gen-blood-debug` runs the debug port through `tdl gen` beside the Go backend, and `checks.generate` diffs `plugin/generated/` as it does the other SDKs' types.
