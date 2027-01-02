@@ -1,0 +1,153 @@
+namespace tdl
+
+/// A `duration`: a `std.time.Duration` that is never negative, written as
+/// an ISO 8601 duration with no year or month part, such as `PT1M30S`.
+@derive(Copy, Eq, Hash, Show)
+pub struct Duration {
+    priv value: std.time.Duration
+}
+
+/// A duration, refusing a negative one, which ISO 8601 cannot write.
+pub fn Duration.from_std(d: std.time.Duration) -> Duration fails { std.Malformed } {
+    if d.ns < 0 { fail std.Malformed { at: 0 } }
+    Duration { value: d }
+}
+
+pub fn Duration.to_std(d: Duration) -> std.time.Duration { d.value }
+
+priv const NS_PER_SEC: i64 = 1_000_000_000
+
+priv fn push_part(mut s: str, n: i64, unit: str) {
+    if n > 0 {
+        std.text.push_i64(mut s, n)
+        s.push(unit)
+    }
+}
+
+/// `d` as an ISO 8601 duration, counting a day as 24 hours.
+pub fn Duration.text(d: Duration) -> str {
+    let ns = d.value.ns
+    if ns == 0 { return "PT0S" }
+    let s = "P"
+    let days = ns / (86_400 * NS_PER_SEC)
+    push_part(mut s, days, "D")
+    let rest = ns - days * 86_400 * NS_PER_SEC
+    if rest == 0 { return s }
+    s.push("T")
+    push_part(mut s, rest / (3_600 * NS_PER_SEC), "H")
+    push_part(mut s, rest / (60 * NS_PER_SEC) % 60, "M")
+    let sub = rest % (60 * NS_PER_SEC)
+    if sub > 0 {
+        std.text.push_i64(mut s, sub / NS_PER_SEC)
+        let frac = sub % NS_PER_SEC
+        if frac > 0 {
+            let digits = "${frac + NS_PER_SEC}"
+            let end = digits.len()
+            while digits.byte(end - 1) == '0' { end -= 1 }
+            s.push(".")
+            s.push(digits[1..end])
+        }
+        s.push("S")
+    }
+    s
+}
+
+/// Reads an ISO 8601 duration with no sign and no year or month part, and
+/// with weeks only alone.
+pub fn Duration.parse(s: str) -> Duration fails { std.Malformed } {
+    let bad = std.Malformed { at: 0 }
+    if s.len() < 2 || s.byte(0) != 'P' { fail bad }
+    let total: i64 = 0
+    let last: i64 = std.i64.MAX
+    let in_time = false
+    let i: u64 = 1
+    while i < s.len() {
+        if s.byte(i) == 'T' {
+            if in_time || i + 1 == s.len() { fail bad }
+            in_time = true
+            i += 1
+            continue
+        }
+        let start = i
+        while i < s.len() && s.byte(i) >= '0' && s.byte(i) <= '9' { i += 1 }
+        if i == start { fail bad }
+        let whole = std.num.parse_i64(s[start..i]) catch { _ => fail bad }
+        let frac: i64 = 0
+        if i < s.len() && (s.byte(i) == '.' || s.byte(i) == ',') {
+            i += 1
+            let f = i
+            while i < s.len() && s.byte(i) >= '0' && s.byte(i) <= '9' { i += 1 }
+            if i == f { fail bad }
+            let digits = s[f..i]
+            digits.push("000000000")
+            frac = std.num.parse_i64(digits[0..9]) catch { _ => fail bad }
+        }
+        if i == s.len() { fail bad }
+        let unit = s.byte(i)
+        i += 1
+        let scale: i64 = if unit == 'W' && !in_time && start == 1 && i == s.len() {
+            7 * 86_400 * NS_PER_SEC
+        } else if unit == 'D' && !in_time {
+            86_400 * NS_PER_SEC
+        } else if unit == 'H' && in_time {
+            3_600 * NS_PER_SEC
+        } else if unit == 'M' && in_time {
+            60 * NS_PER_SEC
+        } else if unit == 'S' && in_time {
+            NS_PER_SEC
+        } else {
+            fail bad
+        }
+        if scale >= last || (frac != 0 && unit != 'S') { fail bad }
+        last = scale
+        if whole > (std.i64.MAX - total - frac) / scale { fail bad }
+        total += whole * scale + frac
+    }
+    Duration { value: std.time.Duration { ns: total } }
+}
+
+impl std.Json for Duration {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) { std.json.put_str(mut out, mut at, x.text()) }
+    fn from_json(bytes: [u8], mut at: u64) -> Duration fails { std.json.Bad } {
+        parse_text(bytes, mut at, "an ISO 8601 duration") { s => (try Duration.parse(s)).ok() }?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, _depth: u64) -> Duration fails { std.json.Bad } {
+        std.Json.from_json<Duration>(bytes, mut at)?
+    }
+    fn absent() -> Duration fails { std.json.Bad } { fail missing("an ISO 8601 duration") }
+}
+
+/// A `date`, written as `YYYY-MM-DD`.
+@derive(Copy, Eq, Hash, Show)
+pub struct Date {
+    pub value: std.time.Date
+}
+
+impl std.Json for Date {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) { std.json.put_str(mut out, mut at, std.time.format_date(x.value)) }
+    fn from_json(bytes: [u8], mut at: u64) -> Date fails { std.json.Bad } {
+        Date { value: parse_text(bytes, mut at, "a YYYY-MM-DD date") { s => (try std.time.parse_date(s)).ok() }? }
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, _depth: u64) -> Date fails { std.json.Bad } {
+        std.Json.from_json<Date>(bytes, mut at)?
+    }
+    fn absent() -> Date fails { std.json.Bad } { fail missing("a YYYY-MM-DD date") }
+}
+
+/// An `instant`, written as an RFC 3339 timestamp in UTC and read with any
+/// offset.
+@derive(Copy, Eq, Hash, Show)
+pub struct Instant {
+    pub value: std.time.Timestamp
+}
+
+impl std.Json for Instant {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) { std.json.put_str(mut out, mut at, std.time.format_rfc3339(x.value)) }
+    fn from_json(bytes: [u8], mut at: u64) -> Instant fails { std.json.Bad } {
+        Instant { value: parse_text(bytes, mut at, "an RFC 3339 instant") { s => (try std.time.parse_rfc3339(s)).ok() }? }
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, _depth: u64) -> Instant fails { std.json.Bad } {
+        std.Json.from_json<Instant>(bytes, mut at)?
+    }
+    fn absent() -> Instant fails { std.json.Bad } { fail missing("an RFC 3339 instant") }
+}

@@ -1,0 +1,6 @@
+/// `tdl`: the runtime package generated Blood packages depend on. It holds
+/// the types whose JSON the wire convention spells differently from std.
+Package {
+    name: "tdl"
+    caps: []
+}

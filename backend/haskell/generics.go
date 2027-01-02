@@ -43,6 +43,9 @@ func bounds(ids []*ir.ID, fr *frame) []bound {
 type application struct {
 	t    *ir.Type
 	args []bound
+	// fr is the frame t was written in, which a function type's
+	// parameters and result resolve in.
+	fr *frame
 }
 
 // resolve substitutes a reference's parameters. A parameter bound to a
@@ -56,7 +59,7 @@ func (g *generator) resolve(b bound) (application, error) {
 	args := bounds(t.GetArgs(), b.fr)
 	p := t.GetParam()
 	if p == nil || b.fr == nil {
-		return application{t, args}, nil
+		return application{t, args, b.fr}, nil
 	}
 	if int(p.GetIndex()) >= len(b.fr.args) {
 		return application{}, emit.Unsupported(t.GetPosition(), "type parameter %s is not bound", p.GetName())

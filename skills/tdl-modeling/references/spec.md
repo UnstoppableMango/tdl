@@ -278,6 +278,16 @@ A required field binds every type satisfying the class: the type declares a fiel
 A type that conforms without one is an error where it conforms, so a backend can read a field through the class.
 A field typed by one of the type's parameters, as `createdAt: T`, does not satisfy a required `createdAt: instant`, since an instantiation could choose another type.
 
+A class requires a method as it requires any field, through the member sugar of [Functions](#functions).
+
+```tdl
+class Store<T> {
+  get(id: string) -> Option<T>
+}
+```
+
+A function-typed field satisfies a required one when its parameters' types, in order, and its result match; parameter names take no part, so `get(key: string) -> Option<T>` satisfies it.
+
 A class may require other classes; satisfying it requires satisfying them.
 
 ```tdl

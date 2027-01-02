@@ -111,3 +111,16 @@ type Hook: Entity {
 		t.Errorf("no warning that Doc's key is left out: %+v", resp.GetDiagnostics())
 	}
 }
+
+// A function reached through a synonym's parameter renders in the frame
+// that bound it.
+func TestFunctionsThroughSynonym(t *testing.T) {
+	m := lowerSource(t, "shop.tdl", `package shop
+
+alias Id<A> = A
+
+type Wrapper<T> { value: Id<(T) -> ()> }
+`, nil)
+	src := check(t, generate(t, m))
+	contains(t, src, "value :: Id (t -> ())")
+}

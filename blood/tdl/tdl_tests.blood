@@ -1,0 +1,18 @@
+namespace tdl
+
+test "a uuid is its canonical text" {
+    let u = Uuid { value: std.Uuid.parse("017f22e2-79b0-7cc3-98c4-dc0c0c07398f")? }
+    assert std.json.encode(u) == "\"017f22e2-79b0-7cc3-98c4-dc0c0c07398f\""
+    assert std.json.decode<Uuid>("\"017F22E2-79B0-7CC3-98C4-DC0C0C07398F\"")? == u
+    assert (try std.json.decode<Uuid>("\"017f22e2\"")).is_err()
+}
+
+test "bytes are standard base64, and empty bytes are an empty string" {
+    assert std.json.encode(Bytes { value: [] }) == "\"\""
+    assert std.json.encode(Bytes { value: [104u8, 105u8, 33u8] }) == "\"aGkh\""
+    assert std.json.encode(Bytes { value: [255u8] }) == "\"/w==\""
+    assert std.json.decode<Bytes>("\"/w==\"")?.value == [255u8]
+    assert std.json.decode<Bytes>("\"\"")?.value.len() == 0
+    assert (try std.json.decode<Bytes>("\"_w\"")).is_err()
+    assert (try std.json.decode<Bytes>("null")).is_err()
+}
