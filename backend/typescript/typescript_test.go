@@ -560,7 +560,7 @@ func TestConformance(t *testing.T) {
 	for _, c := range []string{
 		"aliases", "collections", "comments", "constraints", "deprecated", "entity",
 		"enum_variants", "mixin_include", "newtype", "targets", "targets_variants", "value",
-		"union", "union-alias", "union-list", "union-nullable", "union-optional", "union-shared",
+		"union", "union-alias", "union-list", "union-nullable", "union-optional", "union-shared", "functions",
 	} {
 		dirs = append(dirs, filepath.Join(corpus, c))
 	}

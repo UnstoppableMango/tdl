@@ -35,6 +35,10 @@ type Session struct {
 	// [Session.DeclaresLossy] accept a parameterized declaration.
 	Generics bool
 
+	// Functions makes [Session.Resolve] return a [Func] ref for a function
+	// type rather than refusing it.
+	Functions bool
+
 	// Annotate makes [Session.Lose] report nothing, since annotations
 	// carry what it would.
 	Annotate bool

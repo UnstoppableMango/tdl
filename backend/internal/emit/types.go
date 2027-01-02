@@ -27,7 +27,17 @@ const (
 	// Param is a type parameter; [Ref.Name] is its name. Only a [Session]
 	// with Generics set resolves one.
 	Param
+	// Func is a function type: [Ref.Params] and [Ref.Result]. Only a
+	// [Session] with Functions set resolves one.
+	Func
 )
+
+// FuncParam is a function's parameter; Name is empty when the model
+// leaves it unnamed.
+type FuncParam struct {
+	Name string
+	Type *Ref
+}
 
 // Ref is a type reference with its aliases expanded and its prelude
 // spellings recognized.
@@ -51,6 +61,11 @@ type Ref struct {
 
 	// Extern is the extern when Form is [Extern].
 	Extern *ir.Extern
+
+	// Params are a Func's parameters, and Result its result, nil when it
+	// has none.
+	Params []FuncParam
+	Result *Ref
 
 	// Args are the type arguments a Named, an Extern, or a Param is
 	// applied to, when the [Session] has Generics set.
@@ -76,7 +91,8 @@ func (s *Session) Resolve(id *ir.ID) (*Ref, error) {
 	}
 	v := s.analysis().GetTypes()[id.GetIndex()]
 	generic := s.Generics && (v.GetForm() == plugin.Form_FORM_PARAM || v.GetRefusal().GetReason() == plugin.Refusal_REASON_TYPE_ARGS)
-	if r := v.GetRefusal(); r != nil && r.GetReason() != plugin.Refusal_REASON_MISSING_ARG && !generic {
+	function := s.Functions && v.GetForm() == plugin.Form_FORM_FUNCTION
+	if r := v.GetRefusal(); r != nil && r.GetReason() != plugin.Refusal_REASON_MISSING_ARG && !generic && !function {
 		return nil, s.refuse(r)
 	}
 
@@ -107,6 +123,18 @@ func (s *Session) Resolve(id *ir.ID) (*Ref, error) {
 		ref.Form, ref.Name, ref.Extern = Extern, ext.GetName(), x
 	case plugin.Form_FORM_PARAM:
 		ref.Form, ref.Name = Param, v.GetName()
+	case plugin.Form_FORM_FUNCTION:
+		ref.Form = Func
+		for _, p := range t.GetFunc().GetParams() {
+			pt, err := s.Resolve(p.GetType())
+			if err != nil {
+				return nil, err
+			}
+			ref.Params = append(ref.Params, FuncParam{Name: p.GetMeta().GetName(), Type: pt})
+		}
+		if res := t.GetFunc().GetResult(); res != nil {
+			ref.Result, err = s.Resolve(res)
+		}
 	case plugin.Form_FORM_PRIMITIVE:
 		ref.Form, ref.Name = Prim, v.GetName()
 		if args := t.GetArgs(); len(args) == 1 {
