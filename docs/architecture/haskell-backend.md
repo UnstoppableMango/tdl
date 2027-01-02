@@ -77,7 +77,7 @@ Collections come from the prelude, so the mapping reads the type constructor:
 `T? | null` is `Maybe (Maybe T)`, which keeps the distinction where both are written.
 A lone `T?` and a lone `T | null` generate the same type, since Haskell has no wire to tell them apart on.
 
-`Set` and `Map` need `Ord` on the element and the key only where a value is built, and every type the backend generates derives `Ord` unless it holds a function (see [Deriving](#deriving)), so no set element or map key is refused.
+`Set` and `Map` need `Ord` on the element and the key only where a value is built, and every type the backend generates derives `Ord` unless it holds a function (see [Deriving](#deriving)), so no set element or map key is refused; a consumer building a set or map over one that holds a function writes its own `Ord` instance.
 
 A function type is curried: `(id: string, locale: string) -> Widget` is `Text -> Text -> Widget`, and no parameters or no result is `()`, so `() -> bool` is `() -> Bool` and `(w: Widget) -> ()` is `Widget -> ()`.
 A parameter that is itself a function is parenthesized, and parameter names are not written, since a Haskell type has no place for them.
@@ -263,7 +263,7 @@ Each primitive's mapping has all four instances, and so does every collection ov
 `derive("Data.Aeson", "ToJSON")`, on a declaration or the target block, adds an `anyclass` instance instead, importing the class from the module named.
 It is repeatable, and on the target block it applies to every declaration.
 
-A declaration holding a function type, in a field, a newtype's base, a type argument, or another declaration that holds one, derives only `Generic`, since GHC derives `Eq`, `Ord`, and `Show` for no function.
+A record, enum, or newtype holding a function type, in a field, a newtype's base, a type argument, or another declaration that holds one, derives only `Generic`, since GHC derives `Eq`, `Ord`, and `Show` for no function.
 It leaves out its `derive` classes too, and warns with `lossy.unsupported`.
 A type from another package is not seen to hold a function, since an extern does not say what its declaration holds, so a record naming one that does still derives `Eq`, `Ord`, and `Show` and fails to compile ([#1918](https://github.com/UnstoppableMango/tdl/issues/1918)).
 A key record over a field holding a function is left out with `lossy.key`, since it derives `Eq` and `Ord`; a key function of one such field is kept.
