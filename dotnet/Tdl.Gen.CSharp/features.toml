@@ -78,6 +78,10 @@ notes = "`Page` is skipped with a warning, and `Carts`, which applies it, with a
 planned = "phase 3"
 notes = "The class is not generated yet, and a conformance to it is dropped."
 
+[function]
+spelling = "`Func<…>`, or `Action<…>` for no result"
+notes = "Parameter names are not written, since a delegate type has none, and Func and Action take at most 16 parameters."
+
 [unit]
 notes = "C# has no units of measure, so `decimal<kg>` is written as `decimal`."
 

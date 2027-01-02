@@ -26,7 +26,8 @@ import (
 // backend a TypeScript one.
 
 // pluginRequest lowers a file and builds the request tdl sends the target's
-// backend for it, whether or not the file has a block for that target.
+// backend for it, whether or not the file has a block for that target. The
+// C# backend writes function types, so its requests keep them.
 func pluginRequest(t *testing.T, target, path string) *plugin.Request {
 	t.Helper()
 	src, err := os.ReadFile(path)
@@ -41,7 +42,7 @@ func pluginRequest(t *testing.T, target, path string) *plugin.Request {
 	if len(diags) > 0 {
 		t.Fatalf("lowering %s: %v", path, diags.Error())
 	}
-	req, _ := analysis.Request(model, plugin.Description{Name: target}, target, "")
+	req, _ := analysis.Request(model, plugin.Description{Name: target, Functions: target == "csharp"}, target, "")
 	return req
 }
 

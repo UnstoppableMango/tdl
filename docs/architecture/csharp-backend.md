@@ -98,6 +98,19 @@ C# has one null, so `T? | null` cannot tell an absent value from a null one, and
 A nested option, `[int?]`, is `IImmutableList<long?>`.
 On a bare type parameter, `T?` means "`T` or its default", which for a value type is `T` itself, so an optional field typed by a bare parameter warns that absence is lost when the argument is a struct.
 
+A function type is a delegate from the base class library:
+
+| TDL | C# |
+| --- | --- |
+| `(id: string, locale: string) -> Widget` | `System.Func<string, string, Widget>` |
+| `Widget -> ()`, or `notify(w: Widget)` in a body | `System.Action<Widget>` |
+| `() -> ()` | `System.Action` |
+| `string -> string -> Widget` | `System.Func<string, System.Func<string, Widget>>` |
+
+`Func` and `Action` carry no parameter names, so none are written.
+They take at most 16 parameters, so a longer list skips its declaration with a warning.
+A delegate compares by its target and method, so a record holding one keeps the compiler's equality for that property.
+
 ## Records
 
 Entities, values, and mixins are sealed records with `init`-only properties:

@@ -29,6 +29,9 @@ public enum Shape
 
 	/// <summary>A declaration in the model, <see cref="Ref.Decl"/>.</summary>
 	Named,
+
+	/// <summary>A function from <see cref="Ref.Params"/> to <see cref="Ref.Result"/>.</summary>
+	Function,
 }
 
 /// <summary>
@@ -51,6 +54,12 @@ public sealed record Ref(Shape Shape, ID Id, Position? Position)
 
 	/// <summary>The extern an extern reference names.</summary>
 	public Extern? Extern { get; init; }
+
+	/// <summary>A function's parameters, in order.</summary>
+	public IReadOnlyList<Ref> Params { get; init; } = [];
+
+	/// <summary>A function's result, or null for none.</summary>
+	public Ref? Result { get; init; }
 }
 
 /// <summary>Carries a problem out of code that cannot go on, to the code that reports it.</summary>
@@ -69,6 +78,12 @@ public sealed partial class Session
 	public bool Externs { get; set; }
 
 	/// <summary>
+	/// Makes <see cref="Resolve"/> resolve a function type, for a backend
+	/// that declares <see cref="Description.Functions"/>; otherwise it refuses it.
+	/// </summary>
+	public bool Functions { get; set; }
+
+	/// <summary>
 	/// The type a reference names, as the analysis resolved it. It throws a
 	/// <see cref="ProblemException"/> carrying the refusal, worded for
 	/// <see cref="Lang"/>, when the type has no shape this SDK names.
@@ -76,7 +91,7 @@ public sealed partial class Session
 	public Ref Resolve(ID? id)
 	{
 		var v = View(id) ?? throw Refused(new Unsupported($"type {id?.Name} did not resolve", null));
-		if (v.Refusal is { Reason: not Refusal.Types.Reason.MissingArg } r)
+		if (v.Refusal is { Reason: not Refusal.Types.Reason.MissingArg } r && !(Functions && r.Reason == Refusal.Types.Reason.Function))
 		{
 			throw Refused(Refuse(r));
 		}
@@ -106,6 +121,8 @@ public sealed partial class Session
 				return new Ref(Shape.Map, at, pos) { Key = key, Elem = Part(v.Elem) };
 			case Form.Option or Form.Nullable:
 				return new Ref(v.Form == Form.Nullable ? Shape.Nullable : Shape.Option, at, pos) { Elem = Part(v.Elem) };
+			case Form.Function:
+				return new Ref(Shape.Function, at, pos) { Params = [.. v.Params.Select(Resolve)], Result = v.Result is null ? null : Resolve(v.Result) };
 			default:
 				return new Ref(Shape.Named, at, pos) { Decl = DeclAt(v.Decl) };
 		}
