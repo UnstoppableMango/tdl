@@ -78,6 +78,10 @@ notes = "Each conformance is an instance."
 planned = "phase 6"
 notes = "`decimal<kg>` is refused until units are generated, so `Parcel` is skipped with a warning that carries no loss code."
 
+[function]
+spelling = "a curried function, such as `Text -> Text -> Widget`"
+notes = "No result is `()`. A declaration holding a function type derives only `Generic`, with a warning, since GHC derives `Eq`, `Ord`, or `Show` for no function."
+
 [import]
 spelling = "an import of the dependency's module"
 notes = "The module is the dependency block's `module` directive, or else its package."

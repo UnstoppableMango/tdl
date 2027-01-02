@@ -38,10 +38,12 @@ var (
 	mapping = imported{"Data.Map.Strict", "Map"}
 )
 
-// hsType is a rendered type. An atom needs no parentheses as an argument.
+// hsType is a rendered type. An atom needs no parentheses as an argument,
+// and only an arrow needs them as a parameter.
 type hsType struct {
-	text string
-	atom bool
+	text  string
+	atom  bool
+	arrow bool
 }
 
 // arg is the type as an argument to a type constructor.
@@ -96,7 +98,7 @@ func (g *generator) render(b bound) (hsType, error) {
 	case t.GetUnit() != nil:
 		return hsType{}, emit.Lost(emit.LossUnit, pos, "a unit-typed field has no Haskell type yet")
 	case t.GetFunc() != nil:
-		return hsType{}, emit.Lost(emit.LossUnsupported, pos, "a function type has no Haskell type yet")
+		return g.function(t.GetFunc(), a.fr)
 	case t.GetExtern() != nil:
 		f, ok := g.extern(t)
 		if !ok {
@@ -190,6 +192,33 @@ func (g *generator) render(b bound) (hsType, error) {
 		return hsType{}, emit.Lost(emit.LossUnit, pos, "%s is a unit, and units are not generated yet", name)
 	}
 	return g.apply(hsType{text: g.DeclName(decl, upperFirst), atom: true}, args)
+}
+
+// function renders a function type curried, with () for no parameters
+// or no result.
+func (g *generator) function(f *ir.Func, fr *frame) (hsType, error) {
+	result := hsType{text: "()", atom: true}
+	if f.GetResult() != nil {
+		var err error
+		if result, err = g.render(bound{f.GetResult(), fr}); err != nil {
+			return hsType{}, err
+		}
+	}
+	var params []string
+	for _, p := range f.GetParams() {
+		t, err := g.render(bound{p.GetType(), fr})
+		if err != nil {
+			return hsType{}, err
+		}
+		if t.arrow {
+			t.text = "(" + t.text + ")"
+		}
+		params = append(params, t.text)
+	}
+	if len(params) == 0 {
+		params = []string{"()"}
+	}
+	return hsType{text: strings.Join(append(params, result.text), " -> "), arrow: true}, nil
 }
 
 // apply is a type applied to type arguments.

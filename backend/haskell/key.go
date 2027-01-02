@@ -66,6 +66,9 @@ func (g *generator) key(b *strings.Builder, d *ir.Decl, typ string, dir *ir.Dire
 		return "", nil, nil
 	}
 
+	if slices.ContainsFunc(seen, func(f *ir.Field) bool { return g.holdsFunction(f.GetType()) }) {
+		return "", nil, emit.Lost(emit.LossKey, pos, "the key of %s names a field holding a function type, and a key record derives Eq and Ord, which no function has", name)
+	}
 	if len(d.Params()) > 0 {
 		return "", nil, emit.Lost(emit.LossKey, pos, "%s is parameterized, and a key record of several fields is not generated for one", name)
 	}

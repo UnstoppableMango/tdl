@@ -43,6 +43,9 @@ func bounds(ids []*ir.ID, fr *frame) []bound {
 type application struct {
 	t    *ir.Type
 	args []bound
+	// fr is the frame t was written in, which a function type's
+	// parameters and result resolve in.
+	fr *frame
 }
 
 // resolve substitutes a reference's parameters. A parameter bound to a
@@ -56,7 +59,7 @@ func (g *generator) resolve(b bound) (application, error) {
 	args := bounds(t.GetArgs(), b.fr)
 	p := t.GetParam()
 	if p == nil || b.fr == nil {
-		return application{t, args}, nil
+		return application{t, args, b.fr}, nil
 	}
 	if int(p.GetIndex()) >= len(b.fr.args) {
 		return application{}, emit.Unsupported(t.GetPosition(), "type parameter %s is not bound", p.GetName())
@@ -437,6 +440,18 @@ func (g *generator) derivings(b *strings.Builder, d *ir.Decl, typ string, classe
 		fft = []imported{functor, foldable, traversable}
 	}
 	derived := g.derived(d)
+	if g.functional[d] {
+		var left []string
+		// Functor, Foldable, and Traversable go unnamed, since a function
+		// taking the parameter could not derive them anyway.
+		for _, c := range slices.Concat(classes, derived) {
+			left = append(left, c.name)
+		}
+		g.Warn(emit.Lost(emit.LossUnsupported, d.GetMeta().GetPosition(),
+			"%s holds a function type, so it derives only Generic and leaves out %s", d.GetMeta().GetName(), strings.Join(left, ", ")))
+		b.WriteString(g.deriving(generic))
+		return nil
+	}
 	if !slices.ContainsFunc(ctx, func(c constraint) bool { return !c.simple }) {
 		b.WriteString(g.deriving(append(append(classes, generic), fft...)...))
 		b.WriteString(g.anyclass(derived))
